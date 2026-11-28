@@ -64,7 +64,7 @@
     "notice_id": 1421,
     "title": "썬데이 메이플",
     "url": "https://maplestory.nexon.com/News/Event/1421",
-    "score": 5,
+    "score": 6,
     "category": "헥사/6차 전직",
     "reason": "HEXA 코어 평균 Lv.6.1/30. 낮은 코어: 앱솔루트 레인 Lv.1, 오버로드 : 템플러 온슬로트 Lv.1, 오버로드 : 바르가르 트라이던트 Lv.1",
     "rewards": [
@@ -72,7 +72,7 @@
      "사냥을 통해 획득할 수 있는 솔 에르다 2배 증가"
     ],
     "days_left": 1.0,
-    "upcoming": true
+    "upcoming": false
    },
    {
     "notice_id": 1416,
@@ -207,7 +207,7 @@
     "notice_id": 1421,
     "title": "썬데이 메이플",
     "url": "https://maplestory.nexon.com/News/Event/1421",
-    "score": 5,
+    "score": 6,
     "category": "헥사/6차 전직",
     "reason": "아직 HEXA 코어가 없습니다. 6차 전직 후 솔 에르다를 모으면 성장 폭이 큽니다.",
     "rewards": [
@@ -215,7 +215,7 @@
      "사냥을 통해 획득할 수 있는 솔 에르다 2배 증가"
     ],
     "days_left": 1.0,
-    "upcoming": true
+    "upcoming": false
    },
    {
     "notice_id": 1416,
@@ -353,6 +353,20 @@
     "upcoming": false
    },
    {
+    "notice_id": 1421,
+    "title": "썬데이 메이플",
+    "url": "https://maplestory.nexon.com/News/Event/1421",
+    "score": 4,
+    "category": "장비 강화",
+    "reason": "장착 장비 평균 스타포스 10.4성. 강화 할인·확률 이벤트 때 몰아서 강화하세요.",
+    "rewards": [
+     "주문의 흔적 강화 비용 50% 할인",
+     "사냥을 통해 획득할 수 있는 솔 에르다 2배 증가"
+    ],
+    "days_left": 1.0,
+    "upcoming": false
+   },
+   {
     "notice_id": 1416,
     "title": "메이플스토리X 블루 아카이브",
     "url": "https://maplestory.nexon.com/News/Event/1416",
@@ -410,20 +424,6 @@
     ],
     "days_left": 32.0,
     "upcoming": false
-   },
-   {
-    "notice_id": 1421,
-    "title": "썬데이 메이플",
-    "url": "https://maplestory.nexon.com/News/Event/1421",
-    "score": 3,
-    "category": "장비 강화",
-    "reason": "장착 장비 평균 스타포스 10.4성. 강화 할인·확률 이벤트 때 몰아서 강화하세요.",
-    "rewards": [
-     "주문의 흔적 강화 비용 50% 할인",
-     "사냥을 통해 획득할 수 있는 솔 에르다 2배 증가"
-    ],
-    "days_left": 1.0,
-    "upcoming": true
    },
    {
     "notice_id": 1413,
