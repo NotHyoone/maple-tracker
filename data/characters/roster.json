@@ -1,5 +1,5 @@
 {
- "collected_at": "2026-11-28T13:45:41.359249+09:00",
+ "collected_at": "2026-11-28T23:15:17.926477+09:00",
  "characters": [
   {
    "character_name": "loss기억",
@@ -266,6 +266,12 @@
    "character_level": 157
   },
   {
+   "character_name": "hw0028",
+   "world_name": "스카니아",
+   "character_class": "카이저",
+   "character_level": 156
+  },
+  {
    "character_name": "GORYE싸이코",
    "world_name": "루나",
    "character_class": "아크메이지(썬,콜)",
@@ -276,12 +282,6 @@
    "world_name": "루나",
    "character_class": "제논",
    "character_level": 137
-  },
-  {
-   "character_name": "hw0028",
-   "world_name": "스카니아",
-   "character_class": "카이저",
-   "character_level": 136
   },
   {
    "character_name": "이곡동모지리",
