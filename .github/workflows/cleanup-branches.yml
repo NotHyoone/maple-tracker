@@ -1,0 +1,138 @@
+name: 오래된 브랜치 정리
+
+on:
+  schedule:
+    # UTC 일요일 19:23 → 한국시간 월요일 04:23 (정각 혼잡 회피)
+    - cron: "23 19 * * 0"
+  workflow_dispatch: # Actions 탭에서 수동 실행
+    inputs:
+      dry_run:
+        description: "삭제하지 않고 대상만 출력"
+        type: boolean
+        default: false
+      days:
+        description: "마지막 커밋 이후 보존할 일수 (양의 정수)"
+        type: number
+        default: 14
+
+permissions:
+  contents: write
+  pull-requests: read
+
+concurrency:
+  group: cleanup-branches
+  cancel-in-progress: false
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: 병합된 오래된 원격 브랜치 정리
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch || 'main' }}
+          DAYS: ${{ github.event.inputs.days }}
+          DRY_RUN: ${{ github.event.inputs.dry_run }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          DEFAULT_BRANCH="${DEFAULT_BRANCH:-main}"
+          DAYS="${DAYS:-14}"
+          DRY_RUN="${DRY_RUN:-false}"
+          # 산술 오버플로와 잘못된 입력으로 인한 삭제 방지
+          if [[ ! "$DAYS" =~ ^[1-9][0-9]{0,5}$ ]]; then
+            echo "오류: days는 1~999999 범위의 정수여야 합니다."
+            exit 1
+          fi
+          if [[ "$DRY_RUN" != true && "$DRY_RUN" != false ]]; then
+            echo "오류: dry_run은 true 또는 false여야 합니다."
+            exit 1
+          fi
+          git rev-parse --verify "refs/remotes/origin/$DEFAULT_BRANCH^{commit}" > /dev/null
+          cutoff=$(( $(date +%s) - DAYS * 86400 ))
+
+          # 조회 실패 시 즉시 중단. 200개에 도달하면 누락 가능성이 있어 삭제하지 않음
+          open_prs="$(gh pr list --state open --json headRefName --limit 200)"
+          open_heads="$(printf '%s' "$open_prs" | python3 -c '
+          import json, sys
+          prs = json.load(sys.stdin)
+          if len(prs) >= 200:
+              sys.exit("오류: 열린 PR이 200개 이상이므로 안전하게 중단합니다.")
+          for pr in prs:
+              print(pr["headRefName"])
+          ')"
+          declare -A protected_heads=() merged_heads=()
+          while IFS= read -r branch; do
+            [[ -z "$branch" ]] || protected_heads["$branch"]=1
+          done <<< "$open_heads"
+
+          # 표시용 공백/화살표 없이 ref 이름만 읽음. 병합된 집합만 삭제 허용
+          merged_refs="$(git branch -r --merged "origin/$DEFAULT_BRANCH" --format='%(refname)')"
+          while IFS= read -r ref; do
+            [[ -z "$ref" ]] || merged_heads["$ref"]=1
+          done <<< "$merged_refs"
+          remote_refs="$(git for-each-ref --format='%(refname)' refs/remotes/origin/)"
+
+          deleted=0 skipped=0 planned=0 failed=0
+          {
+            printf '## 오래된 브랜치 정리\n\n'
+            printf '기준: %s일 초과 / dry_run: %s\n\n' "$DAYS" "$DRY_RUN"
+            printf '| 브랜치 | 결과 | 이유 |\n| --- | --- | --- |\n'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          while IFS= read -r ref; do
+            [[ -n "$ref" ]] || continue
+            branch="${ref#refs/remotes/origin/}"
+            result="건너뜀"
+            reason=""
+            if [[ "$branch" == "$DEFAULT_BRANCH" || "$branch" == HEAD || "$branch" == gh-pages || "$branch" == release/* ]]; then
+              reason="보호 브랜치"
+            elif [[ -n "${protected_heads["$branch"]:-}" ]]; then
+              reason="열린 PR의 head 브랜치"
+            elif [[ -z "${merged_heads["$ref"]:-}" ]]; then
+              reason="기본 브랜치에 완전히 병합되지 않음"
+            else
+              committed_at="$(git log -1 --format=%ct "origin/$branch" --)"
+              if [[ ! "$committed_at" =~ ^[0-9]+$ ]]; then
+                echo "오류: 마지막 커밋 시각을 확인할 수 없습니다."
+                exit 1
+              fi
+              if (( committed_at >= cutoff )); then
+                reason="마지막 커밋이 기준 일수 이내"
+              elif [[ "$DRY_RUN" == true ]]; then
+                reason="dry_run: 삭제 대상 (실제 삭제 안 함)"
+                planned=$((planned + 1))
+              else
+                # 검사 이후 새 커밋이 푸시되었다면 삭제 거부
+                tip="$(git rev-parse "$ref")"
+                if git push --force-with-lease="refs/heads/$branch:$tip" origin --delete "$branch"; then
+                  result="삭제"
+                  reason="병합 완료 및 기준 일수 초과"
+                  deleted=$((deleted + 1))
+                else
+                  result="실패"
+                  reason="삭제 거부 또는 원격 오류"
+                  failed=$((failed + 1))
+                fi
+              fi
+            fi
+            if [[ "$result" == "건너뜀" ]]; then
+              skipped=$((skipped + 1))
+            fi
+            printf '%s: %s (%s)\n' "$branch" "$result" "$reason"
+            # 특수문자가 Markdown 표나 HTML로 해석되지 않도록 이스케이프
+            display="${branch//&/\&amp;}"
+            display="${display//</\&lt;}"
+            display="${display//>/\&gt;}"
+            display="${display//|/\&#124;}"
+            display="${display//\`/\&#96;}"
+            printf '| <code>%s</code> | %s | %s |\n' "$display" "$result" "$reason" >> "$GITHUB_STEP_SUMMARY"
+          done <<< "$remote_refs"
+
+          summary="삭제: $deleted / 건너뜀: $skipped (dry_run 삭제 대상: $planned) / 실패: $failed"
+          printf '\n%s\n' "$summary" | tee -a "$GITHUB_STEP_SUMMARY"
+          (( failed == 0 ))
