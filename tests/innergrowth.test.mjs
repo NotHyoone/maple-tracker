@@ -7,7 +7,7 @@ const render = (fields = {}) => characterPane({ basic: { character_name: "테스
 test("내실과 계정 데이터가 없거나 비어 있으면 카드 생략", () => {
   assert.doesNotMatch(render(), /<h2>내실/);
   assert.doesNotMatch(render({ propensity: {}, link_skill: { skills: [], own: {} }, vmatrix: { cores: [] }, other_stat: [] }), /<h2>내실/);
-  for (const account of [undefined, null, {}, { union: {}, union_raider: { stats: [] }, achievement: { grade: null, score: null } }]) {
+  for (const account of [undefined, null, {}, { union: {}, union_raider: { stats: [] }, achievement: { count: null } }]) {
     assert.equal(accountCard(account), "");
   }
 });
@@ -32,9 +32,27 @@ test("계정의 유니온·공격대·아티팩트·챔피언·휘장·업적 �
     union_raider: { stats: ["공격력 +5"], occupied: ["보공 +10%"] },
     union_artifact: { effects: [{ name: "아티팩트 효과", level: 10 }] },
     union_champion: { champions: [{ name: "용사", grade: "SS", class: "직업" }], badge: ["데미지 +5%"] },
-    achievement: { grade: "골드", score: 100 },
+    achievement: { count: 359 },
   });
-  for (const text of ["Lv.9000", "그랜드 마스터", "Lv.40", "공격력 +5", "보공 +10%", "아티팩트 효과", "Lv.10", "용사", "SS · 직업", "휘장 효과", "데미지 +5%", "골드 · 100점"]) assert.ok(html.includes(text), text);
+  for (const text of ["Lv.9000", "그랜드 마스터", "Lv.40", "공격력 +5", "보공 +10%", "아티팩트 효과", "Lv.10", "용사", "SS · 직업", "휘장 효과", "데미지 +5%", "달성 359개"]) assert.ok(html.includes(text), text);
+});
+
+test("업적 개수는 0도 표시하고 누락·null과 이전 등급·점수는 생략", () => {
+  for (const count of [0, 359]) {
+    const html = accountCard({ achievement: { count, grade: "골드", score: 100 } });
+    assert.ok(html.includes("업적"));
+    assert.ok(html.includes(`달성 ${count}개`));
+    assert.doesNotMatch(html, /골드|100점/);
+  }
+  for (const achievement of [null, {}, { count: null }, { grade: "골드", score: 100 }]) {
+    assert.equal(accountCard({ achievement }), "");
+  }
+});
+
+test("업적 개수는 summaryCard에서 한 번 이스케이프", () => {
+  const html = accountCard({ achievement: { count: "<>&" } });
+  assert.ok(html.includes("달성 &lt;&gt;&amp;개"));
+  assert.doesNotMatch(html, /&amp;lt;|&amp;gt;|&amp;amp;/);
 });
 
 test("내실과 계정의 모든 동적 문자열을 이스케이프", () => {
@@ -43,7 +61,7 @@ test("내실과 계정의 모든 동적 문자열을 이스케이프", () => {
     vmatrix: { cores: [{ name: x, level: x }] }, other_stat: [{ type: x, stats: [x] }] }) +
     accountCard({ union: { level: x, grade: x, artifact_level: x }, union_raider: { stats: [x], occupied: [x] },
       union_artifact: { effects: [{ name: x, level: x }] }, union_champion: { champions: [{ name: x, grade: x, class: x }], badge: [x] },
-      achievement: { grade: x, score: x } });
+      achievement: { count: x } });
   assert.ok(html.includes('&lt;img src=x onerror=&quot;alert(1)&quot;&gt;'));
   assert.ok(!html.includes(x));
 });

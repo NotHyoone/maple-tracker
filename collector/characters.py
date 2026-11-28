@@ -8,7 +8,7 @@ from .nexon import Client, NexonError, NexonQuotaError
 from .util import DATA, now_kst, read_json, safe_name, write_json
 
 CHAR_DIR = DATA / "characters"
-SHAPE_LOG_KEYS = ("achievement", "other_stat")
+SHAPE_LOG_KEYS = ()
 
 # 키 이름 -> API 경로. 3명 기준 매번 7회(목록 포함), 하루 1회 추가 36+5회.
 EVERY_RUN = {
@@ -198,7 +198,12 @@ def slim_account(raw: dict) -> dict:
         }
     if "achievement" in raw:
         a = raw.get("achievement") or {}
-        out["achievement"] = {"grade": a.get("achievement_grade"), "score": a.get("achievement_score")}
+        accounts = a.get("account_list")
+        achievements = [account.get("achievement_achieve") for account in accounts or []]
+        out["achievement"] = {
+            "count": sum(len(items) for items in achievements)
+            if accounts is not None and all(items is not None for items in achievements) else None,
+        }
     return out
 
 
