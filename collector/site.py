@@ -15,7 +15,8 @@ SITE = ROOT / "site"
 
 
 def build(title: str, events: list[dict], updates: list[dict], characters: list[dict],
-          roster: list[dict], guides: dict, collected_at: str | None = None) -> None:
+          roster: list[dict], guides: dict, collected_at: str | None = None,
+          account: dict | None = None) -> None:
     if SITE.exists():
         shutil.rmtree(SITE)
     shutil.copytree(WEB, SITE)
@@ -26,6 +27,7 @@ def build(title: str, events: list[dict], updates: list[dict], characters: list[
         "events": events,
         "updates": updates,
         "roster": roster,
+        "account": account or {},
         "characters": characters,
         "guides": guides,
         "observed_exp": read_json(DATA / "observed_exp.json", {}),

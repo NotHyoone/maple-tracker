@@ -1,4 +1,8 @@
 import unittest
+from datetime import datetime, timedelta
+from unittest import mock
+
+from collector import util
 
 from collector.history import aggregate, flag, sf_key, pot_key
 
@@ -100,6 +104,9 @@ class CollectFlowTest(unittest.TestCase):
         calls = []
 
         class Fake:
+            def remaining(self):
+                return 10**9
+
             def get(self, path, **p):
                 calls.append((path, p))
                 if "cursor" in p:
@@ -127,3 +134,77 @@ class CollectFlowTest(unittest.TestCase):
 
     def test_disabled(self):
         self.assertEqual(self.h.collect(object(), {"enabled": False}), {})
+
+
+class BudgetClient:
+    def __init__(self, budget):
+        self.budget = budget
+        self.calls = 0
+        self.dates = []
+
+    def get(self, path, **params):
+        self.calls += 1
+        self.dates.append(params["date"])
+        return {}
+
+    def remaining(self):
+        return self.budget - self.calls
+
+
+class BudgetCollectTest(unittest.TestCase):
+    def setUp(self):
+        import tempfile
+        from pathlib import Path
+        from collector import history
+
+        self.h = history
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.today = datetime(2026, 11, 29, 12, tzinfo=util.KST)
+        for patch in (mock.patch.object(history, "HIST_DIR", Path(tmp.name)),
+                      mock.patch.object(history, "STATE", Path(tmp.name) / "state.json"),
+                      mock.patch.object(history, "now_kst", return_value=self.today),
+                      mock.patch.object(history, "print_vocab")):
+            patch.start()
+            self.addCleanup(patch.stop)
+
+    def test_sufficient_budget_fills_to_per_run_limit(self):
+        client = BudgetClient(900)
+        state = self.h.collect(client, {"backfill_days_per_run": 5}, reserve=150)
+        self.assertEqual(client.calls, (3 + 5) * 3)
+        self.assertEqual(len(set(client.dates)), 8)
+        self.assertEqual(state["oldest"], "2026-11-21")
+
+    def test_recent_days_ignore_budget_and_backfill_stops_at_threshold(self):
+        for budget in (0, 10, 165):  # 최근 9회 이후 reserve + 6인 경계에서도 중단
+            with self.subTest(budget=budget):
+                self.h.STATE.unlink(missing_ok=True)
+                client = BudgetClient(budget)
+                with mock.patch("builtins.print") as log:
+                    state = self.h.collect(client, {"backfill_days_per_run": 5}, reserve=150)
+                self.assertEqual(client.calls, 9)
+                self.assertEqual(set(client.dates), {"2026-11-28", "2026-11-27", "2026-11-26"})
+                self.assertEqual(state["oldest"], "2026-11-26")
+                log.assert_any_call(f"[history] 하루 예산 소진으로 과거 기록 채우기 중단 (남은 예산 {budget - 9})")
+
+    def test_oldest_tracks_only_completed_days_and_resumes(self):
+        # 최근 9회 + 과거 이틀 6회 후 reserve + 6만 남음
+        client = BudgetClient(171)
+        self.h.collect(client, {"backfill_days_per_run": 5}, reserve=150)
+        state = util.read_json(self.h.STATE)
+        self.assertEqual(client.calls, 15)
+        self.assertEqual(state["oldest"], "2026-11-24")
+        self.assertFalse(state["complete"])
+        blocked = BudgetClient(165)
+        self.h.collect(blocked, {"backfill_days_per_run": 5}, reserve=150)
+        self.assertEqual(util.read_json(self.h.STATE)["oldest"], "2026-11-24")
+        resumed = BudgetClient(900)
+        self.h.collect(resumed, {"backfill_days_per_run": 1}, reserve=150)
+        self.assertEqual(resumed.dates[-3:], ["2026-11-23"] * 3)
+        self.assertEqual(util.read_json(self.h.STATE)["oldest"], "2026-11-23")
+
+    def test_default_backfill_limit(self):
+        client = BudgetClient(10**9)
+        state = self.h.collect(client, {})
+        self.assertEqual(client.calls, (3 + 300) * 3)
+        self.assertEqual(state["oldest"], (self.today.date() - timedelta(days=303)).isoformat())

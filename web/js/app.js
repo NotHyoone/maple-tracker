@@ -2,7 +2,7 @@
 import { esc } from "./format.js";
 import * as store from "./store.js";
 import {
-  characterPane, eventCard, endingSoonCard, rosterCard, updatesCard, backupCard,
+  characterPane, eventCard, endingSoonCard, rosterCard, accountCard, updatesCard, backupCard,
 } from "./render.js";
 import { renderGoalsTab } from "./goals.js";
 import { renderHistoryTab } from "./historytab.js";
@@ -103,7 +103,7 @@ function render(d) {
 <section id="t-goal"></section>
 <section id="t-hist"></section>
 <section id="t-event">${endingSoonCard(d.events, now)}${d.events.map((ev) => eventCard(ev, now)).join("") || '<p class="muted">진행 중인 이벤트가 없습니다.</p>'}</section>
-<section id="t-more">${rosterCard(d.roster)}${updatesCard(d.updates)}${backupCard(store.available())}<p class="muted">Data based on NEXON Open API</p></section>`;
+<section id="t-more">${rosterCard(d.roster)}${accountCard(d.account)}${updatesCard(d.updates)}${backupCard(store.available())}<p class="muted">Data based on NEXON Open API</p></section>`;
 
   try { renderHistoryTab($("#t-hist"), d); } catch (err) {
     $("#t-hist").innerHTML = `<div class="card"><p class="err">기록을 표시하지 못했습니다: ${esc(err.message)}</p></div>`;
