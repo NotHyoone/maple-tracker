@@ -589,14 +589,6 @@
   "date_dojang_record": null,
   "dojang_best_time": 0
  },
- "union": {
-  "date": null,
-  "union_level": 8079,
-  "union_grade": "그랜드 마스터 유니온 1",
-  "union_artifact_level": 36,
-  "union_artifact_exp": 6830,
-  "union_artifact_point": 14200
- },
  "hyper_stat": {
   "preset_no": 1,
   "presets": [
@@ -667,6 +659,243 @@
    []
   ]
  },
+ "link_skill": {
+  "skills": [
+   {
+    "name": "데들리 인스팅트",
+    "level": 2,
+    "icon": "https://open.api.nexon.com/static/maplestory/skill/icon/KFHCLHOBMC"
+   },
+   {
+    "name": "데몬스 퓨리",
+    "level": 2,
+    "icon": "https://open.api.nexon.com/static/maplestory/skill/icon/KFHCLHOBMB"
+   },
+   {
+    "name": "와일드 레이지",
+    "level": 2,
+    "icon": "https://open.api.nexon.com/static/maplestory/skill/icon/KFHCLHOBJA"
+   },
+   {
+    "name": "임피리컬 널리지",
+    "level": 6,
+    "icon": "https://open.api.nexon.com/static/maplestory/skill/icon/KFHCLHMGKC"
+   },
+   {
+    "name": "전투의 흐름",
+    "level": 2,
+    "icon": "https://open.api.nexon.com/static/maplestory/skill/icon/KFHCLHODKI"
+   },
+   {
+    "name": "판단",
+    "level": 2,
+    "icon": "https://open.api.nexon.com/static/maplestory/skill/icon/KFHCLHOAEI"
+   },
+   {
+    "name": "프라이어 프리퍼레이션",
+    "level": 2,
+    "icon": "https://open.api.nexon.com/static/maplestory/skill/icon/KFHCLHNBNF"
+   },
+   {
+    "name": "하이브리드 로직",
+    "level": 2,
+    "icon": "https://open.api.nexon.com/static/maplestory/skill/icon/KFHCLHOBIH"
+   },
+   {
+    "name": "어드벤쳐러 큐리어스",
+    "level": 4,
+    "icon": "https://open.api.nexon.com/static/maplestory/skill/icon/KFHCLHMGKG"
+   },
+   {
+    "name": "룬 퍼시스턴스",
+    "level": 2,
+    "icon": "https://open.api.nexon.com/static/maplestory/skill/icon/KFHCLHOCKJ"
+   },
+   {
+    "name": "인텐시브 인썰트",
+    "level": 2,
+    "icon": "https://open.api.nexon.com/static/maplestory/skill/icon/KFHCLHODKB"
+   },
+   {
+    "name": "소울 컨트랙트",
+    "level": 3,
+    "icon": "https://open.api.nexon.com/static/maplestory/skill/icon/KFHCLHPAJF"
+   }
+  ],
+  "own": {
+   "name": "엘프의 축복",
+   "level": 2
+  }
+ },
+ "propensity": {
+  "charisma": 10,
+  "sensibility": 4,
+  "insight": 2,
+  "willingness": 5,
+  "handicraft": 0,
+  "charm": 32
+ },
+ "vmatrix": {
+  "cores": [
+   {
+    "name": "엘리멘탈 고스트",
+    "level": 30,
+    "type": "직업 코어"
+   },
+   {
+    "name": "실피디아",
+    "level": 30,
+    "type": "직업 코어"
+   },
+   {
+    "name": "이르칼라의 숨결",
+    "level": 30,
+    "type": "직업 코어"
+   },
+   {
+    "name": "로얄 나이츠",
+    "level": 30,
+    "type": "직업 코어"
+   },
+   {
+    "name": "이슈타르의 링 강화",
+    "level": 60,
+    "type": "강화 코어"
+   },
+   {
+    "name": "리프 토네이도/레전드리 스피어/래쓰 오브 엔릴 강화",
+    "level": 60,
+    "type": "강화 코어"
+   },
+   {
+    "name": "스트라이크 듀얼샷/유니콘 스파이크/거스트 다이브 강화",
+    "level": 60,
+    "type": "강화 코어"
+   },
+   {
+    "name": "엘리멘탈 나이트/파이널 어택 : 듀얼 보우건 강화",
+    "level": 60,
+    "type": "강화 코어"
+   },
+   {
+    "name": "스피드 듀얼샷/크로스 피어싱 강화",
+    "level": 0,
+    "type": "강화 코어"
+   },
+   {
+    "name": "차지 드라이브/파이널 샷/하이킥 데몰리션/롤링 문썰트 강화",
+    "level": 0,
+    "type": "강화 코어"
+   },
+   {
+    "name": "메이플월드 여신의 축복",
+    "level": 0,
+    "type": "공용 코어"
+   },
+   {
+    "name": "프리드의 가호",
+    "level": 0,
+    "type": "공용 코어"
+   },
+   {
+    "name": "가이디드 애로우",
+    "level": 0,
+    "type": "공용 코어"
+   },
+   {
+    "name": "크리티컬 리인포스",
+    "level": 0,
+    "type": "공용 코어"
+   },
+   {
+    "name": "에르다 노바",
+    "level": 0,
+    "type": "공용 코어"
+   },
+   {
+    "name": "에르다의 의지",
+    "level": 0,
+    "type": "공용 코어"
+   },
+   {
+    "name": "블링크",
+    "level": 0,
+    "type": "공용 코어"
+   },
+   {
+    "name": "에르다 샤워",
+    "level": 0,
+    "type": "공용 코어"
+   },
+   {
+    "name": "로프 커넥트",
+    "level": 1,
+    "type": "공용 코어"
+   },
+   {
+    "name": "쓸만한 홀리 심볼",
+    "level": 0,
+    "type": "공용 코어"
+   },
+   {
+    "name": "쓸만한 홀리 파운틴",
+    "level": 0,
+    "type": "공용 코어"
+   },
+   {
+    "name": "에르다 퍼미에이션",
+    "level": 0,
+    "type": "공용 코어"
+   },
+   {
+    "name": "쓸만한 윈드 부스터",
+    "level": 0,
+    "type": "공용 코어"
+   },
+   {
+    "name": "쓸만한 어드밴스드 블레스",
+    "level": 0,
+    "type": "공용 코어"
+   },
+   {
+    "name": "쓸만한 컴뱃 오더스",
+    "level": 0,
+    "type": "공용 코어"
+   },
+   {
+    "name": "쓸만한 하이퍼 바디",
+    "level": 0,
+    "type": "공용 코어"
+   },
+   {
+    "name": "쓸만한 샤프 아이즈",
+    "level": 0,
+    "type": "공용 코어"
+   },
+   {
+    "name": "쓸만한 미스틱 도어",
+    "level": 0,
+    "type": "공용 코어"
+   },
+   {
+    "name": "스파이더 인 미러",
+    "level": 1,
+    "type": "공용 코어"
+   },
+   {
+    "name": "크레스트 오브 더 솔라",
+    "level": 0,
+    "type": "공용 코어"
+   },
+   {
+    "name": "룬의 경험 I",
+    "level": 1,
+    "type": "특수 코어"
+   }
+  ],
+  "remain_slot_upgrade_point": 0
+ },
+ "other_stat": [],
  "item_presets": [
   [
    {
@@ -1864,6 +2093,12 @@
   ]
  ],
  "item_preset_no": 1,
- "collected_at": "2026-11-28T23:15:17.926477+09:00",
+ "union": {
+  "union_level": 8551,
+  "union_grade": "그랜드 마스터 유니온 2",
+  "union_artifact_level": 37
+ },
+ "collected_at": "2026-11-29T01:01:39.779321+09:00",
+ "daily_collected_at": "2026-11-29T01:01:39.779321+09:00",
  "errors": []
 }

@@ -325,14 +325,6 @@
   "date_dojang_record": null,
   "dojang_best_time": 0
  },
- "union": {
-  "date": null,
-  "union_level": 6936,
-  "union_grade": "마스터 유니온 3",
-  "union_artifact_level": 31,
-  "union_artifact_exp": 4330,
-  "union_artifact_point": 12500
- },
  "hyper_stat": {
   "preset_no": 1,
   "presets": [
@@ -362,6 +354,177 @@
    []
   ]
  },
+ "link_skill": {
+  "skills": [],
+  "own": {
+   "name": "구사 일생",
+   "level": 2
+  }
+ },
+ "propensity": {
+  "charisma": 4,
+  "sensibility": 7,
+  "insight": 5,
+  "willingness": 1,
+  "handicraft": 30,
+  "charm": 6
+ },
+ "vmatrix": {
+  "cores": [
+   {
+    "name": "환혼요호진",
+    "level": 1,
+    "type": "직업 코어"
+   },
+   {
+    "name": "귀문진",
+    "level": 1,
+    "type": "직업 코어"
+   },
+   {
+    "name": "진 귀참",
+    "level": 1,
+    "type": "직업 코어"
+   },
+   {
+    "name": "파쇄 연권",
+    "level": 1,
+    "type": "직업 코어"
+   },
+   {
+    "name": "귀참 강화",
+    "level": 0,
+    "type": "강화 코어"
+   },
+   {
+    "name": "여우령 강화",
+    "level": 0,
+    "type": "강화 코어"
+   },
+   {
+    "name": "폭류권/사혼 각인 강화",
+    "level": 0,
+    "type": "강화 코어"
+   },
+   {
+    "name": "소혼 장막/속박술 강화",
+    "level": 0,
+    "type": "강화 코어"
+   },
+   {
+    "name": "정령의 화신/파쇄철조/환령 강신 강화",
+    "level": 0,
+    "type": "강화 코어"
+   },
+   {
+    "name": "섬권/파력권/통백권 강화",
+    "level": 0,
+    "type": "강화 코어"
+   },
+   {
+    "name": "메이플월드 여신의 축복",
+    "level": 0,
+    "type": "공용 코어"
+   },
+   {
+    "name": "프리드의 가호",
+    "level": 0,
+    "type": "공용 코어"
+   },
+   {
+    "name": "로디드 다이스",
+    "level": 0,
+    "type": "공용 코어"
+   },
+   {
+    "name": "오버 드라이브",
+    "level": 0,
+    "type": "공용 코어"
+   },
+   {
+    "name": "에르다 노바",
+    "level": 0,
+    "type": "공용 코어"
+   },
+   {
+    "name": "에르다의 의지",
+    "level": 0,
+    "type": "공용 코어"
+   },
+   {
+    "name": "블링크",
+    "level": 0,
+    "type": "공용 코어"
+   },
+   {
+    "name": "에르다 샤워",
+    "level": 0,
+    "type": "공용 코어"
+   },
+   {
+    "name": "로프 커넥트",
+    "level": 0,
+    "type": "공용 코어"
+   },
+   {
+    "name": "쓸만한 홀리 심볼",
+    "level": 0,
+    "type": "공용 코어"
+   },
+   {
+    "name": "쓸만한 홀리 파운틴",
+    "level": 0,
+    "type": "공용 코어"
+   },
+   {
+    "name": "에르다 퍼미에이션",
+    "level": 0,
+    "type": "공용 코어"
+   },
+   {
+    "name": "쓸만한 윈드 부스터",
+    "level": 0,
+    "type": "공용 코어"
+   },
+   {
+    "name": "쓸만한 어드밴스드 블레스",
+    "level": 0,
+    "type": "공용 코어"
+   },
+   {
+    "name": "쓸만한 컴뱃 오더스",
+    "level": 0,
+    "type": "공용 코어"
+   },
+   {
+    "name": "쓸만한 하이퍼 바디",
+    "level": 0,
+    "type": "공용 코어"
+   },
+   {
+    "name": "쓸만한 샤프 아이즈",
+    "level": 0,
+    "type": "공용 코어"
+   },
+   {
+    "name": "쓸만한 미스틱 도어",
+    "level": 0,
+    "type": "공용 코어"
+   },
+   {
+    "name": "스파이더 인 미러",
+    "level": 0,
+    "type": "공용 코어"
+   },
+   {
+    "name": "크레스트 오브 더 솔라",
+    "level": 0,
+    "type": "공용 코어"
+   }
+  ],
+  "remain_slot_upgrade_point": 0
+ },
+ "other_stat": [],
  "item_presets": [
   [
    {
@@ -911,6 +1074,12 @@
   ]
  ],
  "item_preset_no": 1,
- "collected_at": "2026-11-28T23:15:17.926477+09:00",
+ "union": {
+  "union_level": 8551,
+  "union_grade": "그랜드 마스터 유니온 2",
+  "union_artifact_level": 37
+ },
+ "collected_at": "2026-11-29T01:01:39.779321+09:00",
+ "daily_collected_at": "2026-11-29T01:01:39.779321+09:00",
  "errors": []
 }

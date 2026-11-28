@@ -2,9 +2,9 @@
  "loss기억": {
   "analysis": {
    "level": 286,
-   "exp_rate": 92.115,
-   "exp_per_day": 6.119,
-   "days_to_next": 1.2886092498774318,
+   "exp_rate": 94.617,
+   "exp_per_day": 4.310500000000005,
+   "days_to_next": 1.2488110428024568,
    "symbol_todo": [
     {
      "name": "어센틱심볼 : 세르니움",
@@ -37,7 +37,7 @@
      "max": 11
     }
    ],
-   "hexa_avg": 6.071428571428571,
+   "hexa_avg": 6.142857142857143,
    "hexa_count": 14,
    "low_cores": [
     {
@@ -56,7 +56,7 @@
      "hexa_core_level": 1
     }
    ],
-   "starforce_avg": 12.785714285714286,
+   "starforce_avg": 12.8,
    "union_level": 8551
   },
   "recommendations": [
@@ -112,7 +112,7 @@
     "url": "https://maplestory.nexon.com/News/Event/1334",
     "score": 5,
     "category": "경험치/레벨업",
-    "reason": "Lv.286 (92.1%) — 지금 속도면 다음 레벨까지 약 1일. 경험치 이벤트를 챙기면 레벨업이 빨라집니다.",
+    "reason": "Lv.286 (94.6%) — 지금 속도면 다음 레벨까지 약 1일. 경험치 이벤트를 챙기면 레벨업이 빨라집니다.",
     "rewards": [],
     "days_left": 18.0,
     "upcoming": false
@@ -200,7 +200,7 @@
    "hexa_count": 0,
    "low_cores": [],
    "starforce_avg": 15.0,
-   "union_level": 8079
+   "union_level": 8551
   },
   "recommendations": [
    {
@@ -338,7 +338,7 @@
    "hexa_count": 0,
    "low_cores": [],
    "starforce_avg": 10.428571428571429,
-   "union_level": 6936
+   "union_level": 8551
   },
   "recommendations": [
    {
