@@ -39,6 +39,13 @@ jobs:
       - name: 수집기 테스트
         run: python -m unittest discover -s tests -p "test_*.py"
 
+      - name: 실행 커밋 확인
+        run: |
+          git fetch origin "$GITHUB_REF_NAME"
+          if [ "$(git rev-parse HEAD)" != "$(git rev-parse "origin/$GITHUB_REF_NAME")" ]; then
+            echo "::warning::최신 커밋이 아닌 상태에서 실행 중입니다 (Re-run 대신 Run workflow 를 사용하세요)"
+          fi
+
       - name: 넥슨 Open API 수집 + 페이지 생성
         env:
           NEXON_API_KEY: ${{ secrets.NEXON_API_KEY }}
@@ -55,8 +62,23 @@ jobs:
             echo "변경 없음"
           else
             git commit -m "data: $(TZ=Asia/Seoul date '+%Y-%m-%d %H:%M') 수집"
-            git pull --rebase origin main
-            git push
+            for attempt in 1 2 3; do
+              # rebase에서 ours는 최신 main, theirs는 재적용되는 이번 수집 커밋이다.
+              # data/는 모두 생성 파일이므로 충돌하면 이번 실행의 결과를 우선한다.
+              if ! git pull --rebase -X theirs origin "$GITHUB_REF_NAME"; then
+                git rebase --abort || echo "::error::rebase 중단에 실패했습니다"
+                echo "::error::수집 데이터 rebase에 실패했습니다. data 이외 파일 충돌 등 원인을 확인하세요."
+                exit 1
+              fi
+              if git push origin "HEAD:$GITHUB_REF_NAME"; then
+                break
+              fi
+              if [ "$attempt" -eq 3 ]; then
+                echo "::error::수집 데이터 push가 3회 모두 실패했습니다"
+                exit 1
+              fi
+              echo "::warning::수집 데이터 push 실패, 최신 main을 가져와 재시도합니다 ($attempt/3)"
+            done
           fi
 
       - uses: actions/configure-pages@v5
