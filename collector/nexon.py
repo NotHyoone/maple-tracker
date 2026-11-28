@@ -7,6 +7,9 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+from pathlib import Path
+
+from . import util
 
 BASE_URL = "https://open.api.nexon.com/maplestory/v1"
 RETRY_STATUS = {429, 500, 502, 503, 504}
@@ -21,7 +24,8 @@ class NexonQuotaError(NexonError):
 
 
 class Client:
-    def __init__(self, api_key: str | None = None, min_interval: float = 0.25):
+    def __init__(self, api_key: str | None = None, min_interval: float = 0.25,
+                 daily_budget: int | None = None, usage_file: Path | None = None):
         self.api_key = api_key or os.environ.get("NEXON_API_KEY", "").strip()
         if not self.api_key:
             raise SystemExit(
@@ -32,6 +36,28 @@ class Client:
         self._last_call = 0.0
         self.calls = 0
         self.quota_exceeded = False
+        self.daily_budget = daily_budget
+        self.usage_file = usage_file if usage_file is not None else util.DATA / "api_usage.json"
+        self._usage_date = util.now_kst().date().isoformat()
+        usage = util.read_json(self.usage_file, {})
+        self.used_before = 0
+        if isinstance(usage, dict) and usage.get("date") == self._usage_date:
+            calls = usage.get("calls")
+            if type(calls) is int and calls >= 0:
+                self.used_before = calls
+
+    def used_today(self) -> int:
+        return self.used_before + self.calls
+
+    def remaining(self) -> int:
+        return self.daily_budget - self.used_today() if self.daily_budget is not None else 10**9
+
+    def save_usage(self) -> None:
+        today = util.now_kst().date().isoformat()
+        calls = self.used_today() if today == self._usage_date else self.calls
+        if self.quota_exceeded and self.daily_budget is not None:
+            calls = max(calls, self.daily_budget)
+        util.write_json(self.usage_file, {"date": today, "calls": calls})
 
     def get(self, path: str, **params) -> dict:
         params = {k: v for k, v in params.items() if v is not None}

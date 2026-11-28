@@ -129,12 +129,56 @@ function hyperStatCard(hyper, group) {
       `<span class="r">Lv.${esc(stat.stat_level)}</span></li>`).join("") + "</ul>");
 }
 
+function summaryCard(title, rows) {
+  if (!rows.length) return "";
+  return `<div class="card"><h2>${esc(title)}</h2><ul class="list">` +
+    rows.map(([label, value]) => `<li><span>${esc(label)}</span><span class="r">${esc(value)}</span></li>`).join("") + "</ul></div>";
+}
+
+function innerGrowthCard(c) {
+  const rows = [];
+  const labels = { charisma: "카리스마", sensibility: "감성", insight: "통찰력", willingness: "의지", handicraft: "손재주", charm: "매력" };
+  for (const [key, label] of Object.entries(labels)) {
+    if (c.propensity?.[key] != null) rows.push([label, `Lv.${c.propensity[key]}`]);
+  }
+  for (const skill of c.link_skill?.skills || []) rows.push([skill.name, `Lv.${skill.level ?? "-"}`]);
+  if (c.link_skill?.own?.name) rows.push([`자신의 링크 · ${c.link_skill.own.name}`, `Lv.${c.link_skill.own.level ?? "-"}`]);
+  const cores = c.vmatrix?.cores || [];
+  if (cores.length) {
+    rows.push(["V매트릭스", `코어 ${cores.length}개`]);
+    for (const core of [...cores].sort((a, b) => Number(b.level) - Number(a.level)).slice(0, 5)) {
+      rows.push([core.name, `Lv.${core.level ?? "-"}`]);
+    }
+  }
+  for (const stat of c.other_stat || []) {
+    if (stat.stats?.length) rows.push([stat.type, stat.stats.join(" · ")]);
+  }
+  return summaryCard("내실", rows);
+}
+
+export function accountCard(account) {
+  if (!account) return "";
+  const rows = [], union = account.union || {};
+  if (union.level != null || union.grade) rows.push(["유니온", `Lv.${union.level ?? "-"} · ${union.grade || "-"}`]);
+  if (union.artifact_level != null) rows.push(["아티팩트", `Lv.${union.artifact_level}`]);
+  for (const stat of account.union_raider?.stats || []) rows.push(["공격대 효과", stat]);
+  for (const stat of account.union_raider?.occupied || []) rows.push(["점령 효과", stat]);
+  for (const effect of account.union_artifact?.effects || []) rows.push([effect.name, `Lv.${effect.level ?? "-"}`]);
+  for (const champion of account.union_champion?.champions || []) {
+    rows.push([champion.name, [champion.grade, champion.class].filter(Boolean).join(" · ")]);
+  }
+  for (const stat of account.union_champion?.badge || []) rows.push(["휘장 효과", stat]);
+  const achievement = account.achievement || {};
+  if (achievement.grade || achievement.score != null) rows.push(["업적", `${achievement.grade || "-"} · ${achievement.score ?? "-"}점`]);
+  return summaryCard("계정 공통 내실", rows);
+}
+
 export function characterPane(c, guide, eventsById, now, group = JSON.stringify([c.basic.world_name, c.basic.character_name])) {
   const a = guide?.analysis || { hexa_avg: 0, starforce_avg: 0, exp_per_day: null };
   const errors = c.errors?.length ? `<p class="muted">일부 정보 조회 실패: ${esc(c.errors.join("; ").slice(0, 300))}</p>` : "";
   return heroCard(c, a) + guideCard(guide, eventsById, now) + statCard(c.stat || {}) +
     hexaCard(c.hexamatrix, a) + symbolCard(c.symbol) + itemCard(c, a, `${group}:item`) +
-    abilityCard(c.ability, `${group}:ability`) + hyperStatCard(c.hyper_stat, `${group}:hyper`) + errors;
+    abilityCard(c.ability, `${group}:ability`) + hyperStatCard(c.hyper_stat, `${group}:hyper`) + innerGrowthCard(c) + errors;
 }
 
 export function eventCard(ev, now) {

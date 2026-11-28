@@ -192,21 +192,27 @@ def save_day(day: date, agg: dict) -> None:
     write_json(f, dict(sorted(month.items())))
 
 
-def collect(client: Client, cfg: dict) -> dict:
+def collect(client: Client, cfg: dict, reserve: int = 0) -> dict:
     if not cfg.get("enabled", True):
         return {}
-    per_run = int(cfg.get("backfill_days_per_run", 20))
+    per_run = int(cfg.get("backfill_days_per_run", 300))
     yesterday = now_kst().date() - timedelta(days=1)
     state = read_json(STATE, {})
     oldest = date.fromisoformat(state["oldest"]) if state.get("oldest") else None
 
-    days = [yesterday - timedelta(days=i) for i in range(RECENT_DAYS)]
+    recent_days = [yesterday - timedelta(days=i) for i in range(RECENT_DAYS)]
+    backfill_days = []
     if not state.get("complete"):
         start = (oldest or yesterday - timedelta(days=RECENT_DAYS - 1)) - timedelta(days=1)
-        days += [start - timedelta(days=i) for i in range(per_run) if start - timedelta(days=i) >= FIRST_DAY]
+        backfill_days = [start - timedelta(days=i) for i in range(per_run) if start - timedelta(days=i) >= FIRST_DAY]
 
     done, errors = 0, 0
-    for day in days:
+    for i, day in enumerate(recent_days + backfill_days):
+        if i >= len(recent_days):
+            remaining = client.remaining()
+            if remaining - reserve <= 6:
+                print(f"[history] 하루 예산 소진으로 과거 기록 채우기 중단 (남은 예산 {remaining})")
+                break
         try:
             agg = aggregate(fetch_day(client, day))
         except NexonQuotaError as err:

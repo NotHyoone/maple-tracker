@@ -1,15 +1,19 @@
 """내 캐릭터 정보 수집 + 일별 기록."""
 from __future__ import annotations
 
+from datetime import datetime
+
 from .nexon import Client, NexonError, NexonQuotaError
 from .util import DATA, now_kst, read_json, safe_name, write_json
 
 CHAR_DIR = DATA / "characters"
 
-# 캐릭터별로 호출할 엔드포인트 (키 이름 -> API 경로)
-ENDPOINTS = {
+# 키 이름 -> API 경로. 3명 기준 매번 7회(목록 포함), 하루 1회 추가 36+5회.
+EVERY_RUN = {
     "basic": "character/basic",
     "stat": "character/stat",
+}
+DAILY = {
     "ability": "character/ability",
     "hexamatrix": "character/hexamatrix",
     "hexamatrix_stat": "character/hexamatrix-stat",
@@ -17,8 +21,18 @@ ENDPOINTS = {
     "item": "character/item-equipment",
     "set_effect": "character/set-effect",
     "dojang": "character/dojang",
-    "union": "user/union",
     "hyper_stat": "character/hyper-stat",
+    "link_skill": "character/link-skill",
+    "propensity": "character/propensity",
+    "vmatrix": "character/vmatrix",
+    "other_stat": "character/other-stat",
+}
+ACCOUNT = {
+    "union": "user/union",
+    "union_raider": "user/union-raider",
+    "union_artifact": "user/union-artifact",
+    "union_champion": "user/union-champion",
+    "achievement": "user/achievement",
 }
 
 ITEM_KEYS = (
@@ -114,7 +128,74 @@ def slim(raw: dict) -> dict:
                 for i in range(1, 4)
             ],
         }
+    if "link_skill" in raw:
+        link = raw.get("link_skill") or {}
+        own = link.get("character_owned_link_skill") or {}
+        out["link_skill"] = {
+            "skills": [{"name": s.get("skill_name"), "level": s.get("skill_level"),
+                        "icon": s.get("skill_icon")}
+                       for s in link.get("character_link_skill") or []],
+            "own": {"name": own.get("skill_name"), "level": own.get("skill_level")} if own else {},
+        }
+    if "propensity" in raw:
+        out["propensity"] = {k: (raw.get("propensity") or {}).get(f"{k}_level")
+                             for k in ("charisma", "sensibility", "insight", "willingness", "handicraft", "charm")}
+    if "vmatrix" in raw:
+        matrix = raw.get("vmatrix") or {}
+        out["vmatrix"] = {
+            "cores": [{"name": c.get("v_core_name"), "level": c.get("v_core_level"),
+                       "type": c.get("v_core_type")}
+                      for c in matrix.get("character_v_core_equipment") or [] if c.get("v_core_name")],
+            "remain_slot_upgrade_point": matrix.get("character_v_matrix_remain_slot_upgrade_point"),
+        }
+    if "other_stat" in raw:
+        out["other_stat"] = [
+            {"type": s.get("other_stat_type"),
+             "stats": [f"{v.get('stat_name') or ''}: {v.get('stat_value') if v.get('stat_value') is not None else ''}"
+                       for v in s.get("stat_info") or []]}
+            for s in (raw.get("other_stat") or {}).get("other_stat") or []]
     return out
+
+
+def slim_account(raw: dict) -> dict:
+    out = {}
+    if "union" in raw:
+        u = raw.get("union") or {}
+        out["union"] = {k: u.get(f"union_{k}") for k in ("level", "grade", "artifact_level")}
+    if "union_raider" in raw:
+        r = raw.get("union_raider") or {}
+        out["union_raider"] = {"stats": r.get("union_raider_stat") or [],
+                               "occupied": r.get("union_occupied_stat") or []}
+    if "union_artifact" in raw:
+        a = raw.get("union_artifact") or {}
+        out["union_artifact"] = {
+            "effects": [{"name": e.get("name"), "level": e.get("level")}
+                        for e in a.get("union_artifact_effect") or []],
+            "crystals": [{"name": c.get("name"), "level": c.get("level")}
+                         for c in a.get("union_artifact_crystal") or []],
+            "remain_ap": a.get("union_artifact_remain_ap"),
+        }
+    if "union_champion" in raw:
+        c = raw.get("union_champion") or {}
+        out["union_champion"] = {
+            "champions": [{"name": v.get("champion_name"), "grade": v.get("champion_grade"),
+                           "class": v.get("champion_class")} for v in c.get("union_champion") or []],
+            "badge": [v.get("stat") for v in c.get("champion_badge_total_info") or []],
+        }
+    if "achievement" in raw:
+        a = raw.get("achievement") or {}
+        out["achievement"] = {"grade": a.get("achievement_grade"), "score": a.get("achievement_score")}
+    return out
+
+
+def collected_today(value: str | None, now: datetime) -> bool:
+    if not isinstance(value, str):
+        return False
+    try:
+        dt = datetime.fromisoformat(value)
+        return dt.replace(tzinfo=dt.tzinfo or now.tzinfo).astimezone(now.tzinfo).date() == now.date()
+    except ValueError:
+        return False
 
 
 def to_int(v, default=0):
@@ -161,16 +242,36 @@ def observe_exp(observed: dict, basic: dict, today: str) -> None:
                      "max_error": round(0.0005 / rate, 7)}
 
 
-def collect(client: Client, cfg: dict, roster_enabled: bool = True) -> dict:
+def collect(client: Client, cfg: dict, roster_enabled: bool = True, full: bool = False) -> dict:
     now = now_kst()
     today = now.date().isoformat()
     roster = fetch_roster(client)
     targets = pick_targets(roster, cfg)
+    previous_account = read_json(CHAR_DIR / "account.json", {})
+    account = previous_account
+    writes = []
+    if targets and (full or not collected_today(account.get("collected_at"), now)):
+        raw, errors = {}, []
+        for key, path in ACCOUNT.items():
+            try:
+                raw[key] = client.get(path, ocid=targets[0]["ocid"])
+            except NexonQuotaError:
+                raise
+            except NexonError as err:
+                errors.append(f"{key}: {err}")
+        account = {**{k: previous_account[k] for k in ACCOUNT if k in previous_account},
+                   **slim_account(raw), "collected_at": now.isoformat(), "errors": errors}
+        writes.append((CHAR_DIR / "account.json", account))
     results = []
     for t in targets:
         name = t["character_name"]
+        folder = CHAR_DIR / safe_name(name)
+        previous = read_json(folder / "latest.json", {})
+        fetch_daily = full or not collected_today(previous.get("daily_collected_at"), now)
+        retry_keys = {error.split(": ", 1)[0] for error in previous.get("errors", []) if ": " in error}
+        daily = DAILY if fetch_daily else {key: path for key, path in DAILY.items() if key in retry_keys}
         raw, errors = {}, []
-        for key, path in ENDPOINTS.items():
+        for key, path in (EVERY_RUN | daily).items():
             try:
                 raw[key] = client.get(path, ocid=t["ocid"])
             except NexonQuotaError:
@@ -181,15 +282,23 @@ def collect(client: Client, cfg: dict, roster_enabled: bool = True) -> dict:
             print(f"[characters] {name} 기본 정보 조회 실패, 건너뜀: {errors}")
             continue
         c = slim(raw)
+        # 재사용 값은 이미 slim 형식이므로 다시 slim()을 거치지 않습니다.
+        for key in (*DAILY, "item_presets", "item_preset_no"):
+            if key not in c and key in previous:
+                c[key] = previous[key]
+        if account.get("union"):
+            c["union"] = {f"union_{k}": v for k, v in account["union"].items()}
+        elif "union" in previous:
+            c["union"] = previous["union"]
         c["collected_at"] = now.isoformat()
+        c["daily_collected_at"] = now.isoformat() if fetch_daily else previous.get("daily_collected_at")
         c["errors"] = errors
-        folder = CHAR_DIR / safe_name(name)
-        write_json(folder / "latest.json", c)
+        writes.append((folder / "latest.json", dict(c)))
 
         history = read_json(folder / "history.json", [])
         history = [h for h in history if h["date"] != today] + [snapshot(c, today)]
         history.sort(key=lambda h: h["date"])
-        write_json(folder / "history.json", history)
+        writes.append((folder / "history.json", history))
         c["history"] = history
         results.append(c)
         print(f"[characters] {name} Lv.{c['basic'].get('character_level')} 저장 (오류 {len(errors)}건)")
@@ -208,8 +317,10 @@ def collect(client: Client, cfg: dict, roster_enabled: bool = True) -> dict:
             break
         except NexonError:
             pass
+    for path, value in writes:
+        write_json(path, value)
     write_json(OBSERVED_EXP, dict(sorted(observed.items(), key=lambda kv: int(kv[0]))))
 
     public_roster = [{k: v for k, v in r.items() if k != "ocid"} for r in roster] if roster_enabled else []
     write_json(CHAR_DIR / "roster.json", {"collected_at": now.isoformat(), "characters": public_roster})
-    return {"characters": results, "roster": public_roster}
+    return {"characters": results, "roster": public_roster, "account": account}

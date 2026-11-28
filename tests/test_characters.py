@@ -1,7 +1,12 @@
 import copy
+import tempfile
 import unittest
+from datetime import datetime, timedelta
+from pathlib import Path
+from unittest import mock
 
-from collector import characters
+from collector import characters, util
+from collector.nexon import NexonError, NexonQuotaError
 
 
 class SlimTest(unittest.TestCase):
@@ -103,10 +108,256 @@ class SlimTest(unittest.TestCase):
             {"grade": None, "lines": []}, {"grade": None, "lines": []}, None,
         ])
 
-    def test_hyper_stat_endpoint_is_last_after_union(self):
-        self.assertEqual(list(characters.ENDPOINTS.items())[-2:], [
-            ("union", "user/union"), ("hyper_stat", "character/hyper-stat"),
+    def test_endpoint_groups(self):
+        self.assertEqual(set(characters.EVERY_RUN), {"basic", "stat"})
+        self.assertEqual(len(characters.DAILY), 12)
+        self.assertEqual(len(characters.ACCOUNT), 5)
+        self.assertNotIn("union", characters.DAILY)
+
+
+class CollectionTest(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        self.now = datetime(2026, 11, 29, 12, tzinfo=util.KST)
+        for patch in (mock.patch.object(characters, "CHAR_DIR", self.root / "characters"),
+                      mock.patch.object(characters, "OBSERVED_EXP", self.root / "observed.json"),
+                      mock.patch.object(characters, "now_kst", return_value=self.now)):
+            patch.start()
+            self.addCleanup(patch.stop)
+        self.client = mock.Mock()
+        self.client.get.side_effect = self.response
+        self.failed = set()
+        self.quota = None
+        self.targets = [{"ocid": f"secret-{i}", "character_name": f"캐릭터{i}",
+                         "world_name": "세계", "character_class": "직업", "character_level": 280}
+                        for i in range(2)]
+
+    def response(self, path, **params):
+        if path == self.quota:
+            raise NexonQuotaError("limit")
+        if path in self.failed:
+            raise NexonError("failed")
+        if path == "character/list":
+            return {"account_list": [{"character_list": self.targets}]}
+        if path == "character/basic":
+            return {"character_name": "캐릭터", "character_level": 280}
+        if path == "character/propensity":
+            return {"charisma_level": 100}
+        if path == "user/union":
+            return {"union_level": 9000, "union_grade": "그랜드 마스터", "ocid": "secret"}
+        return {}
+
+    def seed(self, timestamp, **extra):
+        self.previous = {"collected_at": self.now.isoformat(), "errors": [],
+                         "daily_collected_at": timestamp, "propensity": {"charisma": 42},
+                         "item": [{"item_name": "이전 장비"}],
+                         "item_presets": [[{"item_name": "프리셋"}], [], []], "item_preset_no": 1,
+                         **extra}
+        for target in self.targets:
+            util.write_json(characters.CHAR_DIR / util.safe_name(target["character_name"]) / "latest.json", self.previous)
+
+    def calls(self, path):
+        return [call for call in self.client.get.call_args_list if call.args[0] == path]
+
+    def test_today_reuses_daily_slim_values(self):
+        self.seed(self.now.isoformat())
+        result = characters.collect(self.client, {})
+        for path in characters.DAILY.values():
+            self.assertEqual(self.calls(path), [])
+        for c in result["characters"]:
+            for key in ("propensity", "item", "item_presets", "item_preset_no", "daily_collected_at"):
+                self.assertEqual(c[key], self.previous[key])
+        self.assertEqual(len(self.calls("character/basic")), 2)
+        self.assertEqual(len(self.calls("character/stat")), 2)
+
+    def test_old_missing_or_invalid_daily_is_refreshed(self):
+        for timestamp, errors in (((self.now - timedelta(days=1)).isoformat(), []),
+                                  (None, []), ("invalid", [])):
+            with self.subTest(timestamp=timestamp, errors=errors):
+                self.client.reset_mock()
+                self.seed(timestamp, errors=errors)
+                result = characters.collect(self.client, {})
+                for path in characters.DAILY.values():
+                    self.assertEqual(len(self.calls(path)), 2)
+                self.assertEqual(result["characters"][0]["daily_collected_at"], self.now.isoformat())
+                self.assertEqual(result["characters"][0]["propensity"]["charisma"], 100)
+
+    def test_today_retries_only_failed_daily_key(self):
+        self.targets = self.targets[:1]
+        timestamp = (self.now - timedelta(hours=1)).isoformat()
+        previous_matrix = {"cores": [{"name": "이전 코어", "level": 20}]}
+        util.write_json(characters.CHAR_DIR / "account.json", {"collected_at": timestamp})
+        for fails in (True, False):
+            with self.subTest(fails=fails):
+                self.seed(timestamp, errors=["vmatrix: previous failure"], vmatrix=previous_matrix)
+                self.failed = {"character/vmatrix"} if fails else set()
+                self.client.reset_mock()
+                result = characters.collect(self.client, {})
+                self.assertEqual([call.args[0] for call in self.client.get.call_args_list],
+                                 ["character/list", "character/basic", "character/stat", "character/vmatrix"])
+                c = result["characters"][0]
+                self.assertEqual(c["daily_collected_at"], timestamp)
+                self.assertEqual(c["propensity"], self.previous["propensity"])
+                self.assertEqual(c["errors"], ["vmatrix: failed"] if fails else [])
+                self.assertEqual(c["vmatrix"], previous_matrix if fails else {
+                    "cores": [], "remain_slot_upgrade_point": None})
+                saved = util.read_json(characters.CHAR_DIR / util.safe_name(self.targets[0]["character_name"]) / "latest.json")
+                for key in ("vmatrix", "errors", "daily_collected_at"):
+                    self.assertEqual(saved[key], c[key])
+
+    def test_full_refreshes_characters_and_account(self):
+        self.seed(self.now.isoformat())
+        util.write_json(characters.CHAR_DIR / "account.json", {"collected_at": self.now.isoformat()})
+        characters.collect(self.client, {}, full=True)
+        for path in characters.DAILY.values():
+            self.assertEqual(len(self.calls(path)), 2)
+        for path in characters.ACCOUNT.values():
+            self.assertEqual(len(self.calls(path)), 1)
+
+    def test_account_once_then_reused_and_union_compatible(self):
+        first = characters.collect(self.client, {})
+        for path in characters.ACCOUNT.values():
+            self.assertEqual(len(self.calls(path)), 1)
+            self.assertEqual(self.calls(path)[0].kwargs, {"ocid": "secret-0"})
+        text = (characters.CHAR_DIR / "account.json").read_text(encoding="utf-8")
+        self.assertNotIn("ocid", text)
+        self.assertNotIn("secret", text)
+        for c in first["characters"]:
+            self.assertEqual(c["union"]["union_level"], 9000)
+            self.assertEqual(characters.snapshot(c, "2026-11-29")["union_level"], 9000)
+        self.client.reset_mock()
+        second = characters.collect(self.client, {})
+        self.assertEqual(first["account"], second["account"])
+        for path in characters.ACCOUNT.values():
+            self.assertEqual(self.calls(path), [])
+
+    def test_account_old_or_missing_timestamp_refreshes(self):
+        for timestamp in (None, (self.now - timedelta(days=1)).isoformat()):
+            self.client.reset_mock()
+            util.write_json(characters.CHAR_DIR / "account.json", {"collected_at": timestamp})
+            characters.collect(self.client, {})
+            for path in characters.ACCOUNT.values():
+                self.assertEqual(len(self.calls(path)), 1)
+
+    def test_daily_failure_preserves_previous_slim_and_retries(self):
+        self.seed((self.now - timedelta(days=1)).isoformat())
+        self.failed = {"character/propensity", "character/item-equipment"}
+        result = characters.collect(self.client, {})
+        for c in result["characters"]:
+            self.assertEqual(c["propensity"], {"charisma": 42})
+            self.assertEqual(c["item"], self.previous["item"])
+            self.assertEqual(c["item_presets"], self.previous["item_presets"])
+            self.assertEqual(len(c["errors"]), 2)
+        self.failed.clear()
+        self.client.reset_mock()
+        characters.collect(self.client, {})
+        self.assertEqual(len(self.calls("character/propensity")), 2)
+
+    def test_account_error_is_recorded_and_previous_value_kept(self):
+        util.write_json(characters.CHAR_DIR / "account.json", {
+            "union": {"level": 8000}, "collected_at": "2026-11-28T12:00:00+09:00"})
+        self.failed = {"user/union"}
+        result = characters.collect(self.client, {})
+        self.assertEqual(result["account"]["union"], {"level": 8000})
+        self.assertEqual(len(result["account"]["errors"]), 1)
+
+    def test_quota_preserves_all_files(self):
+        self.seed(self.now.isoformat())
+        util.write_json(characters.CHAR_DIR / "account.json", {"union": {"level": 8000}})
+        before = {p: p.read_bytes() for p in self.root.rglob("*.json")}
+        for path in ("user/union-raider", "character/stat"):
+            with self.subTest(path=path):
+                self.quota = path
+                with self.assertRaises(NexonQuotaError):
+                    characters.collect(self.client, {}, full=True)
+                self.assertEqual({p: p.read_bytes() for p in self.root.rglob("*.json")}, before)
+
+    def test_empty_targets_do_not_fetch_account(self):
+        self.targets = []
+        result = characters.collect(self.client, {})
+        self.assertEqual(result["characters"], [])
+        for path in characters.ACCOUNT.values():
+            self.assertEqual(self.calls(path), [])
+
+    def test_probe_quota_still_saves_collected_characters_and_account(self):
+        self.targets.extend([
+            {**self.targets[0], "ocid": f"probe-{i}", "character_name": f"부캐{i}", "character_level": 270}
+            for i in range(2)
         ])
+
+        def response(path, **params):
+            if params.get("ocid") == "probe-0":
+                raise NexonQuotaError("limit")
+            return self.response(path, **params)
+
+        self.client.get.side_effect = response
+        result = characters.collect(self.client, {"auto_top": 2})
+        self.assertEqual(len(result["characters"]), 2)
+        self.assertEqual(util.read_json(characters.CHAR_DIR / "account.json"), result["account"])
+        self.assertEqual(result["account"]["union"]["level"], 9000)
+        for target, c in zip(self.targets[:2], result["characters"]):
+            folder = characters.CHAR_DIR / util.safe_name(target["character_name"])
+            self.assertEqual(util.read_json(folder / "latest.json"),
+                             {key: value for key, value in c.items() if key != "history"})
+            self.assertEqual(util.read_json(folder / "history.json"), c["history"])
+            self.assertEqual(len(c["history"]), 1)
+        self.assertEqual(self.client.get.call_args_list[-1],
+                         mock.call("character/basic", ocid="probe-0"))
+
+
+class InnerGrowthSlimTest(unittest.TestCase):
+    def test_new_character_summaries(self):
+        raw = {
+            "link_skill": {"ocid": "secret", "character_link_skill": [
+                {"skill_name": "링크", "skill_level": 2, "skill_icon": "icon", "unused": 1}],
+                "character_owned_link_skill": {"skill_name": "자신", "skill_level": 3}},
+            "propensity": {"charisma_level": 100, "charm_level": 0, "date": "drop"},
+            "vmatrix": {"character_v_core_equipment": [
+                {"v_core_name": "코어", "v_core_level": 30, "v_core_type": "강화", "slot_id": "drop"},
+                {"v_core_name": ""}, {}], "character_v_matrix_remain_slot_upgrade_point": 5},
+            "other_stat": {"other_stat": [{"other_stat_type": "종류", "stat_info": [
+                {"stat_name": "공격력", "stat_value": "10"}]}]},
+        }
+        result = characters.slim(raw)
+        self.assertEqual(result["link_skill"], {"skills": [{"name": "링크", "level": 2, "icon": "icon"}],
+                                                "own": {"name": "자신", "level": 3}})
+        self.assertEqual(result["propensity"]["charisma"], 100)
+        self.assertEqual(result["propensity"]["charm"], 0)
+        self.assertIsNone(result["propensity"]["insight"])
+        self.assertEqual(result["vmatrix"], {"cores": [{"name": "코어", "level": 30, "type": "강화"}],
+                                            "remain_slot_upgrade_point": 5})
+        self.assertEqual(result["other_stat"], [{"type": "종류", "stats": ["공격력: 10"]}])
+        self.assertNotIn("secret", str(result))
+
+    def test_account_summaries(self):
+        raw = {
+            "union": {"union_level": 9000, "union_grade": "등급", "union_artifact_level": 40, "ocid": "secret"},
+            "union_raider": {"union_raider_stat": ["공격력 +5"], "union_occupied_stat": ["보공 +10%"]},
+            "union_artifact": {"union_artifact_effect": [{"name": "효과", "level": 10, "unused": 1}],
+                               "union_artifact_crystal": [{"name": "크리스탈", "level": 5}], "union_artifact_remain_ap": 3},
+            "union_champion": {"union_champion": [{"champion_name": "용사", "champion_grade": "SS", "champion_class": "직업", "ocid": "secret"}],
+                               "champion_badge_total_info": [{"stat": "데미지 +5%", "unused": 1}]},
+            "achievement": {"achievement_grade": "골드", "achievement_score": 100},
+        }
+        self.assertEqual(characters.slim_account(raw), {
+            "union": {"level": 9000, "grade": "등급", "artifact_level": 40},
+            "union_raider": {"stats": ["공격력 +5"], "occupied": ["보공 +10%"]},
+            "union_artifact": {"effects": [{"name": "효과", "level": 10}], "crystals": [{"name": "크리스탈", "level": 5}], "remain_ap": 3},
+            "union_champion": {"champions": [{"name": "용사", "grade": "SS", "class": "직업"}], "badge": ["데미지 +5%"]},
+            "achievement": {"grade": "골드", "score": 100},
+        })
+
+    def test_null_and_absent_new_fields(self):
+        for value in (None, {}):
+            result = characters.slim({key: value for key in ("link_skill", "propensity", "vmatrix", "other_stat")})
+            self.assertEqual(result["link_skill"], {"skills": [], "own": {}})
+            self.assertEqual(result["vmatrix"], {"cores": [], "remain_slot_upgrade_point": None})
+            self.assertEqual(result["other_stat"], [])
+            account = characters.slim_account({key: value for key in characters.ACCOUNT})
+            self.assertEqual(account["union_champion"], {"champions": [], "badge": []})
+        self.assertEqual(characters.slim_account({}), {})
 
 
 if __name__ == "__main__":
