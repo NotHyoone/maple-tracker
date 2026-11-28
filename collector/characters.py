@@ -1,12 +1,14 @@
 """내 캐릭터 정보 수집 + 일별 기록."""
 from __future__ import annotations
 
+import json
 from datetime import datetime
 
 from .nexon import Client, NexonError, NexonQuotaError
 from .util import DATA, now_kst, read_json, safe_name, write_json
 
 CHAR_DIR = DATA / "characters"
+SHAPE_LOG_KEYS = ("achievement", "other_stat")
 
 # 키 이름 -> API 경로. 3명 기준 매번 7회(목록 포함), 하루 1회 추가 36+5회.
 EVERY_RUN = {
@@ -42,6 +44,18 @@ ITEM_KEYS = (
     "additional_potential_option_2", "additional_potential_option_3", "scroll_upgrade",
     "starforce_scroll_flag",
 )
+
+
+def shape(obj, depth=0, max_depth=4):
+    """응답 값은 남기지 않고 키, 타입, 리스트 길이와 첫 항목 구조만 반환합니다."""
+    if depth > max_depth:
+        return "..."
+    if isinstance(obj, dict):
+        return {key: shape(value, depth + 1, max_depth) for key, value in obj.items()}
+    if isinstance(obj, list):
+        return {"_list_len": len(obj),
+                "_item": [shape(obj[0], depth + 1, max_depth)] if obj else []}
+    return "null" if obj is None else type(obj).__name__
 
 
 def fetch_roster(client: Client) -> list[dict]:
@@ -255,6 +269,8 @@ def collect(client: Client, cfg: dict, roster_enabled: bool = True, full: bool =
         for key, path in ACCOUNT.items():
             try:
                 raw[key] = client.get(path, ocid=targets[0]["ocid"])
+                if key in SHAPE_LOG_KEYS:
+                    print(f"[shape] {key} {json.dumps(shape(raw[key]), ensure_ascii=False)}")
             except NexonQuotaError:
                 raise
             except NexonError as err:
@@ -263,7 +279,7 @@ def collect(client: Client, cfg: dict, roster_enabled: bool = True, full: bool =
                    **slim_account(raw), "collected_at": now.isoformat(), "errors": errors}
         writes.append((CHAR_DIR / "account.json", account))
     results = []
-    for t in targets:
+    for index, t in enumerate(targets):
         name = t["character_name"]
         folder = CHAR_DIR / safe_name(name)
         previous = read_json(folder / "latest.json", {})
@@ -274,6 +290,8 @@ def collect(client: Client, cfg: dict, roster_enabled: bool = True, full: bool =
         for key, path in (EVERY_RUN | daily).items():
             try:
                 raw[key] = client.get(path, ocid=t["ocid"])
+                if index == 0 and key in SHAPE_LOG_KEYS:
+                    print(f"[shape] {key} {json.dumps(shape(raw[key]), ensure_ascii=False)}")
             except NexonQuotaError:
                 raise  # 한도 초과면 불완전한 데이터로 덮어쓰지 않도록 전체 중단
             except NexonError as err:

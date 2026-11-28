@@ -1,4 +1,6 @@
 import copy
+import io
+import json
 import tempfile
 import unittest
 from datetime import datetime, timedelta
@@ -7,6 +9,36 @@ from unittest import mock
 
 from collector import characters, util
 from collector.nexon import NexonError, NexonQuotaError
+
+
+class ShapeTest(unittest.TestCase):
+    def test_nested_structure_contains_types_only(self):
+        raw = {"ocid": "secret-ocid", "name": "비공개 이름", "count": 8765,
+               "rate": 12.34, "enabled": True, "missing": None,
+               "nested": {"items": [{"label": "비공개 항목"}, {"ignored": "secret"}]},
+               "empty": [], "object": {}, "scalars": ["secret-scalar", 99]}
+        original = copy.deepcopy(raw)
+        result = characters.shape(raw)
+        self.assertEqual(result, {
+            "ocid": "str", "name": "str", "count": "int", "rate": "float",
+            "enabled": "bool", "missing": "null",
+            "nested": {"items": {"_list_len": 2, "_item": [{"label": "str"}]}},
+            "empty": {"_list_len": 0, "_item": []}, "object": {},
+            "scalars": {"_list_len": 2, "_item": ["str"]},
+        })
+        encoded = json.dumps(result, ensure_ascii=False)
+        for value in ("secret-ocid", "비공개 이름", "비공개 항목", "secret-scalar", "8765", "12.34"):
+            self.assertNotIn(value, encoded)
+        self.assertEqual(raw, original)
+        self.assertEqual(characters.shape(None), "null")
+
+    def test_depth_limit(self):
+        self.assertEqual(characters.shape({"a": {"b": "secret"}}, max_depth=1),
+                         {"a": {"b": "..."}})
+        self.assertEqual(characters.shape([["secret"]], max_depth=1),
+                         {"_list_len": 1, "_item": [{"_list_len": 1, "_item": ["..."]}]})
+        self.assertEqual(characters.shape("secret", depth=5), "...")
+        self.assertEqual(characters.shape("secret", depth=4), "str")
 
 
 class SlimTest(unittest.TestCase):
@@ -160,6 +192,67 @@ class CollectionTest(unittest.TestCase):
 
     def calls(self, path):
         return [call for call in self.client.get.call_args_list if call.args[0] == path]
+
+    def test_shape_logs_fetched_responses_once_and_omit_values(self):
+        responses = {
+            "user/achievement": {"ocid": "private-ocid", "등급": "비공개 등급", "score": 9876},
+            "character/other-stat": {"character_name": "비공개 캐릭터", "groups": [
+                {"label": "비공개 능력치", "value": 4321}]},
+        }
+
+        def response(path, **params):
+            return responses[path] if path in responses else self.response(path, **params)
+
+        self.client.get.side_effect = response
+        with mock.patch("sys.stdout", new_callable=io.StringIO) as output:
+            characters.collect(self.client, {})
+        lines = [line for line in output.getvalue().splitlines() if line.startswith("[shape]")]
+        self.assertEqual(lines, [
+            f"[shape] {key} {json.dumps(characters.shape(responses[path]), ensure_ascii=False)}"
+            for key, path in (("achievement", "user/achievement"),
+                              ("other_stat", "character/other-stat"))
+        ])
+        for secret in ("private-ocid", "비공개 등급", "9876", "비공개 캐릭터", "비공개 능력치", "4321"):
+            self.assertNotIn(secret, "\n".join(lines))
+        self.assertEqual(len(self.calls("character/other-stat")), 2)
+        self.client.reset_mock()
+        with mock.patch("sys.stdout", new_callable=io.StringIO) as output:
+            characters.collect(self.client, {})
+        self.assertNotIn("[shape]", output.getvalue())
+        self.assertEqual(self.calls("user/achievement"), [])
+        self.assertEqual(self.calls("character/other-stat"), [])
+
+    def test_failed_responses_do_not_log_shapes(self):
+        self.failed = {"user/achievement", "character/other-stat"}
+        with mock.patch("sys.stdout", new_callable=io.StringIO) as output:
+            characters.collect(self.client, {})
+        self.assertNotIn("[shape]", output.getvalue())
+
+    def test_other_stat_logs_only_first_target(self):
+        self.seed(self.now.isoformat())
+        first_folder = characters.CHAR_DIR / util.safe_name(self.targets[0]["character_name"])
+        previous = util.read_json(first_folder / "latest.json")
+        previous["daily_collected_at"] = "2026-11-28T12:00:00+09:00"
+        util.write_json(first_folder / "latest.json", previous)
+        with mock.patch("sys.stdout", new_callable=io.StringIO) as output:
+            characters.collect(self.client, {})
+        self.assertEqual(output.getvalue().count("[shape] other_stat "), 1)
+        # 첫 캐릭터는 재사용하고 두 번째 캐릭터만 재조회해도 로그를 늘리지 않습니다.
+        second_folder = characters.CHAR_DIR / util.safe_name(self.targets[1]["character_name"])
+        util.write_json(second_folder / "latest.json", previous)
+        self.client.reset_mock()
+        with mock.patch("sys.stdout", new_callable=io.StringIO) as output:
+            characters.collect(self.client, {})
+        self.assertEqual(len(self.calls("character/other-stat")), 1)
+        self.assertNotIn("[shape]", output.getvalue())
+
+    def test_shape_logs_can_be_disabled(self):
+        with mock.patch.object(characters, "SHAPE_LOG_KEYS", ()), \
+                mock.patch("sys.stdout", new_callable=io.StringIO) as output:
+            characters.collect(self.client, {})
+        self.assertNotIn("[shape]", output.getvalue())
+        self.assertEqual(len(self.calls("user/achievement")), 1)
+        self.assertEqual(len(self.calls("character/other-stat")), 2)
 
     def test_today_reuses_daily_slim_values(self):
         self.seed(self.now.isoformat())
