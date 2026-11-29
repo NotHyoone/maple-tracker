@@ -5,6 +5,7 @@
 from __future__ import annotations
 
 from datetime import date
+from math import isfinite
 
 from .util import now_kst, parse_dt
 
@@ -25,6 +26,22 @@ CATEGORIES = [
 CATEGORY_NAMES = {cid: name for cid, name, _ in CATEGORIES}
 MAX_SYMBOL = {"아케인심볼": 20, "어센틱심볼": 11, "그랜드 어센틱심볼": 11}
 HEXA_MAX = 30
+CRYSTAL_MAX = 5  # 유니온 아티팩트 크리스탈 최대 레벨
+CHAMPION_MAX = "SSS"  # 유니온 챔피언 최고 등급
+PROPENSITY_NAMES = {"charisma": "카리스마", "sensibility": "감성", "insight": "통찰력", "willingness": "의지", "handicraft": "손재주", "charm": "매력"}  # 성향 표시 이름
+PROPENSITY_MAX = 100  # 성향 최대 레벨
+
+
+def _mapping(value) -> dict:
+    return value if isinstance(value, dict) else {}
+
+
+def _list(value) -> list:
+    return value if isinstance(value, list) else []
+
+
+def _number(value) -> bool:
+    return type(value) is int or (type(value) is float and isfinite(value))
 
 
 def classify(event: dict) -> list[str]:
@@ -58,7 +75,7 @@ def days_left(event: dict, now) -> float | None:
     return None if end is None else (end - now).total_seconds() / 86400
 
 
-def analyze_character(c: dict) -> dict:
+def analyze_character(c: dict, account: dict | None = None) -> dict:
     """캐릭터의 성장 상태(무엇이 부족한지)를 정리합니다."""
     b = c.get("basic", {})
     level = b.get("character_level") or 0
@@ -96,6 +113,44 @@ def analyze_character(c: dict) -> dict:
     sf = [int(i["starforce"]) for i in items if str(i.get("starforce") or "").isdigit() and int(i["starforce"]) > 0]
     sf_avg = sum(sf) / len(sf) if sf else 0
 
+    account = _mapping(account)
+    union_level = _mapping(account.get("union")).get("level")
+    if not _number(union_level):
+        union_level = _mapping(c.get("union")).get("union_level")
+    artifact = _mapping(account.get("union_artifact"))
+    artifact_ap = artifact.get("remain_ap")
+    if type(artifact_ap) is not int:
+        artifact_ap = None
+    crystals_low = sum(
+        1 for crystal in _list(artifact.get("crystals"))
+        if isinstance(crystal, dict) and _number(crystal.get("level")) and crystal["level"] < CRYSTAL_MAX
+    )
+    champions_low = [
+        {"name": champion["name"], "grade": champion["grade"]}
+        for champion in _list(_mapping(account.get("union_champion")).get("champions"))
+        if isinstance(champion, dict) and isinstance(champion.get("name"), str) and champion["name"]
+        and isinstance(champion.get("grade"), str) and champion["grade"] and champion["grade"] != CHAMPION_MAX
+    ]
+    propensity = _mapping(c.get("propensity"))
+    propensity_low = [
+        {"name": name, "level": propensity[key]}
+        for key, name in PROPENSITY_NAMES.items()
+        if _number(propensity.get(key)) and propensity[key] < PROPENSITY_MAX
+    ]
+    inner_todo = []
+    if artifact_ap is not None and artifact_ap > 0:
+        inner_todo.append(f"유니온 아티팩트 남은 AP {artifact_ap} — 효과에 배분하세요")
+    if crystals_low:
+        inner_todo.append(f"아티팩트 크리스탈 {crystals_low}개가 {CRYSTAL_MAX}레벨 미만")
+    if champions_low:
+        names = ", ".join(f"{ch['name']} {ch['grade']}" for ch in champions_low[:3])
+        if len(champions_low) > 3:
+            names += f" 외 {len(champions_low) - 3}명"
+        inner_todo.append(f"챔피언 {CHAMPION_MAX} 미만: {names}")
+    if propensity_low:
+        levels = ", ".join(f"{p['name']} {p['level']}/{PROPENSITY_MAX}" for p in propensity_low)
+        inner_todo.append(f"성향 미완성: {levels}")
+
     return {
         "level": level,
         "exp_rate": float(b.get("character_exp_rate") or 0),
@@ -107,7 +162,12 @@ def analyze_character(c: dict) -> dict:
         "hexa_count": len(hexa),
         "low_cores": low_cores,
         "starforce_avg": sf_avg,
-        "union_level": (c.get("union") or {}).get("union_level"),
+        "union_level": union_level,
+        "artifact_ap": artifact_ap,
+        "artifact_crystals_low": crystals_low,
+        "champions_low": champions_low,
+        "propensity_low": propensity_low,
+        "inner_todo": inner_todo[:5],
     }
 
 
@@ -149,15 +209,29 @@ def reasons_for(cat: str, a: dict, roster: list[dict]) -> tuple[int, str] | None
     if cat == "boss":
         return 3, "보스 관련 보상으로 장비·재화를 얻을 수 있습니다."
     if cat == "union":
+        details = []
+        if a.get("artifact_ap") is not None and a["artifact_ap"] > 0:
+            details.append(f"아티팩트 남은 AP {a['artifact_ap']}")
+        if a.get("artifact_crystals_low", 0) > 0:
+            details.append(f"크리스탈 {CRYSTAL_MAX}레벨 미만 {a['artifact_crystals_low']}개")
+        if a.get("champions_low"):
+            details.append(f"챔피언 {CHAMPION_MAX} 미만 {len(a['champions_low'])}명")
+        if details:
+            prefix = f"유니온 Lv.{a['union_level']}. " if a["union_level"] is not None else "유니온 성장 보상. "
+            return 3, prefix + ", ".join(details)
         return 2, f"유니온 Lv.{a['union_level']}." if a["union_level"] else "유니온 성장 보상."
     if cat == "daily":
-        return 2, "접속·출석만으로 받는 보상 — 손이 적게 가니 놓치지 마세요."
+        msg = "접속·출석만으로 받는 보상 — 손이 적게 가니 놓치지 마세요."
+        if a.get("propensity_low"):
+            levels = ", ".join(f"{p['name']} {p['level']}/{PROPENSITY_MAX}" for p in a["propensity_low"][:3])
+            msg += f" 성향 미완성: {levels}"
+        return 2, msg
     if cat == "cash":
         return 0, "꾸미기/한정 아이템 위주 — 성장과는 큰 관련이 없습니다."
     return None
 
 
-def build_guide(events: list[dict], characters: list[dict], roster: list[dict]) -> dict:
+def build_guide(events: list[dict], characters: list[dict], roster: list[dict], account: dict | None = None) -> dict:
     now = now_kst()
     for ev in events:
         ev["categories"] = classify(ev)
@@ -170,7 +244,7 @@ def build_guide(events: list[dict], characters: list[dict], roster: list[dict]) 
 
     guides = {}
     for c in characters:
-        a = analyze_character(c)
+        a = analyze_character(c, account)
         recs = []
         for ev in events:
             relevant = []
