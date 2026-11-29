@@ -169,7 +169,7 @@ export function accountCard(account) {
   }
   for (const stat of account.union_champion?.badge || []) rows.push(["휘장 효과", stat]);
   const achievement = account.achievement || {};
-  if (achievement.grade || achievement.score != null) rows.push(["업적", `${achievement.grade || "-"} · ${achievement.score ?? "-"}점`]);
+  if (achievement.count != null) rows.push(["업적", `달성 ${achievement.count}개`]);
   return summaryCard("계정 공통 내실", rows);
 }
 

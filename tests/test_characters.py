@@ -204,7 +204,8 @@ class CollectionTest(unittest.TestCase):
             return responses[path] if path in responses else self.response(path, **params)
 
         self.client.get.side_effect = response
-        with mock.patch("sys.stdout", new_callable=io.StringIO) as output:
+        with mock.patch.object(characters, "SHAPE_LOG_KEYS", ("achievement", "other_stat")), \
+                mock.patch("sys.stdout", new_callable=io.StringIO) as output:
             characters.collect(self.client, {})
         lines = [line for line in output.getvalue().splitlines() if line.startswith("[shape]")]
         self.assertEqual(lines, [
@@ -216,7 +217,8 @@ class CollectionTest(unittest.TestCase):
             self.assertNotIn(secret, "\n".join(lines))
         self.assertEqual(len(self.calls("character/other-stat")), 2)
         self.client.reset_mock()
-        with mock.patch("sys.stdout", new_callable=io.StringIO) as output:
+        with mock.patch.object(characters, "SHAPE_LOG_KEYS", ("achievement", "other_stat")), \
+                mock.patch("sys.stdout", new_callable=io.StringIO) as output:
             characters.collect(self.client, {})
         self.assertNotIn("[shape]", output.getvalue())
         self.assertEqual(self.calls("user/achievement"), [])
@@ -224,7 +226,8 @@ class CollectionTest(unittest.TestCase):
 
     def test_failed_responses_do_not_log_shapes(self):
         self.failed = {"user/achievement", "character/other-stat"}
-        with mock.patch("sys.stdout", new_callable=io.StringIO) as output:
+        with mock.patch.object(characters, "SHAPE_LOG_KEYS", ("achievement", "other_stat")), \
+                mock.patch("sys.stdout", new_callable=io.StringIO) as output:
             characters.collect(self.client, {})
         self.assertNotIn("[shape]", output.getvalue())
 
@@ -234,21 +237,23 @@ class CollectionTest(unittest.TestCase):
         previous = util.read_json(first_folder / "latest.json")
         previous["daily_collected_at"] = "2026-11-28T12:00:00+09:00"
         util.write_json(first_folder / "latest.json", previous)
-        with mock.patch("sys.stdout", new_callable=io.StringIO) as output:
+        with mock.patch.object(characters, "SHAPE_LOG_KEYS", ("achievement", "other_stat")), \
+                mock.patch("sys.stdout", new_callable=io.StringIO) as output:
             characters.collect(self.client, {})
         self.assertEqual(output.getvalue().count("[shape] other_stat "), 1)
         # 첫 캐릭터는 재사용하고 두 번째 캐릭터만 재조회해도 로그를 늘리지 않습니다.
         second_folder = characters.CHAR_DIR / util.safe_name(self.targets[1]["character_name"])
         util.write_json(second_folder / "latest.json", previous)
         self.client.reset_mock()
-        with mock.patch("sys.stdout", new_callable=io.StringIO) as output:
+        with mock.patch.object(characters, "SHAPE_LOG_KEYS", ("achievement", "other_stat")), \
+                mock.patch("sys.stdout", new_callable=io.StringIO) as output:
             characters.collect(self.client, {})
         self.assertEqual(len(self.calls("character/other-stat")), 1)
         self.assertNotIn("[shape]", output.getvalue())
 
-    def test_shape_logs_can_be_disabled(self):
-        with mock.patch.object(characters, "SHAPE_LOG_KEYS", ()), \
-                mock.patch("sys.stdout", new_callable=io.StringIO) as output:
+    def test_shape_logs_are_disabled_by_default(self):
+        self.assertEqual(characters.SHAPE_LOG_KEYS, ())
+        with mock.patch("sys.stdout", new_callable=io.StringIO) as output:
             characters.collect(self.client, {})
         self.assertNotIn("[shape]", output.getvalue())
         self.assertEqual(len(self.calls("user/achievement")), 1)
@@ -432,15 +437,46 @@ class InnerGrowthSlimTest(unittest.TestCase):
                                "union_artifact_crystal": [{"name": "크리스탈", "level": 5}], "union_artifact_remain_ap": 3},
             "union_champion": {"union_champion": [{"champion_name": "용사", "champion_grade": "SS", "champion_class": "직업", "ocid": "secret"}],
                                "champion_badge_total_info": [{"stat": "데미지 +5%", "unused": 1}]},
-            "achievement": {"achievement_grade": "골드", "achievement_score": 100},
+            "achievement": {"account_list": [{"achievement_achieve": [{}]}]},
         }
         self.assertEqual(characters.slim_account(raw), {
             "union": {"level": 9000, "grade": "등급", "artifact_level": 40},
             "union_raider": {"stats": ["공격력 +5"], "occupied": ["보공 +10%"]},
             "union_artifact": {"effects": [{"name": "효과", "level": 10}], "crystals": [{"name": "크리스탈", "level": 5}], "remain_ap": 3},
             "union_champion": {"champions": [{"name": "용사", "grade": "SS", "class": "직업"}], "badge": ["데미지 +5%"]},
-            "achievement": {"grade": "골드", "score": 100},
+            "achievement": {"count": 1},
         })
+
+    def test_achievement_count_sums_accounts_and_omits_private_fields(self):
+        achievement = {"achievement_name": "비공개 업적", "achievement_description": "비공개 설명"}
+        raw = {"achievement": {"account_list": [
+            {"account_id": "private-account-1", "achievement_achieve": [achievement] * 359},
+            {"account_id": "private-account-2", "achievement_achieve": [achievement] * 2},
+            {"account_id": "private-account-3", "achievement_achieve": []},
+        ]}}
+        original = copy.deepcopy(raw)
+        result = characters.slim_account(raw)
+        self.assertEqual(result, {"achievement": {"count": 361}})
+        encoded = json.dumps(result, ensure_ascii=False)
+        for private in ("account_id", "private-account", "achievement_name",
+                        "achievement_description", "비공개 업적", "비공개 설명"):
+            self.assertNotIn(private, encoded)
+        self.assertEqual(raw, original)
+
+    def test_achievement_missing_or_null_lists_have_unknown_count(self):
+        for value in (None, {}, {"account_list": None}, {"account_list": [{}]},
+                      {"account_list": [{"achievement_achieve": None}]},
+                      {"account_list": [{"achievement_achieve": [{}]}, {}]}):
+            with self.subTest(value=value):
+                self.assertEqual(characters.slim_account({"achievement": value}),
+                                 {"achievement": {"count": None}})
+
+    def test_achievement_empty_lists_have_zero_count(self):
+        for accounts in ([], [{"achievement_achieve": []}],
+                         [{"achievement_achieve": []}, {"achievement_achieve": []}]):
+            with self.subTest(accounts=accounts):
+                self.assertEqual(characters.slim_account({"achievement": {"account_list": accounts}}),
+                                 {"achievement": {"count": 0}})
 
     def test_null_and_absent_new_fields(self):
         for value in (None, {}):
