@@ -6,7 +6,7 @@ import * as store from "./store.js";
 import { listPresets, savePreset, applyPreset, deletePreset } from "./settingpresets.js";
 import { buildExpTable, remainingExp, dailyExpGain } from "./calc/level.js";
 import { symbolGoal, daysFor } from "./calc/symbol.js";
-import { hexaGoal } from "./calc/hexa.js";
+import { hexaGoal, withSlots } from "./calc/hexa.js";
 import {
   starforceResult, starforceFormFields, readStarforceForm, runSimulations, detectStarforceEvents, starforceItems,
 } from "./sfgoal.js";
@@ -63,7 +63,7 @@ function levelResult(goal, c, ctx) {
 }
 
 function hexaResult(goal, c, ctx) {
-  const all = c.hexamatrix || [];
+  const all = withSlots(c.hexamatrix || []);
   const cores = goal.core === "*" ? all : all.filter((h) => h.hexa_core_name === goal.core);
   if (!cores.length) return { steps: [], html: '<p class="muted">해당 HEXA 코어가 없습니다. (6차 전직 전이거나 코어 이름이 바뀌었을 수 있습니다)</p>' };
   const g = hexaGoal(ctx.rules.hexa, cores, goal.target);
