@@ -249,7 +249,7 @@
   ],
   "공용 코어": null
  },
- "cores_note": "스킬 코어 종류는 오리진(이름 '…오리진')과 어센트(이름별로 등록, 현재 레테 '앱솔루트 레인')만 표 있음. 세 번째 스킬 코어(0→30 117/3,442)·직업군 공용 코어(0→30 137/4,035)는 레벨별 표 미확인",
+ "cores_note": "스킬 코어 종류는 오리진(이름 '…오리진'), 어센트·세 번째 스킬 코어(이름별로 등록, 현재 레테 '앱솔루트 레인'·'오버로드 : 이터널 게이즈')만 표 있음. 직업군 공용 코어(0→1 4/90, 0→10 28/610, 0→20 74/1,886, 0→30 137/4,035)는 레벨별 표 미확인",
  "cores_by_name": {
   "앱솔루트 레인": {
    "table": [
@@ -628,6 +628,132 @@
    ],
    "source": "솔 야누스와 같은 표(공용 코어, 각각 별도 비용)",
    "checked": "Gemini 정리의 솔 헤카테·솔 야누스 누적값(0→30 208/6,268)과 기존 솔 야누스 표(devcomma) 일치"
+  },
+  "오버로드 : 이터널 게이즈": {
+   "table": [
+    {
+     "sol_erda": 7,
+     "fragment": 140
+    },
+    {
+     "sol_erda": 1,
+     "fragment": 21
+    },
+    {
+     "sol_erda": 1,
+     "fragment": 26
+    },
+    {
+     "sol_erda": 1,
+     "fragment": 30
+    },
+    {
+     "sol_erda": 1,
+     "fragment": 34
+    },
+    {
+     "sol_erda": 2,
+     "fragment": 38
+    },
+    {
+     "sol_erda": 2,
+     "fragment": 43
+    },
+    {
+     "sol_erda": 2,
+     "fragment": 47
+    },
+    {
+     "sol_erda": 2,
+     "fragment": 51
+    },
+    {
+     "sol_erda": 8,
+     "fragment": 142
+    },
+    {
+     "sol_erda": 2,
+     "fragment": 62
+    },
+    {
+     "sol_erda": 2,
+     "fragment": 69
+    },
+    {
+     "sol_erda": 3,
+     "fragment": 77
+    },
+    {
+     "sol_erda": 3,
+     "fragment": 83
+    },
+    {
+     "sol_erda": 3,
+     "fragment": 91
+    },
+    {
+     "sol_erda": 3,
+     "fragment": 98
+    },
+    {
+     "sol_erda": 3,
+     "fragment": 105
+    },
+    {
+     "sol_erda": 3,
+     "fragment": 112
+    },
+    {
+     "sol_erda": 3,
+     "fragment": 120
+    },
+    {
+     "sol_erda": 12,
+     "fragment": 252
+    },
+    {
+     "sol_erda": 4,
+     "fragment": 128
+    },
+    {
+     "sol_erda": 4,
+     "fragment": 136
+    },
+    {
+     "sol_erda": 4,
+     "fragment": 145
+    },
+    {
+     "sol_erda": 4,
+     "fragment": 152
+    },
+    {
+     "sol_erda": 4,
+     "fragment": 161
+    },
+    {
+     "sol_erda": 4,
+     "fragment": 168
+    },
+    {
+     "sol_erda": 5,
+     "fragment": 177
+    },
+    {
+     "sol_erda": 5,
+     "fragment": 184
+    },
+    {
+     "sol_erda": 5,
+     "fragment": 193
+    },
+    {
+     "sol_erda": 14,
+     "fragment": 357
+    }
+   ],
+   "source": "세 번째 스킬 코어 레벨별 표 (GG게임 인용 정리표, 2026년 7월 패치 1.2.204 기준, 출처 1곳)",
+   "checked": "2026-11-30 레벨별 값의 누적이 표의 누적 열과 30레벨 모두 일치, 0→1/10/20/30(7/140, 27/572, 64/1,641, 117/3,442)·돌파 조각(142/252/357)·10레벨 구간 합이 앞선 정리표와 일치"
   }
  },
  "cores_source": {
