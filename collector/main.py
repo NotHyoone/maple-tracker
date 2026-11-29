@@ -65,7 +65,7 @@ def main(argv: list[str]) -> int:
             if not client.quota_exceeded:
                 before = client.calls
                 try:
-                    history.collect(client, cfg.get("history", {}), reserve=reserve)
+                    history.collect(client, cfg.get("history", {}), reserve=reserve, full="--full" in argv)
                 except Exception as err:  # noqa: BLE001 - 기록 수집 실패가 다른 수집을 막지 않도록
                     print(f"[history] 수집 중단: {err}")
                 finally:

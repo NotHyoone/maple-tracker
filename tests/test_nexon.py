@@ -197,7 +197,7 @@ class MainFallbackTest(unittest.TestCase):
              mock.patch("builtins.print") as log:
             self.assertEqual(m.main([]), 0)
         factory.assert_called_once_with(daily_budget=900)
-        hist.assert_called_once_with(client, {}, reserve=150)
+        hist.assert_called_once_with(client, {}, reserve=150, full=False)
         client.save_usage.assert_called_once_with()
         log.assert_any_call("[main] API 호출 16회 (이벤트 2 · 캐릭터 5 · 기록 9), 오늘 누적 226 / 예산 900")
 

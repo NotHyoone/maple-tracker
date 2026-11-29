@@ -4,7 +4,8 @@
 '성급·스타캐치·파괴방지별 결과 수', '재설정 종류·등급별 시도/등급 상승 수' 같은 집계만 저장합니다.
 
 저장: data/history/YYYY-MM.json  {"YYYY-MM-DD": {"starforce": {키: 결과수}, "potential": {키: 집계}}}
-상태: data/history/state.json    {"oldest": 가장 과거로 채운 날짜, "complete": 더 과거 데이터 없음}
+상태: data/history/state.json    {"oldest": 가장 과거로 채운 날짜, "complete": 더 과거 데이터 없음,
+                                "recent_refreshed": 최근 날짜 집계를 완료한 KST 날짜}
 """
 from __future__ import annotations
 
@@ -16,7 +17,7 @@ from .util import DATA, now_kst, read_json, write_json
 HIST_DIR = DATA / "history"
 STATE = HIST_DIR / "state.json"
 FIRST_DAY = date(2023, 12, 27)  # 넥슨 Open API 기록 조회 가능 시작일
-RECENT_DAYS = 3                  # 늦게 반영되는 기록이 있어 최근 며칠은 매번 다시 집계
+RECENT_DAYS = 3                  # 늦게 반영되는 기록이 있어 최근 며칠은 하루 1회 다시 집계
 
 ENDPOINTS = {"starforce": "history/starforce", "cube": "history/cube", "potential": "history/potential"}
 
@@ -126,11 +127,15 @@ def aggregate(day_records: dict[str, list[dict]]) -> dict:
 # ---------- API ----------
 
 def _records(resp: dict, source: str) -> list[dict]:
+    if not isinstance(resp, dict):
+        raise NexonError(f"{source}: 기록 응답이 객체가 아닙니다")
     for key in (f"{source}_history", "history"):
         if isinstance(resp.get(key), list):
             return resp[key]
     lists = [v for v in resp.values() if isinstance(v, list)]
-    return lists[0] if lists else []
+    if not lists:
+        raise NexonError(f"{source}: 응답에 기록 리스트가 없습니다")
+    return lists[0]
 
 
 # 실제 응답 형식 점검용: 플래그 필드에 들어오는 값의 종류와 개수만 로그로 출력 (이름·시각 등은 출력하지 않음)
@@ -192,21 +197,25 @@ def save_day(day: date, agg: dict) -> None:
     write_json(f, dict(sorted(month.items())))
 
 
-def collect(client: Client, cfg: dict, reserve: int = 0) -> dict:
+def collect(client: Client, cfg: dict, reserve: int = 0, full: bool = False) -> dict:
     if not cfg.get("enabled", True):
         return {}
     per_run = int(cfg.get("backfill_days_per_run", 300))
-    yesterday = now_kst().date() - timedelta(days=1)
+    today = now_kst().date()
+    yesterday = today - timedelta(days=1)
     state = read_json(STATE, {})
+    if full:
+        state.pop("recent_refreshed", None)
     oldest = date.fromisoformat(state["oldest"]) if state.get("oldest") else None
 
-    recent_days = [yesterday - timedelta(days=i) for i in range(RECENT_DAYS)]
+    recent_days = ([yesterday - timedelta(days=i) for i in range(RECENT_DAYS)]
+                   if full or state.get("recent_refreshed") != today.isoformat() else [])
     backfill_days = []
     if not state.get("complete"):
         start = (oldest or yesterday - timedelta(days=RECENT_DAYS - 1)) - timedelta(days=1)
         backfill_days = [start - timedelta(days=i) for i in range(per_run) if start - timedelta(days=i) >= FIRST_DAY]
 
-    done, errors = 0, 0
+    done, errors, recent_done = 0, 0, 0
     for i, day in enumerate(recent_days + backfill_days):
         if i >= len(recent_days):
             remaining = client.remaining()
@@ -227,6 +236,10 @@ def collect(client: Client, cfg: dict, reserve: int = 0) -> dict:
             continue
         save_day(day, agg)
         done += 1
+        if i < len(recent_days):
+            recent_done += 1
+            if recent_done == RECENT_DAYS:
+                state["recent_refreshed"] = today.isoformat()
         if oldest is None or day < oldest:
             oldest = day
     if oldest:

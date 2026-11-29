@@ -198,11 +198,12 @@ def slim_account(raw: dict) -> dict:
         }
     if "achievement" in raw:
         a = raw.get("achievement") or {}
-        accounts = a.get("account_list")
-        achievements = [account.get("achievement_achieve") for account in accounts or []]
+        accounts = a.get("account_list") if isinstance(a, dict) else None
+        achievements = [account.get("achievement_achieve") if isinstance(account, dict) else None
+                        for account in accounts] if isinstance(accounts, list) else []
         out["achievement"] = {
             "count": sum(len(items) for items in achievements)
-            if accounts is not None and all(items is not None for items in achievements) else None,
+            if isinstance(accounts, list) and all(isinstance(items, list) for items in achievements) else None,
         }
     return out
 
