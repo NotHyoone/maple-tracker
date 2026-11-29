@@ -249,8 +249,134 @@
   ],
   "공용 코어": null
  },
- "cores_note": "스킬 코어 종류는 오리진(이름 '…오리진')만 표 있음. 어센트(0→30 150/4,500, 오리진과 같음)·세 번째 스킬 코어(0→30 117/3,442)·직업군 공용 코어(0→30 137/4,035)는 API 종류명으로 구분할 수 없거나 레벨별 표 미확인",
+ "cores_note": "스킬 코어 종류는 오리진(이름 '…오리진')과 어센트(이름별로 등록, 현재 레테 '앱솔루트 레인')만 표 있음. 세 번째 스킬 코어(0→30 117/3,442)·직업군 공용 코어(0→30 137/4,035)는 레벨별 표 미확인",
  "cores_by_name": {
+  "앱솔루트 레인": {
+   "table": [
+    {
+     "sol_erda": 5,
+     "fragment": 100
+    },
+    {
+     "sol_erda": 1,
+     "fragment": 30
+    },
+    {
+     "sol_erda": 1,
+     "fragment": 35
+    },
+    {
+     "sol_erda": 1,
+     "fragment": 40
+    },
+    {
+     "sol_erda": 2,
+     "fragment": 45
+    },
+    {
+     "sol_erda": 2,
+     "fragment": 50
+    },
+    {
+     "sol_erda": 2,
+     "fragment": 55
+    },
+    {
+     "sol_erda": 3,
+     "fragment": 60
+    },
+    {
+     "sol_erda": 3,
+     "fragment": 65
+    },
+    {
+     "sol_erda": 10,
+     "fragment": 200
+    },
+    {
+     "sol_erda": 3,
+     "fragment": 80
+    },
+    {
+     "sol_erda": 3,
+     "fragment": 90
+    },
+    {
+     "sol_erda": 4,
+     "fragment": 100
+    },
+    {
+     "sol_erda": 4,
+     "fragment": 110
+    },
+    {
+     "sol_erda": 4,
+     "fragment": 120
+    },
+    {
+     "sol_erda": 4,
+     "fragment": 130
+    },
+    {
+     "sol_erda": 4,
+     "fragment": 140
+    },
+    {
+     "sol_erda": 4,
+     "fragment": 150
+    },
+    {
+     "sol_erda": 5,
+     "fragment": 160
+    },
+    {
+     "sol_erda": 15,
+     "fragment": 350
+    },
+    {
+     "sol_erda": 5,
+     "fragment": 170
+    },
+    {
+     "sol_erda": 5,
+     "fragment": 180
+    },
+    {
+     "sol_erda": 5,
+     "fragment": 190
+    },
+    {
+     "sol_erda": 5,
+     "fragment": 200
+    },
+    {
+     "sol_erda": 5,
+     "fragment": 210
+    },
+    {
+     "sol_erda": 6,
+     "fragment": 220
+    },
+    {
+     "sol_erda": 6,
+     "fragment": 230
+    },
+    {
+     "sol_erda": 6,
+     "fragment": 240
+    },
+    {
+     "sol_erda": 7,
+     "fragment": 250
+    },
+    {
+     "sol_erda": 20,
+     "fragment": 500
+    }
+   ],
+   "source": "오리진 스킬 코어와 같은 표 (어센트, 레테)",
+   "checked": "2026-11-29 정리표에서 오리진·어센트가 한 행(누적 0→1/10/20/30, 10·20·30레벨 돌파 조각 동일)"
+  },
   "솔 야누스": {
    "table": [
     {

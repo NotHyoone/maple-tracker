@@ -98,12 +98,18 @@ test("HEXA 실제 표: 길이와 0→10/20/30 누적 재료", () => {
   assert.deepEqual([origin.sol_erda, origin.fragment], [145, 4400]);
 });
 
-test("HEXA tableFor: 오리진 접미사만 스킬 표를 적용하고 미확인 코어는 null", () => {
+test("HEXA tableFor: 오리진 접미사와 등록된 어센트에 스킬 표를 적용하고 미확인 코어는 null", () => {
   assert.deepEqual(tableFor(hexaRules, { name: "보이드 오리진", type: "스킬 코어" }), {
     table: hexaRules.cores_by_suffix["오리진"].table,
     source: hexaRules.cores_by_suffix["오리진"].source,
   });
-  assert.equal(tableFor(hexaRules, { name: "앱솔루트 레인", type: "스킬 코어" }), null);
+  assert.deepEqual(tableFor(hexaRules, { name: "앱솔루트 레인", type: "스킬 코어" }), {
+    table: hexaRules.cores_by_suffix["오리진"].table,
+    source: hexaRules.cores_by_name["앱솔루트 레인"].source,
+  });
+  const ascent = hexaCost(hexaRules, { name: "앱솔루트 레인", type: "스킬 코어" }, 0, 30);
+  assert.deepEqual([ascent.sol_erda, ascent.fragment], [150, 4500]);
+  assert.equal(tableFor(hexaRules, { name: "오버로드 : 이터널 게이즈", type: "스킬 코어" }), null);
   assert.equal(tableFor(hexaRules, { name: "프라이멀 퓨리 VI", type: "공용 코어" }), null);
   assert.equal(hexaRules.cores["스킬 코어"], null);
   assert.equal(hexaRules.cores["공용 코어"], null);
