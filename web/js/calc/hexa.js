@@ -1,13 +1,16 @@
 // HEXA 코어 목표 계산. rules = web/rules/hexa.json
-// 표는 코어 이름별(cores_by_name)을 먼저 찾고, 없으면 코어 종류별(cores)을 씁니다.
+// 표는 이름별(cores_by_name) → 이름 접미사별(cores_by_suffix, 첫 일치) → 종류별(cores) 순서로 찾습니다.
 
 /** 코어의 재료표 {table, source} 또는 null */
 export function tableFor(rules, { name, type }) {
   const max = rules?.max_level ?? 30;
   const byName = rules?.cores_by_name?.[name];
   if (Array.isArray(byName?.table) && byName.table.length >= max) return { table: byName.table, source: byName.source };
+  const bySuffix = Object.entries(rules?.cores_by_suffix ?? {})
+    .find(([suffix]) => typeof name === "string" && name.endsWith(suffix))?.[1];
+  if (Array.isArray(bySuffix?.table) && bySuffix.table.length >= max) return { table: bySuffix.table, source: bySuffix.source };
   const byType = rules?.cores?.[type];
-  if (Array.isArray(byType) && byType.length >= max) return { table: byType, source: rules.source ?? null };
+  if (Array.isArray(byType) && byType.length >= max) return { table: byType, source: rules.cores_source?.[type] ?? rules.source ?? null };
   return null;
 }
 
