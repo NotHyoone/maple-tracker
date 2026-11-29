@@ -127,11 +127,15 @@ def aggregate(day_records: dict[str, list[dict]]) -> dict:
 # ---------- API ----------
 
 def _records(resp: dict, source: str) -> list[dict]:
+    if not isinstance(resp, dict):
+        raise NexonError(f"{source}: 기록 응답이 객체가 아닙니다")
     for key in (f"{source}_history", "history"):
         if isinstance(resp.get(key), list):
             return resp[key]
     lists = [v for v in resp.values() if isinstance(v, list)]
-    return lists[0] if lists else []
+    if not lists:
+        raise NexonError(f"{source}: 응답에 기록 리스트가 없습니다")
+    return lists[0]
 
 
 # 실제 응답 형식 점검용: 플래그 필드에 들어오는 값의 종류와 개수만 로그로 출력 (이름·시각 등은 출력하지 않음)
@@ -200,6 +204,8 @@ def collect(client: Client, cfg: dict, reserve: int = 0, full: bool = False) -> 
     today = now_kst().date()
     yesterday = today - timedelta(days=1)
     state = read_json(STATE, {})
+    if full:
+        state.pop("recent_refreshed", None)
     oldest = date.fromisoformat(state["oldest"]) if state.get("oldest") else None
 
     recent_days = ([yesterday - timedelta(days=i) for i in range(RECENT_DAYS)]

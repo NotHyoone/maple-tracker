@@ -4,7 +4,8 @@ from unittest import mock
 
 from collector import util
 
-from collector.history import aggregate, flag, sf_key, pot_key
+from collector.history import _records, aggregate, flag, sf_key, pot_key
+from collector.nexon import NexonError, NexonQuotaError
 
 
 def sf(before, result, catch="스타캐치 성공", guard="파괴 방지 미적용", event=None, chance=False, superior=False):
@@ -14,6 +15,18 @@ def sf(before, result, catch="스타캐치 성공", guard="파괴 방지 미적�
 
 
 class HistoryTest(unittest.TestCase):
+    def test_records_rejects_malformed_responses(self):
+        for response in ({}, {"next_cursor": None}, {"starforce_history": None},
+                         None, "invalid", []):
+            with self.subTest(response=response):
+                with self.assertRaises(NexonError):
+                    _records(response, "starforce")
+
+    def test_records_accepts_empty_lists(self):
+        for key in ("starforce_history", "history", "other_history"):
+            with self.subTest(key=key):
+                self.assertEqual(_records({key: [], "next_cursor": None}, "starforce"), [])
+
     def test_flag(self):
         for v in (True, 1, "1", "적용", "파괴 방지 적용", "이벤트 적용중"):
             self.assertTrue(flag(v), v)
@@ -145,7 +158,7 @@ class BudgetClient:
     def get(self, path, **params):
         self.calls += 1
         self.dates.append(params["date"])
-        return {}
+        return {"history": [], "next_cursor": None}
 
     def remaining(self):
         return self.budget - self.calls
@@ -221,11 +234,25 @@ class BudgetCollectTest(unittest.TestCase):
     def test_old_recent_refresh_is_updated_after_success(self):
         util.write_json(self.h.STATE, {"recent_refreshed": "2026-11-28"})
         client = BudgetClient(0)  # 최근 날짜는 예산과 무관하게 조회
-        state = self.h.collect(client, {"backfill_days_per_run": 0})
+        get = client.get
+
+        def response(path, **params):
+            result = get(path, **params)
+            if path == "history/starforce":
+                result["history"] = [sf(17, "성공")]
+            return result
+
+        with mock.patch.object(client, "get", side_effect=response):
+            state = self.h.collect(client, {"backfill_days_per_run": 0})
         self.assertEqual(client.dates, [day for day in
                          ("2026-11-28", "2026-11-27", "2026-11-26") for _ in range(3)])
         self.assertEqual(state["recent_refreshed"], self.today.date().isoformat())
         self.assertEqual(util.read_json(self.h.STATE)["recent_refreshed"], state["recent_refreshed"])
+        month = util.read_json(self.h.HIST_DIR / "2026-11.json")
+        expected = {"starforce": {"17|success|noguard|none": {
+            "success": 1, "keep": 0, "down": 0, "destroy": 0}}, "potential": {}}
+        for day in ("2026-11-28", "2026-11-27", "2026-11-26"):
+            self.assertEqual(month[day], expected)
 
     def test_recent_failure_does_not_update_refresh_date(self):
         from collector.nexon import NexonError, NexonQuotaError
@@ -242,12 +269,56 @@ class BudgetCollectTest(unittest.TestCase):
                             raise error("failed")
                         return get(path, **params)
 
-                    with mock.patch.object(client, "get", side_effect=response):
+                    with mock.patch.object(client, "get", side_effect=response) as mocked_get:
                         state = self.h.collect(client, {"backfill_days_per_run": 1})
+                    mocked_get.assert_any_call("history/starforce", count=1000, date="2026-11-27")
                     self.assertEqual(state.get("recent_refreshed"), previous)
                     self.assertEqual(util.read_json(self.h.STATE).get("recent_refreshed"), previous)
                     if error is NexonError:
                         self.assertIn("2026-11-25", client.dates)
+
+    def test_malformed_response_preserves_saved_day_and_refresh_date(self):
+        previous = "2026-11-28"
+        util.write_json(self.h.STATE, {"recent_refreshed": previous})
+        saved_day = aggregate({"starforce": [sf(17, "성공")]})
+        month_file = self.h.HIST_DIR / "2026-11.json"
+        util.write_json(month_file, {"2026-11-27": saved_day})
+        client = BudgetClient(900)
+        get = client.get
+
+        def response(path, **params):
+            if params["date"] == "2026-11-27":
+                return {"starforce_history": None, "next_cursor": None}
+            return get(path, **params)
+
+        with mock.patch.object(client, "get", side_effect=response) as mocked_get:
+            state = self.h.collect(client, {"backfill_days_per_run": 0})
+        mocked_get.assert_any_call("history/starforce", count=1000, date="2026-11-27")
+        self.assertEqual(util.read_json(month_file)["2026-11-27"], saved_day)
+        self.assertEqual(state["recent_refreshed"], previous)
+        self.assertEqual(util.read_json(self.h.STATE)["recent_refreshed"], previous)
+        self.assertIn("2026-11-26", client.dates)
+
+    def test_full_recent_failure_clears_today_refresh_date(self):
+        for error in (NexonError, NexonQuotaError):
+            with self.subTest(error=error):
+                util.write_json(self.h.STATE, {"recent_refreshed": self.today.date().isoformat()})
+                client = BudgetClient(900)
+                get = client.get
+
+                def response(path, **params):
+                    if params["date"] == "2026-11-27":
+                        raise error("failed")
+                    return get(path, **params)
+
+                with mock.patch.object(client, "get", side_effect=response) as mocked_get:
+                    state = self.h.collect(client, {"backfill_days_per_run": 0}, full=True)
+                mocked_get.assert_any_call("history/starforce", count=1000, date="2026-11-27")
+                self.assertNotIn("recent_refreshed", state)
+                self.assertNotIn("recent_refreshed", util.read_json(self.h.STATE))
+                retry = BudgetClient(900)
+                self.h.collect(retry, {"backfill_days_per_run": 0})
+                self.assertIn("2026-11-27", retry.dates)
 
     def test_full_refreshes_recent_days_even_today(self):
         today = self.today.date().isoformat()

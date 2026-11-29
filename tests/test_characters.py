@@ -478,6 +478,12 @@ class InnerGrowthSlimTest(unittest.TestCase):
                 self.assertEqual(characters.slim_account({"achievement": {"account_list": accounts}}),
                                  {"achievement": {"count": 0}})
 
+    def test_achievement_non_dict_has_unknown_count(self):
+        for value in ("invalid", [{"account_list": []}], "", [], 1, True):
+            with self.subTest(value=value):
+                self.assertEqual(characters.slim_account({"achievement": value}),
+                                 {"achievement": {"count": None}})
+
     def test_achievement_malformed_lists_have_unknown_count(self):
         for accounts in ([{"achievement_achieve": [{}]}, None],
                          {"achievement_achieve": []},
