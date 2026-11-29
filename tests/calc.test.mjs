@@ -13,18 +13,34 @@ test("심볼 성장치 공식이 넥슨 API 실측값과 일치", () => {
   const measured = [["아케인심볼", 3, 20], ["아케인심볼", 19, 372], ["아케인심볼", 20, 411],
     ["어센틱심볼", 5, 325], ["어센틱심볼", 6, 444], ["어센틱심볼", 8, 736]];
   for (const [kind, lv, req] of measured) assert.equal(growthReq(symbolRules, kind, lv), req, `${kind} Lv.${lv}`);
-  assert.equal(growthReq(symbolRules, "그랜드 어센틱심볼", 1), null); // 미확인
 });
 
-test("symbolGoal: 모아둔 성장치 차감, 최대 레벨 제한, 메소 미확인은 null", () => {
+test("그랜드 어센틱심볼: 실제 규칙의 레벨별 성장치와 누적값이 어센틱심볼과 일치", () => {
+  const levels = Array.from({ length: 10 }, (_, i) => i + 1);
+  const growth = levels.map((n) => growthReq(symbolRules, "그랜드 어센틱심볼", n));
+  assert.deepEqual(growth, [29, 76, 141, 224, 325, 444, 581, 736, 909, 1100]);
+  assert.equal(growth.reduce((sum, value) => sum + value, 0), 4565);
+  assert.deepEqual(growth, levels.map((n) => growthReq(symbolRules, "어센틱심볼", n)));
+});
+
+test("symbolGoal: 그랜드 어센틱심볼 탈라하트 Lv.1→11 성장치와 강화 메소", () => {
+  const goal = symbolGoal(symbolRules, { symbol_name: "그랜드 어센틱심볼 : 탈라하트", symbol_level: 1, symbol_growth_count: 0 }, 11);
+  assert.equal(goal.growth, 4565);
+  assert.equal(goal.meso, 16072800000);
+});
+
+test("symbolGoal: 모아둔 성장치 차감, 최대 레벨 제한, 성장치 미확인은 null", () => {
   assert.deepEqual(parseSymbolName("어센틱심볼 : 세르니움"), { kind: "어센틱심볼", region: "세르니움" });
   const r = symbolGoal(symbolRules, { symbol_name: "어센틱심볼 : 세르니움", symbol_level: 8, symbol_growth_count: 1710 }, 11);
   // 8→9: 736, 9→10: 909, 10→11: 1100 → 2745 - 1710
   assert.equal(r.growth, 2745 - 1710);
   const c = symbolRules.kinds["어센틱심볼"].cost_meso["세르니움"];
   assert.equal(r.meso, c[7] + c[8] + c[9]); // Lv.8→9, 9→10, 10→11
-  // 그랜드 어센틱: 메소는 있지만 성장치 공식은 미확인
-  const g = symbolGoal(symbolRules, { symbol_name: "그랜드 어센틱심볼 : 탈라하트", symbol_level: 1, symbol_growth_count: 0 }, 3);
+  // 성장치 공식이 없는 규칙에서도 메소 합산은 유지
+  const rules = structuredClone(symbolRules);
+  rules.kinds["그랜드 어센틱심볼"].growth = null;
+  assert.equal(growthReq(rules, "그랜드 어센틱심볼", 1), null);
+  const g = symbolGoal(rules, { symbol_name: "그랜드 어센틱심볼 : 탈라하트", symbol_level: 1, symbol_growth_count: 0 }, 3);
   assert.equal(g.growth, null);
   assert.equal(g.meso, 113600000 + 293300000);
   const capped = symbolGoal(symbolRules, { symbol_name: "아케인심볼 : 레헬른", symbol_level: 19, symbol_growth_count: 0 }, 25);
