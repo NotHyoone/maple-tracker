@@ -4,6 +4,29 @@ import { characterPane, accountCard } from "../web/js/render.js";
 
 const render = (fields = {}) => characterPane({ basic: { character_name: "테스트" }, ...fields }, null, new Map(), 0);
 
+const renderGuide = (guide) => characterPane({ basic: { character_name: "테스트" } },
+  guide?.analysis ? { ...guide, analysis: { hexa_avg: 0, starforce_avg: 0, ...guide.analysis } } : guide, new Map(), 0);
+
+test("성장 가이드의 내실 할 일을 추천 목록 위에 표시", () => {
+  const html = renderGuide({ analysis: { inner_todo: ["남은 AP 2", "성향 미완성"] }, recommendations: [
+    { notice_id: 1, score: 3, category: "유니온", url: "https://example.com", title: "추천 이벤트", reason: "추천 이유" },
+  ] });
+  assert.ok(html.includes('<h3>내실 할 일</h3><ul class="list"><li>남은 AP 2</li><li>성향 미완성</li></ul>'));
+  assert.ok(html.indexOf("내실 할 일") < html.indexOf('<div class="rec">'));
+});
+
+test("내실 할 일이 없거나 배열이 아니면 소제목과 목록 생략", () => {
+  for (const guide of [null, {}, { analysis: null }, ...[undefined, null, [], "할 일", {}].map((inner_todo) => ({ analysis: { inner_todo } }))]) {
+    assert.doesNotMatch(renderGuide(guide), /내실 할 일/);
+  }
+});
+
+test("성장 가이드 내실 할 일의 script 문자열 이스케이프", () => {
+  const html = renderGuide({ analysis: { inner_todo: ['<script>alert("x")</script> &'] } });
+  assert.ok(html.includes('&lt;script&gt;alert(&quot;x&quot;)&lt;/script&gt; &amp;'));
+  assert.doesNotMatch(html, /<script>/);
+});
+
 test("내실과 계정 데이터가 없거나 비어 있으면 카드 생략", () => {
   assert.doesNotMatch(render(), /<h2>내실/);
   assert.doesNotMatch(render({ propensity: {}, link_skill: { skills: [], own: {} }, vmatrix: { cores: [] }, other_stat: [] }), /<h2>내실/);

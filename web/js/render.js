@@ -46,6 +46,9 @@ function heroCard(c, a) {
 }
 
 function guideCard(guide, eventsById, now) {
+  const todos = guide?.analysis?.inner_todo;
+  const inner = Array.isArray(todos) && todos.length
+    ? `<h3>내실 할 일</h3><ul class="list">${todos.map((todo) => `<li>${esc(todo)}</li>`).join("")}</ul>` : "";
   const recs = (guide?.recommendations || []).slice(0, 8);
   const body = recs.length ? recs.map((r) => {
     const ev = eventsById.get(r.notice_id) || {};
@@ -53,7 +56,7 @@ function guideCard(guide, eventsById, now) {
       `<span class="chip">${esc(r.category)}</span><br>${link(r.url, r.title)}<p>${esc(r.reason)}</p>` +
       (r.rewards?.length ? `<p>🎁 ${esc(r.rewards.join(" · "))}</p>` : "") + "</div>";
   }).join("") : '<p class="muted">지금 이 캐릭터에게 특별히 필요한 이벤트가 없습니다.</p>';
-  return `<div class="card"><h2>이벤트로 성장하기</h2>${body}</div>`;
+  return `<div class="card"><h2>이벤트로 성장하기</h2>${inner}${body}</div>`;
 }
 
 function statCard(st) {
