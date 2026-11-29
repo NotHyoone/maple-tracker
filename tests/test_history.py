@@ -195,8 +195,9 @@ class BudgetCollectTest(unittest.TestCase):
         self.assertEqual(client.calls, 15)
         self.assertEqual(state["oldest"], "2026-11-24")
         self.assertFalse(state["complete"])
-        blocked = BudgetClient(165)
+        blocked = BudgetClient(156)  # 최근 날짜 생략 시 첫 backfill부터 reserve + 6 경계 적용
         self.h.collect(blocked, {"backfill_days_per_run": 5}, reserve=150)
+        self.assertEqual(blocked.calls, 0)
         self.assertEqual(util.read_json(self.h.STATE)["oldest"], "2026-11-24")
         resumed = BudgetClient(900)
         self.h.collect(resumed, {"backfill_days_per_run": 1}, reserve=150)
@@ -208,3 +209,51 @@ class BudgetCollectTest(unittest.TestCase):
         state = self.h.collect(client, {})
         self.assertEqual(client.calls, (3 + 300) * 3)
         self.assertEqual(state["oldest"], (self.today.date() - timedelta(days=303)).isoformat())
+
+    def test_today_recent_refresh_skips_to_backfill(self):
+        today = self.today.date().isoformat()
+        util.write_json(self.h.STATE, {"recent_refreshed": today})
+        client = BudgetClient(900)
+        state = self.h.collect(client, {"backfill_days_per_run": 1})
+        self.assertEqual(client.dates, ["2026-11-25"] * 3)
+        self.assertEqual(state["recent_refreshed"], today)
+
+    def test_old_recent_refresh_is_updated_after_success(self):
+        util.write_json(self.h.STATE, {"recent_refreshed": "2026-11-28"})
+        client = BudgetClient(0)  # 최근 날짜는 예산과 무관하게 조회
+        state = self.h.collect(client, {"backfill_days_per_run": 0})
+        self.assertEqual(client.dates, [day for day in
+                         ("2026-11-28", "2026-11-27", "2026-11-26") for _ in range(3)])
+        self.assertEqual(state["recent_refreshed"], self.today.date().isoformat())
+        self.assertEqual(util.read_json(self.h.STATE)["recent_refreshed"], state["recent_refreshed"])
+
+    def test_recent_failure_does_not_update_refresh_date(self):
+        from collector.nexon import NexonError, NexonQuotaError
+
+        for error in (NexonError, NexonQuotaError):
+            for previous in (None, "2026-11-28"):
+                with self.subTest(error=error, previous=previous):
+                    util.write_json(self.h.STATE, {"recent_refreshed": previous} if previous else {})
+                    client = BudgetClient(900)
+                    get = client.get
+
+                    def response(path, **params):
+                        if params["date"] == "2026-11-27":
+                            raise error("failed")
+                        return get(path, **params)
+
+                    with mock.patch.object(client, "get", side_effect=response):
+                        state = self.h.collect(client, {"backfill_days_per_run": 1})
+                    self.assertEqual(state.get("recent_refreshed"), previous)
+                    self.assertEqual(util.read_json(self.h.STATE).get("recent_refreshed"), previous)
+                    if error is NexonError:
+                        self.assertIn("2026-11-25", client.dates)
+
+    def test_full_refreshes_recent_days_even_today(self):
+        today = self.today.date().isoformat()
+        util.write_json(self.h.STATE, {"recent_refreshed": today})
+        client = BudgetClient(900)
+        state = self.h.collect(client, {"backfill_days_per_run": 0}, full=True)
+        self.assertEqual(client.dates, [day for day in
+                         ("2026-11-28", "2026-11-27", "2026-11-26") for _ in range(3)])
+        self.assertEqual(state["recent_refreshed"], today)

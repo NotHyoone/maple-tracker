@@ -478,6 +478,14 @@ class InnerGrowthSlimTest(unittest.TestCase):
                 self.assertEqual(characters.slim_account({"achievement": {"account_list": accounts}}),
                                  {"achievement": {"count": 0}})
 
+    def test_achievement_malformed_lists_have_unknown_count(self):
+        for accounts in ([{"achievement_achieve": [{}]}, None],
+                         {"achievement_achieve": []},
+                         [{"achievement_achieve": "invalid"}]):
+            with self.subTest(accounts=accounts):
+                self.assertEqual(characters.slim_account({"achievement": {"account_list": accounts}}),
+                                 {"achievement": {"count": None}})
+
     def test_null_and_absent_new_fields(self):
         for value in (None, {}):
             result = characters.slim({key: value for key in ("link_skill", "propensity", "vmatrix", "other_stat")})
