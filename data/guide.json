@@ -57,7 +57,25 @@
     }
    ],
    "starforce_avg": 12.8,
-   "union_level": 8551
+   "union_level": 8551,
+   "artifact_ap": 2,
+   "artifact_crystals_low": 2,
+   "champions_low": [
+    {
+     "name": "loss기억",
+     "grade": "A"
+    },
+    {
+     "name": "실피드군주",
+     "grade": "C"
+    }
+   ],
+   "propensity_low": [],
+   "inner_todo": [
+    "유니온 아티팩트 남은 AP 2 — 효과에 배분하세요",
+    "아티팩트 크리스탈 2개가 5레벨 미만",
+    "챔피언 SSS 미만: loss기억 A, 실피드군주 C"
+   ]
   },
   "recommendations": [
    {
@@ -200,7 +218,51 @@
    "hexa_count": 0,
    "low_cores": [],
    "starforce_avg": 15.0,
-   "union_level": 8551
+   "union_level": 8551,
+   "artifact_ap": 2,
+   "artifact_crystals_low": 2,
+   "champions_low": [
+    {
+     "name": "loss기억",
+     "grade": "A"
+    },
+    {
+     "name": "실피드군주",
+     "grade": "C"
+    }
+   ],
+   "propensity_low": [
+    {
+     "name": "카리스마",
+     "level": 10
+    },
+    {
+     "name": "감성",
+     "level": 4
+    },
+    {
+     "name": "통찰력",
+     "level": 2
+    },
+    {
+     "name": "의지",
+     "level": 5
+    },
+    {
+     "name": "손재주",
+     "level": 0
+    },
+    {
+     "name": "매력",
+     "level": 32
+    }
+   ],
+   "inner_todo": [
+    "유니온 아티팩트 남은 AP 2 — 효과에 배분하세요",
+    "아티팩트 크리스탈 2개가 5레벨 미만",
+    "챔피언 SSS 미만: loss기억 A, 실피드군주 C",
+    "성향 미완성: 카리스마 10/100, 감성 4/100, 통찰력 2/100, 의지 5/100, 손재주 0/100, 매력 32/100"
+   ]
   },
   "recommendations": [
    {
@@ -338,7 +400,51 @@
    "hexa_count": 0,
    "low_cores": [],
    "starforce_avg": 10.428571428571429,
-   "union_level": 8551
+   "union_level": 8551,
+   "artifact_ap": 2,
+   "artifact_crystals_low": 2,
+   "champions_low": [
+    {
+     "name": "loss기억",
+     "grade": "A"
+    },
+    {
+     "name": "실피드군주",
+     "grade": "C"
+    }
+   ],
+   "propensity_low": [
+    {
+     "name": "카리스마",
+     "level": 4
+    },
+    {
+     "name": "감성",
+     "level": 7
+    },
+    {
+     "name": "통찰력",
+     "level": 5
+    },
+    {
+     "name": "의지",
+     "level": 1
+    },
+    {
+     "name": "손재주",
+     "level": 30
+    },
+    {
+     "name": "매력",
+     "level": 6
+    }
+   ],
+   "inner_todo": [
+    "유니온 아티팩트 남은 AP 2 — 효과에 배분하세요",
+    "아티팩트 크리스탈 2개가 5레벨 미만",
+    "챔피언 SSS 미만: loss기억 A, 실피드군주 C",
+    "성향 미완성: 카리스마 4/100, 감성 7/100, 통찰력 5/100, 의지 1/100, 손재주 30/100, 매력 6/100"
+   ]
   },
   "recommendations": [
    {
@@ -447,7 +553,7 @@
     "url": "https://maplestory.nexon.com/News/Event/1410",
     "score": 2,
     "category": "출석/접속 보상",
-    "reason": "접속·출석만으로 받는 보상 — 손이 적게 가니 놓치지 마세요.",
+    "reason": "접속·출석만으로 받는 보상 — 손이 적게 가니 놓치지 마세요. 성향 미완성: 카리스마 4/100, 감성 7/100, 통찰력 5/100",
     "rewards": [
      "프리미엄 PC방 접속 보상 이벤트",
      "일일 누적 접속 시간 보상",
