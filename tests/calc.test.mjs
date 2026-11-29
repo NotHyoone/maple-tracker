@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { buildExpTable, remainingExp, dailyExpGain } from "../web/js/calc/level.js";
 import { growthReq, symbolGoal, daysFor, parseSymbolName } from "../web/js/calc/symbol.js";
-import { hexaCost, hexaGoal } from "../web/js/calc/hexa.js";
+import { tableFor, hexaCost, hexaGoal } from "../web/js/calc/hexa.js";
 
 const symbolRules = JSON.parse(readFileSync(new URL("../web/rules/symbol.json", import.meta.url)));
 const hexaRules = JSON.parse(readFileSync(new URL("../web/rules/hexa.json", import.meta.url)));
@@ -78,3 +78,55 @@ test("HEXA 실제 표: 솔 야누스 누적값이 출처 페이지와 일치", (
 });
 
 function hasRealTable(type) { return hexaCost(hexaRules, { name: "?", type }, 0, 1) != null; }
+
+test("HEXA 실제 표: 길이와 0→10/20/30 누적 재료", () => {
+  const cases = [
+    ["보이드 오리진", "스킬 코어", hexaRules.cores_by_suffix["오리진"].table, [[30, 680], [80, 2110], [150, 4500]]],
+    ["?", "마스터리 코어", hexaRules.cores["마스터리 코어"], [[18, 342], [45, 1057], [83, 2252]]],
+    ["?", "강화 코어", hexaRules.cores["강화 코어"], [[27, 513], [67, 1588], [123, 3383]]],
+    ["솔 헤카테", "공용 코어", hexaRules.cores_by_name["솔 헤카테"].table, [[46, 903], [116, 2916], [208, 6268]]],
+  ];
+  for (const [name, type, table, totals] of cases) {
+    assert.equal(table.length, 30, `${name}/${type}`);
+    for (const [i, [sol_erda, fragment]] of totals.entries()) {
+      const cost = hexaCost(hexaRules, { name, type }, 0, (i + 1) * 10);
+      assert.deepEqual({ sol_erda: cost.sol_erda, fragment: cost.fragment }, { sol_erda, fragment }, `${name}/${type}: 0→${(i + 1) * 10}`);
+    }
+  }
+  assert.deepEqual(hexaRules.cores_by_name["솔 헤카테"].table, hexaRules.cores_by_name["솔 야누스"].table);
+  const origin = hexaCost(hexaRules, { name: "보이드 오리진", type: "스킬 코어" }, 1, 30);
+  assert.deepEqual([origin.sol_erda, origin.fragment], [145, 4400]);
+});
+
+test("HEXA tableFor: 오리진 접미사와 등록된 어센트에 스킬 표를 적용하고 미확인 코어는 null", () => {
+  assert.deepEqual(tableFor(hexaRules, { name: "보이드 오리진", type: "스킬 코어" }), {
+    table: hexaRules.cores_by_suffix["오리진"].table,
+    source: hexaRules.cores_by_suffix["오리진"].source,
+  });
+  assert.deepEqual(tableFor(hexaRules, { name: "앱솔루트 레인", type: "스킬 코어" }), {
+    table: hexaRules.cores_by_suffix["오리진"].table,
+    source: hexaRules.cores_by_name["앱솔루트 레인"].source,
+  });
+  const ascent = hexaCost(hexaRules, { name: "앱솔루트 레인", type: "스킬 코어" }, 0, 30);
+  assert.deepEqual([ascent.sol_erda, ascent.fragment], [150, 4500]);
+  assert.equal(tableFor(hexaRules, { name: "오버로드 : 이터널 게이즈", type: "스킬 코어" }), null);
+  assert.equal(tableFor(hexaRules, { name: "프라이멀 퓨리 VI", type: "공용 코어" }), null);
+  assert.equal(hexaRules.cores["스킬 코어"], null);
+  assert.equal(hexaRules.cores["공용 코어"], null);
+});
+
+test("HEXA tableFor: 이름 → 첫 접미사 → 종류 우선순위와 종류별 출처", () => {
+  const named = { table: [{ sol_erda: 1, fragment: 10 }], source: "name" };
+  const suffix = { table: [{ sol_erda: 2, fragment: 20 }], source: "suffix" };
+  const fake = { max_level: 1, source: "fallback",
+    cores_by_name: { "보이드 오리진": named },
+    cores_by_suffix: { "오리진": suffix, "리진": named },
+    cores: { A: [{ sol_erda: 3, fragment: 30 }] }, cores_source: { A: "type" } };
+  assert.deepEqual(tableFor(fake, { name: "보이드 오리진", type: "A" }), named);
+  assert.deepEqual(tableFor(fake, { name: "다른 오리진", type: "A" }), suffix);
+  assert.deepEqual(tableFor(fake, { name: "일반", type: "A" }), { table: fake.cores.A, source: "type" });
+  delete fake.cores_source;
+  assert.equal(tableFor(fake, { type: "A" }).source, "fallback");
+  delete fake.source;
+  assert.equal(tableFor(fake, { type: "A" }).source, null);
+});
