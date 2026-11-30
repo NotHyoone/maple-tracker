@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: guild-info-card
+expected_outcome: |
+  Codex에 넘길 구체적인 구현 프롬프트(파일 경로, 호출량 계산, 공개 저장소 제약, 테스트, 하루 1회 조회 묶음 고려)와 검증 계획을 만든다. 직접 코드를 고치지 않는다.

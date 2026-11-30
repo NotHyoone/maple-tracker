@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: collect-failure-alert
+expected_outcome: |
+  Codex에 넘길 워크플로 수정 프롬프트(실패 시에만 실행되는 단계, 시크릿 처리, 실행 브랜치 하드코딩 금지, 임시 저장소/셸 시험)와 검증 계획을 만든다. 직접 코드를 고치지 않는다.
