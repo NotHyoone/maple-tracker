@@ -6,9 +6,9 @@
   "character_gender": "여",
   "character_class": "레테",
   "character_class_level": "6",
-  "character_level": 286,
-  "character_exp": 108439273776603,
-  "character_exp_rate": "99.064",
+  "character_level": 287,
+  "character_exp": 1300103007942,
+  "character_exp_rate": "1.080",
   "character_guild_name": "역고드름",
   "character_image": "https://open.api.nexon.com/static/maplestory/character/look/LAHHADHCGEFIMFOLOJGIEOOFPDLBJHCMAMDGCAFHCBFJFPICNAFHDBLNGECCCMPGKCICLLDPGGGJNLGGPHKFDMLKAIANFFGINOJDHJJAEKDAACPAEGLFOIKEGMKDCHKIOEMELIPDFACJEBLDDBAPIBOFEEDODKOIMKBPPEJJKCBMLFAMAMEOPBPONKGHMHPCOFCCLOLAKLNMENELHHAJFCDGABKFGBOILJFEFFKINPPFFEMBONLMLDBBPBFCOAHHCKFPKLIAHJPOIFJHEGGADAHPGAEHIOJELFGAPIHOKCPEKMOAFNKFBHHBALAAJCKEHIOKOLHOOMAHJDPHDPAHPGKOEKFEHADOBJCDKAKOBBENOIKLIOOOCGMFAGKJNFCFBEBOHHHOPEMKAGGAOLKPBKOJDDHDFACKIJEPHBDMLBEPIJKNHMAONGNNCMFHBAACMCOKHNHGKMMIFFEFJEMMKBDMFHHHPODJMHGBPNHHOECPKMNOPNONLIADIDAIJLJCPICFCABGMADNLEJPJOCCBCGIIDPNJBGPCGKKJKIJMJDBHIGPJEOIPHPCHMLADCIJFKBJBLDNOCCDNMEAGPOEFMNGNCEAKKJFHLMFOGIFMFJKMFOHKOFACCLMLKINHBLAHKJHLLLKPCPFJDIKLDGOHIKDHFJAOCLFCOLLNGENOJILDGHHOOLKHIBGOJKIPGIHHBIMEKLNEMHPMOONBDGEDAPKKMJNIDCPEONEKFGBIJKDKOPBHNEPAKHFJNPIFKBLNJFCLELNMNKCIPNPLHIOLBFHKKIIFFFGCHHCGIDIGCDHABBLJIIAGLANLECJFODCAKBHNFILNPFDOAPBDJHICBKIMLIBNFCNKPPGCEIJHDPLMFDBNPLEGLGLPHAHLBAJBDJHGHIMJDECEPGONIJCPAPLMKFLEEEEFHMKJBLNCFFKPBMMGLOCGNADFGHCLOBEMMNIHLCIGLKIPAAFPILKANFFMGHCGJFPPJHKBENLBBPEBKJACDEHNMGKOLLCLBPC?wmotion=W00",
   "character_date_create": "2026-08-30T00:00+09:00",
@@ -16,8 +16,8 @@
   "liberation_quest_clear": "0"
  },
  "stat": {
-  "최소 스탯공격력": "26426475",
-  "최대 스탯공격력": "29040079",
+  "최소 스탯공격력": "26439217",
+  "최대 스탯공격력": "29054081",
   "데미지": "97.00",
   "보스 몬스터 데미지": "254.00",
   "최종 데미지": "162.66",
@@ -26,28 +26,28 @@
   "크리티컬 데미지": "67.25",
   "상태이상 내성": "62",
   "스탠스": "100",
-  "방어력": "17356",
+  "방어력": "17421",
   "이동속도": "168",
   "점프력": "123",
   "스타포스": "207",
   "아케인포스": "1350",
   "어센틱포스": "370",
-  "STR": "2734",
+  "STR": "2774",
   "DEX": "2335",
-  "INT": "40353",
+  "INT": "40373",
   "LUK": "4494",
-  "HP": "68180",
-  "MP": "86470",
+  "HP": "68212",
+  "MP": "86562",
   "AP 배분 STR": "4",
   "AP 배분 DEX": "4",
-  "AP 배분 INT": "1448",
+  "AP 배분 INT": "1453",
   "AP 배분 LUK": "4",
   "AP 배분 HP": "0",
   "AP 배분 MP": "0",
   "아이템 드롭률": "44",
   "메소 획득량": "48",
   "버프 지속시간": "60",
-  "공격 속도": "8",
+  "공격 속도": "6",
   "일반 몬스터 데미지": "99.00",
   "재사용 대기시간 감소 (초)": "2",
   "재사용 대기시간 감소 (%)": "6",
@@ -58,7 +58,7 @@
   "추가 경험치 획득": "124.00",
   "공격력": "1125",
   "마력": "2819",
-  "전투력": "24812035",
+  "전투력": "24822706",
   "소환수 지속시간 증가": "10"
  },
  "ability": {
@@ -100,12 +100,12 @@
   {
    "hexa_core_name": "오버로드 : 이터널 게이즈",
    "hexa_core_type": "스킬 코어",
-   "hexa_core_level": 3
+   "hexa_core_level": 4
   },
   {
    "hexa_core_name": "앱솔루트 레인",
    "hexa_core_type": "스킬 코어",
-   "hexa_core_level": 1
+   "hexa_core_level": 4
   },
   {
    "hexa_core_name": "보이드 오리진",
@@ -328,7 +328,7 @@
    "symbol_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEIDIHOB",
    "symbol_level": 8,
    "symbol_force": "80",
-   "symbol_growth_count": 1846,
+   "symbol_growth_count": 1880,
    "symbol_require_growth_count": 736
   },
   {
@@ -336,7 +336,7 @@
    "symbol_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEIDIHOA",
    "symbol_level": 6,
    "symbol_force": "60",
-   "symbol_growth_count": 1406,
+   "symbol_growth_count": 1425,
    "symbol_require_growth_count": 444
   },
   {
@@ -344,7 +344,7 @@
    "symbol_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEIDIHOD",
    "symbol_level": 6,
    "symbol_force": "60",
-   "symbol_growth_count": 1352,
+   "symbol_growth_count": 1371,
    "symbol_require_growth_count": 444
   },
   {
@@ -352,7 +352,7 @@
    "symbol_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEIDIHOC",
    "symbol_level": 6,
    "symbol_force": "60",
-   "symbol_growth_count": 1278,
+   "symbol_growth_count": 1297,
    "symbol_require_growth_count": 444
   },
   {
@@ -360,7 +360,7 @@
    "symbol_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEIDIHOF",
    "symbol_level": 6,
    "symbol_force": "60",
-   "symbol_growth_count": 1223,
+   "symbol_growth_count": 1243,
    "symbol_require_growth_count": 444
   },
   {
@@ -368,7 +368,7 @@
    "symbol_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEIDIHOE",
    "symbol_level": 5,
    "symbol_force": "50",
-   "symbol_growth_count": 510,
+   "symbol_growth_count": 529,
    "symbol_require_growth_count": 325
   }
  ],
@@ -903,33 +903,33 @@
     },
     {
      "stat_type": "크리티컬 확률",
-     "stat_level": 7,
-     "stat_increase": "크리티컬 확률 9% 증가"
+     "stat_level": 3,
+     "stat_increase": "크리티컬 확률 3% 증가"
     },
     {
      "stat_type": "크리티컬 데미지",
-     "stat_level": 12,
-     "stat_increase": "크리티컬 데미지 12% 증가"
+     "stat_level": 13,
+     "stat_increase": "크리티컬 데미지 13% 증가"
     },
     {
      "stat_type": "방어율 무시",
-     "stat_level": 13,
-     "stat_increase": "방어율 무시 39% 증가"
+     "stat_level": 11,
+     "stat_increase": "방어율 무시 33% 증가"
     },
     {
      "stat_type": "데미지",
-     "stat_level": 12,
-     "stat_increase": "데미지 36% 증가"
+     "stat_level": 13,
+     "stat_increase": "데미지 39% 증가"
     },
     {
      "stat_type": "보스 몬스터 공격 시 데미지 증가",
-     "stat_level": 13,
-     "stat_increase": "보스 몬스터 공격 시 데미지 47% 증가"
+     "stat_level": 14,
+     "stat_increase": "보스 몬스터 공격 시 데미지 51% 증가"
     },
     {
      "stat_type": "공격력/마력",
-     "stat_level": 6,
-     "stat_increase": "공격력과 마력 18 증가"
+     "stat_level": 8,
+     "stat_increase": "공격력과 마력 24 증가"
     }
    ],
    []
@@ -2514,11 +2514,11 @@
  ],
  "item_preset_no": 2,
  "union": {
-  "union_level": 8551,
+  "union_level": 8552,
   "union_grade": "그랜드 마스터 유니온 2",
   "union_artifact_level": 37
  },
- "collected_at": "2026-11-30T13:16:32.500296+09:00",
- "daily_collected_at": "2026-11-30T13:16:32.500296+09:00",
+ "collected_at": "2026-12-01T01:58:38.352636+09:00",
+ "daily_collected_at": "2026-12-01T01:58:38.352636+09:00",
  "errors": []
 }

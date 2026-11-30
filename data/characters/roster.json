@@ -1,11 +1,11 @@
 {
- "collected_at": "2026-11-30T13:16:32.500296+09:00",
+ "collected_at": "2026-12-01T01:58:38.352636+09:00",
  "characters": [
   {
    "character_name": "loss기억",
    "world_name": "스카니아",
    "character_class": "레테",
-   "character_level": 286
+   "character_level": 287
   },
   {
    "character_name": "실피드군주",
@@ -176,6 +176,12 @@
    "character_level": 200
   },
   {
+   "character_name": "hw0028",
+   "world_name": "스카니아",
+   "character_class": "카이저",
+   "character_level": 200
+  },
+  {
    "character_name": "hw0029",
    "world_name": "스카니아",
    "character_class": "캐논슈터",
@@ -264,12 +270,6 @@
    "world_name": "루나",
    "character_class": "은월",
    "character_level": 157
-  },
-  {
-   "character_name": "hw0028",
-   "world_name": "스카니아",
-   "character_class": "카이저",
-   "character_level": 156
   },
   {
    "character_name": "GORYE싸이코",
