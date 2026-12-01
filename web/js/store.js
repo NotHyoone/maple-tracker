@@ -37,7 +37,7 @@ export function exportAll(s) {
   try {
     for (let i = 0; i < st.length; i++) {
       const k = st.key(i);
-      if (k?.startsWith(PREFIX) && k !== PREFIX + "__t") {
+      if (k?.startsWith(PREFIX) && k !== PREFIX + "__t" && !k.startsWith(PREFIX + "fold:")) {
         try { data[k.slice(PREFIX.length)] = JSON.parse(st.getItem(k)); } catch { /* 깨진 값은 건너뜀 */ }
       }
     }

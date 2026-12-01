@@ -1,5 +1,6 @@
 // 화면 조각을 HTML 문자열로 만드는 함수들. 모든 데이터 값은 esc()로 이스케이프합니다.
 import { esc, fmtNum, fmtDate, leftBadge, isEndingSoon, sparkPoints } from "./format.js";
+import { fold, foldCard } from "./fold.js";
 import { availablePresets, pickPreset, diffItems } from "./presets.js";
 
 const GRADE = { 레전드리: "L", 유니크: "U", 에픽: "E", 레어: "R" };
@@ -45,53 +46,59 @@ function heroCard(c, a) {
 </div>`;
 }
 
-function guideCard(guide, eventsById, now) {
+function guideCard(guide, eventsById, now, prefix) {
   const todos = guide?.analysis?.inner_todo;
   const inner = Array.isArray(todos) && todos.length
     ? `<h3>내실 할 일</h3><ul class="list">${todos.map((todo) => `<li>${esc(todo)}</li>`).join("")}</ul>` : "";
-  const recs = (guide?.recommendations || []).slice(0, 8);
-  const body = recs.length ? recs.map((r) => {
+  const recs = (guide?.recommendations || []).slice(0, 8).map((r) => {
     const ev = eventsById.get(r.notice_id) || {};
     return `<div class="rec"><span class="score">${"★".repeat(Math.min(r.score, 5))}</span> ${badge(ev, now)} ` +
       `<span class="chip">${esc(r.category)}</span><br>${link(r.url, r.title)}<p>${esc(r.reason)}</p>` +
       (r.rewards?.length ? `<p>🎁 ${esc(r.rewards.join(" · "))}</p>` : "") + "</div>";
-  }).join("") : '<p class="muted">지금 이 캐릭터에게 특별히 필요한 이벤트가 없습니다.</p>';
-  return `<div class="card"><h2>이벤트로 성장하기</h2>${inner}${body}</div>`;
+  });
+  const more = recs.length > 4 ? fold({ id: `${prefix}:recs-more`, title: `추천 ${recs.length - 3}개 더 보기`, body: recs.slice(3).join("") }) : "";
+  const body = recs.length ? recs.slice(0, more ? 3 : recs.length).join("") + more
+    : '<p class="muted">지금 이 캐릭터에게 특별히 필요한 이벤트가 없습니다.</p>';
+  return foldCard({ id: `${prefix}:guide`, title: "이벤트로 성장하기", open: true, body: inner + body });
 }
 
-function statCard(st) {
-  return `<div class="card"><h2>주요 스탯</h2><ul class="list">` +
+function statCard(st, id) {
+  const body = '<ul class="list">' +
     STAT_ROWS.map((k) => `<li><span>${esc(k)}</span><span class="r">${esc(st[k] ?? "-")}</span></li>`).join("") +
-    "</ul></div>";
+    "</ul>";
+  return foldCard({ id, title: "주요 스탯", meta: `${STAT_ROWS.length}개`, body });
 }
 
-function hexaCard(hexa, a) {
+function hexaCard(hexa, a, id) {
   if (!hexa?.length) return "";
-  return `<div class="card"><h2>HEXA 코어 <span class="sub">평균 Lv.${a.hexa_avg.toFixed(1)}</span></h2><ul class="list">` +
+  const body = '<ul class="list">' +
     hexa.map((h) => `<li><span>${esc(h.hexa_core_name)}<br><span class="sub">${esc(h.hexa_core_type)}</span></span>` +
-      `<span class="r">Lv.${esc(h.hexa_core_level)}/30</span></li>`).join("") + "</ul></div>";
+      `<span class="r">Lv.${esc(h.hexa_core_level)}/30</span></li>`).join("") + "</ul>";
+  return foldCard({ id, title: "HEXA 코어", meta: `평균 Lv.${a.hexa_avg.toFixed(1)} · ${hexa.length}개`, body });
 }
 
-function symbolCard(sym) {
+function symbolCard(sym, id) {
   if (!sym?.length) return "";
-  return `<div class="card"><h2>심볼</h2><ul class="list">` + sym.map((s) => {
+  const body = '<ul class="list">' + sym.map((s) => {
     const growth = s.symbol_require_growth_count ? ` (${esc(s.symbol_growth_count)}/${esc(s.symbol_require_growth_count)})` : "";
     return `<li><span>${esc(s.symbol_name)}</span><span class="r">Lv.${esc(s.symbol_level)}${growth}</span></li>`;
-  }).join("") + "</ul></div>";
+  }).join("") + "</ul>";
+  return foldCard({ id, title: "심볼", meta: `${sym.length}개`, body });
 }
 
-function presetCard(title, group, presets, current, renderBody, fallback = "", footer = "") {
+function presetCard({ id, title, meta, group, presets, current, renderBody, fallback = "", footer = "" }) {
   const numbers = availablePresets(presets);
-  if (!numbers.length) return fallback ? `<div class="card"><h2>${title}</h2>${fallback}${footer}</div>` : "";
+  if (!numbers.length) return fallback ? foldCard({ id, title, meta, body: fallback + footer }) : "";
   const selected = numbers.includes(Number(current)) ? Number(current) : numbers[0];
   const buttons = numbers.map((no) => `<button type="button" data-p="${no}"` +
     ` class="${no === selected ? "on" : ""}" aria-pressed="${no === selected}">${no}` +
     `${no === Number(current) ? ' <span class="sub">적용 중</span>' : ""}</button>`).join("");
   const bodies = numbers.map((no) => `<div class="preset-body" data-p="${no}"${no === selected ? "" : " hidden"}>` +
     renderBody(pickPreset(presets, no)) + "</div>").join("");
-  return `<div class="card" data-preset-group="${esc(group)}"><div class="preset-heading"><h2>${title}</h2>` +
+  const body = '<div class="preset-heading">' +
     `<div class="presets" data-group="${esc(group)}" role="group" aria-label="프리셋"><span class="sub">프리셋</span>${buttons}</div>` +
-    `</div>${bodies}${footer}</div>`;
+    `</div>${bodies}${footer}`;
+  return foldCard({ id, title, meta, body, presetGroup: group });
 }
 
 function itemTable(items, changed = new Set()) {
@@ -107,38 +114,40 @@ function itemTable(items, changed = new Set()) {
   return `<table>${rows}</table>`;
 }
 
-function itemCard(c, a, group) {
+function itemCard(c, a, group, id) {
   const base = availablePresets(c.item_presets).includes(Number(c.item_preset_no)) ?
     pickPreset(c.item_presets, c.item_preset_no) : c.item || [];
-  return presetCard(`장비 <span class="sub">평균 ${a.starforce_avg.toFixed(1)}성</span>`, group,
-    c.item_presets, c.item_preset_no, (items) => itemTable(items, diffItems(base, items)),
-    c.item?.length ? itemTable(c.item) : "",
-    '<p class="muted">오른쪽 글자: 잠재 / 에디셔널 등급 (L 레전드리 · U 유니크 · E 에픽 · R 레어)</p>');
+  return presetCard({ id, title: "장비", meta: `평균 ${a.starforce_avg.toFixed(1)}성`, group,
+    presets: c.item_presets, current: c.item_preset_no, renderBody: (items) => itemTable(items, diffItems(base, items)),
+    fallback: c.item?.length ? itemTable(c.item) : "",
+    footer: '<p class="muted">오른쪽 글자: 잠재 / 에디셔널 등급 (L 레전드리 · U 유니크 · E 에픽 · R 레어)</p>' });
 }
 
-function abilityCard(ability, group) {
+function abilityCard(ability, group, id) {
   if (!ability) return "";
   const body = (value) => `<p class="g-${esc(value.grade)}">${esc(value.grade)}</p><ul class="list">` +
     (value.lines || []).map((line) => `<li>${esc(line)}</li>`).join("") + "</ul>";
-  return presetCard("어빌리티", group, ability.presets, ability.preset_no, body,
-    ability.grade || ability.lines?.length ? body(ability) : "");
+  const grade = pickPreset(ability.presets, ability.preset_no)?.grade || ability.grade;
+  return presetCard({ id, title: "어빌리티", meta: esc(grade), group, presets: ability.presets,
+    current: ability.preset_no, renderBody: body, fallback: ability.grade || ability.lines?.length ? body(ability) : "" });
 }
 
-function hyperStatCard(hyper, group) {
+function hyperStatCard(hyper, group, id) {
   if (!hyper) return "";
-  return presetCard("하이퍼스탯", group, hyper.presets, hyper.preset_no,
-    (stats) => '<ul class="list">' + stats.map((stat) =>
+  const current = Number(hyper.preset_no);
+  const meta = [1, 2, 3].includes(current) ? `프리셋 ${current} 적용 중` : "";
+  return presetCard({ id, title: "하이퍼스탯", meta, group, presets: hyper.presets, current,
+    renderBody: (stats) => '<ul class="list">' + stats.map((stat) =>
       `<li><span>${esc(stat.stat_type)}<br><span class="sub">${esc(stat.stat_increase)}</span></span>` +
-      `<span class="r">Lv.${esc(stat.stat_level)}</span></li>`).join("") + "</ul>");
+      `<span class="r">Lv.${esc(stat.stat_level)}</span></li>`).join("") + "</ul>" });
 }
 
-function summaryCard(title, rows) {
-  if (!rows.length) return "";
-  return `<div class="card"><h2>${esc(title)}</h2><ul class="list">` +
-    rows.map(([label, value]) => `<li><span>${esc(label)}</span><span class="r">${esc(value)}</span></li>`).join("") + "</ul></div>";
+function summaryRows(rows) {
+  return rows.length ? '<ul class="list">' +
+    rows.map(([label, value]) => `<li><span>${esc(label)}</span><span class="r">${esc(value)}</span></li>`).join("") + "</ul>" : "";
 }
 
-function innerGrowthCard(c) {
+function innerGrowthCard(c, id) {
   const rows = [];
   const labels = { charisma: "카리스마", sensibility: "감성", insight: "통찰력", willingness: "의지", handicraft: "손재주", charm: "매력" };
   for (const [key, label] of Object.entries(labels)) {
@@ -156,7 +165,7 @@ function innerGrowthCard(c) {
   for (const stat of c.other_stat || []) {
     if (stat.stats?.length) rows.push([stat.type, stat.stats.join(" · ")]);
   }
-  return summaryCard("내실", rows);
+  return rows.length ? foldCard({ id, title: "내실", meta: `${rows.length}개 항목`, body: summaryRows(rows) }) : "";
 }
 
 export function accountCard(account) {
@@ -164,33 +173,40 @@ export function accountCard(account) {
   const rows = [], union = account.union || {};
   if (union.level != null || union.grade) rows.push(["유니온", `Lv.${union.level ?? "-"} · ${union.grade || "-"}`]);
   if (union.artifact_level != null) rows.push(["아티팩트", `Lv.${union.artifact_level}`]);
-  for (const stat of account.union_raider?.stats || []) rows.push(["공격대 효과", stat]);
-  for (const stat of account.union_raider?.occupied || []) rows.push(["점령 효과", stat]);
-  for (const effect of account.union_artifact?.effects || []) rows.push([effect.name, `Lv.${effect.level ?? "-"}`]);
-  for (const champion of account.union_champion?.champions || []) {
-    rows.push([champion.name, [champion.grade, champion.class].filter(Boolean).join(" · ")]);
-  }
-  for (const stat of account.union_champion?.badge || []) rows.push(["휘장 효과", stat]);
   const achievement = account.achievement || {};
   if (achievement.count != null) rows.push(["업적", `달성 ${achievement.count}개`]);
-  return summaryCard("계정 공통 내실", rows);
+  const groups = [
+    ["raider", "공격대 효과", account.union_raider?.stats],
+    ["occupied", "점령 효과", account.union_raider?.occupied],
+    ["artifact", "아티팩트 효과", account.union_artifact?.effects?.map((e) => `${e.name ?? ""} · Lv.${e.level ?? "-"}`)],
+    ["champion", "챔피언", account.union_champion?.champions?.map((c) => [c.name, c.grade, c.class].filter(Boolean).join(" · "))],
+    ["badge", "휘장 효과", account.union_champion?.badge],
+  ];
+  const details = groups.filter(([, , values]) => values?.length).map(([id, title, values]) => fold({
+    id: `acct:${id}`, title: `${title} (${values.length})`,
+    body: '<ul class="list">' + values.map((value) => `<li>${esc(value)}</li>`).join("") + "</ul>",
+  })).join("");
+  return rows.length || details ? `<div class="card"><h2>계정 공통 내실</h2>${summaryRows(rows)}${details}</div>` : "";
 }
 
 export function characterPane(c, guide, eventsById, now, group = JSON.stringify([c.basic.world_name, c.basic.character_name])) {
   const a = guide?.analysis || { hexa_avg: 0, starforce_avg: 0, exp_per_day: null };
+  const prefix = `char:${c.basic.character_name}`;
   const errors = c.errors?.length ? `<p class="muted">일부 정보 조회 실패: ${esc(c.errors.join("; ").slice(0, 300))}</p>` : "";
-  return heroCard(c, a) + guideCard(guide, eventsById, now) + statCard(c.stat || {}) +
-    hexaCard(c.hexamatrix, a) + symbolCard(c.symbol) + itemCard(c, a, `${group}:item`) +
-    abilityCard(c.ability, `${group}:ability`) + hyperStatCard(c.hyper_stat, `${group}:hyper`) + innerGrowthCard(c) + errors;
+  return heroCard(c, a) + guideCard(guide, eventsById, now, prefix) + statCard(c.stat || {}, `${prefix}:stat`) +
+    hexaCard(c.hexamatrix, a, `${prefix}:hexa`) + symbolCard(c.symbol, `${prefix}:symbol`) + itemCard(c, a, `${group}:item`, `${prefix}:item`) +
+    abilityCard(c.ability, `${group}:ability`, `${prefix}:ability`) + hyperStatCard(c.hyper_stat, `${group}:hyper`, `${prefix}:hyper`) +
+    innerGrowthCard(c, `${prefix}:inner`) + errors;
 }
 
 export function eventCard(ev, now) {
   const chips = (ev.category_names || []).map((n) => `<span class="chip">${esc(n)}</span>`).join("");
-  const hl = (ev.highlights || []).map((h) => `<li>${esc(h)}</li>`).join("");
+  const hl = (ev.highlights || []).map((h) => `<li>${esc(h)}</li>`);
+  const more = hl.length > 3 ? `<details class="fold more"><summary>외 ${hl.length - 3}개</summary><ul class="hl">${hl.slice(3).join("")}</ul></details>` : "";
   const thumb = ev.thumbnail_url ? `<img src="${esc(ev.thumbnail_url)}" alt="" loading="lazy">` : "";
   return `<div class="card ev">${thumb}<div>${link(ev.url, ev.title)}` +
     `<div class="sub">${fmtDate(ev.date_event_start)} ~ ${fmtDate(ev.date_event_end)}</div>` +
-    `<div class="chips">${badge(ev, now)}${chips}</div>${hl ? `<ul class="hl">${hl}</ul>` : ""}</div></div>`;
+    `<div class="chips">${badge(ev, now)}${chips}</div>${hl.length ? `<ul class="hl">${hl.slice(0, 3).join("")}</ul>${more}` : ""}</div></div>`;
 }
 
 export function endingSoonCard(events, now) {
@@ -203,23 +219,27 @@ export function endingSoonCard(events, now) {
 
 export function rosterCard(roster) {
   if (!roster?.length) return "";
-  return `<div class="card"><h2>내 계정 캐릭터 <span class="sub">${roster.length}명</span></h2><ul class="list">` +
-    roster.map((r) => `<li><span>${esc(r.character_name)} <span class="sub">${esc(r.world_name)} · ${esc(r.character_class)}</span></span>` +
-      `<span class="r">Lv.${esc(r.character_level)}</span></li>`).join("") + "</ul></div>";
+  const rows = [...roster].sort((a, b) => Number(b.character_level || 0) - Number(a.character_level || 0))
+    .map((r) => `<li><span>${esc(r.character_name)} <span class="sub">${esc(r.world_name)} · ${esc(r.character_class)}</span></span>` +
+      `<span class="r">Lv.${esc(r.character_level)}</span></li>`);
+  const more = rows.length > 10 ? fold({ id: "acct:roster-more", title: `전체 ${rows.length}명 보기`, body: `<ul class="list">${rows.slice(10).join("")}</ul>` }) : "";
+  return `<div class="card"><h2>내 계정 캐릭터 <span class="sub">${roster.length}명</span></h2><ul class="list">${rows.slice(0, 10).join("")}</ul>${more}</div>`;
 }
 
 export function updatesCard(updates) {
   if (!updates?.length) return "";
-  return `<div class="card"><h2>업데이트 공지</h2><ul class="list">` +
+  const body = '<ul class="list">' +
     updates.map((u) => `<li>${link(u.url, u.title, "color:inherit")}<span class="r">${fmtDate(u.date)}</span></li>`).join("") +
-    "</ul></div>";
+    "</ul>";
+  return foldCard({ id: "acct:updates", title: "업데이트 공지", body });
 }
 
 export function backupCard(storageOk) {
-  return `<div class="card"><h2>내 설정 백업</h2>
-<p class="muted">목표·시세 같은 설정은 이 기기의 브라우저에만 저장됩니다. 다른 기기로 옮기거나 브라우저 데이터를 지우기 전에 내보내 두세요.</p>
+  const body = `<p class="muted">목표·시세 같은 설정은 이 기기의 브라우저에만 저장됩니다. 다른 기기로 옮기거나 브라우저 데이터를 지우기 전에 내보내 두세요.</p>
 ${storageOk ? "" : '<p class="err">이 브라우저에서는 저장이 차단되어 있어(사생활 보호 모드 등) 설정이 유지되지 않습니다.</p>'}
 <div class="row"><button class="btn" id="export-btn">내보내기</button>
 <label class="btn" for="import-file">가져오기</label><input type="file" id="import-file" accept="application/json,.json" class="sr"></div>
-<p class="muted" id="backup-msg" role="status"></p></div>`;
+<p class="muted" id="backup-msg" role="status"></p>`;
+  const meta = storageOk ? "" : '<span class="err">저장 차단됨</span>';
+  return foldCard({ id: "acct:backup", title: "내 설정 백업", meta, open: !storageOk, body });
 }

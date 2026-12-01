@@ -85,12 +85,13 @@ test("잘못된 조건 거부", () => {
   assert.throws(() => plan([ring], { setup: { kinds: ["unknown"] } }));
 });
 
-test("결과 카드 이스케이프 및 불가 장비를 제외한 합계", () => {
-  const result = setupResult({ setup: "hunt", text: '<script>"&', min: 1, kind: "main" },
+test("결과 카드 이스케이프, 표만 접기 및 불가 장비를 제외한 합계", () => {
+  const result = setupResult({ id: 'goal"<', setup: "hunt", text: '<script>"&', min: 1, kind: "main" },
     { item: [ring, { ...weapon, item_name: "<img>" }] }, { rules: { potential: tables, potentialMeta: meta, setups: rules } });
   assert.ok(result.html.includes("&lt;script&gt;"));
   assert.ok(result.html.includes("&lt;img&gt;"));
   assert.ok(!result.html.includes("<script>"));
+  assert.match(result.html, /충족 0 \/ 작업 필요 1[^]*<details class="fold" data-fold="goal:goal&quot;&lt;:setup-table"><summary>[^]*부위별 표 보기[^]*class="setup-table"[^]*<\/details><h3>다음에 할 일<\/h3>/);
   assert.equal(result.meso, plan([ring]).todo[0].meso);
   assert.equal(result.hasMeso, true);
   assert.equal(result.partial, false);

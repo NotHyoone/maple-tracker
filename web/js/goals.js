@@ -1,5 +1,6 @@
 // 목표 탭: 캐릭터별 목표 추가/삭제(브라우저 저장)와 계산 결과 표시
 import { esc, fmtNum, fmtInt, leftBadge, DAY } from "./format.js";
+import { fold, foldCard, foldState } from "./fold.js";
 import { goalStart, levelProgress, pace } from "./progress.js";
 import { relatedEvents } from "./goalevents.js";
 import * as store from "./store.js";
@@ -134,10 +135,12 @@ export function setupResult(goal, c, ctx) {
     `<td>${r.probability == null ? "—" : esc((r.probability * 100).toPrecision(4) + "%")}</td>` +
     `<td>${r.attempts == null ? "—" : esc(fmtInt(r.attempts))}</td><td>${r.meso == null ? "—" : esc(fmtNum(r.meso))}</td></tr>`).join("");
   const known = plan.todo.filter((r) => r.meso != null);
+  const table = '<div class="setup-table"><table><thead><tr><th>부위</th><th>현재 옵션</th><th>상태·목표 옵션</th><th>1회 확률</th><th>평균 횟수</th><th>기대 메소</th></tr></thead>' +
+    `<tbody>${body}</tbody></table></div>`;
   return { html: `<h3>${esc(setup.label)}</h3><p>${esc(goal.text || "")}</p>` +
     `<p>${esc(goal.kind === "additional" ? "에디셔널 잠재능력" : "잠재능력 (윗잠)")} · ${esc(goal.min)}줄 이상 · 충족 ${esc(plan.done.length)} / 작업 필요 ${esc(plan.todo.length)} / 불가 ${esc(plan.impossible.length)}</p>` +
-    '<div class="setup-table"><table><thead><tr><th>부위</th><th>현재 옵션</th><th>상태·목표 옵션</th><th>1회 확률</th><th>평균 횟수</th><th>기대 메소</th></tr></thead>' +
-    `<tbody>${body}</tbody></table></div><h3>다음에 할 일</h3>` +
+    (goal.id == null ? table : fold({ id: `goal:${goal.id}:setup-table`, title: "부위별 표 보기", body: table })) +
+    '<h3>다음에 할 일</h3>' +
     (plan.nextSteps.length ? `<ol>${plan.nextSteps.map((s) => `<li>${esc(s.slot)}: ${esc(s.text)}</li>`).join("")}</ol>` : '<p class="muted">작업할 수 있는 장비가 없습니다.</p>') +
     '<p class="muted">확률 높은 순, 같은 확률이면 기대 비용이 낮은 순입니다. 확률은 표시된 목표 등급 기준이며 평균 횟수·비용에는 필요한 등급 상승을 포함합니다. 공식 줄별 확률·중복 제한과 기존 재설정 비용표를 사용합니다. 등급 상승 순간의 옵션과 이전과 같은 결과 재추첨은 제외한 근사입니다. 에디셔널 비용은 기존 메타의 계산기 출처를 따릅니다. —는 계산 불가입니다.</p>',
     steps: setupSteps(plan),
@@ -160,7 +163,7 @@ const wonText = (meso, prices) => {
 
 function mesoBlock(res, prices) {
   if (!res.hasMeso) return "";
-  if (res.needPrice) return '<p class="muted">위 시세 카드에 솔 에르다 조각 가격을 입력하면 필요 메소를 계산합니다.</p>';
+  if (res.needPrice) return '<p class="muted">아래 시세 카드에 솔 에르다 조각 가격을 입력하면 필요 메소를 계산합니다.</p>';
   if (res.meso == null) return "";
   return `<div class="meso-line"><span>${esc(res.mesoLabel)}${res.partial ? " (확인된 부분만)" : ""}</span>` +
     `<b>${fmtNum(res.meso)} 메소${wonText(res.meso, prices)}</b></div>`;
@@ -169,7 +172,8 @@ function mesoBlock(res, prices) {
 function roadmapBlock(goal, steps) {
   const checks = mergeChecks(steps, goal.done);
   if (!checks.total) return "";
-  return `<details class="roadmap"><summary>로드맵 ${checks.checked}/${checks.total}</summary><ol>` +
+  const id = `goal:${goal.id}:roadmap`;
+  return `<details class="roadmap" data-fold="${esc(id)}"${foldState(id, false) ? " open" : ""}><summary>로드맵 ${checks.checked}/${checks.total}</summary><ol>` +
     checks.steps.map((s) => `<li><label><input type="checkbox" data-goal="${esc(goal.id)}" data-step="${esc(s.id)}"` +
       `${s.checked ? " checked" : ""}${s.auto === true ? " disabled" : ""}><span>${esc(s.label)}` +
       `${s.auto === true ? ' <span class="sub">(수집 데이터로 확인)</span>' : ""}` +
@@ -211,12 +215,13 @@ function progressBlock(goal, res, c, ctx, now) {
 function goalEventsBlock(goal, res, events, now) {
   const related = relatedEvents(goal, res, events, now);
   if (!related.length) return "";
-  return '<div class="goal-events"><h3>도움 되는 이벤트</h3><ul class="list">' + related.map((ev) => {
+  const body = '<ul class="list">' + related.map((ev) => {
     const b = leftBadge(ev, now);
     const highlights = Array.isArray(ev.highlights) ? ev.highlights.slice(0, 2) : [];
     return `<li><div>${esc(ev.title)}${highlights.length ? `<p class="sub">${highlights.map(esc).join(" · ")}</p>` : ""}</div>` +
       (b ? `<span class="chip ${esc(b.kind)}">${esc(b.text)}</span>` : "") + "</li>";
-  }).join("") + "</ul></div>";
+  }).join("") + "</ul>";
+  return fold({ id: `goal:${goal.id}:events`, cls: "goal-events", title: `도움 되는 이벤트 (${related.length})`, body });
 }
 
 function goalCard(goal, res, prices, c, ctx, now) {
@@ -245,11 +250,11 @@ function settingPresetCard() {
       `<span class="row"><button type="button" class="btn small" data-setting-apply="${esc(p.name)}">불러오기</button>` +
       `<button type="button" class="btn small" data-setting-delete="${esc(p.name)}">삭제</button></span></li>`;
   }).join("");
-  return '<div class="card setting-presets"><h2>설정 프리셋</h2>' +
-    '<form id="setting-preset-form"><label>프리셋 이름 <input name="presetName" required placeholder="예: 본캐 육성"></label>' +
+  const body = '<form id="setting-preset-form"><label>프리셋 이름 <input name="presetName" required placeholder="예: 본캐 육성"></label>' +
     '<div class="row"><button class="btn primary" type="submit">현재 설정 저장</button></div></form>' +
     '<p class="sub" id="setting-preset-msg" role="status"></p>' +
-    (presets.length ? `<ul class="list">${rows}</ul>` : '<p class="muted">저장된 프리셋이 없습니다.</p>') + '</div>';
+    (presets.length ? `<ul class="list">${rows}</ul>` : '<p class="muted">저장된 프리셋이 없습니다.</p>');
+  return foldCard({ id: "goal:setting-presets", title: "설정 프리셋", cls: "setting-presets", body });
 }
 
 // ---------- 시세 카드 ----------
@@ -260,13 +265,16 @@ function priceCard(prices) {
     const shown = p ? p.value / it.unit : "";
     const age = p ? ageDays(p.updated) : null;
     const status = !p ? '<span class="sub">미입력</span>'
-      : `<span class="sub${isStale(p.updated) ? " err" : ""}">${esc(p.updated)} 입력${age ? ` · ${age}일 전` : " · 오늘"}${isStale(p.updated) ? " · 시세 갱신 필요" : ""}</span>`;
+      : `<span class="sub${isStale(p.updated) ? " err" : ""}">${esc(p.updated)} 입력${age ? ` · ${age}일 전` : " · 오늘"}</span>`;
     return `<label>${esc(it.label)} <span class="sub">(${esc(it.unitLabel)}, ${esc(it.hint)})</span>
 <input name="${key}" type="number" inputmode="decimal" min="0" step="any" value="${esc(shown)}" placeholder="비워두면 계산에서 제외">${status}</label>`;
   }).join("");
-  const open = Object.keys(prices).length === 0 || Object.values(prices).some((p) => isStale(p.updated));
-  return `<details class="card price-card"${open ? " open" : ""}><summary><h2>시세</h2>` +
-    `<span class="sub">${Object.keys(prices).length ? "필요 메소 계산에 사용 중" : "입력하면 필요 메소를 계산합니다"}</span></summary>` +
+  const hasPrices = Object.keys(prices).length > 0;
+  const stale = Object.values(prices).some((p) => isStale(p.updated));
+  const open = foldState("goal:prices", !hasPrices || stale);
+  return `<details class="card price-card" data-fold="goal:prices"${open ? " open" : ""}><summary><h2>시세</h2>` +
+    `<span class="sub">${hasPrices ? "필요 메소 계산에 사용 중" : "입력하면 필요 메소를 계산합니다"}` +
+    (stale ? ' <span class="err">· 시세 갱신 필요</span>' : "") + "</span></summary>" +
     `<form id="price-form">${rows}<div class="row"><button class="btn primary" type="submit">시세 저장</button>` +
     '<span class="sub" id="price-msg" role="status"></span></div></form>' +
     '<p class="muted">공식 시세 API가 없어 직접 입력합니다. 입력한 날짜가 함께 저장되고, 14일이 지나면 갱신하라고 알려드립니다.</p></details>';
@@ -333,9 +341,9 @@ export function renderGoalsTab(root, ctx) {
     results.forEach((r) => r.sim && simJobs.push(r.sim));
     return `<div class="gpane" id="g${i}">` + summaryCard(results, ctx.prices) +
       (mine.length ? mine.map((g, j) => goalCard(g, results[j], ctx.prices, c, ctx, now)).join("") : '<p class="muted card">아직 목표가 없습니다. 아래에서 추가해 보세요.</p>') +
-      addForm(c, i, ctx) + "</div>";
+      fold({ id: `goal:add:${c.basic.character_name}`, title: "＋ 목표 추가", open: !mine.length, body: addForm(c, i, ctx) }) + "</div>";
   }).join("");
-  root.innerHTML = `${settingPresetCard()}${priceCard(ctx.prices)}<div class="charsel" id="goal-sel">${sel}</div>${panes}` +
+  root.innerHTML = `<div class="charsel" id="goal-sel">${sel}</div>${panes}${priceCard(ctx.prices)}${settingPresetCard()}` +
     '<p class="muted">목표는 이 브라우저에만 저장됩니다. 계정·설정 탭에서 백업할 수 있습니다.</p>';
 
   root.querySelectorAll(".roadmap input[data-step]").forEach((box) => box.addEventListener("change", () => {

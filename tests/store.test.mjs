@@ -39,6 +39,14 @@ test("내보내기 → 가져오기", () => {
   assert.deepEqual(store.load("prices", null, b), { 솔에르다조각: 1 });
 });
 
+test("접기 상태는 백업에서 제외", () => {
+  const s = memStorage();
+  store.save("fold:char:테스트:hexa", true, s);
+  store.save("fold:goal:add:테스트", false, s);
+  store.save("goals", [], s);
+  assert.deepEqual(store.exportAll(s).data, { goals: [] });
+});
+
 test("잘못된 백업 거부", () => {
   assert.throws(() => store.importAll({ app: "other", data: {} }, memStorage()), /백업 파일이 아닙니다/);
   assert.throws(() => store.importAll(null, memStorage()));

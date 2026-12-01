@@ -63,7 +63,7 @@ test("한쪽에만 존재하는 슬롯을 양방향으로 포함하고 입력을
 test("브라우저 전역 없이 모듈을 로드하고 이전 수집본 렌더링", () => {
   for (const name of ["document", "window", "localStorage"]) assert.equal(typeof globalThis[name], "undefined");
   const html = render(character());
-  assert.match(html, /<h2>장비 /);
+  assert.match(html, /<summary><h2>장비<\/h2> <span class="fold-m">평균 /);
   assert.match(html, /장비<br>/);
   assert.doesNotMatch(html, /class="presets"|preset-body|class="diff"|어빌리티|하이퍼스탯/);
   assert.doesNotThrow(() => render(character({ item: undefined })));
@@ -76,6 +76,7 @@ test("장비 프리셋의 적용 번호 선택·빈 프리셋 제외·차이 행
   }));
   assert.match(html, /data-p="1" class="" aria-pressed="false"/);
   assert.match(html, /data-p="3" class="on" aria-pressed="true">3 <span class="sub">적용 중/);
+  assert.match(html, /<details class="card fold" data-fold="[^"]+:item" data-preset-group="([^"]+)"><summary><h2>장비<\/h2>[^]*?<\/summary><div class="fold-b"><div class="preset-heading"><div class="presets" data-group="\1"/);
   assert.doesNotMatch(html, /data-p="2"/);
   assert.match(html, /class="preset-body" data-p="1" hidden/);
   assert.match(html, /class="preset-body" data-p="3">/);

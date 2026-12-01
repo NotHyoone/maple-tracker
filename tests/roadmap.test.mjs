@@ -96,7 +96,7 @@ test("카드 체크: 기존 done 없음, 저장·해제·실패 복구, 다른 �
       rules: { level: {} }, setupTabs() {} };
     renderGoalsTab(root, ctx);
     const html = root.innerHTML;
-    assert.match(html, /<details class="roadmap"><summary>로드맵 0\/1/);
+    assert.match(html, /<details class="roadmap" data-fold="goal:goal&quot;&lt;:roadmap"><summary>로드맵 0\/1/);
     assert.match(html, /data-goal="goal&quot;&lt;"/);
     box.checked = true;
     box.change();
@@ -118,7 +118,7 @@ test("카드 체크: 기존 done 없음, 저장·해제·실패 복구, 다른 �
     assert.equal(message.textContent, "");
     saved[0].target = 265;
     renderGoalsTab(root, ctx);
-    assert.ok(!root.innerHTML.includes('<details class="roadmap">'));
+    assert.doesNotMatch(root.innerHTML, /<details class="roadmap"/);
   } finally {
     if (originalStorage) Object.defineProperty(globalThis, "localStorage", originalStorage);
     else delete globalThis.localStorage;
