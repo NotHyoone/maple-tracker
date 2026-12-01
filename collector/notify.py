@@ -1,14 +1,16 @@
-"""디스코드 알림: 종료 임박 이벤트(기본 3일·1일 전)와 새로 시작한 이벤트.
+"""디스코드 알림: 종료 임박·새 이벤트와 주간 성장 리포트.
 
 웹훅 주소는 환경변수 DISCORD_WEBHOOK_URL (GitHub Secret)로 받습니다. 없으면 알림만 건너뜁니다.
 보낸 기록은 data/notify_state.json 에 남겨 같은 알림을 두 번 보내지 않습니다.
 """
 from __future__ import annotations
 
+import http.client
 import json
 import os
 import urllib.error
 import urllib.request
+from datetime import datetime, timedelta
 
 from .util import DATA, now_kst, parse_dt, read_json, write_json
 
@@ -48,6 +50,112 @@ def build_embed(ev: dict, kind: str, days_left: float | None, guides: dict) -> d
     if ev.get("thumbnail_url"):
         embed["thumbnail"] = {"url": ev["thumbnail_url"]}
     return embed
+
+
+def _format_power_delta(delta: int) -> str:
+    magnitude = abs(delta)
+    if magnitude < 10_000:
+        return f"{delta:+,}"
+    eok, man = divmod((magnitude + 5_000) // 10_000, 10_000)
+    parts = [f"{value:,}{suffix}" for value, suffix in ((eok, "억"), (man, "만")) if value]
+    sign = "-" if delta < 0 else "+"
+    return sign + " ".join(parts)
+
+
+def _weekly_character_embed(char: dict, guides: dict) -> tuple[dict, list[str]] | None:
+    history = sorted(
+        ((day.date(), h) for h in char.get("history") or [] if (day := parse_dt(h.get("date")))),
+        key=lambda entry: entry[0],
+    )
+    name = (char.get("basic") or {}).get("character_name")
+    if len(history) < 2 or not name:
+        return None
+
+    latest_day, latest = history[-1]
+    cutoff = latest_day - timedelta(days=7)
+    previous_day, previous = next((entry for entry in reversed(history[:-1]) if entry[0] <= cutoff), history[0])
+    lines = [f"{previous_day:%m.%d} → {latest_day:%m.%d}"]
+    growth = []
+    old_level, level = previous.get("level"), latest.get("level")
+    same_level = level is not None and level == old_level
+    if same_level:
+        old_rate, rate = previous.get("exp_rate"), latest.get("exp_rate")
+        if old_rate is not None and rate is not None:
+            exp_delta = f"{rate - old_rate:+.3f}"
+            if exp_delta not in ("+0.000", "-0.000"):
+                growth.append(f"경험치 {exp_delta}%p")
+    elif old_level is not None and level is not None:
+        growth.append(f"레벨 {old_level} → {level}")
+    old_power, power = previous.get("combat_power"), latest.get("combat_power")
+    if old_power is not None and power is not None and power != old_power:
+        growth.append(f"전투력 {_format_power_delta(power - old_power)}")
+    if growth and same_level:
+        lines.append(f"레벨 {level}")
+    lines.extend(growth or ["변화 없음"])
+
+    guide = guides.get(name, {})
+    recs = sorted(guide.get("recommendations", []), key=lambda r: r["score"], reverse=True)[:2]
+    if recs:
+        lines.extend(["", "추천", *(f"• {r['category']} ★{r['score']} {r['title']}" for r in recs)])
+    todos = guide.get("analysis", {}).get("inner_todo") or []
+    embed = {"title": name[:250], "fields": [{"name": "성장 요약", "value": "\n".join(lines), "inline": False}]}
+    return embed, todos
+
+
+def _weekly_summary_with_todos(summary: str, todos: list[str], shown_todos: set[str], limit: int) -> str:
+    pending = [todo for todo in todos if todo not in shown_todos][:2]
+    if pending:
+        summary += "\n\n할 일"
+        for todo in pending:
+            summary += f"\n• {todo}"
+            if len(summary) > limit:
+                break
+            shown_todos.add(todo)
+    return summary[:limit]
+
+
+def build_weekly(chars: list[dict], guides: dict, events: list[dict], now: datetime) -> dict | None:
+    ending = []
+    cutoff = now + timedelta(days=7)
+    for ev in events:
+        start, end = parse_dt(ev.get("date_event_start")), parse_dt(ev.get("date_event_end"))
+        if end and now <= end <= cutoff and (start is None or start <= now):
+            ending.append((end, ev["title"]))
+    ending.sort(key=lambda item: item[0])
+
+    embeds = []
+    character_summaries = []
+    shown_todos: set[str] = set()
+    for char in chars:
+        if len(embeds) == MAX_EMBEDS - bool(ending):
+            break
+        character = _weekly_character_embed(char, guides)
+        if character is not None:
+            embed, todos = character
+            field = embed["fields"][0]
+            summary = field["value"]
+            character_summaries.append((field, summary, todos))
+            field["value"] = _weekly_summary_with_todos(summary, todos, shown_todos, 1000)
+            embeds.append(embed)
+    if ending:
+        lines = [f"D-{(end - now).days} {title}" for end, title in ending[:5]]
+        embeds.append({"title": "이벤트", "fields": [{"name": "7일 안에 종료", "value": "\n".join(lines)[:1000], "inline": False}]})
+    if not embeds:
+        return None
+
+    # 디스코드는 메시지에 포함된 임베드 텍스트의 합도 6,000자로 제한합니다.
+    fields = [embed["fields"][0] for embed in embeds]
+    remaining = 6000 - sum(len(embed["title"]) for embed in embeds) - sum(len(field["name"]) for field in fields)
+    if sum(len(field["value"]) for field in fields) > remaining:
+        limit = remaining // len(fields)
+        # 잘린 할 일은 표시된 것으로 세지 않도록 새 제한으로 다시 채웁니다.
+        shown_todos.clear()
+        for field, summary, todos in character_summaries:
+            field["value"] = _weekly_summary_with_todos(summary, todos, shown_todos, limit)
+        if ending:
+            fields[-1]["value"] = fields[-1]["value"][:limit]
+    return {"username": "메이플 트래커", "content": "📈 주간 성장 리포트", "embeds": embeds,
+            "allowed_mentions": {"parse": []}}
 
 
 def plan(events: list[dict], state: dict, cfg: dict, now=None) -> tuple[list[tuple[dict, str, float | None, str]], dict]:
@@ -112,15 +220,20 @@ def send_test(events: list[dict], guides: dict, site_url: str | None = None, sen
     return True
 
 
-def notify(events: list[dict], guides: dict, cfg: dict, site_url: str | None = None, sender=post) -> int:
+def notify(events: list[dict], guides: dict, cfg: dict, site_url: str | None = None, sender=post,
+           chars: list[dict] | None = None) -> int:
+    """이벤트 알림과 주간 리포트를 보내고 전송한 이벤트 알림 수를 반환합니다."""
     if not cfg.get("discord", True):
         return 0
     webhook = os.environ.get("DISCORD_WEBHOOK_URL", "").strip()
     state = read_json(STATE, {})
-    todo, new_state = plan(events, state, cfg)
+    now = now_kst()
+    todo, new_state = plan(events, state, cfg, now)
     if not webhook:
         print(f"[notify] DISCORD_WEBHOOK_URL이 없어 알림을 건너뜁니다 (보낼 알림 {len(todo)}건)")
         return 0  # 웹훅이 없으면 상태도 저장하지 않아, 나중에 등록하면 그때 알림이 갑니다
+    if "weekly" in state:
+        new_state["weekly"] = state["weekly"]
     # 종료 임박을 먼저, 그다음 새 이벤트
     todo.sort(key=lambda t: (t[1] != "ending", t[2] if t[2] is not None else 99))
     sent_count = 0
@@ -135,9 +248,9 @@ def notify(events: list[dict], guides: dict, cfg: dict, site_url: str | None = N
         try:
             sender(webhook, payload)
             sent_count += len(chunk)
-        except (urllib.error.URLError, TimeoutError) as err:
+        except (OSError, http.client.HTTPException, ValueError) as err:
             # 실패한 것은 다음 실행 때 다시 보내도록 상태에서 되돌림
-            print(f"[notify] 디스코드 전송 실패: {err}")
+            print(f"[notify] 디스코드 전송 실패 ({type(err).__name__})")
             old_sent = state.get("sent", {})
             for ev, kind, _, _ in todo[i:]:
                 nid = str(ev["notice_id"])
@@ -148,6 +261,19 @@ def notify(events: list[dict], guides: dict, cfg: dict, site_url: str | None = N
                 else:
                     new_state["sent"][nid] = ["new"]  # 종료 알림만 다시 보내고, 새 이벤트 알림은 중복으로 보내지 않음
             break
+    iso = now.isocalendar()
+    week = f"{iso.year}-W{iso.week:02d}"
+    if cfg.get("weekly_report", True) and chars and new_state.get("weekly") != week:
+        payload = build_weekly(chars, guides, events, now)
+        try:
+            if payload is not None:
+                sender(webhook, payload)
+        except (OSError, http.client.HTTPException, ValueError) as err:
+            print(f"[notify] 주간 리포트 전송 실패 ({week}, {type(err).__name__})")
+        else:
+            new_state["weekly"] = week
+            if payload is not None:
+                print(f"[notify] 주간 리포트 전송 ({week})")
     write_json(STATE, new_state)
     print(f"[notify] 디스코드 알림 {sent_count}건 전송")
     return sent_count

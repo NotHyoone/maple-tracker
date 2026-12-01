@@ -89,7 +89,7 @@ def main(argv: list[str]) -> int:
         notify.send_test(ev, guides, cfg.get("site", {}).get("url"))
     elif "--site-only" not in argv:
         try:
-            notify.notify(ev, guides, cfg.get("notify", {}), cfg.get("site", {}).get("url"))
+            notify.notify(ev, guides, cfg.get("notify", {}), cfg.get("site", {}).get("url"), chars=chars)
         except Exception as err:  # noqa: BLE001 - 알림 실패가 수집·배포를 막지 않도록
             print(f"[notify] 알림 중단: {err}")
     return 0

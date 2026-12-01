@@ -31,6 +31,8 @@ discord = true
 ending_days = [3, 1]
 # 새로 시작한 이벤트도 알릴지
 new_events = true
+# 매주 그 주 첫 실행에서 캐릭터 성장 요약을 한 번 보냄
+weekly_report = true
 # 알림에 붙일 멘션 (예: "@here"), 비우면 멘션 없음
 mention = ""
 

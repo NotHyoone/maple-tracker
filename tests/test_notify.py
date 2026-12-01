@@ -1,7 +1,12 @@
+import os
+import tempfile
 import unittest
+import urllib.error
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from unittest import mock
 
-from collector import notify
+from collector import notify, util
 
 KST = timezone(timedelta(hours=9))
 NOW = datetime(2026, 12, 10, 12, 0, tzinfo=KST)
@@ -14,6 +19,13 @@ def ev(nid, start_days, end_days, title="이벤트"):
 
 
 CFG = {"ending_days": [3, 1], "new_events": True}
+
+
+def char(name, *history):
+    return {"basic": {"character_name": name}, "history": list(history)}
+
+
+WEEKLY_CHARS = [char("메이플", {"date": "2026-12-03", "level": 286}, {"date": "2026-12-10", "level": 287})]
 
 
 class PlanTest(unittest.TestCase):
@@ -47,25 +59,148 @@ class PlanTest(unittest.TestCase):
         self.assertEqual(set(state["sent"]), {"1"})
 
 
+class WeeklyTest(unittest.TestCase):
+    def test_compares_latest_to_closest_record_at_least_seven_days_older(self):
+        chars = [
+            char("레벨 유지",
+                 {"date": "2026-12-10", "level": 287, "exp_rate": 3.125, "combat_power": 140_000_000},
+                 {"date": "2026-11-29", "level": 286},
+                 {"date": "2026-12-05", "level": 287, "exp_rate": 2.5},
+                 {"date": "2026-12-02", "level": 287, "exp_rate": 1.0, "combat_power": 37_000_000},
+                 {"level": 300}),
+            char("레벨 상승",
+                 {"date": "2026-12-06", "level": 286, "exp_rate": 95.0, "combat_power": 40_000_000},
+                 {"date": "2026-12-08", "level": 287},
+                 {"date": "2026-12-10", "level": 287, "exp_rate": 2.0, "combat_power": 39_000_000}),
+            char("기록 하나", {"date": "2026-12-10", "level": 200}),
+            char("통계 없음", {"date": "2026-12-03"}, {"date": "2026-12-10"}),
+        ]
+        payload = notify.build_weekly(chars, {}, [], NOW)
+        values = {e["title"]: e["fields"][0]["value"] for e in payload["embeds"]}
+        self.assertEqual(values, {
+            "레벨 유지": "12.02 → 12.10\n레벨 287\n경험치 +2.125%p\n전투력 +1억 300만",
+            "레벨 상승": "12.06 → 12.10\n레벨 286 → 287\n전투력 -100만",
+            "통계 없음": "12.03 → 12.10\n변화 없음",
+        })
+
+    def test_omits_unchanged_and_rounded_zero_stats(self):
+        for rate in (1.0, 1.0004, 0.9996):
+            with self.subTest(rate=rate):
+                chars = [char("메이플",
+                              {"date": "2026-12-02", "level": 260, "exp_rate": 1.0, "combat_power": 12_000_000},
+                              {"date": "2026-12-10", "level": 260, "exp_rate": rate, "combat_power": 12_000_000})]
+                payload = notify.build_weekly(chars, {}, [], NOW)
+                self.assertEqual(payload["embeds"][0]["fields"][0]["value"], "12.02 → 12.10\n변화 없음")
+
+    def test_shows_unchanged_level_when_combat_power_changes(self):
+        chars = [char("메이플",
+                      {"date": "2026-12-02", "level": 260, "exp_rate": 1.0, "combat_power": 12_000_000},
+                      {"date": "2026-12-10", "level": 260, "exp_rate": 1.0, "combat_power": 23_237_000})]
+        payload = notify.build_weekly(chars, {}, [], NOW)
+        self.assertEqual(payload["embeds"][0]["fields"][0]["value"], "12.02 → 12.10\n레벨 260\n전투력 +1,124만")
+
+    def test_formats_combat_power_delta(self):
+        for delta, expected in [
+            (5_000, "+5,000"), (9_999, "+9,999"), (10_000, "+1만"), (15_000, "+2만"),
+            (11_237_000, "+1,124만"), (103_000_000, "+1억 300만"), (99_995_000, "+1억"),
+            (100_004_000, "+1억"), (-37, "-37"), (-15_000, "-2만"), (-1_000_000, "-100만"),
+        ]:
+            with self.subTest(delta=delta):
+                self.assertEqual(notify._format_power_delta(delta), expected)
+
+    def test_includes_top_two_recommendations_and_first_two_todos(self):
+        guides = {"메이플": {
+            "recommendations": [
+                {"score": 2, "category": "심볼", "title": "낮은 점수"},
+                {"score": 4, "category": "경험치", "title": "두 번째 추천"},
+                {"score": 5, "category": "헥사", "title": "첫 번째 추천"},
+            ],
+            "analysis": {"inner_todo": ["첫 할 일", "둘째 할 일", "셋째 할 일"]},
+        }}
+        payload = notify.build_weekly(WEEKLY_CHARS, guides, [], NOW)
+        value = payload["embeds"][0]["fields"][0]["value"]
+        self.assertEqual(value.splitlines()[3:], [
+            "추천", "• 헥사 ★5 첫 번째 추천", "• 경험치 ★4 두 번째 추천", "", "할 일", "• 첫 할 일", "• 둘째 할 일",
+        ])
+
+    def test_deduplicates_only_todos_shown_for_earlier_characters(self):
+        history = WEEKLY_CHARS[0]["history"]
+        chars = [char("기록 하나", history[-1])]
+        chars.extend(char(name, *history) for name in ("첫째", "둘째", "셋째", "넷째"))
+        common = ["유니온 아티팩트 AP 배분", "챔피언 레벨 올리기"]
+        guides = {
+            "기록 하나": {"analysis": {"inner_todo": common}},
+            "첫째": {"analysis": {"inner_todo": [*common, "첫째 할 일"]}},
+            "둘째": {"analysis": {"inner_todo": [*common, "둘째 할 일"]}},
+            "셋째": {"analysis": {"inner_todo": common}},
+            "넷째": {"analysis": {"inner_todo": ["첫째 할 일"]}},
+        }
+        payload = notify.build_weekly(chars, guides, [], NOW)
+        values = {e["title"]: e["fields"][0]["value"] for e in payload["embeds"]}
+        summary = "12.03 → 12.10\n레벨 286 → 287"
+        self.assertEqual(values, {
+            "첫째": f"{summary}\n\n할 일\n• {common[0]}\n• {common[1]}",
+            "둘째": f"{summary}\n\n할 일\n• 둘째 할 일",
+            "셋째": summary,
+            "넷째": f"{summary}\n\n할 일\n• 첫째 할 일",
+        })
+
+    def test_todo_cut_by_total_length_limit_can_appear_later(self):
+        history = WEEKLY_CHARS[0]["history"]
+        chars = [char(f"메이플{i}", *history) for i in range(8)]
+        todo = "유니온 아티팩트 AP 배분"
+        recommendation = {"score": 5, "category": "심볼", "title": "추" * 900}
+        guides = {f"메이플{i}": {"recommendations": [recommendation]} for i in range(8) if i != 1}
+        guides["메이플0"]["analysis"] = {"inner_todo": [todo]}
+        guides["메이플1"] = {"analysis": {"inner_todo": [todo]}}
+
+        first, second, *_ = notify.build_weekly(chars, guides, [], NOW)["embeds"]
+        self.assertNotIn(todo, first["fields"][0]["value"])
+        self.assertTrue(second["fields"][0]["value"].endswith(f"\n\n할 일\n• {todo}"))
+
+    def test_includes_only_ongoing_events_ending_within_seven_days_in_order(self):
+        events = [ev(7, -1, 7), ev(5, -1, 5), ev(2, -1, 2), ev(3, -1, 3), ev(1, -1, 0.5),
+                  ev(8, -1, 7.01), ev(9, -1, -0.1), ev(10, 1, 2)]
+        payload = notify.build_weekly([], {}, events, NOW)
+        value = payload["embeds"][0]["fields"][0]["value"]
+        self.assertEqual(value.splitlines(), ["D-0 이벤트1", "D-2 이벤트2", "D-3 이벤트3", "D-5 이벤트5", "D-7 이벤트7"])
+
+        payload = notify.build_weekly([], {}, events + [ev(4, -1, 4)], NOW)
+        value = payload["embeds"][0]["fields"][0]["value"]
+        self.assertEqual(value.splitlines(), ["D-0 이벤트1", "D-2 이벤트2", "D-3 이벤트3", "D-4 이벤트4", "D-5 이벤트5"])
+
+    def test_limits_embeds_and_field_lengths(self):
+        chars = [char(f"메이플{i}", *WEEKLY_CHARS[0]["history"]) for i in range(notify.MAX_EMBEDS + 1)]
+        guides = {c["basic"]["character_name"]: {"analysis": {"inner_todo": ["할" * 1200]}} for c in chars}
+        payload = notify.build_weekly(chars[:1], guides, [], NOW)
+        self.assertEqual(len(payload["embeds"][0]["fields"][0]["value"]), 1000)
+
+        embeds = notify.build_weekly(chars, guides, [ev(1, -1, 1)], NOW)["embeds"]
+        self.assertEqual(len(embeds), notify.MAX_EMBEDS)
+        self.assertEqual(embeds[-1]["fields"][0]["value"], "D-1 이벤트1")
+        self.assertLessEqual(sum(len(e["title"]) + len(f["name"]) + len(f["value"])
+                                 for e in embeds for f in e["fields"]), 6000)
+
+    def test_no_content_returns_none(self):
+        self.assertIsNone(notify.build_weekly([char("기록 하나", {"date": "2026-12-10"})], {}, [ev(8, -1, 8)], NOW))
+
+
 class SendTest(unittest.TestCase):
     def setUp(self):
-        import os, tempfile
-        from pathlib import Path
         self.tmp = tempfile.TemporaryDirectory()
         self.saved = notify.STATE
         notify.STATE = Path(self.tmp.name) / "s.json"
-        os.environ["DISCORD_WEBHOOK_URL"] = "https://discord.invalid/hook"
+        env = mock.patch.dict(os.environ, {"DISCORD_WEBHOOK_URL": "https://discord.invalid/hook"})
+        env.start()
+        self.addCleanup(env.stop)
 
     def tearDown(self):
-        import os
         notify.STATE = self.saved
-        os.environ.pop("DISCORD_WEBHOOK_URL", None)
         self.tmp.cleanup()
 
     def test_payload_and_guide(self):
         sent = []
         guides = {"loss기억": {"recommendations": [{"notice_id": 2, "score": 5, "category": "헥사/6차 전직"}]}}
-        from unittest import mock
         with mock.patch.object(notify, "now_kst", return_value=NOW):
             n = notify.notify([ev(2, -10, 2.5)], guides, CFG, "https://site", sender=lambda url, p: sent.append(p))
         self.assertEqual(n, 1)
@@ -76,15 +211,75 @@ class SendTest(unittest.TestCase):
         self.assertEqual(sent[0]["allowed_mentions"], {"parse": []})
 
     def test_failure_keeps_alert_for_next_run(self):
-        import urllib.error
-        from unittest import mock
-
         def boom(url, p):
             raise urllib.error.URLError("down")
         with mock.patch.object(notify, "now_kst", return_value=NOW):
             self.assertEqual(notify.notify([ev(2, -10, 2.5)], {}, CFG, sender=boom), 0)
             sent = []
             self.assertEqual(notify.notify([ev(2, -10, 2.5)], {}, CFG, sender=lambda u, p: sent.append(p)), 1)
+
+    def test_sends_once_per_kst_iso_week(self):
+        sender = mock.Mock()
+        friday = datetime(2027, 1, 1, tzinfo=KST)
+        monday = datetime(2027, 1, 4, tzinfo=KST)
+        for now, week, count in [(friday, "2026-W53", 1), (friday + timedelta(days=1), "2026-W53", 1),
+                                 (monday, "2027-W01", 2)]:
+            with self.subTest(now=now), mock.patch.object(notify, "now_kst", return_value=now):
+                notify.notify([], {}, CFG, sender=sender, chars=WEEKLY_CHARS)
+                self.assertEqual(sender.call_count, count)
+                self.assertEqual(util.read_json(notify.STATE)["weekly"], week)
+
+    def test_weekly_failure_retries_without_resending_event(self):
+        events = [ev(2, -10, 2.5)]
+        webhook = os.environ["DISCORD_WEBHOOK_URL"]
+        sender = mock.Mock(side_effect=[None, urllib.error.URLError(webhook), None])
+        with mock.patch.object(notify, "now_kst", return_value=NOW), mock.patch("builtins.print") as log:
+            self.assertEqual(notify.notify(events, {}, CFG, sender=sender, chars=WEEKLY_CHARS), 1)
+            state = util.read_json(notify.STATE)
+            self.assertNotIn("weekly", state)
+            self.assertEqual(state["sent"], {"2": ["d3", "new"]})
+            self.assertEqual(notify.notify(events, {}, CFG, sender=sender, chars=WEEKLY_CHARS), 0)
+        self.assertEqual(sender.call_count, 3)
+        self.assertEqual(sender.call_args_list[1], sender.call_args_list[2])
+        state = util.read_json(notify.STATE)
+        self.assertEqual(state["weekly"], "2026-W50")
+        self.assertEqual(state["sent"], {"2": ["d3", "new"]})
+        self.assertNotIn(webhook, str(log.call_args_list))
+        log.assert_any_call("[notify] 주간 리포트 전송 (2026-W50)")
+
+    def test_event_failure_does_not_stop_weekly_report(self):
+        events = [ev(2, -10, 2.5)]
+        webhook = os.environ["DISCORD_WEBHOOK_URL"]
+        sender = mock.Mock(side_effect=[ValueError(webhook), None, None])
+        with mock.patch.object(notify, "now_kst", return_value=NOW), mock.patch("builtins.print") as log:
+            self.assertEqual(notify.notify(events, {}, CFG, sender=sender, chars=WEEKLY_CHARS), 0)
+            state = util.read_json(notify.STATE)
+            self.assertEqual(state["weekly"], "2026-W50")
+            self.assertEqual(state["sent"], {"2": ["new"]})
+            self.assertEqual(notify.notify(events, {}, CFG, sender=sender, chars=WEEKLY_CHARS), 1)
+        self.assertEqual(sender.call_count, 3)
+        self.assertEqual(sender.call_args_list[0], sender.call_args_list[2])
+        state = util.read_json(notify.STATE)
+        self.assertEqual(state["weekly"], "2026-W50")
+        self.assertEqual(state["sent"], {"2": ["d3", "new"]})
+        self.assertNotIn(webhook, str(log.call_args_list))
+
+    def test_disabled_weekly_or_no_chars_preserves_previous_week(self):
+        sender = mock.Mock()
+        util.write_json(notify.STATE, {"weekly": "2026-W49", "sent": {}})
+        for cfg, chars in [({**CFG, "weekly_report": False}, WEEKLY_CHARS), (CFG, None), (CFG, [])]:
+            with self.subTest(cfg=cfg, chars=chars), mock.patch.object(notify, "now_kst", return_value=NOW):
+                notify.notify([], {}, cfg, sender=sender, chars=chars)
+                self.assertEqual(util.read_json(notify.STATE)["weekly"], "2026-W49")
+        sender.assert_not_called()
+
+    def test_empty_report_marks_current_week_without_sending(self):
+        sender = mock.Mock()
+        with mock.patch.object(notify, "now_kst", return_value=NOW):
+            notify.notify([], {}, CFG, sender=sender, chars=[char("기록 없음")])
+            self.assertEqual(util.read_json(notify.STATE)["weekly"], "2026-W50")
+            notify.notify([], {}, CFG, sender=sender, chars=WEEKLY_CHARS)
+        sender.assert_not_called()
 
     def test_send_test_message(self):
         sent = []
@@ -94,9 +289,11 @@ class SendTest(unittest.TestCase):
         self.assertFalse(notify.STATE.exists())  # 테스트는 알림 상태를 바꾸지 않음
 
     def test_no_webhook_skips_without_saving(self):
-        import os
         os.environ.pop("DISCORD_WEBHOOK_URL")
-        self.assertEqual(notify.notify([ev(2, -10, 2.5)], {}, CFG, sender=lambda u, p: None), 0)
+        sender = mock.Mock()
+        with mock.patch.object(notify, "now_kst", return_value=NOW):
+            self.assertEqual(notify.notify([ev(2, -10, 2.5)], {}, CFG, sender=sender, chars=WEEKLY_CHARS), 0)
+        sender.assert_not_called()
         self.assertFalse(notify.STATE.exists())
 
 
