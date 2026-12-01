@@ -15,6 +15,25 @@ test("심볼 성장치 공식이 넥슨 API 실측값과 일치", () => {
   for (const [kind, lv, req] of measured) assert.equal(growthReq(symbolRules, kind, lv), req, `${kind} Lv.${lv}`);
 });
 
+test("심볼 규칙: 아케인심볼 인하 후 강화 메소와 일일 보상, 세르니움 강화 메소", () => {
+  const { cost_meso, daily } = symbolRules.kinds["아케인심볼"];
+  const expectedTotals = {
+    "소멸의 여로": 176_729_000,
+    "츄츄 아일랜드": 214_235_000,
+    "레헬른": 251_741_000,
+    "아르카나": 289_247_000,
+    "모라스": 326_753_000,
+    "에스페라": 364_259_000,
+  };
+  const sum = (costs) => costs.reduce((total, cost) => total + cost, 0);
+  const totals = Object.fromEntries(Object.entries(cost_meso).map(([region, costs]) => [region, sum(costs)]));
+  assert.deepEqual(totals, expectedTotals);
+  assert.equal(sum(Object.values(totals)), 1_622_964_000);
+  assert.equal(cost_meso["소멸의 여로"][9], 6_993_000); // Lv.10→11
+  assert.deepEqual(daily, Object.fromEntries(Object.keys(expectedTotals).map((region) => [region, 40])));
+  assert.equal(sum(symbolRules.kinds["어센틱심볼"].cost_meso["세르니움"]), 3_930_100_000);
+});
+
 test("그랜드 어센틱심볼: 실제 규칙의 레벨별 성장치와 누적값이 어센틱심볼과 일치", () => {
   const levels = Array.from({ length: 10 }, (_, i) => i + 1);
   const growth = levels.map((n) => growthReq(symbolRules, "그랜드 어센틱심볼", n));
@@ -153,23 +172,27 @@ test("HEXA 실제 표: 직업별 이름과 무관하게 슬롯별 재료를 적�
     const cost = hexaCost(hexaRules, { name: "임의 이름", type: "스킬 코어", slot: 0 }, 0, level);
     assert.deepEqual([cost.sol_erda, cost.fragment], [sol, frag]);
   }
-  assert.equal(hexaCost(hexaRules, { name: "프라이멀 퓨리 VI", type: "공용 코어", slot: 2 }, 0, 30), null);
-  assert.equal(hexaRules.cores["공용 코어"], null);
-  assert.equal(hexaRules.cores_source["공용 코어"], undefined);
-  assert.equal(hexaRules.cores_checked["공용 코어"], undefined);
+  const commonCore = { name: "프라이멀 퓨리 VI", type: "공용 코어", slot: 2 };
+  const commonTable = hexaRules.cores["공용 코어"];
+  assert.equal(commonTable.length, 30);
+  assert.deepEqual([commonTable[9].fragment, commonTable[19].fragment, commonTable[29].fragment], [180, 315, 450]);
+  for (const [level, sol, frag] of [[1, 4, 90], [10, 28, 610], [20, 74, 1886], [30, 137, 4035]]) {
+    const cost = hexaCost(hexaRules, commonCore, 0, level);
+    assert.deepEqual([cost.sol_erda, cost.fragment], [sol, frag], `${commonCore.name}: 0→${level}`);
+  }
   assert.deepEqual(Object.keys(hexaRules.cores_by_name).sort(), ["솔 야누스", "솔 헤카테"].sort());
   assert.equal(hexaRules.cores_by_suffix, undefined);
 });
 
-test("HEXA hexaGoal: 레테 전체 목록은 직업군 공용 코어만 미확인", () => {
+test("HEXA hexaGoal: 레테 전체 목록의 강화 재료가 모두 확인됨", () => {
   const cores = withSlots([
     ...["세 번째", "어센트", "오리진"].map((hexa_core_name) => ({ hexa_core_name, hexa_core_type: "스킬 코어", hexa_core_level: 0 })),
     ...["솔 야누스", "솔 헤카테", "프라이멀 퓨리 VI"].map((hexa_core_name) => ({ hexa_core_name, hexa_core_type: "공용 코어", hexa_core_level: 0 })),
   ]);
   const g = hexaGoal(hexaRules, cores, 30);
-  assert.deepEqual(g.unknownTypes, ["공용 코어"]);
-  assert.equal(g.total, null);
-  assert.deepEqual(g.partial, { sol_erda: 117 + 150 * 2 + 208 * 2, fragment: 3442 + 4500 * 2 + 6268 * 2 });
+  assert.deepEqual(g.unknownTypes, []);
+  assert.deepEqual(g.total, { sol_erda: 117 + 150 * 2 + 208 * 2 + 137, fragment: 3442 + 4500 * 2 + 6268 * 2 + 4035 });
+  assert.deepEqual(g.partial, g.total);
   for (const [i, expected] of [[0, 3442], [1, 4500], [2, 4500]]) {
     const filtered = hexaGoal(hexaRules, cores.filter((c) => c.hexa_core_name === cores[i].hexa_core_name), 30);
     assert.equal(filtered.total.fragment, expected);

@@ -1,5 +1,5 @@
 {
- "_doc": "HEXA 코어 강화 재료. 표[i] = 레벨 i→i+1(0→1은 활성화)에 필요한 {sol_erda, fragment}. 조회 순서: cores_by_name(이름별, 모든 직업 공통 이름) → cores_by_slot(종류 안 API 순서, 0부터) → cores(종류별). 확인 전에는 null.",
+ "_doc": "HEXA 코어 강화 재료. 표[i] = 레벨 i→i+1(0→1은 활성화)에 필요한 {sol_erda, fragment}. 조회 순서: cores_by_name(이름별, 모든 직업 공통 이름) → cores_by_slot(종류 안 API 순서, 0부터) → cores(종류별). 직업군 공용 코어의 표는 cores에 있음.",
  "max_level": 30,
  "cores": {
   "스킬 코어": [
@@ -368,9 +368,130 @@
     "fragment": 375
    }
   ],
-  "공용 코어": null
+  "공용 코어": [
+   {
+    "sol_erda": 4,
+    "fragment": 90
+   },
+   {
+    "sol_erda": 1,
+    "fragment": 25
+   },
+   {
+    "sol_erda": 1,
+    "fragment": 30
+   },
+   {
+    "sol_erda": 1,
+    "fragment": 35
+   },
+   {
+    "sol_erda": 2,
+    "fragment": 40
+   },
+   {
+    "sol_erda": 2,
+    "fragment": 45
+   },
+   {
+    "sol_erda": 2,
+    "fragment": 50
+   },
+   {
+    "sol_erda": 3,
+    "fragment": 55
+   },
+   {
+    "sol_erda": 3,
+    "fragment": 60
+   },
+   {
+    "sol_erda": 9,
+    "fragment": 180
+   },
+   {
+    "sol_erda": 3,
+    "fragment": 73
+   },
+   {
+    "sol_erda": 3,
+    "fragment": 81
+   },
+   {
+    "sol_erda": 3,
+    "fragment": 90
+   },
+   {
+    "sol_erda": 3,
+    "fragment": 98
+   },
+   {
+    "sol_erda": 4,
+    "fragment": 107
+   },
+   {
+    "sol_erda": 4,
+    "fragment": 115
+   },
+   {
+    "sol_erda": 4,
+    "fragment": 124
+   },
+   {
+    "sol_erda": 4,
+    "fragment": 132
+   },
+   {
+    "sol_erda": 4,
+    "fragment": 141
+   },
+   {
+    "sol_erda": 14,
+    "fragment": 315
+   },
+   {
+    "sol_erda": 4,
+    "fragment": 151
+   },
+   {
+    "sol_erda": 5,
+    "fragment": 160
+   },
+   {
+    "sol_erda": 5,
+    "fragment": 170
+   },
+   {
+    "sol_erda": 5,
+    "fragment": 179
+   },
+   {
+    "sol_erda": 5,
+    "fragment": 189
+   },
+   {
+    "sol_erda": 5,
+    "fragment": 198
+   },
+   {
+    "sol_erda": 5,
+    "fragment": 208
+   },
+   {
+    "sol_erda": 5,
+    "fragment": 217
+   },
+   {
+    "sol_erda": 6,
+    "fragment": 227
+   },
+   {
+    "sol_erda": 18,
+    "fragment": 450
+   }
+  ]
  },
- "cores_note": "모든 직업은 슬롯 구성과 슬롯별 요구량이 같음. 스킬 코어: API 순서 첫 번째가 세 번째 스킬 코어(cores_by_slot), 나머지는 오리진·어센트(cores). 공용 코어: 솔 야누스·솔 헤카테는 이름별, 나머지(직업군 공용 코어, 0→1 4/90, 0→10 28/610, 0→20 74/1,886, 0→30 137/4,035)는 레벨별 표 미확인이라 cores[\"공용 코어\"]=null",
+ "cores_note": "모든 직업은 슬롯 구성과 슬롯별 요구량이 같음. 스킬 코어: API 순서 첫 번째가 세 번째 스킬 코어(cores_by_slot), 나머지는 오리진·어센트(cores). 공용 코어: 솔 야누스·솔 헤카테는 이름별(cores_by_name), 직업군 공용 코어는 종류별(cores).",
  "cores_by_name": {
   "솔 야누스": {
    "table": [
@@ -628,12 +749,14 @@
  "cores_source": {
   "마스터리 코어": "커뮤니티 레벨별 표 (누적값을 GG게임·티스토리 정리표와 대조)",
   "강화 코어": "커뮤니티 레벨별 표 (누적값을 GG게임·티스토리 정리표와 대조)",
-  "스킬 코어": "커뮤니티 레벨별 표 (누적값을 GG게임·티스토리 정리표와 대조)"
+  "스킬 코어": "커뮤니티 레벨별 표 (누적값을 GG게임·티스토리 정리표와 대조)",
+  "공용 코어": "MapleStory Wiki 'HEXA Matrix' 5th Job Common Node Boosts 레벨별 표 (누적값을 GG게임·티스토리 정리표와 대조)"
  },
  "cores_checked": {
   "마스터리 코어": "2026-11-29 누적 0→1/10/20/30, 10·20·30레벨 돌파 조각이 정리표와 일치 (마스터리 10→20 27/715 포함)",
   "강화 코어": "2026-11-29 누적 0→1/10/20/30, 10·20·30레벨 돌파 조각이 정리표와 일치",
-  "스킬 코어": "오리진·어센트(정리표에서 한 행) — 2026-11-29 누적 0→1/10/20/30, 10·20·30레벨 돌파 조각, 1→30 145/4,400이 정리표와 일치"
+  "스킬 코어": "오리진·어센트(정리표에서 한 행) — 2026-11-29 누적 0→1/10/20/30, 10·20·30레벨 돌파 조각, 1→30 145/4,400이 정리표와 일치",
+  "공용 코어": "2026-12-01 누적 0→1 4/90, 0→10 28/610, 0→20 74/1,886, 0→30 137/4,035와 10·20·30레벨 돌파 조각 180/315/450이 정리표와 일치"
  },
  "cores_by_slot": {
   "스킬 코어": {
