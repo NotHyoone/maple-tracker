@@ -54,7 +54,7 @@ export function sfParams(goal, c, ctx) {
     item: it,
     params: {
       level: Number(it.item_level), from: Number(it.starforce || 0), to: Number(goal.target),
-      starcatch: goal.starcatch !== false, safeguard: goal.safeguard || [], events,
+      starcatch: true, safeguard: goal.safeguard || [], events,
       mvp: Number(goal.mvp) || 0, pcroom: !!goal.pcroom, replacementPrice: Number(goal.replacementPrice) || 0,
     },
   };
@@ -72,7 +72,7 @@ export function starforceResult(goal, c, ctx) {
   const steps = equipmentSteps("sf", goal.slot, `${goal.slot} ★${r.to} 달성`, r.to <= params.from);
   if (r.to <= params.from) return { steps, html: `${head}<p class="good">달성했습니다 🎉</p>` };
 
-  const opts = [params.starcatch ? "스타캐치" : "스타캐치 안 함",
+  const opts = ["스타캐치 보너스 기본 적용",
     params.safeguard.length ? `파괴 방지 ${params.safeguard.join("·")}성` : null,
     ...params.events.map((e) => EVENT_NAMES[e]),
     params.mvp ? `MVP ${Math.round(params.mvp * 100)}%` : null, params.pcroom ? "PC방" : null].filter(Boolean);
@@ -156,7 +156,6 @@ export function starforceFormFields(c, rules) {
   const ev = Object.entries(EVENT_PRESETS).map(([k, v]) => `<option value="${k}">${esc(v.label)}</option>`).join("");
   return `<label data-for="starforce" hidden>장비 <select name="slot">${opts}</select></label>
 <fieldset data-for="starforce" hidden class="sf-opts"><legend>강화 조건</legend>
-<label class="ck"><input type="checkbox" name="starcatch" checked> 스타캐치 (매번 성공 가정)</label>
 <div class="ck-row">파괴 방지: ${[15, 16, 17].map((s) => `<label class="ck"><input type="checkbox" name="safeguard" value="${s}"> ${s}→${s + 1}</label>`).join("")}</div>
 <label>이벤트 <select name="eventPreset">${ev}</select></label>
 <label>MVP 할인 (16성 이하) <select name="mvp"><option value="0">없음</option><option value="0.03">실버 3%</option><option value="0.05">골드 5%</option><option value="0.1">다이아/레드 10%</option></select></label>
@@ -168,7 +167,6 @@ export function starforceFormFields(c, rules) {
 export function readStarforceForm(f) {
   return {
     slot: f.slot.value,
-    starcatch: f.starcatch.checked,
     safeguard: [...f.querySelectorAll('[name="safeguard"]:checked')].map((x) => Number(x.value)),
     eventPreset: f.eventPreset.value,
     mvp: Number(f.mvp.value) || 0,

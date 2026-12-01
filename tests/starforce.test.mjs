@@ -75,7 +75,7 @@ test("목표가 최대 성급을 넘으면 최대까지만", () => {
   assert.equal(expected(R, { level: 200, from: 20, to: 20 }).meso, 0);
 });
 
-import { detectStarforceEvents, starforceItems } from "../web/js/sfgoal.js";
+import { detectStarforceEvents, starforceItems, starforceResult, starforceFormFields, readStarforceForm } from "../web/js/sfgoal.js";
 
 test("진행 중 스타포스 이벤트 감지", () => {
   const now = Date.parse("2026-07-05T12:00+09:00");
@@ -97,4 +97,26 @@ test("강화 가능한 장비만 고름", () => {
     { item_equipment_slot: "벨트", item_level: 140, starforce: "10", starforce_scroll_flag: "사용" },
   ] };
   assert.deepEqual(starforceItems(c, R).map((x) => x.item_equipment_slot), ["무기"]);
+});
+
+test("스타캐치를 끈 저장 목표에도 보너스를 적용", () => {
+  const c = { item: [{ item_equipment_slot: "무기", item_name: "테스트 무기", item_level: 200, starforce: "17" }] };
+  const goal = { slot: "무기", target: 18, eventPreset: "none", starcatch: false };
+  const result = starforceResult(goal, c, { rules: { starforce: R } });
+  assert.equal(result.sim.params.starcatch, true);
+  const p = { level: 200, from: 17, to: 18, starcatch: true };
+  close(result.meso, expected(R, p).total);
+});
+
+test("스타포스 목표 폼에 스타캐치 입력 없음", () => {
+  assert.doesNotMatch(starforceFormFields({ item: [] }, R), /name="starcatch"/);
+  const goal = readStarforceForm({
+    slot: { value: "무기" },
+    querySelectorAll: () => [],
+    eventPreset: { value: "none" },
+    mvp: { value: "0" },
+    pcroom: { checked: false },
+    replacementPrice: { value: "" },
+  });
+  assert.equal(Object.hasOwn(goal, "starcatch"), false);
 });

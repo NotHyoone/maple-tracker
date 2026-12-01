@@ -64,13 +64,35 @@ test("재설정 종류별 확률표", () => {
   assert.equal(tierRatesFor(PM, "main", "명장의 큐브"), null);
 });
 
-test("스타캐치 정보 없음: 했다/안 했다 두 가정", () => {
-  const h = { "2025-05-01": { starforce: { "17|none|noguard|none": { success: 16, keep: 70, down: 0, destroy: 14 } } } };
+const noCatchResult = { starforce: { "17|none|noguard|none": { success: 16, keep: 70, down: 0, destroy: 14 } } };
+
+test("스타캐치 개편 전날: 결과가 없으면 두 가정으로 비교", () => {
+  const h = { "2026-03-18": noCatchResult };
   const r = starforceLuck(h, SF, { since: SF.compare_since });
   assert.equal(r.total.unknownCatch, 100);
   close(r.total.expSuccess, 15.75, 1e-9);   // 스타캐치 가정
   close(r.total.expSuccessB, 15, 1e-9);     // 안 했다고 가정
   assert.ok(r.successLuckB > r.successLuck);
+});
+
+test("스타캐치 개편 당일: 결과가 없어도 두 가정에 보너스 적용", () => {
+  const h = { "2026-03-19": noCatchResult };
+  const { total: t } = starforceLuck(h, SF, { since: SF.compare_since });
+  assert.equal(t.unknownCatch, 0);
+  close(t.expSuccess, 15.75, 1e-9);
+  assert.equal(t.expSuccessB, t.expSuccess);
+  assert.equal(t.expDestroyB, t.expDestroy);
+  assert.equal(t.varSuccessB, t.varSuccess);
+  assert.equal(t.varDestroyB, t.varDestroy);
+});
+
+test("스타캐치 적용일이 없는 규칙: 결과가 없으면 기존 두 가정 유지", () => {
+  const rules = { ...SF, starcatch: { ...SF.starcatch } };
+  delete rules.starcatch.always_from;
+  const { total: t } = starforceLuck({ "2026-03-19": noCatchResult }, rules);
+  assert.equal(t.unknownCatch, 100);
+  close(t.expSuccess, 15.75, 1e-9);
+  close(t.expSuccessB, 15, 1e-9);
 });
 
 test("메멘토·펄스 인핸서는 비교 제외, 이름이 정확한 큐브만", () => {
