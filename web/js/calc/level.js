@@ -1,4 +1,5 @@
 // 레벨 목표 계산. table: Map(level -> {exp, exact}) — 정확값(공식 표) 또는 근사값(실측)
+import { DAY } from "../format.js";
 
 /** rules/level.json(정확) + observed(실측 근사)를 합친 표. 정확값이 우선 */
 export function buildExpTable(rules, observed) {
@@ -42,6 +43,6 @@ export function dailyExpGain(history, table, days = 7) {
     if (r.remaining == null) return null;
     gained += r.remaining + Number(c.exp);
   }
-  const span = (Date.parse(recent.at(-1).date) - Date.parse(recent[0].date)) / 864e5;
+  const span = (Date.parse(recent.at(-1).date) - Date.parse(recent[0].date)) / DAY;
   return span > 0 ? gained / span : null;
 }

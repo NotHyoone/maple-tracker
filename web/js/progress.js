@@ -1,7 +1,7 @@
 // 목표 진행률과 페이스. DOM·저장소에 의존하지 않습니다.
 import { remainingExp } from "./calc/level.js";
+import { DAY } from "./format.js";
 
-const DAY = 864e5;
 const validState = (s) => s != null && s.level != null && s.exp != null &&
   Number.isInteger(Number(s.level)) && Number(s.level) >= 1 && Number(s.level) <= 300 &&
   Number.isFinite(Number(s.exp)) && Number(s.exp) >= 0;

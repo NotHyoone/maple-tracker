@@ -1,5 +1,5 @@
 // 목표 탭의 잠재능력 목표: 장비·윗잠/에디·목표 등급·옵션 조건 → 확률, 평균 재설정 횟수, 메소
-import { esc, fmtNum, fmtInt } from "./format.js";
+import { esc, fmtNum, fmtInt, fmtPct } from "./format.js";
 import { equipmentSteps } from "./roadmap.js";
 import {
   GRADES, GRADE_KO, KINDS, tableFor, partCode, conditionProbability, makePredicate, expectedPotential, potentialQuantiles,
@@ -41,7 +41,7 @@ export function guessMainStat(c) {
   return best?.[1] ? best[0] : "STR";
 }
 
-const pct = (v) => (v >= 0.9995 ? "100%" : v < 0.00001 ? "0.001% 미만" : `${(v * 100).toFixed(v < 0.001 ? 4 : 3)}%`);
+const formatProbability = (ratio) => fmtPct(ratio, ratio < 0.001 ? 4 : 3, { floor: 0.00001 });
 
 export function potentialResult(goal, c, ctx) {
   const tables = ctx.rules.potential, meta = ctx.rules.potentialMeta;
@@ -84,15 +84,15 @@ export function potentialResult(goal, c, ctx) {
   const e = expectedPotential(meta, p);
   const q = potentialQuantiles(meta, p);
 
-  const steps = e.tierSteps.map((t) => `<li><span>${esc(ko[t.grade])} → ${esc(ko[GRADES[GRADES.indexOf(t.grade) + 1]])}<br><span class="sub">확률 ${pct(t.rate)} · 천장 ${t.ceiling}회</span></span>` +
-    `<span class="r">평균 ${t.attempts.toFixed(1)}회<br>${fmtNum(t.attempts * t.cost)}</span></li>`).join("");
+  const steps = e.tierSteps.map((t) => `<li><span>${esc(ko[t.grade])} → ${esc(ko[GRADES[GRADES.indexOf(t.grade) + 1]])}<br><span class="sub">확률 ${formatProbability(t.rate)} · 천장 ${t.ceiling}회</span></span>` +
+    `<span class="r">평균 ${t.attempts.toFixed(1)}회<br>${fmtNum(t.attempts * t.cost)} 메소</span></li>`).join("");
   const opt = optionProb != null
-    ? `<li><span>${esc(condText(goal))}<br><span class="sub">1회 확률 ${pct(optionProb)}</span></span><span class="r">평균 ${fmtInt(e.optionAttempts)}회<br>${fmtNum(e.optionAttempts * e.optCost)}</span></li>` : "";
+    ? `<li><span>${esc(condText(goal))}<br><span class="sub">1회 확률 ${formatProbability(optionProb)}</span></span><span class="r">평균 ${fmtInt(e.optionAttempts)}회<br>${fmtNum(e.optionAttempts * e.optCost)} 메소</span></li>` : "";
   const html = head +
-    `<div class="kv"><div><span>평균 재설정 횟수</span><b>${fmtInt(e.attempts)}회</b></div><div><span>평균 메소</span><b>${fmtNum(e.meso)}</b></div></div>` +
+    `<div class="kv"><div><span>평균 재설정 횟수</span><b>${fmtInt(e.attempts)}회</b></div><div><span>평균 메소</span><b>${fmtNum(e.meso)} 메소</b></div></div>` +
     `<ul class="list">${steps}${opt}</ul>` +
-    (q ? `<h3>운에 따른 비용</h3><div class="kv"><div><span>운 좋음 (상위 10%)</span><b>${fmtNum(q.p10)}</b></div><div><span>보통 (중간값)</span><b>${fmtNum(q.p50)}</b></div>` +
-      `<div><span>운 나쁨 (하위 10%)</span><b>${fmtNum(q.p90)}</b></div><div><span>최악 1%</span><b>${fmtNum(q.p99)}</b></div></div>` : "") +
+    (q ? `<h3>운에 따른 비용</h3><div class="kv"><div><span>운 좋음 (상위 10%)</span><b>${fmtNum(q.p10)} 메소</b></div><div><span>보통 (중간값)</span><b>${fmtNum(q.p50)} 메소</b></div>` +
+      `<div><span>운 나쁨 (하위 10%)</span><b>${fmtNum(q.p90)} 메소</b></div><div><span>최악 1%</span><b>${fmtNum(q.p99)} 메소</b></div></div>` : "") +
     '<p class="muted">메소 재설정 기준. 등급 상승 확률·천장·비용과 줄별 옵션 확률은 넥슨 공식 확률 공개 자료' +
     (kind === "additional" ? "(에디셔널 재설정 비용만 계산기 출처 1곳)" : "") +
     '입니다. 등급이 오르는 순간의 옵션과 "이전과 같은 결과는 다시 뽑음" 규칙은 무시한 근사입니다.</p>';

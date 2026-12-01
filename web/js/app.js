@@ -1,5 +1,6 @@
 // 진입점: data/app.json을 읽어 화면을 그리고 탭·백업 동작을 연결합니다.
 import { esc } from "./format.js";
+import { bindFolds } from "./fold.js";
 import * as store from "./store.js";
 import {
   characterPane, eventCard, endingSoonCard, rosterCard, accountCard, updatesCard, backupCard,
@@ -115,6 +116,7 @@ function render(d) {
   const app = $("#app");
   app.removeEventListener("click", onPresetClick);
   app.addEventListener("click", onPresetClick);
+  bindFolds($("#app"));
 }
 
 loadData().then(render).catch((err) => {

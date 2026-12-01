@@ -1,4 +1,5 @@
 // 시세(사용자가 직접 입력, 브라우저 저장)와 메소 환산
+import { DAY } from "../format.js";
 
 /** 시세 항목 정의. unit: 입력 단위 배수 (조각 가격은 '만 메소' 단위로 입력) */
 export const PRICE_ITEMS = {
@@ -29,7 +30,7 @@ export function priceFromInput(key, text, now = new Date()) {
 /** 시세 입력 후 지난 일수 (날짜 없으면 null) */
 export function ageDays(updated, now = Date.now()) {
   const t = Date.parse(updated ?? "");
-  return Number.isNaN(t) ? null : Math.floor((now - t) / 864e5);
+  return Number.isNaN(t) ? null : Math.floor((now - t) / DAY);
 }
 
 export const isStale = (updated, now = Date.now()) => {

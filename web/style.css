@@ -117,3 +117,11 @@ nav button{padding:8px 6px;font-size:14px}
 .goal-events .list li{align-items:baseline;overflow-wrap:anywhere}
 .goal-events .chip{flex:none;white-space:nowrap}
 .goal-events p{margin:4px 0 0}
+
+.fold > summary{cursor:pointer;list-style:none;display:flex;align-items:baseline;gap:6px;min-height:40px;padding:8px 0}
+.fold > summary::-webkit-details-marker{display:none}
+.fold > summary::before{content:"▸"}
+.fold[open] > summary::before{content:"▾"}
+.card.fold > summary h2{margin:0}
+.fold-m{color:var(--mut);font-size:13px;margin-left:auto}
+.fold.more > summary{min-height:auto;font-size:13px;color:var(--mut)}
