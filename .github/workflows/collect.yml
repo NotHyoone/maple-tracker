@@ -2,8 +2,8 @@ name: 메이플 정보 수집
 
 on:
   schedule:
-    # UTC 기준 → 한국시간 08:17, 14:17, 22:17 (정각은 GitHub 혼잡으로 지연되기 쉬워 17분)
-    - cron: "17 23,5,13 * * *"
+    # UTC 기준 → 한국시간 07:41, 12:41, 17:41, 22:41 (GitHub Actions 정각·:17 근처 혼잡으로 지연·누락이 잦아 하루 4회, 41분)
+    - cron: "41 22,3,8,13 * * *"
   workflow_dispatch: # Actions 탭에서 수동 실행
     inputs:
       notify_test:
