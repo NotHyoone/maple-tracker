@@ -1,5 +1,5 @@
 // 목표 탭: 캐릭터별 목표 추가/삭제(브라우저 저장)와 계산 결과 표시
-import { esc, fmtNum, fmtInt, leftBadge } from "./format.js";
+import { esc, fmtNum, fmtInt, leftBadge, DAY } from "./format.js";
 import { goalStart, levelProgress, pace } from "./progress.js";
 import { relatedEvents } from "./goalevents.js";
 import * as store from "./store.js";
@@ -199,7 +199,7 @@ function progressBlock(goal, res, c, ctx, now) {
     if (goal.deadline) {
       const p = pace({ deadline: goal.deadline, now });
       const end = Date.parse(`${goal.deadline}T23:59:59.999+09:00`);
-      deadlineText = `<p class="muted">${p.overdue ? "마감 지남" : Number.isFinite(end) ? `남은 기간 ${esc(Math.ceil((end - now) / 864e5))}일` : "목표 날짜 확인 필요"}</p>`;
+      deadlineText = `<p class="muted">${p.overdue ? "마감 지남" : Number.isFinite(end) ? `남은 기간 ${esc(Math.ceil((end - now) / DAY))}일` : "목표 날짜 확인 필요"}</p>`;
     }
   }
   return `<div class="goal-progress"><p class="sub">${description}</p>` +

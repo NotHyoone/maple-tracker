@@ -78,7 +78,7 @@ class WeeklyTest(unittest.TestCase):
         payload = notify.build_weekly(chars, {}, [], NOW)
         values = {e["title"]: e["fields"][0]["value"] for e in payload["embeds"]}
         self.assertEqual(values, {
-            "레벨 유지": "12.02 → 12.10\n레벨 287\n경험치 +2.125%p\n전투력 +1억 300만",
+            "레벨 유지": "12.02 → 12.10\n레벨 287\n경험치 +2.125%p\n전투력 +1.03억",
             "레벨 상승": "12.06 → 12.10\n레벨 286 → 287\n전투력 -100만",
             "통계 없음": "12.03 → 12.10\n변화 없음",
         })
@@ -97,13 +97,13 @@ class WeeklyTest(unittest.TestCase):
                       {"date": "2026-12-02", "level": 260, "exp_rate": 1.0, "combat_power": 12_000_000},
                       {"date": "2026-12-10", "level": 260, "exp_rate": 1.0, "combat_power": 23_237_000})]
         payload = notify.build_weekly(chars, {}, [], NOW)
-        self.assertEqual(payload["embeds"][0]["fields"][0]["value"], "12.02 → 12.10\n레벨 260\n전투력 +1,124만")
+        self.assertEqual(payload["embeds"][0]["fields"][0]["value"], "12.02 → 12.10\n레벨 260\n전투력 +1,120만")
 
     def test_formats_combat_power_delta(self):
         for delta, expected in [
-            (5_000, "+5,000"), (9_999, "+9,999"), (10_000, "+1만"), (15_000, "+2만"),
-            (11_237_000, "+1,124만"), (103_000_000, "+1억 300만"), (99_995_000, "+1억"),
-            (100_004_000, "+1억"), (-37, "-37"), (-15_000, "-2만"), (-1_000_000, "-100만"),
+            (0, "+0"), (9_999, "+9,999"), (10_000, "+1.00만"), (15_900, "+1.59만"), (15_950, "+1.60만"),
+            (99_999, "+10.0만"), (9_995_000, "+1,000만"), (12_345_678, "+1,230만"), (99_995_000, "+1.00억"),
+            (103_000_000, "+1.03억"), (-15_900, "-1.59만"),
         ]:
             with self.subTest(delta=delta):
                 self.assertEqual(notify._format_power_delta(delta), expected)
