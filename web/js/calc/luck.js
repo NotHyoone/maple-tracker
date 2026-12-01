@@ -29,8 +29,9 @@ const inRange = (day, since) => !since || day >= since;
  */
 export function starforceLuck(history, rules, { since = null } = {}) {
   const rows = new Map();
+  const alwaysFrom = rules.starcatch?.always_from;
   let excluded = 0;
-  // 스타캐치 결과가 API에 없는 기록(catch=none)은 '했다고 가정'(A)과 '안 했다고 가정'(B) 두 기대값을 함께 계산
+  // 보너스 상시 적용 전 API에 스타캐치 결과가 없는 기록만 두 가정으로 비교
   const tot = { n: 0, success: 0, expSuccess: 0, varSuccess: 0, destroy: 0, expDestroy: 0, varDestroy: 0,
     unknownCatch: 0, expSuccessB: 0, varSuccessB: 0, expDestroyB: 0, varDestroyB: 0 };
   for (const [day, d] of Object.entries(history || {})) {
@@ -40,9 +41,10 @@ export function starforceLuck(history, rules, { since = null } = {}) {
       const star = Number(starS);
       if (!inRange(day, since) || special !== "none" || !rules.probs[star]) { excluded += n; continue; }
       const safeguard = guard === "guard" ? [star] : [];
+      const unknownCatch = catchR === "none" && (!alwaysFrom || day < alwaysFrom);
       const o = odds(rules, star, { starcatch: catchR === "success" || catchR === "none", safeguard });
-      const oB = catchR === "none" ? odds(rules, star, { starcatch: false, safeguard }) : o;
-      if (catchR === "none") tot.unknownCatch += n;
+      const oB = unknownCatch ? odds(rules, star, { starcatch: false, safeguard }) : o;
+      if (unknownCatch) tot.unknownCatch += n;
       const r = rows.get(star) || { star, n: 0, success: 0, expSuccess: 0, destroy: 0, expDestroy: 0 };
       r.n += n; r.success += c.success; r.destroy += c.destroy;
       r.expSuccess += n * o.success; r.expDestroy += n * o.destroy;
@@ -61,7 +63,7 @@ export function starforceLuck(history, rules, { since = null } = {}) {
     successLuck: luckPercentile(tot.success, tot.expSuccess, tot.varSuccess),
     // 파괴는 적을수록 운이 좋음
     destroyLuck: (() => { const p = luckPercentile(tot.destroy, tot.expDestroy, tot.varDestroy); return p == null ? null : 1 - p; })(),
-    // 스타캐치를 안 했다고 가정한 경우
+    // 스타캐치 결과가 불명인 시도에서 보너스가 없었다고 가정
     successLuckB: luckPercentile(tot.success, tot.expSuccessB, tot.varSuccessB),
     destroyLuckB: (() => { const p = luckPercentile(tot.destroy, tot.expDestroyB, tot.varDestroyB); return p == null ? null : 1 - p; })(),
   };
