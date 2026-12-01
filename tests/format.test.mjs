@@ -1,6 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { esc, fmtNum, fmtInt, fmtDate, daysLeft, leftBadge, isEndingSoon, sparkPoints } from "../web/js/format.js";
+import {
+  esc, fmtNum, fmtSigned, fmtPct, fmtInt, fmtSmall, fmtDate, DAY, daysLeft, leftBadge, isEndingSoon, sparkPoints,
+} from "../web/js/format.js";
 
 const NOW = Date.parse("2026-11-27T12:00+09:00");
 
@@ -9,15 +11,57 @@ test("esc는 HTML 특수문자를 이스케이프", () => {
   assert.equal(esc(null), "");
 });
 
-test("fmtNum 억/만 단위", () => {
-  assert.equal(fmtNum("2436000000"), "24억 3,600만");
-  assert.equal(fmtNum(123456), "12만");
-  assert.equal(fmtNum(999), "999");
-  assert.equal(fmtNum(109463084746746), "109조 4,630억");
-  assert.equal(fmtNum(2e12), "2조");
-  assert.equal(fmtNum(1e9), "10억");
-  assert.equal(fmtNum(undefined), "-");
-  assert.equal(fmtNum("abc"), "-");
+test("fmtNum은 유효숫자 3자리로 반올림해 단위 하나로 표시", () => {
+  for (const [value, expected] of [
+    [0, "0"], [999, "999"], [9999, "9,999"], [-500, "-500"], [999.5, "1,000"], [-999.5, "-1,000"],
+    [10000, "1.00만"], [15900, "1.59만"], [15950, "1.60만"], [99999, "10.0만"], [123456, "12.3만"],
+    [9995000, "1,000만"], [12345678, "1,230만"], [99995000, "1.00억"],
+    [2436000000, "24.4억"], [1e8, "1.00억"], [1e9, "10.0억"], [103000000, "1.03억"], [1622964000, "16.2억"],
+    [999500000000, "1.00조"], [2e12, "2.00조"], [109463084746746, "109조"], [1.5e15, "1,500조"], [1.5e16, "15,000조"],
+    [-15900, "-1.59만"], ["2,436,000,000", "24.4억"], [null, "-"], [undefined, "-"], ["", "-"], ["abc", "-"],
+  ]) {
+    assert.equal(fmtNum(value), expected, String(value));
+  }
+});
+
+test("fmtSigned는 디스코드와 같은 부호와 숫자 단위를 표시", () => {
+  for (const [value, expected] of [
+    [0, "+0"], [9999, "+9,999"], [10000, "+1.00만"], [15900, "+1.59만"], [15950, "+1.60만"],
+    [99999, "+10.0만"], [9995000, "+1,000만"], [12345678, "+1,230만"], [99995000, "+1.00억"],
+    [103000000, "+1.03억"], [-15900, "-1.59만"],
+  ]) {
+    assert.equal(fmtSigned(value), expected, String(value));
+  }
+  assert.equal(fmtSigned(-9999), "-9,999");
+  assert.equal(fmtSigned(null), "-");
+});
+
+test("fmtPct는 스타포스와 잠재능력의 확률 표기를 유지", () => {
+  const starforce = { floor: 0.0001 };
+  assert.equal(fmtPct(0.9995, 2, starforce), "100%");
+  assert.equal(fmtPct(0.00009, 2, starforce), "0.01% 미만");
+  assert.equal(fmtPct(0.1234, 2, starforce), "12.34%");
+
+  const potential = { floor: 0.00001 };
+  assert.equal(fmtPct(0.9995, 3, potential), "100%");
+  assert.equal(fmtPct(0.000009, 4, potential), "0.001% 미만");
+  assert.equal(fmtPct(0.000123, 4, potential), "0.0123%");
+  assert.equal(fmtPct(0.001, 3, potential), "0.100%");
+  assert.equal(fmtPct(0), "0.00%");
+});
+
+test("fmtSmall은 100 미만에서 지정한 소수 자릿수를 표시", () => {
+  assert.equal(fmtSmall(12, 2), "12.00");
+  assert.equal(fmtSmall(99.9, 1), "99.9");
+  assert.equal(fmtSmall(100, 2), "100");
+  assert.equal(fmtSmall(1234.5, 1), "1,235");
+  assert.equal(fmtSmall(null, 1), "-");
+  assert.equal(fmtSmall("abc", 1), "-");
+  assert.equal(fmtSmall(NaN, 1), "-");
+});
+
+test("DAY는 하루의 밀리초 수", () => {
+  assert.equal(DAY, 86_400_000);
 });
 
 test("fmtInt는 반올림 없이 정확한 개수", () => {

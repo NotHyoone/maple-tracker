@@ -3,26 +3,54 @@
 const ESC = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
 export const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ESC[c]);
 
+const NUMBER_UNITS = [[12, "조"], [8, "억"], [4, "만"]];
+
 export function fmtNum(v) {
-  const n = Math.trunc(Number(String(v ?? "").replace(/,/g, "")));
+  const n = Number(String(v ?? "").replace(/,/g, ""));
   if (v == null || v === "" || !Number.isFinite(n)) return "-";
-  const k = (x) => x.toLocaleString("ko-KR");
-  if (n >= 1e12) {
-    const eok = Math.floor((n % 1e12) / 1e8);
-    return `${k(Math.floor(n / 1e12))}조${eok ? ` ${k(eok)}억` : ""}`;
+  const magnitude = Math.abs(n);
+  const sign = n < 0 ? "-" : "";
+  if (magnitude < 1e4) return sign + Math.round(magnitude).toLocaleString("ko-KR");
+
+  // 단위로 나누기 전에 십진수의 네 번째 자리로 반올림한다.
+  const [coefficient, power] = magnitude.toExponential().split("e");
+  const digits = coefficient.replace(".", "");
+  let exponent = Number(power);
+  let significant = Number(digits.slice(0, 3).padEnd(3, "0"));
+  if (digits.charAt(3) >= "5") significant += 1;
+  if (significant === 1000) {
+    significant = 100;
+    exponent += 1;
   }
-  if (n >= 1e8) {
-    const man = Math.floor((n % 1e8) / 1e4);
-    return `${k(Math.floor(n / 1e8))}억${man ? ` ${k(man)}만` : ""}`;
-  }
-  if (n >= 1e4) return `${k(Math.floor(n / 1e4))}만`;
-  return k(n);
+
+  const [unitExponent, unit] = NUMBER_UNITS.find(([p]) => exponent >= p);
+  const places = 2 - (exponent - unitExponent);
+  const amount = places > 0
+    ? (significant / 10 ** places).toFixed(places)
+    : (BigInt(significant) * 10n ** BigInt(-places)).toLocaleString("ko-KR");
+  return `${sign}${amount}${unit}`;
+}
+
+export function fmtSigned(v) {
+  const formatted = fmtNum(v);
+  return formatted.startsWith("-") ? formatted : `+${formatted}`;
+}
+
+export function fmtPct(ratio, digits = 2, { floor } = {}) {
+  if (ratio >= 0.9995) return "100%";
+  if (floor != null && ratio < floor) return `${floor * 100}% 미만`;
+  return `${(ratio * 100).toFixed(digits)}%`;
 }
 
 /** 개수처럼 정확히 보여야 하는 정수: 10573 → "10,573" */
 export function fmtInt(v) {
   const n = Math.round(Number(v));
   return v == null || !Number.isFinite(n) ? "-" : n.toLocaleString("ko-KR");
+}
+
+export function fmtSmall(v, digits) {
+  if (!Number.isFinite(v)) return "-";
+  return v >= 100 ? fmtInt(v) : v.toFixed(digits);
 }
 
 // 넥슨 API 시각은 이미 KST("2026-11-26T10:00+09:00")이므로 문자열에서 바로 꺼냄
@@ -32,7 +60,7 @@ export function fmtDate(s) {
   return `${s.slice(5, 7)}.${s.slice(8, 10)} ${s.slice(11, 16)}`;
 }
 
-const DAY = 864e5;
+export const DAY = 864e5;
 
 export function daysLeft(end, now = Date.now()) {
   const t = Date.parse(end ?? "");

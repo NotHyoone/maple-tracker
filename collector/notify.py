@@ -11,6 +11,7 @@ import os
 import urllib.error
 import urllib.request
 from datetime import datetime, timedelta
+from decimal import Decimal, ROUND_HALF_UP
 
 from .util import DATA, now_kst, parse_dt, read_json, write_json
 
@@ -56,10 +57,15 @@ def _format_power_delta(delta: int) -> str:
     magnitude = abs(delta)
     if magnitude < 10_000:
         return f"{delta:+,}"
-    eok, man = divmod((magnitude + 5_000) // 10_000, 10_000)
-    parts = [f"{value:,}{suffix}" for value, suffix in ((eok, "억"), (man, "만")) if value]
+    value = Decimal(magnitude)
+    step = Decimal(f"1e{value.adjusted() - 2}")
+    rounded = value.quantize(step, rounding=ROUND_HALF_UP)
+    exponent = rounded.adjusted()
+    unit_exponent, unit = next((p, unit) for p, unit in ((12, "조"), (8, "억"), (4, "만")) if exponent >= p)
+    amount = rounded.scaleb(-unit_exponent)
+    places = max(0, 2 - amount.adjusted())
     sign = "-" if delta < 0 else "+"
-    return sign + " ".join(parts)
+    return f"{sign}{amount:,.{places}f}{unit}"
 
 
 def _weekly_character_embed(char: dict, guides: dict) -> tuple[dict, list[str]] | None:
