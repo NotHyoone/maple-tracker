@@ -9,8 +9,10 @@ export function fmtNum(v) {
   const n = Number(String(v ?? "").replace(/,/g, ""));
   if (v == null || v === "" || !Number.isFinite(n)) return "-";
   const magnitude = Math.abs(n);
-  const sign = n < 0 ? "-" : "";
-  if (magnitude < 1e4) return sign + Math.round(magnitude).toLocaleString("ko-KR");
+  // 정수로 반올림한 값으로 1만 미만인지, 0인지만 판단한다. 1만 이상은 원래 값을 그대로 쓴다.
+  const rounded = Math.round(magnitude);
+  const sign = n < 0 && rounded !== 0 ? "-" : "";
+  if (rounded < 1e4) return sign + rounded.toLocaleString("ko-KR");
 
   // 단위로 나누기 전에 십진수의 네 번째 자리로 반올림한다.
   const [coefficient, power] = magnitude.toExponential().split("e");
@@ -29,11 +31,6 @@ export function fmtNum(v) {
     ? (significant / 10 ** places).toFixed(places)
     : (BigInt(significant) * 10n ** BigInt(-places)).toLocaleString("ko-KR");
   return `${sign}${amount}${unit}`;
-}
-
-export function fmtSigned(v) {
-  const formatted = fmtNum(v);
-  return formatted.startsWith("-") ? formatted : `+${formatted}`;
 }
 
 export function fmtPct(ratio, digits = 2, { floor } = {}) {
