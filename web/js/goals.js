@@ -111,7 +111,7 @@ function symbolResult(goal, c, ctx) {
   const mesoUnknown = rows.some((x) => x.r.meso == null);
   const mesoKnown = rows.filter((x) => x.r.meso != null);
   const html = head + `<div class="kv"><div><span>더 모아야 할 성장치 합계</span><b>${fmtInt(totalGrowth)}</b></div>` +
-    `<div><span>강화 메소</span><b>${mesoUnknown ? "비용표 미확인" : fmtNum(rows.reduce((a, x) => a + x.r.meso, 0))}</b></div></div>` +
+    `<div><span>강화 메소</span><b>${mesoUnknown ? "비용표 미확인" : `${fmtNum(rows.reduce((a, x) => a + x.r.meso, 0))} 메소`}</b></div></div>` +
     (rows.some(({ r }) => r.growth != null && !dailyOf(r)) ? '<p class="muted">하루 획득량을 모르는 심볼은 목표에 하루 획득량을 입력하면 예상 기간을 계산합니다.</p>' : "") +
     (Number(goal.perDay) ? `<p class="muted">하루 ${fmtInt(goal.perDay)}개 기준</p>` : '<p class="muted">예상 기간은 공식 일일 퀘스트 지급량 기준이며 주간 컨텐츠 등은 빠져 있습니다.</p>') +
     list + '<p class="muted">강화 메소 출처: 인벤 심볼 강화표(아케인은 2026-09-17 업데이트의 30% 인하 반영)</p>';

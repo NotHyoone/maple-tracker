@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  esc, fmtNum, fmtSigned, fmtPct, fmtInt, fmtSmall, fmtDate, DAY, daysLeft, leftBadge, isEndingSoon, sparkPoints,
+  esc, fmtNum, fmtPct, fmtInt, fmtSmall, fmtDate, DAY, daysLeft, leftBadge, isEndingSoon, sparkPoints,
 } from "../web/js/format.js";
 
 const NOW = Date.parse("2026-11-27T12:00+09:00");
@@ -18,22 +18,12 @@ test("fmtNum은 유효숫자 3자리로 반올림해 단위 하나로 표시", (
     [9995000, "1,000만"], [12345678, "1,230만"], [99995000, "1.00억"],
     [2436000000, "24.4억"], [1e8, "1.00억"], [1e9, "10.0억"], [103000000, "1.03억"], [1622964000, "16.2억"],
     [999500000000, "1.00조"], [2e12, "2.00조"], [109463084746746, "109조"], [1.5e15, "1,500조"], [1.5e16, "15,000조"],
+    [-9999, "-9,999"], [9999.4, "9,999"], [9999.5, "1.00만"], [9999.99, "1.00만"], [-9999.5, "-1.00만"],
+    [-0.4, "0"], [-0, "0"], [-0.5, "-1"], [15949.6, "1.59만"],
     [-15900, "-1.59만"], ["2,436,000,000", "24.4억"], [null, "-"], [undefined, "-"], ["", "-"], ["abc", "-"],
   ]) {
     assert.equal(fmtNum(value), expected, String(value));
   }
-});
-
-test("fmtSigned는 디스코드와 같은 부호와 숫자 단위를 표시", () => {
-  for (const [value, expected] of [
-    [0, "+0"], [9999, "+9,999"], [10000, "+1.00만"], [15900, "+1.59만"], [15950, "+1.60만"],
-    [99999, "+10.0만"], [9995000, "+1,000만"], [12345678, "+1,230만"], [99995000, "+1.00억"],
-    [103000000, "+1.03억"], [-15900, "-1.59만"],
-  ]) {
-    assert.equal(fmtSigned(value), expected, String(value));
-  }
-  assert.equal(fmtSigned(-9999), "-9,999");
-  assert.equal(fmtSigned(null), "-");
 });
 
 test("fmtPct는 스타포스와 잠재능력의 확률 표기를 유지", () => {
