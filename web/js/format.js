@@ -93,3 +93,18 @@ export function sparkPoints(values, w = 300, h = 60, pad = 6) {
     h - pad - ((v - lo) / span) * (h - 2 * pad),
   ]);
 }
+
+/**
+ * 전투력 추이에 쓸 기록 선택. boss_combat_power는 보스 세팅으로 측정한 값(숫자), 보스 세팅이 아니었던 날은 null,
+ * 키가 없으면 아직 확인하지 않은 날이다.
+ * - 숫자인 날이 있으면 {mode: "boss", days: [{date, value}]} (그 값만 사용)
+ * - 필드는 있는데 숫자가 하루도 없으면 {mode: "fallback"} (전체 기록 사용)
+ * - 필드가 전혀 없으면 {mode: "all"} (기존 표시)
+ */
+export function powerTrend(history) {
+  const hist = Array.isArray(history) ? history : [];
+  const days = hist.filter((h) => typeof h?.boss_combat_power === "number" && Number.isFinite(h.boss_combat_power))
+    .map((h) => ({ date: h.date, value: h.boss_combat_power }));
+  if (days.length) return { mode: "boss", days };
+  return { mode: hist.some((h) => h && "boss_combat_power" in h) ? "fallback" : "all" };
+}

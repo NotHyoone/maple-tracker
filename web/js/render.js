@@ -1,5 +1,5 @@
 // 화면 조각을 HTML 문자열로 만드는 함수들. 모든 데이터 값은 esc()로 이스케이프합니다.
-import { esc, fmtNum, fmtDate, leftBadge, isEndingSoon, sparkPoints } from "./format.js";
+import { esc, fmtNum, fmtDate, leftBadge, isEndingSoon, sparkPoints, powerTrend } from "./format.js";
 import { fold, foldCard } from "./fold.js";
 import { availablePresets, pickPreset, diffItems } from "./presets.js";
 import { addOptionCoefficients, addOptionScore, addOptionText } from "./calc/addoption.js";
@@ -17,13 +17,27 @@ export function badge(ev, now) {
   return b ? `<span class="chip${b.kind ? " " + b.kind : ""}">${esc(b.text)}</span>` : "";
 }
 
-export function sparkline(values) {
+export function sparkline(values, emptyText = "기록이 쌓이면(2일 이상) 그래프가 표시됩니다.") {
   const pts = sparkPoints(values);
-  if (!pts) return '<p class="muted">기록이 쌓이면(2일 이상) 그래프가 표시됩니다.</p>';
+  if (!pts) return `<p class="muted">${esc(emptyText)}</p>`;
   const [x, y] = pts.at(-1);
   return `<svg class="spark" viewBox="0 0 300 60" preserveAspectRatio="none" role="img" aria-label="전투력 추이">` +
     `<polyline class="sp-l" points="${pts.map(([a, b]) => `${a.toFixed(1)},${b.toFixed(1)}`).join(" ")}"/>` +
     `<circle class="sp-d" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3"/></svg>`;
+}
+
+// 전투력 추이 영역: 보스 세팅으로 측정한 기록이 있으면 그 값만, 없으면 전체 기록을 그린다.
+function powerTrendSection(hist) {
+  const trend = powerTrend(hist);
+  if (trend.mode === "boss") {
+    const last = trend.days.at(-1);
+    const date = String(last.date ?? "");
+    return '<h3>전투력 추이 <span class="sub">보스 세팅 기준</span></h3>' +
+      sparkline(trend.days.map((d) => d.value), "보스 세팅 기록이 2일 이상 쌓이면 그래프가 표시됩니다.") +
+      `<p class="muted">최근 측정 ${esc(date.slice(5, 7))}.${esc(date.slice(8, 10))} · ${esc(fmtNum(last.value))}</p>`;
+  }
+  return "<h3>전투력 추이</h3>" + sparkline(hist.map((h) => h.combat_power)) +
+    (trend.mode === "fallback" ? '<p class="muted">보스 세팅으로 측정된 기록이 없어 전체 기록을 표시합니다.</p>' : "");
 }
 
 function heroCard(c, a) {
@@ -44,7 +58,7 @@ function heroCard(c, a) {
 <div><span>아케인 / 어센틱 포스</span><b>${esc(st["아케인포스"] ?? "-")} / ${esc(st["어센틱포스"] ?? "-")}</b></div>
 <div><span>무릉도장</span><b>${esc(c.dojang?.dojang_best_floor || "-")}층</b></div>
 </div>
-<h3>전투력 추이</h3>${sparkline(hist.map((h) => h.combat_power))}
+${powerTrendSection(hist)}
 </div>`;
 }
 
