@@ -328,3 +328,89 @@ class BudgetCollectTest(unittest.TestCase):
         self.assertEqual(client.dates, [day for day in
                          ("2026-11-28", "2026-11-27", "2026-11-26") for _ in range(3)])
         self.assertEqual(state["recent_refreshed"], today)
+
+
+class StartDayTest(unittest.TestCase):
+    def test_two_year_window_boundary(self):
+        from datetime import date
+        from collector.history import start_day
+        self.assertEqual(start_day(date(2026, 12, 3)), date(2024, 12, 4))  # 관찰: 12-04 성공, 12-03 HTTP 400
+        self.assertEqual(start_day(date(2026, 12, 4)), date(2024, 12, 5))
+        self.assertEqual(start_day(date(2026, 1, 1)), date(2024, 1, 2))
+
+    def test_feb_29_uses_feb_28_two_years_ago(self):
+        from datetime import date
+        from collector.history import start_day
+        self.assertEqual(start_day(date(2032, 2, 29)), date(2030, 3, 1))
+        self.assertEqual(start_day(date(2032, 2, 28)), date(2030, 3, 1))
+        self.assertEqual(start_day(date(2032, 3, 1)), date(2030, 3, 2))
+        self.assertEqual(start_day(date(2033, 2, 28)), date(2031, 3, 1))  # 2년 전이 윤년이 아니어도 동일
+
+    def test_first_day_wins_when_later(self):
+        from datetime import date
+        from collector import history
+        self.assertEqual(history.start_day(date(2025, 6, 1)), history.FIRST_DAY)
+        with mock.patch.object(history, "FIRST_DAY", date(2026, 11, 1)):
+            self.assertEqual(history.start_day(date(2026, 11, 29)), date(2026, 11, 1))
+
+
+class WindowCollectTest(unittest.TestCase):
+    def setUp(self):
+        import tempfile
+        from pathlib import Path
+        from collector import history
+
+        self.h = history
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.now = mock.Mock()
+        for patch in (mock.patch.object(history, "HIST_DIR", Path(tmp.name)),
+                      mock.patch.object(history, "STATE", Path(tmp.name) / "state.json"),
+                      mock.patch.object(history, "now_kst", self.now),
+                      mock.patch.object(history, "print_vocab")):
+            patch.start()
+            self.addCleanup(patch.stop)
+
+    def run_collect(self, today, state, per_run=10):
+        self.now.return_value = datetime(today.year, today.month, today.day, 12, tzinfo=util.KST)
+        util.write_json(self.h.STATE, {"recent_refreshed": today.isoformat(), **state})
+        client = BudgetClient(10**9)
+        return client, self.h.collect(client, {"backfill_days_per_run": per_run})
+
+    def test_backfill_stops_at_two_year_limit_and_becomes_complete(self):
+        from datetime import date
+        client, state = self.run_collect(date(2026, 12, 3), {"oldest": "2024-12-07"})
+        self.assertEqual(sorted(set(client.dates)), ["2024-12-04", "2024-12-05", "2024-12-06"])
+        self.assertEqual(client.calls, 9)
+        self.assertEqual(state["oldest"], "2024-12-04")
+        self.assertTrue(state["complete"])
+
+    def test_complete_without_calls_when_window_moved_past_oldest(self):
+        from datetime import date
+        client, state = self.run_collect(date(2026, 12, 4), {"oldest": "2024-12-04", "complete": False})
+        self.assertEqual(client.calls, 0)
+        self.assertTrue(state["complete"])
+        self.assertTrue(util.read_json(self.h.STATE)["complete"])
+        self.assertEqual(state["oldest"], "2024-12-04")  # 저장된 기록의 기준은 그대로
+
+    def test_saved_records_outside_window_are_kept(self):
+        from datetime import date
+        old = {"starforce": {"17|none|noguard|none": {"success": 1, "keep": 0, "down": 0, "destroy": 0}},
+               "potential": {}}
+        util.write_json(self.h.HIST_DIR / "2024-12.json", {"2024-12-04": old})
+        self.run_collect(date(2026, 12, 10), {"oldest": "2024-12-04"})
+        self.assertEqual(util.read_json(self.h.HIST_DIR / "2024-12.json"), {"2024-12-04": old})
+
+    def test_first_day_later_than_two_years_ago(self):
+        from datetime import date
+        with mock.patch.object(self.h, "FIRST_DAY", date(2026, 11, 1)):
+            client, state = self.run_collect(date(2026, 11, 29), {"oldest": "2026-11-03"})
+        self.assertEqual(sorted(set(client.dates)), ["2026-11-01", "2026-11-02"])
+        self.assertEqual(state["oldest"], "2026-11-01")
+        self.assertTrue(state["complete"])
+
+    def test_leap_day_window(self):
+        from datetime import date
+        client, state = self.run_collect(date(2032, 2, 29), {"oldest": "2030-03-03"}, per_run=10)
+        self.assertEqual(sorted(set(client.dates)), ["2030-03-01", "2030-03-02"])
+        self.assertTrue(state["complete"])

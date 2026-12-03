@@ -171,7 +171,9 @@ class CollectionTest(unittest.TestCase):
         self.now = datetime(2026, 11, 29, 12, tzinfo=util.KST)
         for patch in (mock.patch.object(characters, "CHAR_DIR", self.root / "characters"),
                       mock.patch.object(characters, "OBSERVED_EXP", self.root / "observed.json"),
-                      mock.patch.object(characters, "now_kst", return_value=self.now)):
+                      mock.patch.object(characters, "now_kst", return_value=self.now),
+                      # 호출 수를 정확히 세는 테스트라 빠진 날 채우기는 끈다 (FillHistoryTest에서 따로 검증)
+                      mock.patch.object(characters, "HISTORY_FILL_DAYS", 0)):
             patch.start()
             self.addCleanup(patch.stop)
         self.client = mock.Mock()
@@ -419,6 +421,328 @@ class CollectionTest(unittest.TestCase):
             self.assertEqual(len(c["history"]), 1)
         self.assertEqual(self.client.get.call_args_list[-1],
                          mock.call("character/basic", ocid="probe-0"))
+
+
+class FillHistoryTest(unittest.TestCase):
+    """오늘(2026-11-29) 수집 뒤 history의 빠진 날을 날짜 지정 조회로 채우는 동작"""
+    STAT = {"final_stat": [{"stat_name": "전투력", "stat_value": "123,456"}]}
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        self.now = datetime(2026, 11, 29, 12, tzinfo=util.KST)
+        for patch in (mock.patch.object(characters, "CHAR_DIR", self.root / "characters"),
+                      mock.patch.object(characters, "OBSERVED_EXP", self.root / "observed.json"),
+                      mock.patch.object(characters, "now_kst", return_value=self.now)):
+            patch.start()
+            self.addCleanup(patch.stop)
+        self.client = mock.Mock()
+        self.client.get.side_effect = self.response
+        self.client.remaining.return_value = 10**9
+        self.targets = [{"ocid": f"secret-{i}", "character_name": f"캐릭터{i}", "world_name": "세계",
+                         "character_class": "직업", "character_level": 280} for i in range(2)]
+        self.dated_override = None  # (path, ocid, date) -> 응답 또는 예외를 돌려주는 함수
+
+    def response(self, path, **params):
+        if path == "character/list":
+            return {"account_list": [{"character_list": self.targets}]}
+        if "date" in params:
+            if self.dated_override:
+                result = self.dated_override(path, params["ocid"], params["date"])
+                if result is not None:
+                    if isinstance(result, Exception):
+                        raise result
+                    return result
+            if path == "character/basic":
+                return {"character_level": 270, "character_exp": 5000, "character_exp_rate": "12.5"}
+            return self.STAT
+        if path == "character/basic":
+            return {"character_level": 280, "character_exp": 9000, "character_exp_rate": "50.0"}
+        return {}
+
+    def folder(self, index=0):
+        return characters.CHAR_DIR / util.safe_name(self.targets[index]["character_name"])
+
+    def seed_history(self, days, index=0, exp=1):
+        util.write_json(self.folder(index) / "history.json", [
+            {"date": d, "level": 1, "exp": exp, "exp_rate": 0.0, "combat_power": 1, "arcane_force": 0,
+             "authentic_force": 0, "union_level": None, "dojang_floor": None} for d in days])
+
+    def dated(self, path="character/basic", ocid=None):
+        return [c for c in self.client.get.call_args_list
+                if c.args[0] == path and "date" in c.kwargs and (ocid is None or c.kwargs["ocid"] == ocid)]
+
+    def saved_dates(self, index=0):
+        return [h["date"] for h in util.read_json(self.folder(index) / "history.json")]
+
+    @staticmethod
+    def days(first, count):
+        start = datetime.fromisoformat(first)
+        return [(start - timedelta(days=i)).strftime("%Y-%m-%d") for i in range(count)]
+
+    def collect(self, **kwargs):
+        with mock.patch("sys.stdout", new_callable=io.StringIO) as out:
+            result = characters.collect(self.client, {}, **kwargs)
+        self.log = out.getvalue()
+        return result
+
+    def test_fills_only_missing_days_and_keeps_existing(self):
+        self.seed_history(["2026-11-28", "2026-11-26"], exp=777)
+        result = self.collect()
+        # 11-28, 11-26은 이미 있어 조회하지 않고, 11-27부터 최신순으로 10일
+        expected = ["2026-11-27", *self.days("2026-11-25", 9)]
+        self.assertEqual([c.kwargs["date"] for c in self.dated("character/basic", "secret-0")], expected)
+        self.assertEqual([c.kwargs["date"] for c in self.dated("character/stat", "secret-0")], expected)
+        saved = util.read_json(self.folder() / "history.json")
+        dates = [h["date"] for h in saved]
+        self.assertEqual(dates, sorted(dates))
+        self.assertEqual(sorted(dates), sorted({"2026-11-28", "2026-11-26", "2026-11-29", *expected}))
+        for kept in ("2026-11-28", "2026-11-26"):
+            self.assertEqual(next(h for h in saved if h["date"] == kept)["exp"], 777)
+        filled = next(h for h in saved if h["date"] == "2026-11-27")
+        self.assertEqual((filled["level"], filled["exp"], filled["exp_rate"], filled["combat_power"]),
+                         (270, 5000, 12.5, 123456))
+        self.assertIsNone(filled["union_level"])
+        self.assertIsNone(filled["dojang_floor"])
+        # 저장 파일과 반환값이 같고 오늘 값은 오늘 수집한 값
+        self.assertEqual(result["characters"][0]["history"], saved)
+        self.assertEqual(next(h for h in saved if h["date"] == "2026-11-29")["level"], 280)
+        self.assertIn("[characters] 캐릭터0 빠진 기록 10일 채움", self.log)
+
+    def test_today_is_never_a_fill_target_and_complete_history_costs_nothing(self):
+        self.seed_history(self.days("2026-11-28", 30))
+        self.seed_history(self.days("2026-11-28", 30), index=1)
+        self.collect()
+        self.assertEqual(self.dated(), [])
+        self.assertEqual(self.dated("character/stat"), [])
+        self.client.remaining.assert_not_called()
+        self.assertNotIn("빠진 기록", self.log)
+
+    def test_latest_first_max_10_per_character_and_resumes_next_run(self):
+        result = self.collect()
+        for ocid in ("secret-0", "secret-1"):
+            self.assertEqual([c.kwargs["date"] for c in self.dated("character/basic", ocid)],
+                             self.days("2026-11-28", 10))
+        self.assertEqual(len(self.dated()) + len(self.dated("character/stat")), 2 * 10 * 2)
+        self.assertEqual(self.saved_dates(), sorted(self.days("2026-11-29", 11)))
+        self.assertEqual(result["characters"][1]["history"], util.read_json(self.folder(1) / "history.json"))
+        self.client.reset_mock()
+        self.client.get.side_effect = self.response
+        self.collect()
+        self.assertEqual([c.kwargs["date"] for c in self.dated("character/basic", "secret-0")],
+                         self.days("2026-11-18", 10))
+        self.assertEqual(self.saved_dates(), sorted(self.days("2026-11-29", 21)))
+
+    def test_window_is_30_days_from_yesterday(self):
+        self.targets = self.targets[:1]
+        self.seed_history(self.days("2026-11-28", 29))  # 11-28 ~ 10-31 보유
+        self.collect()
+        self.assertEqual([c.kwargs["date"] for c in self.dated()], ["2026-10-30"])  # 10-29는 31일 전이라 제외
+        self.assertIn("2026-10-30", self.saved_dates())
+        self.assertNotIn("2026-10-29", self.saved_dates())
+
+    def test_error_stops_only_that_character_and_keeps_today(self):
+        def override(path, ocid, date):
+            if ocid == "secret-0" and date == "2026-11-26":
+                return NexonError(f"HTTP 400 {path}: bad request for {ocid}")
+
+        self.dated_override = override
+        result = self.collect()
+        self.assertEqual(self.saved_dates(0), ["2026-11-27", "2026-11-28", "2026-11-29"])
+        self.assertEqual(len(self.saved_dates(1)), 11)
+        self.assertEqual(len(result["characters"]), 2)
+        self.assertEqual(result["characters"][0]["history"], util.read_json(self.folder(0) / "history.json"))
+        self.assertTrue((self.folder(0) / "latest.json").exists())
+        self.assertNotIn("secret-0", self.log)
+        self.assertIn("[characters] 캐릭터0 빠진 기록 2일 채움", self.log)
+
+    def test_incomplete_responses_are_not_saved_and_stop_that_character(self):
+        basic_ok = {"character_level": 270, "character_exp": 5000, "character_exp_rate": "12.5"}
+        cases = {
+            "no level": ("character/basic", {**basic_ok, "character_level": None}),
+            "no exp": ("character/basic", {k: v for k, v in basic_ok.items() if k != "character_exp"}),
+            "empty basic": ("character/basic", {}),
+            "no combat power": ("character/stat", {"final_stat": []}),
+            "zero combat power": ("character/stat", {"final_stat": [{"stat_name": "전투력", "stat_value": "0"}]}),
+            "empty stat": ("character/stat", {}),
+            "stat fails after basic": ("character/stat", NexonError("HTTP 500")),
+            "garbage rate": ("character/basic", {**basic_ok, "character_exp_rate": "abc"}),
+        }
+        for label, (bad_path, bad) in cases.items():
+            with self.subTest(label):
+                self.setUp()
+
+                def override(path, ocid, date, bad_path=bad_path, bad=bad):
+                    if ocid == "secret-0" and date == "2026-11-27" and path == bad_path:
+                        return bad
+
+                self.dated_override = override
+                self.collect()
+                self.assertEqual(self.saved_dates(0), ["2026-11-28", "2026-11-29"])
+                self.assertEqual(len(self.saved_dates(1)), 11)  # 다른 캐릭터는 계속 채움
+                self.assertEqual(len(self.dated("character/basic", "secret-0")), 2)  # 이후 날짜는 조회하지 않음
+
+    def test_quota_stops_everything_but_saves_today_and_filled_days(self):
+        def override(path, ocid, date):
+            if date == "2026-11-27":
+                return NexonQuotaError("limit")
+
+        self.dated_override = override
+        result = self.collect()
+        self.assertEqual(self.dated("character/basic", "secret-1"), [])
+        self.assertEqual(self.saved_dates(0), ["2026-11-28", "2026-11-29"])
+        self.assertEqual(self.saved_dates(1), ["2026-11-29"])
+        for index in (0, 1):
+            self.assertEqual(result["characters"][index]["history"],
+                             util.read_json(self.folder(index) / "history.json"))
+            self.assertTrue((self.folder(index) / "latest.json").exists())
+        self.assertTrue((characters.CHAR_DIR / "roster.json").exists())
+        self.assertTrue((characters.CHAR_DIR / "account.json").exists())
+        self.assertTrue(characters.OBSERVED_EXP.exists())
+
+    def test_quota_during_today_collection_still_writes_nothing(self):
+        before = list(self.root.rglob("*.json"))
+
+        def response(path, **params):
+            if path == "character/stat" and "date" not in params:
+                raise NexonQuotaError("limit")
+            return self.response(path, **params)
+
+        self.client.get.side_effect = response
+        with self.assertRaises(NexonQuotaError):
+            characters.collect(self.client, {})
+        self.assertEqual(list(self.root.rglob("*.json")), before)
+        self.assertEqual(self.dated(), [])
+
+    def test_already_exceeded_client_makes_no_http_call(self):
+        from collector.nexon import Client
+        client = Client(api_key="test", min_interval=0, usage_file=self.root / "usage.json")
+        client.quota_exceeded = True
+        history = [{"date": "2026-11-29"}]
+        with mock.patch("urllib.request.urlopen") as urlopen, mock.patch("sys.stdout", new_callable=io.StringIO):
+            characters.fill_history(client, [("secret-0", "캐릭터0", history, self.root / "history.json")], self.now.date(), 0)
+        urlopen.assert_not_called()
+        self.assertEqual(client.calls, 0)
+        self.assertEqual(history, [{"date": "2026-11-29"}])
+
+    def test_reserve_boundary(self):
+        # 하루치 2회가 필요하므로 remaining - reserve가 2 이상일 때만 조회한다
+        for extra, expected_days in ((1, 0), (2, 1), (3, 1), (4, 2)):
+            with self.subTest(extra=extra):
+                self.setUp()
+                self.client.remaining.side_effect = lambda: 100 + extra - len(self.dated()) * 2
+                result = self.collect(reserve=100)
+                self.assertEqual(len(self.dated("character/basic")), expected_days)
+                self.assertEqual(len(self.dated("character/stat")), expected_days)
+                self.assertEqual(len(self.saved_dates(0)), 1 + expected_days)
+                self.assertEqual(self.saved_dates(1), ["2026-11-29"])  # 예산 부족은 전체 중단
+                self.assertEqual(len(result["characters"]), 2)
+
+    def test_reserve_defaults_to_zero(self):
+        self.client.remaining.return_value = 1
+        self.collect()
+        self.assertEqual(self.dated(), [])
+        self.client.remaining.side_effect = lambda: 2 - len(self.dated()) * 2
+        self.collect()
+        self.assertEqual(len(self.dated("character/basic")), 1)
+
+    def test_unexpected_exception_propagates_but_today_is_already_saved(self):
+        self.dated_override = lambda path, ocid, date: RuntimeError("bug")
+        with self.assertRaises(RuntimeError):
+            self.collect()
+        for index in (0, 1):
+            self.assertEqual(self.saved_dates(index), ["2026-11-29"])
+            self.assertTrue((self.folder(index) / "latest.json").exists())
+        for path in (characters.CHAR_DIR / "roster.json", characters.CHAR_DIR / "account.json",
+                     characters.OBSERVED_EXP):
+            self.assertTrue(path.exists())
+
+    def test_history_write_error_is_not_swallowed(self):
+        real_write = characters.write_json
+        writes = []
+
+        def write(path, value):
+            if path.name == "history.json" and path in writes:
+                raise OSError("disk full")  # 채우기 뒤 두 번째 쓰기
+            writes.append(path)
+            return real_write(path, value)
+
+        with mock.patch.object(characters, "write_json", side_effect=write):
+            with self.assertRaises(OSError):
+                self.collect()
+        self.assertEqual(self.saved_dates(0), ["2026-11-29"])
+
+    def test_connection_failures_on_real_client_keep_today_and_continue(self):
+        from http.client import RemoteDisconnected
+        from urllib.parse import parse_qs, urlparse
+        from collector.nexon import Client
+
+        class Body:
+            def __init__(self, data):
+                self.data = data
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *exc):
+                return False
+
+            def read(self, *args):
+                return self.data
+
+        def failure(kind, ocid):
+            if kind == "disconnected":
+                raise RemoteDisconnected(f"closed {ocid}")
+            if kind == "reset":
+                raise ConnectionResetError(f"reset {ocid}")
+            return Body(b"" if kind == "empty" else b"<html><body>Bad Gateway</body></html>")
+
+        for kind in ("disconnected", "reset", "empty", "html"):
+            with self.subTest(kind=kind):
+                self.setUp()
+                client = Client(api_key="test", min_interval=0, usage_file=self.root / "usage.json")
+
+                def urlopen(req, timeout=None):
+                    url = urlparse(req.full_url)
+                    path, query = url.path.split("/v1/", 1)[1], parse_qs(url.query)
+                    ocid, date = query.get("ocid", [None])[0], query.get("date", [None])[0]
+                    if date == "2026-11-27" and ocid == "secret-0":
+                        return failure(kind, ocid)
+                    data = self.response(path, **{k: v[0] for k, v in query.items()})
+                    return Body(json.dumps(data).encode())
+
+                with mock.patch("urllib.request.urlopen", side_effect=urlopen),                         mock.patch("sys.stdout", new_callable=io.StringIO) as out:
+                    result = characters.collect(client, {})
+                log = out.getvalue()
+                self.assertFalse(client.quota_exceeded)
+                self.assertEqual(len(result["characters"]), 2)
+                # 오늘 파일은 모두 저장됨
+                for index in (0, 1):
+                    self.assertTrue((self.folder(index) / "latest.json").exists())
+                for path in (characters.CHAR_DIR / "roster.json", characters.CHAR_DIR / "account.json",
+                             characters.OBSERVED_EXP):
+                    self.assertTrue(path.exists())
+                # 앞서 채운 날은 남고 실패한 날부터 그 캐릭터만 멈춤, 다음 캐릭터는 계속 채움
+                self.assertEqual(self.saved_dates(0), ["2026-11-28", "2026-11-29"])
+                self.assertEqual(len(self.saved_dates(1)), 11)
+                for index in (0, 1):
+                    self.assertEqual(result["characters"][index]["history"],
+                                     util.read_json(self.folder(index) / "history.json"))
+                self.assertIn("[characters] 캐릭터0 2026-11-27 기록 조회 실패", log)
+                self.assertNotIn("secret-", log)
+
+    def test_saved_files_and_log_do_not_contain_ocid(self):
+        def override(path, ocid, date):
+            if ocid == "secret-1" and date == "2026-11-27":
+                return NexonError(f"HTTP 400 {path}: invalid ocid {ocid}")
+
+        self.dated_override = override
+        self.collect()
+        texts = [p.read_text(encoding="utf-8") for p in self.root.rglob("*.json")]
+        self.assertTrue(texts)
+        for text in texts + [self.log]:
+            self.assertNotIn("secret-", text)
 
 
 class InnerGrowthSlimTest(unittest.TestCase):

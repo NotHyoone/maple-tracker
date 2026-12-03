@@ -2,7 +2,9 @@
 from __future__ import annotations
 
 import json
-from datetime import datetime
+from datetime import datetime, timedelta
+from http.client import HTTPException
+from pathlib import Path
 
 from .nexon import Client, NexonError, NexonQuotaError
 from .util import DATA, now_kst, read_json, safe_name, write_json
@@ -275,7 +277,66 @@ def observe_exp(observed: dict, basic: dict, today: str) -> None:
                      "max_error": round(0.0005 / rate, 7)}
 
 
-def collect(client: Client, cfg: dict, roster_enabled: bool = True, full: bool = False) -> dict:
+HISTORY_FILL_DAYS = 30      # 어제부터 이만큼 과거까지 빠진 날을 채움
+HISTORY_FILL_PER_RUN = 10   # 실행당 캐릭터별로 채우는 최대 일수 (하루 2회 호출)
+
+
+def history_day_snapshot(basic, stat, day: str) -> dict | None:
+    """과거 하루의 basic/stat 응답으로 기록 한 줄을 만듭니다. 레벨·경험치·전투력이 없으면 None."""
+    if not isinstance(basic, dict) or not isinstance(stat, dict):
+        return None
+    try:
+        snap = snapshot(slim({"basic": basic, "stat": stat}), day)
+    except (ValueError, TypeError, AttributeError, KeyError):  # 형식이 다른 응답은 불완전으로 취급
+        return None
+    if not snap["level"] or snap["exp"] is None or snap["combat_power"] <= 0:
+        return None
+    return snap
+
+
+def fill_history(client: Client, entries: list[tuple[str, str, list, Path]], today, reserve: int) -> None:
+    """history에 없는 날(어제부터 HISTORY_FILL_DAYS일)을 날짜 지정 조회로 채웁니다.
+    entries: (ocid, 이름, history, history.json 경로). history 리스트를 그 자리에서 고치며 이미 있는 날은
+    건드리지 않고, 채운 캐릭터는 채우기가 끝나는 대로 history.json을 다시 씁니다.
+    한도 초과·예산 부족이면 전체, 조회 오류(NexonError, 연결 끊김·응답 해석 실패 등)나 불완전한 응답이면
+    그 캐릭터만 멈춥니다. 조회 부분의 예외만 처리하며 파일 쓰기 오류는 그대로 올라갑니다."""
+    window = [(today - timedelta(days=i)).isoformat() for i in range(1, HISTORY_FILL_DAYS + 1)]
+    for ocid, name, history, path in entries:
+        have = {h.get("date") for h in history}
+        filled, stop_all = 0, False
+        for day in [d for d in window if d not in have][:HISTORY_FILL_PER_RUN]:
+            if client.remaining() - reserve < 2:
+                print("[characters] 하루 예산 부족으로 빠진 기록 채우기 중단")
+                stop_all = True
+                break
+            try:
+                basic = client.get(EVERY_RUN["basic"], ocid=ocid, date=day)
+                stat = client.get(EVERY_RUN["stat"], ocid=ocid, date=day)
+            except NexonQuotaError:
+                print("[characters] 호출 한도 초과로 빠진 기록 채우기 중단")
+                stop_all = True
+                break
+            except (NexonError, OSError, HTTPException, ValueError) as err:
+                # Client.get()은 HTTPError·URLError·TimeoutError만 NexonError로 바꾸므로 연결 끊김과
+                # 빈 본문·HTML 같은 JSON 해석 오류(ValueError)도 여기서 받는다
+                print(f"[characters] {name} {day} 기록 조회 실패, 채우기 중단: {str(err).replace(ocid, '***')}")
+                break
+            snap = history_day_snapshot(basic, stat, day)
+            if snap is None:
+                print(f"[characters] {name} {day} 응답이 불완전해 채우기 중단")
+                break
+            history.append(snap)
+            filled += 1
+        if filled:
+            history.sort(key=lambda h: h["date"])
+            write_json(path, history)
+            print(f"[characters] {name} 빠진 기록 {filled}일 채움")
+        if stop_all:
+            return
+
+
+def collect(client: Client, cfg: dict, roster_enabled: bool = True, full: bool = False,
+            reserve: int = 0) -> dict:
     now = now_kst()
     today = now.date().isoformat()
     roster = fetch_roster(client)
@@ -297,7 +358,7 @@ def collect(client: Client, cfg: dict, roster_enabled: bool = True, full: bool =
         account = {**{k: previous_account[k] for k in ACCOUNT if k in previous_account},
                    **slim_account(raw), "collected_at": now.isoformat(), "errors": errors}
         writes.append((CHAR_DIR / "account.json", account))
-    results = []
+    results, fill_entries = [], []
     for index, t in enumerate(targets):
         name = t["character_name"]
         folder = CHAR_DIR / safe_name(name)
@@ -337,6 +398,7 @@ def collect(client: Client, cfg: dict, roster_enabled: bool = True, full: bool =
         history.sort(key=lambda h: h["date"])
         writes.append((folder / "history.json", history))
         c["history"] = history
+        fill_entries.append((t["ocid"], name, history, folder / "history.json"))
         results.append(c)
         print(f"[characters] {name} Lv.{c['basic'].get('character_level')} 저장 (오류 {len(errors)}건)")
 
@@ -360,4 +422,6 @@ def collect(client: Client, cfg: dict, roster_enabled: bool = True, full: bool =
 
     public_roster = [{k: v for k, v in r.items() if k != "ocid"} for r in roster] if roster_enabled else []
     write_json(CHAR_DIR / "roster.json", {"collected_at": now.isoformat(), "characters": public_roster})
+    # 오늘 데이터를 모두 저장한 뒤에 채웁니다. 채우기 중 어떤 문제가 생겨도 오늘 수집분은 이미 저장돼 있습니다.
+    fill_history(client, fill_entries, now.date(), reserve)
     return {"characters": results, "roster": public_roster, "account": account}
