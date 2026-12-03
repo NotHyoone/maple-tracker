@@ -1,5 +1,5 @@
 {
- "collected_at": "2026-12-03T02:51:14.787395+09:00",
+ "collected_at": "2026-12-04T01:29:30.494285+09:00",
  "characters": [
   {
    "character_name": "loss기억",
@@ -12,6 +12,12 @@
    "world_name": "스카니아",
    "character_class": "메르세데스",
    "character_level": 260
+  },
+  {
+   "character_name": "hw0028",
+   "world_name": "스카니아",
+   "character_class": "카이저",
+   "character_level": 208
   },
   {
    "character_name": "SecCharacter",
@@ -176,9 +182,9 @@
    "character_level": 200
   },
   {
-   "character_name": "hw0028",
+   "character_name": "hw0027",
    "world_name": "스카니아",
-   "character_class": "카이저",
+   "character_class": "파이터",
    "character_level": 200
   },
   {
@@ -191,6 +197,18 @@
    "character_name": "hw0030",
    "world_name": "스카니아",
    "character_class": "스트라이커",
+   "character_level": 200
+  },
+  {
+   "character_name": "hw0032",
+   "world_name": "스카니아",
+   "character_class": "헌터",
+   "character_level": 200
+  },
+  {
+   "character_name": "hw0033",
+   "world_name": "스카니아",
+   "character_class": "윈드브레이커",
    "character_level": 200
   },
   {
@@ -260,6 +278,12 @@
    "character_level": 200
   },
   {
+   "character_name": "바다왕주먹",
+   "world_name": "스카니아",
+   "character_class": "버커니어",
+   "character_level": 200
+  },
+  {
    "character_name": "GORYEO가즈아",
    "world_name": "루나",
    "character_class": "아란",
@@ -296,33 +320,9 @@
    "character_level": 106
   },
   {
-   "character_name": "hw0027",
-   "world_name": "스카니아",
-   "character_class": "파이터",
-   "character_level": 30
-  },
-  {
    "character_name": "hw0031",
    "world_name": "스카니아",
    "character_class": "아델",
-   "character_level": 30
-  },
-  {
-   "character_name": "hw0032",
-   "world_name": "스카니아",
-   "character_class": "헌터",
-   "character_level": 30
-  },
-  {
-   "character_name": "hw0033",
-   "world_name": "스카니아",
-   "character_class": "윈드브레이커",
-   "character_level": 30
-  },
-  {
-   "character_name": "바다왕주먹",
-   "world_name": "스카니아",
-   "character_class": "인파이터",
    "character_level": 30
   }
  ]

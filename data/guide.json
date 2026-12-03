@@ -2,9 +2,9 @@
  "loss기억": {
   "analysis": {
    "level": 287,
-   "exp_rate": 6.694,
-   "exp_per_day": 3.4496666666666678,
-   "days_to_next": 27.047830708280983,
+   "exp_rate": 14.657,
+   "exp_per_day": 4.094428571428572,
+   "days_to_next": 20.843690031750462,
    "symbol_todo": [
     {
      "name": "어센틱심볼 : 세르니움",
@@ -56,9 +56,9 @@
      "hexa_core_level": 1
     }
    ],
-   "starforce_avg": 14.1875,
-   "union_level": 8552,
-   "artifact_ap": 2,
+   "starforce_avg": 13.4,
+   "union_level": 8560,
+   "artifact_ap": 3,
    "artifact_crystals_low": 2,
    "champions_low": [
     {
@@ -72,7 +72,7 @@
    ],
    "propensity_low": [],
    "inner_todo": [
-    "유니온 아티팩트 남은 AP 2 — 효과에 배분하세요",
+    "유니온 아티팩트 남은 AP 3 — 효과에 배분하세요",
     "아티팩트 크리스탈 2개가 5레벨 미만",
     "챔피언 SSS 미만: loss기억 A, 실피드군주 C"
    ]
@@ -116,7 +116,7 @@
     "url": "https://maplestory.nexon.com/News/Event/1334",
     "score": 5,
     "category": "경험치/레벨업",
-    "reason": "Lv.287 (6.7%) — 지금 속도면 다음 레벨까지 약 27일. 경험치 이벤트를 챙기면 레벨업이 빨라집니다.",
+    "reason": "Lv.287 (14.7%) — 지금 속도면 다음 레벨까지 약 21일. 경험치 이벤트를 챙기면 레벨업이 빨라집니다.",
     "rewards": [],
     "days_left": 12.9,
     "upcoming": false
@@ -159,7 +159,7 @@
     "url": "https://maplestory.nexon.com/News/Event/1413",
     "score": 3,
     "category": "장비 강화",
-    "reason": "장착 장비 평균 스타포스 14.2성. 강화 할인·확률 이벤트 때 몰아서 강화하세요.",
+    "reason": "장착 장비 평균 스타포스 13.4성. 강화 할인·확률 이벤트 때 몰아서 강화하세요.",
     "rewards": [
      "크레딧 획득 방법",
      "소라의 메소샵 판매 물품",
@@ -204,8 +204,8 @@
    "hexa_count": 0,
    "low_cores": [],
    "starforce_avg": 15.0,
-   "union_level": 8552,
-   "artifact_ap": 2,
+   "union_level": 8560,
+   "artifact_ap": 3,
    "artifact_crystals_low": 2,
    "champions_low": [
     {
@@ -244,7 +244,7 @@
     }
    ],
    "inner_todo": [
-    "유니온 아티팩트 남은 AP 2 — 효과에 배분하세요",
+    "유니온 아티팩트 남은 AP 3 — 효과에 배분하세요",
     "아티팩트 크리스탈 2개가 5레벨 미만",
     "챔피언 SSS 미만: loss기억 A, 실피드군주 C",
     "성향 미완성: 카리스마 10/100, 감성 4/100, 통찰력 2/100, 의지 5/100, 손재주 0/100, 매력 32/100"
@@ -372,8 +372,8 @@
    "hexa_count": 0,
    "low_cores": [],
    "starforce_avg": 10.428571428571429,
-   "union_level": 8552,
-   "artifact_ap": 2,
+   "union_level": 8560,
+   "artifact_ap": 3,
    "artifact_crystals_low": 2,
    "champions_low": [
     {
@@ -412,7 +412,7 @@
     }
    ],
    "inner_todo": [
-    "유니온 아티팩트 남은 AP 2 — 효과에 배분하세요",
+    "유니온 아티팩트 남은 AP 3 — 효과에 배분하세요",
     "아티팩트 크리스탈 2개가 5레벨 미만",
     "챔피언 SSS 미만: loss기억 A, 실피드군주 C",
     "성향 미완성: 카리스마 4/100, 감성 7/100, 통찰력 5/100, 의지 1/100, 손재주 30/100, 매력 6/100"

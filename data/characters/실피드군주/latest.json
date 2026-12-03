@@ -182,7 +182,13 @@
    "additional_potential_option_3": null,
    "scroll_upgrade": "11",
    "starforce_scroll_flag": "미사용",
-   "item_level": 150
+   "item_level": 150,
+   "add_option": {
+    "dex": 40,
+    "int": 16,
+    "jump": 3,
+    "equipment_level_decrease": 20
+   }
   },
   {
    "item_equipment_part": "얼굴장식",
@@ -200,7 +206,13 @@
    "additional_potential_option_3": null,
    "scroll_upgrade": "0",
    "starforce_scroll_flag": "미사용",
-   "item_level": 110
+   "item_level": 110,
+   "add_option": {
+    "armor": 36,
+    "speed": 5,
+    "jump": 6,
+    "equipment_level_decrease": 25
+   }
   },
   {
    "item_equipment_part": "눈장식",
@@ -218,7 +230,14 @@
    "additional_potential_option_3": null,
    "scroll_upgrade": "0",
    "starforce_scroll_flag": "미사용",
-   "item_level": 100
+   "item_level": 100,
+   "add_option": {
+    "str": 18,
+    "dex": 18,
+    "max_hp": 900,
+    "attack_power": 4,
+    "all_stat": 3
+   }
   },
   {
    "item_equipment_part": "귀고리",
@@ -236,7 +255,13 @@
    "additional_potential_option_3": null,
    "scroll_upgrade": "0",
    "starforce_scroll_flag": "미사용",
-   "item_level": 130
+   "item_level": 130,
+   "add_option": {
+    "str": 16,
+    "luk": 44,
+    "max_mp": 1950,
+    "equipment_level_decrease": 25
+   }
   },
   {
    "item_equipment_part": "상의",
@@ -254,7 +279,14 @@
    "additional_potential_option_3": null,
    "scroll_upgrade": "7",
    "starforce_scroll_flag": "미사용",
-   "item_level": 150
+   "item_level": 150,
+   "add_option": {
+    "str": 16,
+    "dex": 16,
+    "attack_power": 4,
+    "magic_power": 5,
+    "jump": 4
+   }
   },
   {
    "item_equipment_part": "하의",
@@ -272,7 +304,13 @@
    "additional_potential_option_3": null,
    "scroll_upgrade": "7",
    "starforce_scroll_flag": "미사용",
-   "item_level": 150
+   "item_level": 150,
+   "add_option": {
+    "str": 48,
+    "dex": 28,
+    "int": 16,
+    "luk": 28
+   }
   },
   {
    "item_equipment_part": "신발",
@@ -290,7 +328,14 @@
    "additional_potential_option_3": null,
    "scroll_upgrade": "0",
    "starforce_scroll_flag": "미사용",
-   "item_level": 160
+   "item_level": 160,
+   "add_option": {
+    "str": 20,
+    "dex": 20,
+    "int": 40,
+    "luk": 45,
+    "magic_power": 5
+   }
   },
   {
    "item_equipment_part": "장갑",
@@ -308,7 +353,14 @@
    "additional_potential_option_3": null,
    "scroll_upgrade": "0",
    "starforce_scroll_flag": "미사용",
-   "item_level": 160
+   "item_level": 160,
+   "add_option": {
+    "str": 30,
+    "dex": 27,
+    "int": 30,
+    "luk": 54,
+    "max_mp": 1440
+   }
   },
   {
    "item_equipment_part": "망토",
@@ -326,7 +378,14 @@
    "additional_potential_option_3": null,
    "scroll_upgrade": "0",
    "starforce_scroll_flag": "미사용",
-   "item_level": 160
+   "item_level": 160,
+   "add_option": {
+    "str": 40,
+    "dex": 45,
+    "int": 15,
+    "luk": 25,
+    "max_hp": 2400
+   }
   },
   {
    "item_equipment_part": "마법화살",
@@ -344,7 +403,8 @@
    "additional_potential_option_3": null,
    "scroll_upgrade": "0",
    "starforce_scroll_flag": "미사용",
-   "item_level": 100
+   "item_level": 100,
+   "add_option": {}
   },
   {
    "item_equipment_part": "듀얼 보우건",
@@ -362,7 +422,14 @@
    "additional_potential_option_3": null,
    "scroll_upgrade": "8",
    "starforce_scroll_flag": "미사용",
-   "item_level": 150
+   "item_level": 150,
+   "add_option": {
+    "dex": 12,
+    "int": 12,
+    "luk": 48,
+    "attack_power": 39,
+    "equipment_level_decrease": 20
+   }
   },
   {
    "item_equipment_part": "반지",
@@ -380,7 +447,8 @@
    "additional_potential_option_3": null,
    "scroll_upgrade": "0",
    "starforce_scroll_flag": "미사용",
-   "item_level": 110
+   "item_level": 110,
+   "add_option": {}
   },
   {
    "item_equipment_part": "반지",
@@ -398,7 +466,8 @@
    "additional_potential_option_3": null,
    "scroll_upgrade": "0",
    "starforce_scroll_flag": "미사용",
-   "item_level": 160
+   "item_level": 160,
+   "add_option": {}
   },
   {
    "item_equipment_part": "반지",
@@ -416,7 +485,8 @@
    "additional_potential_option_3": null,
    "scroll_upgrade": "0",
    "starforce_scroll_flag": "미사용",
-   "item_level": 120
+   "item_level": 120,
+   "add_option": {}
   },
   {
    "item_equipment_part": "반지",
@@ -434,7 +504,8 @@
    "additional_potential_option_3": null,
    "scroll_upgrade": "0",
    "starforce_scroll_flag": "미사용",
-   "item_level": 120
+   "item_level": 120,
+   "add_option": {}
   },
   {
    "item_equipment_part": "펜던트",
@@ -452,7 +523,14 @@
    "additional_potential_option_3": null,
    "scroll_upgrade": "5",
    "starforce_scroll_flag": "미사용",
-   "item_level": 140
+   "item_level": 140,
+   "add_option": {
+    "dex": 12,
+    "int": 12,
+    "max_mp": 1260,
+    "speed": 5,
+    "all_stat": 7
+   }
   },
   {
    "item_equipment_part": "훈장",
@@ -470,7 +548,8 @@
    "additional_potential_option_3": null,
    "scroll_upgrade": "0",
    "starforce_scroll_flag": "미사용",
-   "item_level": 200
+   "item_level": 200,
+   "add_option": {}
   },
   {
    "item_equipment_part": "벨트",
@@ -488,7 +567,14 @@
    "additional_potential_option_3": null,
    "scroll_upgrade": "0",
    "starforce_scroll_flag": "미사용",
-   "item_level": 140
+   "item_level": 140,
+   "add_option": {
+    "str": 20,
+    "dex": 20,
+    "int": 12,
+    "luk": 44,
+    "attack_power": 5
+   }
   },
   {
    "item_equipment_part": "어깨장식",
@@ -506,7 +592,8 @@
    "additional_potential_option_3": null,
    "scroll_upgrade": "0",
    "starforce_scroll_flag": "미사용",
-   "item_level": 160
+   "item_level": 160,
+   "add_option": {}
   },
   {
    "item_equipment_part": "포켓 아이템",
@@ -524,7 +611,14 @@
    "additional_potential_option_3": null,
    "scroll_upgrade": "0",
    "starforce_scroll_flag": "미사용",
-   "item_level": 140
+   "item_level": 140,
+   "add_option": {
+    "dex": 12,
+    "int": 12,
+    "luk": 24,
+    "max_hp": 2100,
+    "magic_power": 3
+   }
   },
   {
    "item_equipment_part": "뱃지",
@@ -542,7 +636,8 @@
    "additional_potential_option_3": null,
    "scroll_upgrade": "0",
    "starforce_scroll_flag": "미사용",
-   "item_level": 130
+   "item_level": 130,
+   "add_option": {}
   },
   {
    "item_equipment_part": "엠블렘",
@@ -560,7 +655,8 @@
    "additional_potential_option_3": null,
    "scroll_upgrade": "0",
    "starforce_scroll_flag": "미사용",
-   "item_level": 100
+   "item_level": 100,
+   "add_option": {}
   }
  ],
  "set_effect": [
@@ -914,7 +1010,13 @@
     "additional_potential_option_3": null,
     "scroll_upgrade": "11",
     "starforce_scroll_flag": "미사용",
-    "item_level": 150
+    "item_level": 150,
+    "add_option": {
+     "dex": 40,
+     "int": 16,
+     "jump": 3,
+     "equipment_level_decrease": 20
+    }
    },
    {
     "item_equipment_part": "얼굴장식",
@@ -932,7 +1034,13 @@
     "additional_potential_option_3": null,
     "scroll_upgrade": "0",
     "starforce_scroll_flag": "미사용",
-    "item_level": 110
+    "item_level": 110,
+    "add_option": {
+     "armor": 36,
+     "speed": 5,
+     "jump": 6,
+     "equipment_level_decrease": 25
+    }
    },
    {
     "item_equipment_part": "눈장식",
@@ -950,7 +1058,14 @@
     "additional_potential_option_3": null,
     "scroll_upgrade": "0",
     "starforce_scroll_flag": "미사용",
-    "item_level": 100
+    "item_level": 100,
+    "add_option": {
+     "str": 18,
+     "dex": 18,
+     "max_hp": 900,
+     "attack_power": 4,
+     "all_stat": 3
+    }
    },
    {
     "item_equipment_part": "귀고리",
@@ -968,7 +1083,13 @@
     "additional_potential_option_3": null,
     "scroll_upgrade": "0",
     "starforce_scroll_flag": "미사용",
-    "item_level": 130
+    "item_level": 130,
+    "add_option": {
+     "str": 16,
+     "luk": 44,
+     "max_mp": 1950,
+     "equipment_level_decrease": 25
+    }
    },
    {
     "item_equipment_part": "상의",
@@ -986,7 +1107,14 @@
     "additional_potential_option_3": null,
     "scroll_upgrade": "7",
     "starforce_scroll_flag": "미사용",
-    "item_level": 150
+    "item_level": 150,
+    "add_option": {
+     "str": 16,
+     "dex": 16,
+     "attack_power": 4,
+     "magic_power": 5,
+     "jump": 4
+    }
    },
    {
     "item_equipment_part": "하의",
@@ -1004,7 +1132,13 @@
     "additional_potential_option_3": null,
     "scroll_upgrade": "7",
     "starforce_scroll_flag": "미사용",
-    "item_level": 150
+    "item_level": 150,
+    "add_option": {
+     "str": 48,
+     "dex": 28,
+     "int": 16,
+     "luk": 28
+    }
    },
    {
     "item_equipment_part": "신발",
@@ -1022,7 +1156,14 @@
     "additional_potential_option_3": null,
     "scroll_upgrade": "0",
     "starforce_scroll_flag": "미사용",
-    "item_level": 160
+    "item_level": 160,
+    "add_option": {
+     "str": 20,
+     "dex": 20,
+     "int": 40,
+     "luk": 45,
+     "magic_power": 5
+    }
    },
    {
     "item_equipment_part": "장갑",
@@ -1040,7 +1181,14 @@
     "additional_potential_option_3": null,
     "scroll_upgrade": "0",
     "starforce_scroll_flag": "미사용",
-    "item_level": 160
+    "item_level": 160,
+    "add_option": {
+     "str": 30,
+     "dex": 27,
+     "int": 30,
+     "luk": 54,
+     "max_mp": 1440
+    }
    },
    {
     "item_equipment_part": "망토",
@@ -1058,7 +1206,14 @@
     "additional_potential_option_3": null,
     "scroll_upgrade": "0",
     "starforce_scroll_flag": "미사용",
-    "item_level": 160
+    "item_level": 160,
+    "add_option": {
+     "str": 40,
+     "dex": 45,
+     "int": 15,
+     "luk": 25,
+     "max_hp": 2400
+    }
    },
    {
     "item_equipment_part": "마법화살",
@@ -1076,7 +1231,8 @@
     "additional_potential_option_3": null,
     "scroll_upgrade": "0",
     "starforce_scroll_flag": "미사용",
-    "item_level": 100
+    "item_level": 100,
+    "add_option": {}
    },
    {
     "item_equipment_part": "듀얼 보우건",
@@ -1094,7 +1250,14 @@
     "additional_potential_option_3": null,
     "scroll_upgrade": "8",
     "starforce_scroll_flag": "미사용",
-    "item_level": 150
+    "item_level": 150,
+    "add_option": {
+     "dex": 12,
+     "int": 12,
+     "luk": 48,
+     "attack_power": 39,
+     "equipment_level_decrease": 20
+    }
    },
    {
     "item_equipment_part": "반지",
@@ -1112,7 +1275,8 @@
     "additional_potential_option_3": null,
     "scroll_upgrade": "0",
     "starforce_scroll_flag": "미사용",
-    "item_level": 110
+    "item_level": 110,
+    "add_option": {}
    },
    {
     "item_equipment_part": "반지",
@@ -1130,7 +1294,8 @@
     "additional_potential_option_3": null,
     "scroll_upgrade": "0",
     "starforce_scroll_flag": "미사용",
-    "item_level": 160
+    "item_level": 160,
+    "add_option": {}
    },
    {
     "item_equipment_part": "반지",
@@ -1148,7 +1313,8 @@
     "additional_potential_option_3": null,
     "scroll_upgrade": "0",
     "starforce_scroll_flag": "미사용",
-    "item_level": 120
+    "item_level": 120,
+    "add_option": {}
    },
    {
     "item_equipment_part": "반지",
@@ -1166,7 +1332,8 @@
     "additional_potential_option_3": null,
     "scroll_upgrade": "0",
     "starforce_scroll_flag": "미사용",
-    "item_level": 120
+    "item_level": 120,
+    "add_option": {}
    },
    {
     "item_equipment_part": "펜던트",
@@ -1184,7 +1351,14 @@
     "additional_potential_option_3": null,
     "scroll_upgrade": "5",
     "starforce_scroll_flag": "미사용",
-    "item_level": 140
+    "item_level": 140,
+    "add_option": {
+     "dex": 12,
+     "int": 12,
+     "max_mp": 1260,
+     "speed": 5,
+     "all_stat": 7
+    }
    },
    {
     "item_equipment_part": "훈장",
@@ -1202,7 +1376,8 @@
     "additional_potential_option_3": null,
     "scroll_upgrade": "0",
     "starforce_scroll_flag": "미사용",
-    "item_level": 200
+    "item_level": 200,
+    "add_option": {}
    },
    {
     "item_equipment_part": "벨트",
@@ -1220,7 +1395,14 @@
     "additional_potential_option_3": null,
     "scroll_upgrade": "0",
     "starforce_scroll_flag": "미사용",
-    "item_level": 140
+    "item_level": 140,
+    "add_option": {
+     "str": 20,
+     "dex": 20,
+     "int": 12,
+     "luk": 44,
+     "attack_power": 5
+    }
    },
    {
     "item_equipment_part": "어깨장식",
@@ -1238,7 +1420,8 @@
     "additional_potential_option_3": null,
     "scroll_upgrade": "0",
     "starforce_scroll_flag": "미사용",
-    "item_level": 160
+    "item_level": 160,
+    "add_option": {}
    },
    {
     "item_equipment_part": "포켓 아이템",
@@ -1256,7 +1439,14 @@
     "additional_potential_option_3": null,
     "scroll_upgrade": "0",
     "starforce_scroll_flag": "미사용",
-    "item_level": 140
+    "item_level": 140,
+    "add_option": {
+     "dex": 12,
+     "int": 12,
+     "luk": 24,
+     "max_hp": 2100,
+     "magic_power": 3
+    }
    },
    {
     "item_equipment_part": "뱃지",
@@ -1274,7 +1464,8 @@
     "additional_potential_option_3": null,
     "scroll_upgrade": "0",
     "starforce_scroll_flag": "미사용",
-    "item_level": 130
+    "item_level": 130,
+    "add_option": {}
    },
    {
     "item_equipment_part": "엠블렘",
@@ -1292,7 +1483,8 @@
     "additional_potential_option_3": null,
     "scroll_upgrade": "0",
     "starforce_scroll_flag": "미사용",
-    "item_level": 100
+    "item_level": 100,
+    "add_option": {}
    }
   ],
   [
@@ -1312,7 +1504,8 @@
     "additional_potential_option_3": null,
     "scroll_upgrade": "0",
     "starforce_scroll_flag": "미사용",
-    "item_level": 100
+    "item_level": 100,
+    "add_option": {}
    },
    {
     "item_equipment_part": "모자",
@@ -1330,7 +1523,13 @@
     "additional_potential_option_3": null,
     "scroll_upgrade": "11",
     "starforce_scroll_flag": "미사용",
-    "item_level": 150
+    "item_level": 150,
+    "add_option": {
+     "dex": 40,
+     "int": 16,
+     "jump": 3,
+     "equipment_level_decrease": 20
+    }
    },
    {
     "item_equipment_part": "얼굴장식",
@@ -1348,7 +1547,13 @@
     "additional_potential_option_3": null,
     "scroll_upgrade": "0",
     "starforce_scroll_flag": "미사용",
-    "item_level": 110
+    "item_level": 110,
+    "add_option": {
+     "armor": 36,
+     "speed": 5,
+     "jump": 6,
+     "equipment_level_decrease": 25
+    }
    },
    {
     "item_equipment_part": "눈장식",
@@ -1366,7 +1571,14 @@
     "additional_potential_option_3": null,
     "scroll_upgrade": "0",
     "starforce_scroll_flag": "미사용",
-    "item_level": 100
+    "item_level": 100,
+    "add_option": {
+     "str": 18,
+     "dex": 18,
+     "max_hp": 900,
+     "attack_power": 4,
+     "all_stat": 3
+    }
    },
    {
     "item_equipment_part": "귀고리",
@@ -1384,7 +1596,13 @@
     "additional_potential_option_3": null,
     "scroll_upgrade": "0",
     "starforce_scroll_flag": "미사용",
-    "item_level": 130
+    "item_level": 130,
+    "add_option": {
+     "str": 16,
+     "luk": 44,
+     "max_mp": 1950,
+     "equipment_level_decrease": 25
+    }
    },
    {
     "item_equipment_part": "상의",
@@ -1402,7 +1620,14 @@
     "additional_potential_option_3": null,
     "scroll_upgrade": "7",
     "starforce_scroll_flag": "미사용",
-    "item_level": 150
+    "item_level": 150,
+    "add_option": {
+     "str": 16,
+     "dex": 16,
+     "attack_power": 4,
+     "magic_power": 5,
+     "jump": 4
+    }
    },
    {
     "item_equipment_part": "하의",
@@ -1420,7 +1645,13 @@
     "additional_potential_option_3": null,
     "scroll_upgrade": "7",
     "starforce_scroll_flag": "미사용",
-    "item_level": 150
+    "item_level": 150,
+    "add_option": {
+     "str": 48,
+     "dex": 28,
+     "int": 16,
+     "luk": 28
+    }
    },
    {
     "item_equipment_part": "신발",
@@ -1438,7 +1669,14 @@
     "additional_potential_option_3": null,
     "scroll_upgrade": "0",
     "starforce_scroll_flag": "미사용",
-    "item_level": 160
+    "item_level": 160,
+    "add_option": {
+     "str": 20,
+     "dex": 20,
+     "int": 40,
+     "luk": 45,
+     "magic_power": 5
+    }
    },
    {
     "item_equipment_part": "장갑",
@@ -1456,7 +1694,14 @@
     "additional_potential_option_3": null,
     "scroll_upgrade": "0",
     "starforce_scroll_flag": "미사용",
-    "item_level": 160
+    "item_level": 160,
+    "add_option": {
+     "str": 30,
+     "dex": 27,
+     "int": 30,
+     "luk": 54,
+     "max_mp": 1440
+    }
    },
    {
     "item_equipment_part": "망토",
@@ -1474,7 +1719,14 @@
     "additional_potential_option_3": null,
     "scroll_upgrade": "0",
     "starforce_scroll_flag": "미사용",
-    "item_level": 160
+    "item_level": 160,
+    "add_option": {
+     "str": 40,
+     "dex": 45,
+     "int": 15,
+     "luk": 25,
+     "max_hp": 2400
+    }
    },
    {
     "item_equipment_part": "듀얼 보우건",
@@ -1492,7 +1744,14 @@
     "additional_potential_option_3": null,
     "scroll_upgrade": "8",
     "starforce_scroll_flag": "미사용",
-    "item_level": 150
+    "item_level": 150,
+    "add_option": {
+     "dex": 12,
+     "int": 12,
+     "luk": 48,
+     "attack_power": 39,
+     "equipment_level_decrease": 20
+    }
    },
    {
     "item_equipment_part": "반지",
@@ -1510,7 +1769,8 @@
     "additional_potential_option_3": null,
     "scroll_upgrade": "0",
     "starforce_scroll_flag": "미사용",
-    "item_level": 110
+    "item_level": 110,
+    "add_option": {}
    },
    {
     "item_equipment_part": "반지",
@@ -1528,7 +1788,8 @@
     "additional_potential_option_3": null,
     "scroll_upgrade": "0",
     "starforce_scroll_flag": "미사용",
-    "item_level": 160
+    "item_level": 160,
+    "add_option": {}
    },
    {
     "item_equipment_part": "반지",
@@ -1546,7 +1807,8 @@
     "additional_potential_option_3": null,
     "scroll_upgrade": "0",
     "starforce_scroll_flag": "미사용",
-    "item_level": 120
+    "item_level": 120,
+    "add_option": {}
    },
    {
     "item_equipment_part": "반지",
@@ -1564,7 +1826,8 @@
     "additional_potential_option_3": null,
     "scroll_upgrade": "0",
     "starforce_scroll_flag": "미사용",
-    "item_level": 120
+    "item_level": 120,
+    "add_option": {}
    },
    {
     "item_equipment_part": "펜던트",
@@ -1582,7 +1845,14 @@
     "additional_potential_option_3": null,
     "scroll_upgrade": "5",
     "starforce_scroll_flag": "미사용",
-    "item_level": 140
+    "item_level": 140,
+    "add_option": {
+     "dex": 12,
+     "int": 12,
+     "max_mp": 1260,
+     "speed": 5,
+     "all_stat": 7
+    }
    },
    {
     "item_equipment_part": "훈장",
@@ -1600,7 +1870,8 @@
     "additional_potential_option_3": null,
     "scroll_upgrade": "0",
     "starforce_scroll_flag": "미사용",
-    "item_level": 200
+    "item_level": 200,
+    "add_option": {}
    },
    {
     "item_equipment_part": "벨트",
@@ -1618,7 +1889,14 @@
     "additional_potential_option_3": null,
     "scroll_upgrade": "0",
     "starforce_scroll_flag": "미사용",
-    "item_level": 140
+    "item_level": 140,
+    "add_option": {
+     "str": 20,
+     "dex": 20,
+     "int": 12,
+     "luk": 44,
+     "attack_power": 5
+    }
    },
    {
     "item_equipment_part": "어깨장식",
@@ -1636,7 +1914,8 @@
     "additional_potential_option_3": null,
     "scroll_upgrade": "0",
     "starforce_scroll_flag": "미사용",
-    "item_level": 160
+    "item_level": 160,
+    "add_option": {}
    },
    {
     "item_equipment_part": "포켓 아이템",
@@ -1654,7 +1933,14 @@
     "additional_potential_option_3": null,
     "scroll_upgrade": "0",
     "starforce_scroll_flag": "미사용",
-    "item_level": 140
+    "item_level": 140,
+    "add_option": {
+     "dex": 12,
+     "int": 12,
+     "luk": 24,
+     "max_hp": 2100,
+     "magic_power": 3
+    }
    },
    {
     "item_equipment_part": "뱃지",
@@ -1672,7 +1958,8 @@
     "additional_potential_option_3": null,
     "scroll_upgrade": "0",
     "starforce_scroll_flag": "미사용",
-    "item_level": 130
+    "item_level": 130,
+    "add_option": {}
    },
    {
     "item_equipment_part": "엠블렘",
@@ -1690,7 +1977,8 @@
     "additional_potential_option_3": null,
     "scroll_upgrade": "0",
     "starforce_scroll_flag": "미사용",
-    "item_level": 100
+    "item_level": 100,
+    "add_option": {}
    }
   ],
   [
@@ -1710,7 +1998,13 @@
     "additional_potential_option_3": null,
     "scroll_upgrade": "11",
     "starforce_scroll_flag": "미사용",
-    "item_level": 150
+    "item_level": 150,
+    "add_option": {
+     "dex": 40,
+     "int": 16,
+     "jump": 3,
+     "equipment_level_decrease": 20
+    }
    },
    {
     "item_equipment_part": "얼굴장식",
@@ -1728,7 +2022,13 @@
     "additional_potential_option_3": null,
     "scroll_upgrade": "0",
     "starforce_scroll_flag": "미사용",
-    "item_level": 110
+    "item_level": 110,
+    "add_option": {
+     "armor": 36,
+     "speed": 5,
+     "jump": 6,
+     "equipment_level_decrease": 25
+    }
    },
    {
     "item_equipment_part": "눈장식",
@@ -1746,7 +2046,14 @@
     "additional_potential_option_3": null,
     "scroll_upgrade": "0",
     "starforce_scroll_flag": "미사용",
-    "item_level": 100
+    "item_level": 100,
+    "add_option": {
+     "str": 18,
+     "dex": 18,
+     "max_hp": 900,
+     "attack_power": 4,
+     "all_stat": 3
+    }
    },
    {
     "item_equipment_part": "귀고리",
@@ -1764,7 +2071,13 @@
     "additional_potential_option_3": null,
     "scroll_upgrade": "0",
     "starforce_scroll_flag": "미사용",
-    "item_level": 130
+    "item_level": 130,
+    "add_option": {
+     "str": 16,
+     "luk": 44,
+     "max_mp": 1950,
+     "equipment_level_decrease": 25
+    }
    },
    {
     "item_equipment_part": "상의",
@@ -1782,7 +2095,14 @@
     "additional_potential_option_3": null,
     "scroll_upgrade": "7",
     "starforce_scroll_flag": "미사용",
-    "item_level": 150
+    "item_level": 150,
+    "add_option": {
+     "str": 16,
+     "dex": 16,
+     "attack_power": 4,
+     "magic_power": 5,
+     "jump": 4
+    }
    },
    {
     "item_equipment_part": "하의",
@@ -1800,7 +2120,13 @@
     "additional_potential_option_3": null,
     "scroll_upgrade": "7",
     "starforce_scroll_flag": "미사용",
-    "item_level": 150
+    "item_level": 150,
+    "add_option": {
+     "str": 48,
+     "dex": 28,
+     "int": 16,
+     "luk": 28
+    }
    },
    {
     "item_equipment_part": "신발",
@@ -1818,7 +2144,14 @@
     "additional_potential_option_3": null,
     "scroll_upgrade": "0",
     "starforce_scroll_flag": "미사용",
-    "item_level": 160
+    "item_level": 160,
+    "add_option": {
+     "str": 20,
+     "dex": 20,
+     "int": 40,
+     "luk": 45,
+     "magic_power": 5
+    }
    },
    {
     "item_equipment_part": "장갑",
@@ -1836,7 +2169,14 @@
     "additional_potential_option_3": null,
     "scroll_upgrade": "0",
     "starforce_scroll_flag": "미사용",
-    "item_level": 160
+    "item_level": 160,
+    "add_option": {
+     "str": 30,
+     "dex": 27,
+     "int": 30,
+     "luk": 54,
+     "max_mp": 1440
+    }
    },
    {
     "item_equipment_part": "망토",
@@ -1854,7 +2194,14 @@
     "additional_potential_option_3": null,
     "scroll_upgrade": "0",
     "starforce_scroll_flag": "미사용",
-    "item_level": 160
+    "item_level": 160,
+    "add_option": {
+     "str": 40,
+     "dex": 45,
+     "int": 15,
+     "luk": 25,
+     "max_hp": 2400
+    }
    },
    {
     "item_equipment_part": "마법화살",
@@ -1872,7 +2219,8 @@
     "additional_potential_option_3": null,
     "scroll_upgrade": "0",
     "starforce_scroll_flag": "미사용",
-    "item_level": 100
+    "item_level": 100,
+    "add_option": {}
    },
    {
     "item_equipment_part": "듀얼 보우건",
@@ -1890,7 +2238,14 @@
     "additional_potential_option_3": null,
     "scroll_upgrade": "8",
     "starforce_scroll_flag": "미사용",
-    "item_level": 150
+    "item_level": 150,
+    "add_option": {
+     "dex": 12,
+     "int": 12,
+     "luk": 48,
+     "attack_power": 39,
+     "equipment_level_decrease": 20
+    }
    },
    {
     "item_equipment_part": "반지",
@@ -1908,7 +2263,8 @@
     "additional_potential_option_3": null,
     "scroll_upgrade": "0",
     "starforce_scroll_flag": "미사용",
-    "item_level": 110
+    "item_level": 110,
+    "add_option": {}
    },
    {
     "item_equipment_part": "반지",
@@ -1926,7 +2282,8 @@
     "additional_potential_option_3": null,
     "scroll_upgrade": "0",
     "starforce_scroll_flag": "미사용",
-    "item_level": 160
+    "item_level": 160,
+    "add_option": {}
    },
    {
     "item_equipment_part": "반지",
@@ -1944,7 +2301,8 @@
     "additional_potential_option_3": null,
     "scroll_upgrade": "0",
     "starforce_scroll_flag": "미사용",
-    "item_level": 120
+    "item_level": 120,
+    "add_option": {}
    },
    {
     "item_equipment_part": "반지",
@@ -1962,7 +2320,8 @@
     "additional_potential_option_3": null,
     "scroll_upgrade": "0",
     "starforce_scroll_flag": "미사용",
-    "item_level": 120
+    "item_level": 120,
+    "add_option": {}
    },
    {
     "item_equipment_part": "펜던트",
@@ -1980,7 +2339,14 @@
     "additional_potential_option_3": null,
     "scroll_upgrade": "5",
     "starforce_scroll_flag": "미사용",
-    "item_level": 140
+    "item_level": 140,
+    "add_option": {
+     "dex": 12,
+     "int": 12,
+     "max_mp": 1260,
+     "speed": 5,
+     "all_stat": 7
+    }
    },
    {
     "item_equipment_part": "훈장",
@@ -1998,7 +2364,8 @@
     "additional_potential_option_3": null,
     "scroll_upgrade": "0",
     "starforce_scroll_flag": "미사용",
-    "item_level": 200
+    "item_level": 200,
+    "add_option": {}
    },
    {
     "item_equipment_part": "벨트",
@@ -2016,7 +2383,14 @@
     "additional_potential_option_3": null,
     "scroll_upgrade": "0",
     "starforce_scroll_flag": "미사용",
-    "item_level": 140
+    "item_level": 140,
+    "add_option": {
+     "str": 20,
+     "dex": 20,
+     "int": 12,
+     "luk": 44,
+     "attack_power": 5
+    }
    },
    {
     "item_equipment_part": "어깨장식",
@@ -2034,7 +2408,8 @@
     "additional_potential_option_3": null,
     "scroll_upgrade": "0",
     "starforce_scroll_flag": "미사용",
-    "item_level": 160
+    "item_level": 160,
+    "add_option": {}
    },
    {
     "item_equipment_part": "포켓 아이템",
@@ -2052,7 +2427,14 @@
     "additional_potential_option_3": null,
     "scroll_upgrade": "0",
     "starforce_scroll_flag": "미사용",
-    "item_level": 140
+    "item_level": 140,
+    "add_option": {
+     "dex": 12,
+     "int": 12,
+     "luk": 24,
+     "max_hp": 2100,
+     "magic_power": 3
+    }
    },
    {
     "item_equipment_part": "뱃지",
@@ -2070,7 +2452,8 @@
     "additional_potential_option_3": null,
     "scroll_upgrade": "0",
     "starforce_scroll_flag": "미사용",
-    "item_level": 130
+    "item_level": 130,
+    "add_option": {}
    },
    {
     "item_equipment_part": "엠블렘",
@@ -2088,17 +2471,18 @@
     "additional_potential_option_3": null,
     "scroll_upgrade": "0",
     "starforce_scroll_flag": "미사용",
-    "item_level": 100
+    "item_level": 100,
+    "add_option": {}
    }
   ]
  ],
  "item_preset_no": 1,
  "union": {
-  "union_level": 8552,
+  "union_level": 8560,
   "union_grade": "그랜드 마스터 유니온 2",
-  "union_artifact_level": 37
+  "union_artifact_level": 38
  },
- "collected_at": "2026-12-03T02:51:14.787395+09:00",
- "daily_collected_at": "2026-12-03T02:51:14.787395+09:00",
+ "collected_at": "2026-12-04T01:29:30.494285+09:00",
+ "daily_collected_at": "2026-12-04T01:29:30.494285+09:00",
  "errors": []
 }
