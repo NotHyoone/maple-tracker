@@ -44,6 +44,11 @@ ITEM_KEYS = (
     "additional_potential_option_2", "additional_potential_option_3", "scroll_upgrade",
     "starforce_scroll_flag",
 )
+# 추가옵션 (all_stat, boss_damage, damage는 %)
+ADD_OPTION_KEYS = (
+    "str", "dex", "int", "luk", "max_hp", "max_mp", "attack_power", "magic_power", "armor",
+    "speed", "jump", "boss_damage", "damage", "all_stat", "equipment_level_decrease",
+)
 
 
 def shape(obj, depth=0, max_depth=4):
@@ -83,11 +88,19 @@ def stat_map(stat: dict) -> dict:
     return {s["stat_name"]: s["stat_value"] for s in stat.get("final_stat", [])}
 
 
+def slim_add_option(option: dict | None) -> dict | None:
+    """붙은 추가옵션만 숫자로 남깁니다. 응답에 정보가 없으면 None, 붙은 옵션이 없으면 {}입니다."""
+    if not isinstance(option, dict):
+        return None
+    return {k: v for k in ADD_OPTION_KEYS if (v := to_int(option.get(k)))}
+
+
 def slim_items(items: list[dict] | None) -> list[dict]:
     return [
         {**{k: it.get(k) for k in ITEM_KEYS},
          # 스타포스 강화 비용은 아이템 레벨로 정해집니다
-         "item_level": (it.get("item_base_option") or {}).get("base_equipment_level")}
+         "item_level": (it.get("item_base_option") or {}).get("base_equipment_level"),
+         "add_option": slim_add_option(it.get("item_add_option"))}
         for it in items or []
     ]
 
