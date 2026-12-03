@@ -2,6 +2,8 @@
 import { esc, fmtNum, fmtDate, leftBadge, isEndingSoon, sparkPoints } from "./format.js";
 import { fold, foldCard } from "./fold.js";
 import { availablePresets, pickPreset, diffItems } from "./presets.js";
+import { addOptionCoefficients, addOptionScore, addOptionText } from "./calc/addoption.js";
+import { guessMainStat } from "./potgoal.js";
 
 const GRADE = { 레전드리: "L", 유니크: "U", 에픽: "E", 레어: "R" };
 const STAT_ROWS = ["보스 몬스터 데미지", "방어율 무시", "최종 데미지", "크리티컬 데미지", "데미지",
@@ -101,26 +103,42 @@ function presetCard({ id, title, meta, group, presets, current, renderBody, fall
   return foldCard({ id, title, meta, body, presetGroup: group });
 }
 
-function itemTable(items, changed = new Set()) {
+// 환산값: 소수 첫째 자리까지, 정수면 소수 없이. 1만 미만 정수는 기존 포맷 함수를 쓴다.
+const fmtScore = (v) => Number.isInteger(v) && Math.abs(v) < 1e4 ? fmtNum(v) :
+  v.toLocaleString("ko-KR", { maximumFractionDigits: 1 });
+
+function addOptionLine(it, coef) {
+  const text = addOptionText(it.add_option, coef);
+  if (!text) return "";
+  const score = addOptionScore(it.add_option, coef);
+  return `<br><span class="sub">추옵 ${esc(text)}${score == null ? "" : ` <span class="nw">(환산 ${esc(fmtScore(score))})</span>`}</span>`;
+}
+
+function itemTable(items, changed = new Set(), coef = null) {
   const rows = items.map((it) => {
     const pot = it.potential_option_grade || "", add = it.additional_potential_option_grade || "";
     const opts = [it.potential_option_1, it.potential_option_2, it.potential_option_3].filter(Boolean).join(" / ");
     const sf = String(it.starforce || "0") !== "0" ? `★${esc(it.starforce)}` : "";
     const lv = it.item_level ? `<span class="sub">Lv.${esc(it.item_level)} · </span>` : "";
     return `<tr${changed.has(it.item_equipment_slot) ? ' class="diff"' : ""}><td><img src="${esc(it.item_icon)}" alt=""></td>` +
-      `<td>${esc(it.item_name)}<br>${lv}<span class="sub">${esc(opts)}</span></td>` +
+      `<td>${esc(it.item_name)}<br>${lv}<span class="sub">${esc(opts)}</span>${addOptionLine(it, coef)}</td>` +
       `<td class="r">${sf}<br><span class="g-${esc(pot)}">${GRADE[pot] || ""}</span> <span class="g-${esc(add)}">${GRADE[add] || ""}</span></td></tr>`;
   }).join("");
   return `<table>${rows}</table>`;
 }
 
-function itemCard(c, a, group, id) {
+const hasAddOption = (c) => [c.item, ...(c.item_presets || [])].some((items) =>
+  Array.isArray(items) && items.some((it) => addOptionText(it?.add_option, null)));
+
+function itemCard(c, a, group, id, addOptionRules) {
+  const coef = addOptionCoefficients(addOptionRules, c.basic?.character_class, guessMainStat(c));
   const base = availablePresets(c.item_presets).includes(Number(c.item_preset_no)) ?
     pickPreset(c.item_presets, c.item_preset_no) : c.item || [];
   return presetCard({ id, title: "장비", meta: `평균 ${a.starforce_avg.toFixed(1)}성`, group,
-    presets: c.item_presets, current: c.item_preset_no, renderBody: (items) => itemTable(items, diffItems(base, items)),
-    fallback: c.item?.length ? itemTable(c.item) : "",
-    footer: '<p class="muted">오른쪽 글자: 잠재 / 에디셔널 등급 (L 레전드리 · U 유니크 · E 에픽 · R 레어)</p>' });
+    presets: c.item_presets, current: c.item_preset_no, renderBody: (items) => itemTable(items, diffItems(base, items), coef),
+    fallback: c.item?.length ? itemTable(c.item, new Set(), coef) : "",
+    footer: '<p class="muted">오른쪽 글자: 잠재 / 에디셔널 등급 (L 레전드리 · U 유니크 · E 에픽 · R 레어)</p>' +
+      (hasAddOption(c) ? '<p class="muted">추옵 환산은 주스탯 기준 커뮤니티 계산식이며, 보스 데미지·데미지와 부스탯은 넣지 않았습니다.</p>' : "") });
 }
 
 function abilityCard(ability, group, id) {
@@ -189,12 +207,12 @@ export function accountCard(account) {
   return rows.length || details ? `<div class="card"><h2>계정 공통 내실</h2>${summaryRows(rows)}${details}</div>` : "";
 }
 
-export function characterPane(c, guide, eventsById, now, group = JSON.stringify([c.basic.world_name, c.basic.character_name])) {
+export function characterPane(c, guide, eventsById, now, group = JSON.stringify([c.basic.world_name, c.basic.character_name]), addOptionRules = null) {
   const a = guide?.analysis || { hexa_avg: 0, starforce_avg: 0, exp_per_day: null };
   const prefix = `char:${c.basic.character_name}`;
   const errors = c.errors?.length ? `<p class="muted">일부 정보 조회 실패: ${esc(c.errors.join("; ").slice(0, 300))}</p>` : "";
   return heroCard(c, a) + guideCard(guide, eventsById, now, prefix) + statCard(c.stat || {}, `${prefix}:stat`) +
-    hexaCard(c.hexamatrix, a, `${prefix}:hexa`) + symbolCard(c.symbol, `${prefix}:symbol`) + itemCard(c, a, `${group}:item`, `${prefix}:item`) +
+    hexaCard(c.hexamatrix, a, `${prefix}:hexa`) + symbolCard(c.symbol, `${prefix}:symbol`) + itemCard(c, a, `${group}:item`, `${prefix}:item`, addOptionRules) +
     abilityCard(c.ability, `${group}:ability`, `${prefix}:ability`) + hyperStatCard(c.hyper_stat, `${group}:hyper`, `${prefix}:hyper`) +
     innerGrowthCard(c, `${prefix}:inner`) + errors;
 }

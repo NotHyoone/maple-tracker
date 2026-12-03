@@ -51,6 +51,34 @@ test("이름·스타포스·잠재 및 에디셔널 등급과 모든 옵션 차�
   }
 });
 
+test("추가옵션만 다른 장비도 차이로 표시하고 키 순서는 무시", () => {
+  const add = (add_option) => [item("무기", { add_option })];
+  assert.deepEqual(diffItems(add({ int: 10 }), add({ int: 11 })), new Set(["무기"]));
+  assert.deepEqual(diffItems(add({ int: 10 }), add({ int: 10, all_stat: 3 })), new Set(["무기"]));
+  assert.deepEqual(diffItems(add({ int: 10, str: 5 }), add({ str: 5, int: 10 })), new Set());
+  assert.deepEqual(diffItems(add({}), add({})), new Set());
+});
+
+test("추가옵션은 한쪽이라도 정보가 없으면 비교하지 않고 {}와 값 있음은 차이", () => {
+  const add = (add_option) => [item("무기", { add_option })];
+  const none = [item("무기")];
+  for (const missing of [none, add(null), add(undefined)]) {
+    assert.deepEqual(diffItems(missing, add({ int: 10 })), new Set());
+    assert.deepEqual(diffItems(add({ int: 10 }), missing), new Set());
+    assert.deepEqual(diffItems(missing, add({})), new Set());
+    assert.deepEqual(diffItems(missing, none), new Set());
+  }
+  assert.deepEqual(diffItems(add({}), add({ int: 10 })), new Set(["무기"]));
+  assert.deepEqual(diffItems(add({ int: 10 }), add({})), new Set(["무기"]));
+});
+
+test("추가옵션만 다른 프리셋 장비 행에 diff 표시", () => {
+  const html = render(character({
+    item: [], item_presets: [[item("무기", { add_option: { int: 1 } })], [item("무기", { add_option: { int: 2 } })], []], item_preset_no: 1,
+  }));
+  assert.equal((html.match(/<tr class="diff">/g) || []).length, 1);
+});
+
 test("한쪽에만 존재하는 슬롯을 양방향으로 포함하고 입력을 보존", () => {
   const base = [item("무기"), item("모자")], other = [item("무기"), item("반지1")];
   const before = JSON.stringify([base, other]);

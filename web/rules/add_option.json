@@ -1,0 +1,8 @@
+{
+ "_doc": "장비 추가옵션 환산 계수. 커뮤니티 기준이며 공식 값이 아닙니다. 환산 = 옵션 값 × 계수의 합 (올스탯은 % 수치). 일반 직업은 주스탯 1개와 공격력(주스탯이 INT면 마력)만 쓰고 부스탯, 보스 데미지, 데미지는 넣지 않습니다. special은 직업명(character_class)이 일치하면 일반 직업 대신 씁니다. max_hp_divisor는 최대 HP를 이 값으로 나눠 더한다는 뜻입니다. 출처는 docs/rules-sources.md 참고.",
+ "general": { "main_stat": 1, "attack": 4, "all_stat": 10 },
+ "special": {
+  "제논": { "weights": { "str": 1, "dex": 1, "luk": 1, "attack_power": 4, "all_stat": 20 } },
+  "데몬어벤져": { "weights": { "attack_power": 4 }, "max_hp_divisor": 35 }
+ }
+}

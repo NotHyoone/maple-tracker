@@ -17,10 +17,10 @@ async function getJSON(url) {
 }
 
 async function loadData() {
-  const [app, level, hexa, symbol, starforce, potential, potentialMeta, setups] = await Promise.all(
+  const [app, level, hexa, symbol, starforce, potential, potentialMeta, setups, addOption] = await Promise.all(
     ["data/app.json", "rules/level.json", "rules/hexa.json", "rules/symbol.json", "rules/starforce.json",
-      "rules/potential.json", "rules/potential_meta.json", "rules/setups.json"].map(getJSON));
-  app.rules = { level, hexa, symbol, starforce, potential, potentialMeta, setups };
+      "rules/potential.json", "rules/potential_meta.json", "rules/setups.json", "rules/add_option.json"].map(getJSON));
+  app.rules = { level, hexa, symbol, starforce, potential, potentialMeta, setups, addOption };
   return app;
 }
 
@@ -97,7 +97,7 @@ function render(d) {
 
   const sel = chars.map((c, i) => `<button data-t="c${i}">${esc(c.basic.character_name)}</button>`).join("");
   const panes = chars.map((c, i) =>
-    `<div class="pane" id="c${i}">${characterPane(c, d.guides[c.basic.character_name], eventsById, now, `c${i}`)}</div>`).join("");
+    `<div class="pane" id="c${i}">${characterPane(c, d.guides[c.basic.character_name], eventsById, now, `c${i}`, d.rules.addOption)}</div>`).join("");
 
   $("#app").innerHTML = `
 <section id="t-char"><div class="charsel">${sel}</div>${panes || '<p class="muted">수집된 캐릭터가 없습니다.</p>'}</section>
