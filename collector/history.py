@@ -4,8 +4,11 @@
 '성급·스타캐치·파괴방지별 결과 수', '재설정 종류·등급별 시도/등급 상승 수' 같은 집계만 저장합니다.
 
 저장: data/history/YYYY-MM.json  {"YYYY-MM-DD": {"starforce": {키: 결과수}, "potential": {키: 집계}}}
-상태: data/history/state.json    {"oldest": 가장 과거로 채운 날짜, "complete": 더 과거 데이터 없음,
+상태: data/history/state.json    {"oldest": 가장 과거로 채운 날짜, "complete": 조회 가능한 기간을 모두 채움,
                                 "recent_refreshed": 최근 날짜 집계를 완료한 KST 날짜}
+
+조회 가능 기간은 오늘 기준 최근 2년으로 보이며(공식 문서가 아니라 실행에서 관찰한 값, start_day 참고),
+기간 밖으로 밀려난 저장된 기록은 지우지 않습니다.
 """
 from __future__ import annotations
 
@@ -16,8 +19,21 @@ from .util import DATA, now_kst, read_json, write_json
 
 HIST_DIR = DATA / "history"
 STATE = HIST_DIR / "state.json"
-FIRST_DAY = date(2023, 12, 27)  # 넥슨 Open API 기록 조회 가능 시작일
+# 넥슨 Open API가 기록을 제공하기 시작한 날짜 (이보다 이전은 조회하지 않음).
+# 공식 문서가 아니라 실행에서 관찰한 값이지만, 최근 2년만 조회되는 것으로 보여 실제 시작일은 start_day()가 정한다.
+FIRST_DAY = date(2023, 12, 27)
+LOOKBACK_YEARS = 2               # 관찰: 2026-12-03 실행에서 2024-12-04는 성공, 2024-12-03은 HTTP 400(OPENAPI00004)
 RECENT_DAYS = 3                  # 늦게 반영되는 기록이 있어 최근 며칠은 하루 1회 다시 집계
+
+
+def start_day(today: date) -> date:
+    """조회할 수 있는 가장 과거 날짜: 오늘의 2년 전 날짜 + 1일(2월 29일은 2월 28일 기준)과 FIRST_DAY 중 늦은 날"""
+    try:
+        base = today.replace(year=today.year - LOOKBACK_YEARS)
+    except ValueError:
+        base = today.replace(year=today.year - LOOKBACK_YEARS, day=28)
+    return max(FIRST_DAY, base + timedelta(days=1))
+
 
 ENDPOINTS = {"starforce": "history/starforce", "cube": "history/cube", "potential": "history/potential"}
 
@@ -210,10 +226,11 @@ def collect(client: Client, cfg: dict, reserve: int = 0, full: bool = False) -> 
 
     recent_days = ([yesterday - timedelta(days=i) for i in range(RECENT_DAYS)]
                    if full or state.get("recent_refreshed") != today.isoformat() else [])
+    first_day = start_day(today)
     backfill_days = []
     if not state.get("complete"):
         start = (oldest or yesterday - timedelta(days=RECENT_DAYS - 1)) - timedelta(days=1)
-        backfill_days = [start - timedelta(days=i) for i in range(per_run) if start - timedelta(days=i) >= FIRST_DAY]
+        backfill_days = [start - timedelta(days=i) for i in range(per_run) if start - timedelta(days=i) >= first_day]
 
     done, errors, recent_done = 0, 0, 0
     for i, day in enumerate(recent_days + backfill_days):
@@ -244,11 +261,11 @@ def collect(client: Client, cfg: dict, reserve: int = 0, full: bool = False) -> 
             oldest = day
     if oldest:
         state["oldest"] = oldest.isoformat()
-        state["complete"] = oldest <= FIRST_DAY
+        state["complete"] = oldest <= first_day
     state["updated"] = now_kst().isoformat(timespec="minutes")
     write_json(STATE, state)
     print_vocab()
-    print(f"[history] {done}일 집계 (가장 과거 {state.get('oldest')}, 전체 완료 {state.get('complete')})")
+    print(f"[history] {done}일 집계 (가장 과거 {state.get('oldest')}, 조회 가능한 기간 완료 {state.get('complete')})")
     return state
 
 

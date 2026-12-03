@@ -55,7 +55,8 @@ def main(argv: list[str]) -> int:
             before = client.calls
             try:
                 ch = characters.collect(client, cfg.get("characters", {}),
-                                        cfg.get("roster", {}).get("enabled", True), full="--full" in argv)
+                                        cfg.get("roster", {}).get("enabled", True), full="--full" in argv,
+                                        reserve=reserve)
                 chars, roster = ch["characters"], ch["roster"]
                 account = ch["account"]
             except NexonError as err:

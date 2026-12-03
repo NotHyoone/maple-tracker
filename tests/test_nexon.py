@@ -234,7 +234,7 @@ class MainFallbackTest(unittest.TestCase):
                  mock.patch.object(m, "write_json"), \
                  mock.patch("builtins.print"):
                 self.assertEqual(m.main(argv), 0)
-                chars.assert_called_once_with(factory.return_value, {}, True, full=full)
+                chars.assert_called_once_with(factory.return_value, {}, True, full=full, reserve=150)
 
 
 if __name__ == "__main__":
