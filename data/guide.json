@@ -2,9 +2,9 @@
  "loss기억": {
   "analysis": {
    "level": 287,
-   "exp_rate": 14.657,
-   "exp_per_day": 4.094428571428572,
-   "days_to_next": 20.843690031750462,
+   "exp_rate": 16.671,
+   "exp_per_day": 4.382142857142858,
+   "days_to_next": 19.01558272208639,
    "symbol_todo": [
     {
      "name": "어센틱심볼 : 세르니움",
@@ -116,7 +116,7 @@
     "url": "https://maplestory.nexon.com/News/Event/1334",
     "score": 5,
     "category": "경험치/레벨업",
-    "reason": "Lv.287 (14.7%) — 지금 속도면 다음 레벨까지 약 21일. 경험치 이벤트를 챙기면 레벨업이 빨라집니다.",
+    "reason": "Lv.287 (16.7%) — 지금 속도면 다음 레벨까지 약 19일. 경험치 이벤트를 챙기면 레벨업이 빨라집니다.",
     "rewards": [],
     "days_left": 12.9,
     "upcoming": false
