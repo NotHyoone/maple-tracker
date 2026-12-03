@@ -1,5 +1,49 @@
 [
  {
+  "date": "2026-11-04",
+  "level": 260,
+  "exp": 100558477674,
+  "exp_rate": 5.806,
+  "combat_power": 2456939,
+  "arcane_force": 1430,
+  "authentic_force": 90,
+  "union_level": null,
+  "dojang_floor": null
+ },
+ {
+  "date": "2026-11-05",
+  "level": 260,
+  "exp": 100558477674,
+  "exp_rate": 5.806,
+  "combat_power": 2456939,
+  "arcane_force": 1430,
+  "authentic_force": 90,
+  "union_level": null,
+  "dojang_floor": null
+ },
+ {
+  "date": "2026-11-06",
+  "level": 260,
+  "exp": 100558477674,
+  "exp_rate": 5.806,
+  "combat_power": 2456939,
+  "arcane_force": 1430,
+  "authentic_force": 90,
+  "union_level": null,
+  "dojang_floor": null
+ },
+ {
+  "date": "2026-11-07",
+  "level": 260,
+  "exp": 100558477674,
+  "exp_rate": 5.806,
+  "combat_power": 2456939,
+  "arcane_force": 1430,
+  "authentic_force": 90,
+  "union_level": null,
+  "dojang_floor": null
+ },
+ {
   "date": "2026-11-08",
   "level": 260,
   "exp": 100558477674,
@@ -74,7 +118,8 @@
   "arcane_force": 1430,
   "authentic_force": 90,
   "union_level": null,
-  "dojang_floor": null
+  "dojang_floor": null,
+  "boss_combat_power": null
  },
  {
   "date": "2026-11-15",
@@ -85,7 +130,8 @@
   "arcane_force": 1430,
   "authentic_force": 90,
   "union_level": null,
-  "dojang_floor": null
+  "dojang_floor": null,
+  "boss_combat_power": null
  },
  {
   "date": "2026-11-16",
@@ -96,7 +142,8 @@
   "arcane_force": 1430,
   "authentic_force": 90,
   "union_level": null,
-  "dojang_floor": null
+  "dojang_floor": null,
+  "boss_combat_power": null
  },
  {
   "date": "2026-11-17",
@@ -107,7 +154,8 @@
   "arcane_force": 1430,
   "authentic_force": 90,
   "union_level": null,
-  "dojang_floor": null
+  "dojang_floor": null,
+  "boss_combat_power": null
  },
  {
   "date": "2026-11-18",
@@ -118,7 +166,8 @@
   "arcane_force": 1430,
   "authentic_force": 90,
   "union_level": null,
-  "dojang_floor": null
+  "dojang_floor": null,
+  "boss_combat_power": null
  },
  {
   "date": "2026-11-19",
@@ -129,7 +178,8 @@
   "arcane_force": 1430,
   "authentic_force": 90,
   "union_level": null,
-  "dojang_floor": null
+  "dojang_floor": null,
+  "boss_combat_power": null
  },
  {
   "date": "2026-11-20",
@@ -140,7 +190,8 @@
   "arcane_force": 1430,
   "authentic_force": 90,
   "union_level": null,
-  "dojang_floor": null
+  "dojang_floor": null,
+  "boss_combat_power": null
  },
  {
   "date": "2026-11-21",
@@ -151,7 +202,8 @@
   "arcane_force": 1430,
   "authentic_force": 90,
   "union_level": null,
-  "dojang_floor": null
+  "dojang_floor": null,
+  "boss_combat_power": null
  },
  {
   "date": "2026-11-22",
@@ -162,7 +214,8 @@
   "arcane_force": 1430,
   "authentic_force": 90,
   "union_level": null,
-  "dojang_floor": null
+  "dojang_floor": null,
+  "boss_combat_power": null
  },
  {
   "date": "2026-11-23",
@@ -173,7 +226,8 @@
   "arcane_force": 1430,
   "authentic_force": 90,
   "union_level": null,
-  "dojang_floor": null
+  "dojang_floor": null,
+  "boss_combat_power": null
  },
  {
   "date": "2026-11-24",
