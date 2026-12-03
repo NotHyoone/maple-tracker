@@ -19,7 +19,7 @@ GitHub Actions (매일 07:41 / 12:41 / 17:41 / 22:41 KST)
 - `web/`: 화면. 브라우저가 `data/app.json`을 읽어 그립니다(빌드 도구 없는 바닐라 JS).
   - `js/app.js` 진입점, `js/render.js` 캐릭터·이벤트·계정 탭, `js/goals.js` 목표 탭, `js/historytab.js` 기록 탭
   - `js/format.js` 숫자·날짜 포맷, `js/store.js` 브라우저 저장소
-  - `js/calc/` 계산 로직(레벨·HEXA·심볼·스타포스·잠재능력·운 비교·시세)
+  - `js/calc/` 계산 로직(레벨·HEXA·심볼·스타포스·잠재능력·운 비교·시세·추가옵션 환산)
   - `rules/` 게임 수치표 ([출처](rules-sources.md))
 - `tests/`: Python 테스트(`test_*.py`)와 화면 로직 테스트(`*.test.mjs`)
 - 코드가 푸시되면 워크플로가 `--site-only`로 돌아 API를 쓰지 않고 화면만 다시 배포합니다.

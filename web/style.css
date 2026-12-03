@@ -15,7 +15,7 @@ section{display:none}section.on{display:block}
 .card h2{font-size:16px;margin:0 0 8px}.card h3{font-size:14px;margin:14px 0 6px;color:var(--mut)}
 .hero{display:flex;gap:12px;align-items:center}
 .hero img{width:96px;height:96px;object-fit:contain;image-rendering:pixelated}
-.name{font-size:19px;font-weight:700}.sub{color:var(--mut);font-size:13px}
+.name{font-size:19px;font-weight:700}.sub{color:var(--mut);font-size:13px}.nw{white-space:nowrap}
 .bar{height:8px;border-radius:4px;background:var(--chip);overflow:hidden;margin:4px 0}
 .bar i{display:block;height:100%;background:var(--acc)}
 .kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-top:10px}
