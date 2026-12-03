@@ -32,6 +32,7 @@ python -m collector.main              # 수집 + 페이지 생성
 python -m collector.main --full       # 하루 1회 캐시를 무시하고 모두 다시 조회
 python -m collector.main --site-only  # 저장된 데이터로 페이지만 다시 생성 (API 키 불필요)
 python -m collector.main --site-only --notify-test  # 디스코드 테스트 메시지만 보내기 (DISCORD_WEBHOOK_URL 필요)
+python -m collector.main --boss-check # 보스 세팅 전투력 추정식 검증만 하고 종료 (NEXON_API_KEY 필요, data/를 쓰지 않음)
 python -m http.server -d site         # http://localhost:8000 에서 확인 (파일 직접 열기는 안 됨)
 ```
 
@@ -106,3 +107,18 @@ python -m collector.fetch_potential
 
 - `CATEGORIES`: 이벤트 분류 키워드. 새 이벤트 유형이 잘못 분류되면 키워드를 추가하세요.
 - `reasons_for()`: 분류별로 캐릭터에게 얼마나 중요한지(점수 0~5)와 이유.
+
+## 보스 세팅 전투력 추정 검증 (`--boss-check`)
+
+사냥 세팅인 날에도 보스 세팅 전투력을 계산할 수 있는지 실제 측정값과 비교해 확인하는 1단계입니다. 수집 결과(`history.json`)·화면·주간 리포트는 이 계산을 쓰지 않습니다.
+
+- 실행: `python -m collector.main --boss-check` 또는 Actions의 Run workflow에서 `boss_check`를 켭니다(별도 job이고 수집·배포는 건너뜀, 읽기 권한만 사용, 디스코드 웹훅 없음). 다른 수집 없이 검증만 하고 끝나며 `data/`에 아무것도 쓰지 않습니다(`api_usage.json`에도 기록하지 않아 그날 누적 호출 수에는 이 21회가 빠집니다). 통과(A·B 모두 오차 3% 이내)면 종료 코드 0, 아니면 1입니다.
+- 호출량: 약 21회 (`character/list` 1회 + 4개 날짜 × `stat`·`item-equipment`·`ability`·`hyper-stat`·`set-effect` 5개). 하루 예산 설정(`[api] daily_budget`)을 그대로 적용해 남은 예산이 없으면 조회하지 않습니다.
+- 검증 쌍은 `collector/main.py` 상수입니다: 기준일 2026-12-03(보스), A는 사냥 2026-12-02 → 실제 보스 2026-12-03, B는 사냥 2026-11-30 → 실제 보스 2026-12-01. 보스 프리셋 번호는 `config.toml`의 `[characters.boss_presets."loss기억"]`에서 각 항목의 첫 번호를 씁니다.
+- 식(`collector/bosspower.py`, API를 부르지 않는 순수 함수): `f = (4×주스탯 + 부스탯)/100 × 마력(공격력) × (100+데미지+보공)/100 × (135+크뎀)/100 × (제네시스 무기면 1.1)`, `보스 전투력 = 그날 전투력 × f(보스 상태창) ÷ f(그날 적용 중 세팅 상태창)`.
+  - 그날 상태창에는 소비 버프가 섞이므로 쓰지 않고, 버프가 없던 기준일 상태창에서 `기준일 상태창 + 합계(세팅, 날짜) - 합계(기준일 적용 세팅, 기준일)`로 재구성합니다. 스탯·마력(공격력)은 `A×(1+p)+B`(A: 장비·세트 효과의 %적용 수치, p: 잠재능력·올스탯 %, B: 어빌리티·하이퍼스탯의 %미적용 수치)로 다룹니다.
+  - 합계에 쓰는 값: 장비 `item_total_option`(추가옵션 포함이라 `item_add_option`은 따로 더하지 않음)·잠재능력 6줄·`soul_option`, 세트 효과, 어빌리티, 하이퍼스탯. 주스탯은 직업과 `AP 배분`이 가장 큰 스탯으로 정하며 INT 직업(주 INT/부 LUK/마력), DEX 직업(주 DEX/부 STR/공격력)만 계산합니다. 제논·데몬어벤져·섀도어·듀얼블레이드·카데나와 그 밖의 주스탯은 이유만 돌려줍니다.
+  - 세트 효과: 그날 응답의 세트 개수에서 세팅 사이에 달라진 장비만 대응표(`SET_ITEMS`, `NO_SET_ITEMS`)로 가감해 다른 세팅의 개수를 구합니다. 달라진 장비가 어느 목록에도 없으면 계산하지 않고 이유를 돌려줍니다. 훈장이 바뀐 경우는 세트를 보지 않고 `item_total_option`만 반영합니다.
+- 근사입니다. 상태창 B에는 심볼·유니온·아티팩트처럼 여기서 더하지 않는 값이 있어 역산한 A에 섞이고, 스탯%도 잠재능력·올스탯%만 압니다. 세팅 사이의 차이가 작을수록 오차가 작습니다. 측정값에 맞추는 보정 계수는 없습니다. 옵션 문구는 해석 목록·무시 목록 어느 쪽에도 없으면 0으로 두지 않고 "모르는 문구"로 로그에 모읍니다(`AP를 직접 투자한 INT의 2% 만큼 LUK 증가` 같은 AP 연동 어빌리티는 아직 해석하지 않음).
+- 세트 효과 응답(`set_effect[]`의 `set_name`, `total_set_count`, `set_effect_info[]`, `set_option_full[]`의 `set_count`·`set_option`)과 장비의 `item_total_option` 키는 문서 기준 추정이라, 로그에 실제 응답 구조(값은 제외)와 대응표 개수 불일치를 남깁니다.
+- 로그는 공개 저장소의 Actions에 남으므로 ocid·API 키·계정 정보는 출력하지 않고, 예외 문구의 ocid는 `***`로 가립니다. 로그에는 날짜별 적용 프리셋·전투력·식 비율(버프 판별용), A·B 계산값·실제값·오차%, 재구성과 실제 상태창의 항목별 비교, 두 날의 보스 프리셋 장비 차이, 모르는 문구, 바뀐 세트의 효과 문구가 있습니다.

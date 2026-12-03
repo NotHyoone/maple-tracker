@@ -10,6 +10,10 @@ on:
         description: "디스코드 테스트 메시지만 보내기 (API 수집 안 함)"
         type: boolean
         default: false
+      boss_check:
+        description: "보스 세팅 전투력 추정식 검증만 실행 (수집·배포·data 저장 안 함, API 약 21회)"
+        type: boolean
+        default: false
   push:
     branches: [main]
     paths: ["collector/**", "web/**", "tests/**", "config.toml", ".github/workflows/**"]
@@ -25,6 +29,8 @@ concurrency:
 
 jobs:
   collect:
+    # 보스 전투력 검증 실행(boss_check)이면 건너뜀 (deploy도 함께 건너뜀). schedule·push는 inputs가 비어 있어 항상 실행
+    if: ${{ github.event_name != 'workflow_dispatch' || !inputs.boss_check }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -95,3 +101,21 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+
+  boss-check:
+    # 수동 실행에서 boss_check를 켠 경우만: 추정식을 실제 측정값과 비교해 로그로 남김 (data는 읽기 전용, 커밋 없음)
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.boss_check }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: 보스 세팅 전투력 추정 검증
+        env:
+          NEXON_API_KEY: ${{ secrets.NEXON_API_KEY }}
+        run: python -m collector.main --boss-check
