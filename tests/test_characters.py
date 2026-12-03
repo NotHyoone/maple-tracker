@@ -55,13 +55,29 @@ class SlimTest(unittest.TestCase):
         original = copy.deepcopy(raw)
         result = characters.slim(raw)
         expected = [
-            {**{k: item.get(k) for k in characters.ITEM_KEYS}, "item_level": level}
+            {**{k: item.get(k) for k in characters.ITEM_KEYS}, "item_level": level, "add_option": None}
             for item, level in zip(items, [200, None, None])
         ]
         self.assertEqual(result["item"], expected)
         self.assertEqual(result["item_presets"], [[item] for item in expected])
         self.assertEqual(result["item_preset_no"], 2)
         self.assertEqual(raw, original)
+
+    def test_add_option_keeps_only_nonzero_numbers(self):
+        zero = {**{k: "0" for k in characters.ADD_OPTION_KEYS}, "equipment_level_decrease": 0}
+        cases = [
+            ({**zero, "int": "48", "magic_power": "5", "all_stat": "6", "unused": "9"},
+             {"int": 48, "magic_power": 5, "all_stat": 6}),
+            ({**zero, "max_hp": "3,150", "equipment_level_decrease": 15},
+             {"max_hp": 3150, "equipment_level_decrease": 15}),
+            ({"str": None, "dex": "", "luk": "12"}, {"luk": 12}),
+            (zero, {}), ({}, {}), (None, None),
+        ]
+        items = [{"item_name": "장비", "item_add_option": option} for option, _ in cases]
+        result = characters.slim({"item": {"item_equipment": items, "item_equipment_preset_1": items}})
+        expected = [option for _, option in cases]
+        self.assertEqual([it["add_option"] for it in result["item"]], expected)
+        self.assertEqual([it["add_option"] for it in result["item_presets"][0]], expected)
 
     def test_ability_presets_keep_current_grade_and_lines(self):
         raw = {"ability": {
