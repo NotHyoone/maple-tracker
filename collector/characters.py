@@ -335,12 +335,166 @@ def fill_history(client: Client, entries: list[tuple[str, str, list, Path]], tod
             return
 
 
+BOSS_KEYS = ("hyper_stat", "ability", "item")  # 보스 세팅 확인 순서
+BOSS_PRESET_FIELD = {"hyper_stat": "use_preset_no", "ability": "preset_no", "item": "preset_no"}
+BOSS_CHECK_PER_RUN = 10  # 실행당 캐릭터별로 보스 세팅 여부를 확인하는 과거 최대 일수
+
+
+class _OutOfBudget(Exception):
+    """하루 예산에서 reserve를 뺀 남은 호출이 없음"""
+
+
+def parse_boss_presets(value) -> dict[str, dict[str, list[int]]]:
+    """config의 보스 프리셋 번호를 {캐릭터: {hyper_stat|ability|item: [번호, ...]}}로 검증합니다.
+    잘못된 설정은 로그만 남기고 그 캐릭터(또는 전체)의 세팅 구분을 끕니다."""
+    if value is None:
+        return {}
+    if not isinstance(value, dict):
+        print("[characters] boss_presets 설정이 표가 아니어서 보스 세팅 구분을 끔")
+        return {}
+    out = {}
+    for name, setting in value.items():
+        problem = None
+        if not isinstance(setting, dict) or not setting:
+            problem = "항목이 없거나 표가 아님"
+        elif unknown := [key for key in setting if key not in BOSS_KEYS]:
+            problem = f"모르는 항목 {unknown}"
+        elif any(not isinstance(nums, list) or not nums or not all(type(n) is int for n in nums)
+                 for nums in setting.values()):
+            problem = "프리셋 번호는 비어 있지 않은 정수 목록이어야 함"
+        if problem:
+            print(f"[characters] {name} 보스 프리셋 설정 오류({problem}), 세팅 구분을 끔")
+        else:
+            out[name] = {key: list(setting[key]) for key in BOSS_KEYS if key in setting}
+    return out
+
+
+def preset_no(key: str, response) -> int | None:
+    """character/hyper-stat(use_preset_no, 문자열일 수 있음)·ability·item-equipment 응답의 적용 중 프리셋 번호"""
+    value = response.get(BOSS_PRESET_FIELD[key]) if isinstance(response, dict) else None
+    if isinstance(value, bool):
+        return None
+    try:
+        return int(value)
+    except (TypeError, ValueError):
+        return None
+
+
+def _boss_mismatch(wanted: dict, known: dict) -> bool:
+    """이번 실행에서 이미 받은 응답 중 보스 프리셋이 아닌 것이 있는지 (호출 없음)"""
+    for key in BOSS_KEYS:
+        if key in wanted and key in known:
+            no = preset_no(key, known[key])
+            if no is None:
+                raise ValueError(f"{key} 응답에 프리셋 번호가 없음")
+            if no not in wanted[key]:
+                return True
+    return False
+
+
+def _boss_get(client: Client, reserve: int, path: str, **params) -> dict:
+    if client.remaining() - reserve < 1:
+        raise _OutOfBudget
+    return client.get(path, **params)
+
+
+def boss_setting_matches(client: Client, reserve: int, ocid: str, wanted: dict, known: dict | None = None,
+                         date: str | None = None) -> bool:
+    """보스 프리셋이 모두 적용 중인지 hyper_stat → ability → item 순서로 확인하고, 하나라도 다르면 바로 멈춥니다.
+    known은 이번 실행에서 이미 받은 {항목: 응답}이라 다시 조회하지 않고, date가 없으면 지금 상태를 조회합니다.
+    응답에 프리셋 번호가 없으면 ValueError, 예산이 없으면 _OutOfBudget입니다."""
+    known = known or {}
+    if _boss_mismatch(wanted, known):
+        return False
+    params = {"date": date} if date else {}
+    for key in BOSS_KEYS:
+        if key in wanted and key not in known:
+            no = preset_no(key, _boss_get(client, reserve, DAILY[key], ocid=ocid, **params))
+            if no is None:
+                raise ValueError(f"{key} 응답에 프리셋 번호가 없음")
+            if no not in wanted[key]:
+                return False
+    return True
+
+
+def stat_power(stat) -> int | None:
+    """character/stat 응답의 전투력. 없거나 0 이하이거나 형식이 다르면 None"""
+    try:
+        power = to_int(stat_map(stat).get("전투력"))
+    except (TypeError, KeyError, AttributeError):
+        return None
+    return power if power > 0 else None
+
+
+def measure_boss_today(client: Client, entries: list[dict], reserve: int) -> None:
+    """오늘 측정한 전투력이 보스 세팅 값인지 확인해 오늘 기록의 boss_combat_power를 갱신합니다.
+    entries의 power가 None이면(이번 실행에서 stat을 못 받음) 건너뜁니다. 이번 실행에서 받지 못한 프리셋은
+    지금 조회하며, 다르면 값을 쓰지 않습니다. 예산 부족·한도 초과면 전체, 조회 오류면 그 캐릭터만 멈춥니다."""
+    for e in entries:
+        if e["power"] is None:
+            continue
+        try:
+            matched = boss_setting_matches(client, reserve, e["ocid"], e["wanted"], e["known"])
+        except _OutOfBudget:
+            print("[characters] 하루 예산 부족으로 보스 세팅 확인 중단")
+            return
+        except NexonQuotaError:
+            print("[characters] 호출 한도 초과로 보스 세팅 확인 중단")
+            return
+        except (NexonError, OSError, HTTPException, ValueError) as err:
+            print(f"[characters] {e['name']} 보스 세팅 확인 실패: {str(err).replace(e['ocid'], '***')}")
+            continue
+        if matched and e["today"].get("boss_combat_power") != e["power"]:
+            e["today"]["boss_combat_power"] = e["power"]
+            write_json(e["path"], e["history"])
+
+
+def check_boss_history(client: Client, entries: list[dict], today, reserve: int) -> None:
+    """어제부터 HISTORY_FILL_DAYS일 안에서 boss_combat_power 키가 없는 날을 최신부터 캐릭터별 최대
+    BOSS_CHECK_PER_RUN일 확인합니다. 그 날 프리셋이 모두 보스 세팅이면 그 날짜의 전투력을 다시 조회해 저장하고
+    (기존 combat_power는 시점이 달라 쓰지 않음), 아니면 null을 저장합니다. 기존 필드는 바꾸지 않습니다.
+    응답에 프리셋 번호·전투력이 없거나 조회 오류면 그 날은 저장하지 않고 그 캐릭터만 멈춥니다.
+    예산 부족·한도 초과면 전체를 멈추며, 파일 쓰기 오류는 그대로 올라갑니다."""
+    window = [(today - timedelta(days=i)).isoformat() for i in range(1, HISTORY_FILL_DAYS + 1)]
+    for e in entries:
+        ocid, name, wanted = e["ocid"], e["name"], e["wanted"]
+        by_date = {h.get("date"): h for h in e["history"]}
+        checked, stop_all = 0, False
+        for day in [d for d in window if d in by_date and "boss_combat_power" not in by_date[d]][:BOSS_CHECK_PER_RUN]:
+            try:
+                value = None
+                if boss_setting_matches(client, reserve, ocid, wanted, date=day):
+                    value = stat_power(_boss_get(client, reserve, EVERY_RUN["stat"], ocid=ocid, date=day))
+                    if value is None:
+                        print(f"[characters] {name} {day} 전투력 응답이 불완전해 보스 세팅 확인 중단")
+                        break
+            except _OutOfBudget:
+                print("[characters] 하루 예산 부족으로 보스 세팅 확인 중단")
+                stop_all = True
+                break
+            except NexonQuotaError:
+                print("[characters] 호출 한도 초과로 보스 세팅 확인 중단")
+                stop_all = True
+                break
+            except (NexonError, OSError, HTTPException, ValueError) as err:
+                print(f"[characters] {name} {day} 보스 세팅 확인 실패, 중단: {str(err).replace(ocid, '***')}")
+                break
+            by_date[day]["boss_combat_power"] = value
+            checked += 1
+        if checked:
+            write_json(e["path"], e["history"])
+            print(f"[characters] {name} 보스 세팅 {checked}일 확인")
+        if stop_all:
+            return
+
+
 def collect(client: Client, cfg: dict, roster_enabled: bool = True, full: bool = False,
             reserve: int = 0) -> dict:
     now = now_kst()
     today = now.date().isoformat()
     roster = fetch_roster(client)
     targets = pick_targets(roster, cfg)
+    boss_presets = parse_boss_presets(cfg.get("boss_presets"))
     previous_account = read_json(CHAR_DIR / "account.json", {})
     account = previous_account
     writes = []
@@ -358,7 +512,7 @@ def collect(client: Client, cfg: dict, roster_enabled: bool = True, full: bool =
         account = {**{k: previous_account[k] for k in ACCOUNT if k in previous_account},
                    **slim_account(raw), "collected_at": now.isoformat(), "errors": errors}
         writes.append((CHAR_DIR / "account.json", account))
-    results, fill_entries = [], []
+    results, fill_entries, boss_entries = [], [], []
     for index, t in enumerate(targets):
         name = t["character_name"]
         folder = CHAR_DIR / safe_name(name)
@@ -394,11 +548,23 @@ def collect(client: Client, cfg: dict, roster_enabled: bool = True, full: bool =
         writes.append((folder / "latest.json", dict(c)))
 
         history = read_json(folder / "history.json", [])
-        history = [h for h in history if h["date"] != today] + [snapshot(c, today)]
+        snap = snapshot(c, today)
+        # 오늘 기록은 매 실행 새로 만들므로, 같은 날 앞선 실행에서 저장한 보스 세팅 전투력은 이어받습니다.
+        earlier = next((h for h in history if h["date"] == today and "boss_combat_power" in h), None)
+        if earlier:
+            snap["boss_combat_power"] = earlier["boss_combat_power"]
+        history = [h for h in history if h["date"] != today] + [snap]
         history.sort(key=lambda h: h["date"])
         writes.append((folder / "history.json", history))
         c["history"] = history
         fill_entries.append((t["ocid"], name, history, folder / "history.json"))
+        if wanted := boss_presets.get(name):
+            # 프리셋 정보는 하루 1회만 받으므로, 이번 실행에서 받은(raw에 있는) 것만 오늘 stat과 짝지을 수 있습니다.
+            boss_entries.append({
+                "ocid": t["ocid"], "name": name, "wanted": wanted, "history": history,
+                "path": folder / "history.json", "today": snap,
+                "known": {key: raw[key] for key in wanted if key in raw},
+                "power": snap["combat_power"] if "stat" in raw and snap["combat_power"] > 0 else None})
         results.append(c)
         print(f"[characters] {name} Lv.{c['basic'].get('character_level')} 저장 (오류 {len(errors)}건)")
 
@@ -423,5 +589,7 @@ def collect(client: Client, cfg: dict, roster_enabled: bool = True, full: bool =
     public_roster = [{k: v for k, v in r.items() if k != "ocid"} for r in roster] if roster_enabled else []
     write_json(CHAR_DIR / "roster.json", {"collected_at": now.isoformat(), "characters": public_roster})
     # 오늘 데이터를 모두 저장한 뒤에 채웁니다. 채우기 중 어떤 문제가 생겨도 오늘 수집분은 이미 저장돼 있습니다.
+    measure_boss_today(client, boss_entries, reserve)
     fill_history(client, fill_entries, now.date(), reserve)
+    check_boss_history(client, boss_entries, now.date(), reserve)
     return {"characters": results, "roster": public_roster, "account": account}

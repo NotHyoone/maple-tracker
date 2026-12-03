@@ -92,9 +92,20 @@ def _weekly_character_embed(char: dict, guides: dict) -> tuple[dict, list[str]] 
                 growth.append(f"경험치 {exp_delta}%p")
     elif old_level is not None and level is not None:
         growth.append(f"레벨 {old_level} → {level}")
-    old_power, power = previous.get("combat_power"), latest.get("combat_power")
-    if old_power is not None and power is not None and power != old_power:
-        growth.append(f"전투력 {_format_power_delta(power - old_power)}")
+    # 보스 세팅으로 측정한 기록이 있으면 그것끼리만 비교합니다 (사냥 세팅 값이 섞이면 성장이 아닌 세팅 차이가 됨)
+    boss = [(day, h["boss_combat_power"]) for day, h in history
+            if isinstance(h.get("boss_combat_power"), (int, float)) and not isinstance(h["boss_combat_power"], bool)]
+    if boss:
+        boss_latest_day, boss_latest = boss[-1]
+        # 리포트 시작일 이전이거나 같은 마지막 보스 기록, 없으면 그 뒤 첫 보스 기록
+        boss_day, boss_old = next((entry for entry in reversed(boss) if entry[0] <= previous_day), boss[0])
+        if boss_day != boss_latest_day and boss_old != boss_latest:
+            growth.append(f"전투력(보스 세팅) {_format_power_delta(int(boss_latest - boss_old))} "
+                          f"({boss_day:%m.%d} → {boss_latest_day:%m.%d})")
+    else:
+        old_power, power = previous.get("combat_power"), latest.get("combat_power")
+        if old_power is not None and power is not None and power != old_power:
+            growth.append(f"전투력 {_format_power_delta(power - old_power)}")
     if growth and same_level:
         lines.append(f"레벨 {level}")
     lines.extend(growth or ["변화 없음"])
