@@ -91,7 +91,11 @@ def hand_factor(s):
         * (135 + s["crit"]) / 100 * 1.1
 
 
-HAND_MULTIPLIER = hand_factor(HAND_BOSS) / hand_factor(HAND_HUNT)
+# 전투력 배수는 링크 스킬을 뺀 상태창으로 계산 (전투력은 링크를 반영하지 않음): 링크 몫만 뺌
+# 보스 링크 1: 보공 15·크뎀 4, 사냥 링크 2: 데미지 10·크뎀 4. 기준일 상태창에는 링크가 들어 있어 기준일 쪽은 그대로 둠
+HAND_BOSS_POWER = {**HAND_BOSS, "boss": 200 - 15, "crit": 60 - 4}
+HAND_HUNT_POWER = {**HAND_HUNT, "dmg": 80 - 10, "crit": 47 - 4}
+HAND_MULTIPLIER = hand_factor(HAND_BOSS_POWER) / hand_factor(HAND_HUNT_POWER)
 
 
 def stat_response(power, final=None, ap_int=1453):
@@ -683,7 +687,43 @@ class ModelTest(unittest.TestCase):
                 "atk": (5000 - 5 + 21) * 1.03 + 15, "dmg": 80, "boss": 145, "crit": 47}
         self.assertStatus(result["hunt_status"], hunt)
         self.assertStatus(result["boss_status"], HAND_BOSS)  # 보스 세팅은 기준일 세팅과 같음
-        self.assertEqual(result["value"], round(result["base_power"] * hand_factor(HAND_BOSS) / hand_factor(hunt)))
+        # 전투력용 상태창은 링크(하이브리드 로직의 스탯%·시그너스 블레스 마력·데미지·보공·크뎀)를 모두 뺌
+        # 보스: 기준일 A(18400, 2741.38, 5000)에 하이브리드 없는 p(15, 6, 3)를 적용, 사냥: 시그너스 21 제외
+        boss_power = {"main": 23000 / 1.25 * 1.15 + 474, "sub": 3180 / 1.16 * 1.06 + 115, "atk": 5174,
+                      "dmg": 100, "boss": 185, "crit": 56}
+        hunt_power = {**hunt, "atk": (5000 - 5) * 1.03 + 15, "dmg": 70, "crit": 43}
+        m = model(days)
+        self.assertStatus(m.power_status(A_HUNT, BOSS), boss_power)
+        self.assertStatus(m.power_status(A_HUNT, HUNT), hunt_power)
+        self.assertEqual(result["value"], round(result["base_power"] * hand_factor(boss_power) / hand_factor(hunt_power)))
+
+    def test_link_preset_change_alone_does_not_change_power_multiplier(self):
+        # 근거: 게임에서 링크만 사냥 -> 보스 프리셋으로 바꿔도 전투력이 그대로(42,437,716 -> 42,437,716)
+        days = scenario()
+        self.add_skill(days, (1,), link("하이브리드 로직", 3, "모든 능력치 10% 증가"))  # 스탯%
+        self.add_skill(days, (1,), link("시그너스 블레스", 3, "공격력과 마력 25, 상태 이상 내성 12, 모든 속성 내성 12% 증가"))  # 마력
+        self.add_skill(days, (2,), link("이네이트 기프트", 3, "데미지 5% 증가" + chr(10) + "재발동 대기시간 30초"))
+        m = model(days)
+        for no in (1, 3):  # 3은 빈 프리셋
+            with self.subTest(link=no):
+                result = m.estimate(A_HUNT, {**HUNT, "link": no})
+                self.assertIsNone(result["reason"])
+                self.assertAlmostEqual(result["multiplier"], 1.0, places=12)
+                self.assertEqual(result["value"], result["base_power"])
+                # 링크가 다르므로 링크 포함 상태창은 데미지·보공·크뎀·마력·스탯%가 달라짐 (상태창에는 링크가 들어 있음)
+                self.assertNotEqual(result["boss_status"], result["hunt_status"])
+        linked = m.estimate(A_HUNT, {**HUNT, "link": 1})
+        self.assertEqual(linked["boss_status"]["boss"] - linked["hunt_status"]["boss"], 15)  # 데몬스 퓨리
+        self.assertAlmostEqual(linked["boss_status"]["atk"] - linked["hunt_status"]["atk"], 25 * 1.03)  # 시그너스(A)
+        self.assertGreater(linked["boss_status"]["main"], linked["hunt_status"]["main"])  # 하이브리드 로직 p
+        self.assertStatus(m.power_status(A_HUNT, {**HUNT, "link": 1}), m.power_status(A_HUNT, HUNT))
+
+    def test_power_status_keeps_link_in_reference_but_removes_it_from_target(self):
+        m = model()
+        # 기준일(링크 1 포함)과 같은 세팅: 상태창은 기준일과 같지만 전투력용은 링크 몫(보공 15·크뎀 4)이 빠짐
+        self.assertStatus(m.status(REF, BOSS), HAND_BOSS)
+        self.assertStatus(m.power_status(REF, BOSS), HAND_BOSS_POWER)
+        self.assertStatus(m.power_status(A_HUNT, HUNT), HAND_HUNT_POWER)
 
     def test_cygnus_blessing_attack_is_a_so_percent_applies(self):
         # 근거: 같은 버프 조건의 두 날 마력 차이 6 = 시그너스 블레스 +4 × 마력% 1.39(5.56)에 가까움 (반올림 포함)
@@ -840,7 +880,8 @@ class PinkChaliceSetTest(unittest.TestCase):
                 "dmg": 80, "boss": 200 + 50 - 125, "crit": 47}
         for key, value in hunt.items():
             self.assertAlmostEqual(result["hunt_status"][key], value, places=6, msg=key)
-        multiplier = hand_factor(HAND_BOSS) / hand_factor(hunt)
+        # 전투력용(링크 제외): 사냥은 데미지 -10·크뎀 -4, 보스는 보공 -15·크뎀 -4
+        multiplier = hand_factor(HAND_BOSS_POWER) / hand_factor({**hunt, "dmg": 70, "crit": 43})
         self.assertEqual(result["value"], round(result["base_power"] * multiplier))
 
     def test_boss_day_to_hunt_goes_down_to_four(self):
@@ -887,6 +928,76 @@ class SourceSumsTest(unittest.TestCase):
                 link("시그너스 블레스", 3, "공격력과 마력 21, 상태 이상 내성 12, 모든 속성 내성 12% 증가"))
         by = model(days).sums(REF, BOSS)["by_source"]
         self.assertEqual(by["링크"]["atk"], {"a": 21.0, "p": 0.0, "b": 0.0})
+
+
+def sums_of(main, sub, atk, dmg, boss, crit):
+    """(a, p, b) 세 값씩으로 만든 합계"""
+    def abc(t):
+        return {"a": float(t[0]), "p": float(t[1]), "b": float(t[2])}
+    return {"main": abc(main), "sub": abc(sub), "atk": abc(atk), "dmg": float(dmg), "boss": float(boss),
+            "crit": float(crit)}
+
+
+class MeasuredPowerRegressionTest(unittest.TestCase):
+    """실측(저장소 이전 로그의 합계·상태창, 2026-12-05 게임에서 잰 전투력)으로 링크를 뺀 식을 검증합니다.
+    사냥 32,077,925 -> 장비1 35,472,339 -> 어빌리티2 36,333,564 -> 하이퍼스탯2 42,437,716 -> 링크1 42,437,716(변화 없음)
+    -> 유니온1 46,601,076. 링크를 바꿔도 전투력이 같으므로 전투력용 상태창에서는 링크 몫을 뺍니다."""
+    REF_STATUS = {"main": 41422.0, "sub": 4520.0, "atk": 2995.0, "dmg": 96.0, "boss": 264.0, "crit": 59.25}  # 12-03 사냥
+    REF = sums_of((2749, 249, 22720), (1695, 96, 70), (1566, 39, 15), 63, 205, 30)  # 링크 포함
+    LINK_HUNT = sums_of((0, 10, 0), (0, 10, 0), (25, 0, 0), 20, 0, 4)  # 기준일 링크 몫: INT p10, LUK p10, 마력 a25, 데미지 20, 크뎀 4
+    LINK_BOSS = sums_of((0, 10, 0), (0, 10, 0), (0, 0, 0), 10, 15, 4)  # 보스 링크 몫: INT p10, LUK p10, 데미지 10, 보공 15, 크뎀 4
+    HUNT_A = sums_of((2749, 249, 22720), (1695, 96, 70), (1562, 39, 15), 63, 205, 30)  # 마력 a만 1562 (링크 a21)
+    LINK_A = sums_of((0, 10, 0), (0, 10, 0), (21, 0, 0), 20, 0, 4)
+    BOSS_A = sums_of((2963, 287, 22864), (1816, 119, 30), (1587, 39, 39), 53, 326, 37)
+    HUNT_B = sums_of((2530, 246, 22520), (1623, 102, 70), (1442, 39, 15), 64, 195, 30)
+    BOSS_B = sums_of((2744, 284, 22589), (1744, 125, 30), (1467, 39, 24), 54, 311, 37)
+
+    def power_factor(self, total, link):
+        with_source = {**total, "by_source": {"링크": link}}
+        return bosspower.combat_factor(bosspower.reconstruct(
+            self.REF_STATUS, self.REF, bosspower.without_source(with_source, "링크")))
+
+    def linked_factor(self, total):
+        return bosspower.combat_factor(bosspower.reconstruct(self.REF_STATUS, self.REF, total))
+
+    def error(self, base, actual, hunt, hunt_link, boss, boss_link):
+        estimate = base * self.power_factor(boss, boss_link) / self.power_factor(hunt, hunt_link)
+        return (estimate - actual) / actual * 100
+
+    def test_without_source_subtracts_every_field(self):
+        out = bosspower.without_source({**self.REF, "by_source": {"링크": self.LINK_HUNT}}, "링크")
+        self.assertEqual(out["main"], {"a": 2749.0, "p": 239.0, "b": 22720.0})
+        self.assertEqual(out["sub"], {"a": 1695.0, "p": 86.0, "b": 70.0})
+        self.assertEqual(out["atk"], {"a": 1541.0, "p": 39.0, "b": 15.0})
+        self.assertEqual((out["dmg"], out["boss"], out["crit"]), (43.0, 205.0, 26.0))
+
+    def test_link_step_changes_nothing_but_the_linked_status_does_change(self):
+        # 사냥 세팅에 보스 링크를 적용(링크 단계): 합계에서 사냥 링크 몫을 빼고 보스 링크 몫을 더함
+        def swap(total, old, new):
+            out = {k: {p: total[k][p] - old[k][p] + new[k][p] for p in "apb"} for k in ("main", "sub", "atk")}
+            out.update({k: total[k] - old[k] + new[k] for k in ("dmg", "boss", "crit")})
+            return out
+        stepped = swap(self.REF, self.LINK_HUNT, self.LINK_BOSS)
+        self.assertAlmostEqual(self.power_factor(stepped, self.LINK_BOSS) / self.power_factor(self.REF, self.LINK_HUNT),
+                               1.0, places=12)
+        self.assertNotAlmostEqual(self.linked_factor(stepped) / self.linked_factor(self.REF), 1.0, places=4)
+
+    def test_errors_of_this_measurement_a_and_b_are_within_three_percent(self):
+        errors = {
+            "이번 실측": self.error(32_077_925, 46_601_076, self.REF, self.LINK_HUNT, self.BOSS_A, self.LINK_BOSS),
+            "A": self.error(31_234_902, 45_409_929, self.HUNT_A, self.LINK_A, self.BOSS_A, self.LINK_BOSS),
+            "B": self.error(24_822_706, 35_609_164, self.HUNT_B, self.LINK_A, self.BOSS_B, self.LINK_BOSS),
+        }
+        expected = {"이번 실측": -1.92, "A": -1.99, "B": -1.73}  # 메인이 따로 계산한 값
+        for name, error in errors.items():
+            with self.subTest(name=name):
+                self.assertLess(abs(error), 3.0)
+                self.assertAlmostEqual(error, expected[name], delta=0.05)
+
+    def test_old_formula_with_link_was_off_by_about_three_percent(self):
+        # 링크를 포함하던 식은 이번 실측에서 약 -3.1%였음 (회귀 방지: 링크를 다시 넣으면 이 값으로 돌아감)
+        estimate = 32_077_925 * self.linked_factor(self.BOSS_A) / self.linked_factor(self.REF)
+        self.assertAlmostEqual((estimate - 46_601_076) / 46_601_076 * 100, -3.14, delta=0.05)
 
 
 class NonPositiveFactorTest(unittest.TestCase):
@@ -1229,8 +1340,8 @@ class BossCheckTest(unittest.TestCase):
 
     def test_log_shows_reconstructed_ratio_per_date(self):
         self.run_check()
-        # 손 계산: 모든 날의 재구성 상태창이 보스 상태창(또는 같은 전투력)이라 실제 전투력 / f(HAND_BOSS) 로 같음
-        ratio = f"{30_000_000 / hand_factor(HAND_BOSS):.4f}"
+        # 손 계산: 모든 날의 전투력용(링크 제외) 재구성 상태창이 같아 실제 전투력 / f(HAND_BOSS_POWER) 로 같음
+        ratio = f"{30_000_000 / hand_factor(HAND_BOSS_POWER):.4f}"
         date_lines = [line for line in self.log.splitlines() if "적용 중 장비" in line]
         self.assertEqual(len(date_lines), 4)
         for line in date_lines:
@@ -1238,6 +1349,15 @@ class BossCheckTest(unittest.TestCase):
                 self.assertIn(f"재구성 식 비율 {ratio}", line)
         a_line = next(line for line in date_lines if A_HUNT in line)
         self.assertNotIn(f"식 비율 {ratio},", a_line.replace("재구성 식 비율", ""))  # 버프가 섞인 날의 기존 식 비율은 다름
+
+    def test_log_says_power_excludes_link(self):
+        self.run_check()
+        self.assertIn("링크 스킬 제외", self.log)
+        self.assertIn("전투력은 링크를 반영하지 않음", self.log)
+        self.assertIn("링크가 다른 날끼리는 같지 않을 수 있음", self.log)
+        multiplier_line = next(line for line in self.log.splitlines() if "그날 전투력" in line)
+        self.assertIn("배수 ", multiplier_line)
+        self.assertIn("링크 스킬 제외한 상태창 기준", multiplier_line)
 
     def test_reconstructed_ratio_failure_gives_reason_only(self):
         days = scenario()

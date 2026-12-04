@@ -16,6 +16,13 @@ API를 부르지 않고, 호출 쪽(collector.main --boss-check)이 날짜별로
 링크 스킬의 공격력·마력 고정 수치(시그너스 블레스)는 A(%적용)입니다: 같은 소비 버프 조건의 두 날(12-02 2,991과 12-04 2,997,
 크뎀이 둘 다 97.25)의 마력 차이 6이 시그너스 블레스 8→10레벨의 +4에 마력% 1.39를 곱한 5.56과 맞고 4와는 맞지 않았습니다.
 
+전투력은 링크 스킬을 반영하지 않습니다(상태창에는 링크가 들어 있음). 게임에서 사냥 세팅을 하나씩 보스 프리셋으로 바꿔 잰 값:
+사냥 32,077,925 → 장비 35,472,339 → 어빌리티 36,333,564 → 하이퍼스탯 42,437,716 → 링크 42,437,716(변화 없음) →
+유니온 46,601,076. 그래서 재구성 상태창(링크 포함, 실제 상태창과 비교용)과 별개로, 전투력 배수에는 대상 합계에서 링크
+출처를 뺀 '전투력용 상태창'을 씁니다. 기준일 상태창에는 링크가 들어 있으므로 기준일 합계에서는 링크를 빼지 않아야
+대상에서 링크가 정확히 빠집니다(링크의 데미지·보공·크뎀·공/마·스탯% 모두 제외). 크뎀·스탯%는 두 링크 프리셋이 같아
+실측으로 직접 확인되지 않았고, 같은 규칙으로 본 추정입니다.
+
 근사입니다. 상태창 B에는 유니온 공격대원 효과·아티팩트처럼 두 세팅에서 같다고 보고 더하지 않는 값도 있어
 역산한 A에 섞여 들어가고, 스탯%도 장비 잠재능력·올스탯%·하이브리드 로직만 압니다.
 세팅 사이 차이가 작을수록 오차가 작습니다. 측정값에 맞추는 보정 계수는 넣지 않았습니다.
@@ -383,6 +390,15 @@ def build_sums(a_eff: dict, b_eff: dict, job: Job, level: int) -> tuple[dict, li
     return sums, unknown
 
 
+def without_source(sums: dict, source: str) -> dict:
+    """sums(by_source 포함)에서 한 출처의 몫을 뺀 합계. 주스탯·부스탯·공/마의 a·p·b와 데미지·보공·크뎀을 뺍니다."""
+    part = sums["by_source"][source]
+    out = {key: {k: sums[key][k] - part[key][k] for k in ("a", "p", "b")} for key in ("main", "sub", "atk")}
+    for key in ("dmg", "boss", "crit"):
+        out[key] = sums[key] - part[key]
+    return out
+
+
 def reconstruct(ref_status: dict, ref_sums: dict, target_sums: dict) -> dict[str, float]:
     """재구성 상태창 = 기준일 상태창 + 합계(대상) - 합계(기준 세팅). 스탯·공/마는 A×(1+p)+B로 다룹니다."""
     out = {}
@@ -645,8 +661,8 @@ class BossPowerModel:
         return sums
 
     # -- 결과
-    def status(self, date: str, setting: dict) -> dict:
-        """날짜 date에 세팅(setting)을 적용했을 때의 재구성 상태창"""
+    def _checked_sums(self, date: str, setting: dict) -> dict:
+        """sums에 더해, 재구성에 쓸 수 있는지(링크 표·심볼) 확인합니다."""
         target = self.sums(date, setting)
         diff = sorted(target["link_unlisted"] ^ self.ref_sums["link_unlisted"])
         if diff:
@@ -654,24 +670,36 @@ class BossPowerModel:
         if bool(target["symbol_count"]) != bool(self.ref_sums["symbol_count"]):
             raise CannotCompute(f"심볼이 기준일({self.ref_date}) {self.ref_sums['symbol_count']}개, "
                                 f"{date} {target['symbol_count']}개로 한쪽만 비어 있음")
-        return reconstruct(self.ref_status, self.ref_sums, target)
+        return target
+
+    def status(self, date: str, setting: dict) -> dict:
+        """날짜 date에 세팅(setting)을 적용했을 때의 재구성 상태창 (링크 스킬 포함, 실제 상태창과 비교용)"""
+        return reconstruct(self.ref_status, self.ref_sums, self._checked_sums(date, setting))
+
+    def power_status(self, date: str, setting: dict) -> dict:
+        """전투력 배수용 재구성 상태창: status와 같되 대상 합계에서 링크 스킬 몫만 뺍니다(전투력은 링크를 반영하지 않음).
+        기준일 상태창에는 링크가 들어 있어 기준일 합계(ref_sums)는 링크를 포함한 채로 둡니다."""
+        target = self._checked_sums(date, setting)
+        return reconstruct(self.ref_status, self.ref_sums, without_source(target, "링크"))
 
     def weapon(self, date: str, setting: dict) -> float:
         return weapon_factor(self.items(date, setting["item"]))
 
     def factor(self, date: str, setting: dict) -> float:
-        return positive_factor(combat_factor(self.status(date, setting), self.weapon(date, setting)),
-                               f"{date} 세팅 {setting}의 재구성 상태창")
+        """전투력 식 f(링크 스킬을 뺀 재구성 상태창)"""
+        return positive_factor(combat_factor(self.power_status(date, setting), self.weapon(date, setting)),
+                               f"{date} 세팅 {setting}의 재구성 상태창(링크 제외)")
 
     def observed_ratio(self, date: str) -> float:
-        """그 날 실제 전투력 ÷ f(그 날 실제 상태창). 버프가 없는 날끼리는 비슷해야 해서 버프 판별에 씁니다."""
+        """그 날 실제 전투력 ÷ f(그 날 실제 상태창). 버프가 없는 날끼리는 비슷해야 해서 버프 판별에 씁니다.
+        실제 상태창에는 링크 스킬이 들어 있지만 전투력은 링크를 반영하지 않으므로, 링크가 다른 날끼리는 같지 않을 수 있습니다(진단값)."""
         applied = self.applied(date)
         status = status_from_stat(self._require(date)["stat"], self.job)
         return stat_power(self.days[date]["stat"]) / positive_factor(
             combat_factor(status, self.weapon(date, applied)), f"{date} 실제 상태창")
 
     def reconstructed_ratio(self, date: str) -> float:
-        """그 날 실제 전투력 ÷ f(적용 중 세팅의 재구성 상태창). 재구성이 맞다면 버프 없는 날끼리 같아야 합니다(진단용)."""
+        """그 날 실제 전투력 ÷ f(적용 중 세팅의 재구성 상태창, 링크 제외). 재구성이 맞다면 버프 없는 날끼리 같아야 합니다(진단용)."""
         applied = self.applied(date)
         return stat_power(self._require(date)["stat"]) / self.factor(date, applied)
 
@@ -694,10 +722,13 @@ class BossPowerModel:
             if used:
                 raise CannotCompute(f"계산에 쓰인 모르는 문구 {len(used)}개를 해석하지 못함: " + " / ".join(used[:3])
                                     + (" ..." if len(used) > 3 else ""))
-            multiplier = (positive_factor(combat_factor(result["boss_status"], self.weapon(from_date, boss_setting)),
-                                          f"{from_date} 보스 재구성 상태창")
-                          / positive_factor(combat_factor(result["hunt_status"], self.weapon(from_date, hunt)),
-                                            f"{from_date} 사냥 재구성 상태창"))
+            # 배수는 링크 스킬을 뺀 전투력용 상태창으로 계산 (result의 hunt_status·boss_status는 링크 포함, 비교 로그용)
+            multiplier = (positive_factor(combat_factor(self.power_status(from_date, boss_setting),
+                                                        self.weapon(from_date, boss_setting)),
+                                          f"{from_date} 보스 재구성 상태창(링크 제외)")
+                          / positive_factor(combat_factor(self.power_status(from_date, hunt),
+                                                          self.weapon(from_date, hunt)),
+                                            f"{from_date} 사냥 재구성 상태창(링크 제외)"))
             result["multiplier"] = multiplier
             result["value"] = round(result["base_power"] * multiplier)
         except CannotCompute as err:

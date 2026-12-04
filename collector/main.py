@@ -218,8 +218,9 @@ def boss_check(cfg: dict, out=print) -> int:
             model, model_error = None, str(err)
             say(f"재구성 모델을 만들지 못함: {model_error}")
 
-        say("날짜별 적용 프리셋과 전투력 (식 비율 = 실제 전투력 / f(그날 상태창), 버프 없는 날끼리는 비슷해야 함, "
-            "재구성 식 비율 = 실제 전투력 / f(적용 중 세팅의 재구성 상태창))")
+        say("날짜별 적용 프리셋과 전투력 (식 비율 = 실제 전투력 / f(그날 상태창), 버프 없는 날끼리는 비슷해야 하지만 "
+            "상태창에는 링크가 들어 있어 링크가 다른 날끼리는 같지 않을 수 있음, "
+            "재구성 식 비율 = 실제 전투력 / f(적용 중 세팅의 재구성 상태창에서 링크 스킬 제외, 전투력은 링크를 반영하지 않음))")
         for date in dates:
             parts = []
             try:
@@ -253,7 +254,7 @@ def boss_check(cfg: dict, out=print) -> int:
             if est["value"] is None:
                 say(f"  계산하지 못함: {est['reason']}")
             else:
-                say(f"  그날 전투력 {est['base_power']:,} × 배수 {est['multiplier']:.4f} "
+                say(f"  그날 전투력 {est['base_power']:,} × 배수 {est['multiplier']:.4f} (링크 스킬 제외한 상태창 기준) "
                     f"(사냥 세팅 {est['hunt_setting']}, 보스 세팅 {est['boss_setting']})")
             if est["value"] is None or actual is None:
                 if actual is None:
