@@ -68,5 +68,26 @@
     }
    }
   }
+ },
+ "2026-12-04": {
+  "starforce": {},
+  "potential": {
+   "additional|카르마 화이트 에디셔널 큐브|unique|normal": {
+    "n": 4,
+    "up": 0,
+    "guaranteed": 0,
+    "levels": {
+     "200": 4
+    }
+   },
+   "additional|카르마 화이트 에디셔널 큐브|epic|normal": {
+    "n": 11,
+    "up": 1,
+    "guaranteed": 0,
+    "levels": {
+     "200": 11
+    }
+   }
+  }
  }
 }
