@@ -1,5 +1,5 @@
 {
- "collected_at": "2026-12-04T06:47:42.937034+09:00",
+ "collected_at": "2026-12-04T20:16:14.579554+09:00",
  "characters": [
   {
    "character_name": "loss기억",
@@ -314,16 +314,16 @@
    "character_level": 135
   },
   {
+   "character_name": "hw0031",
+   "world_name": "스카니아",
+   "character_class": "아델",
+   "character_level": 120
+  },
+  {
    "character_name": "GORYEO수년생",
    "world_name": "루나",
    "character_class": "비숍",
    "character_level": 106
-  },
-  {
-   "character_name": "hw0031",
-   "world_name": "스카니아",
-   "character_class": "아델",
-   "character_level": 30
   }
  ]
 }

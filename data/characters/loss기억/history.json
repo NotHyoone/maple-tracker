@@ -8,7 +8,8 @@
   "arcane_force": 1370,
   "authentic_force": 380,
   "union_level": null,
-  "dojang_floor": null
+  "dojang_floor": null,
+  "boss_combat_power": null
  },
  {
   "date": "2026-11-05",
@@ -19,7 +20,8 @@
   "arcane_force": 1370,
   "authentic_force": 380,
   "union_level": null,
-  "dojang_floor": null
+  "dojang_floor": null,
+  "boss_combat_power": null
  },
  {
   "date": "2026-11-06",
@@ -30,7 +32,8 @@
   "arcane_force": 1370,
   "authentic_force": 380,
   "union_level": null,
-  "dojang_floor": null
+  "dojang_floor": null,
+  "boss_combat_power": 41087129
  },
  {
   "date": "2026-11-07",
@@ -41,7 +44,8 @@
   "arcane_force": 1370,
   "authentic_force": 380,
   "union_level": null,
-  "dojang_floor": null
+  "dojang_floor": null,
+  "boss_combat_power": null
  },
  {
   "date": "2026-11-08",
@@ -52,7 +56,8 @@
   "arcane_force": 1370,
   "authentic_force": 380,
   "union_level": null,
-  "dojang_floor": null
+  "dojang_floor": null,
+  "boss_combat_power": 41087129
  },
  {
   "date": "2026-11-09",
@@ -63,7 +68,8 @@
   "arcane_force": 1370,
   "authentic_force": 380,
   "union_level": null,
-  "dojang_floor": null
+  "dojang_floor": null,
+  "boss_combat_power": 41107711
  },
  {
   "date": "2026-11-10",
@@ -74,7 +80,8 @@
   "arcane_force": 1370,
   "authentic_force": 380,
   "union_level": null,
-  "dojang_floor": null
+  "dojang_floor": null,
+  "boss_combat_power": null
  },
  {
   "date": "2026-11-11",
@@ -85,7 +92,8 @@
   "arcane_force": 1370,
   "authentic_force": 380,
   "union_level": null,
-  "dojang_floor": null
+  "dojang_floor": null,
+  "boss_combat_power": null
  },
  {
   "date": "2026-11-12",
@@ -96,7 +104,8 @@
   "arcane_force": 1370,
   "authentic_force": 380,
   "union_level": null,
-  "dojang_floor": null
+  "dojang_floor": null,
+  "boss_combat_power": null
  },
  {
   "date": "2026-11-13",
@@ -353,11 +362,11 @@
  {
   "date": "2026-12-04",
   "level": 287,
-  "exp": 20242618219742,
-  "exp_rate": 16.811,
-  "combat_power": 45409929,
+  "exp": 21273816902602,
+  "exp_rate": 17.668,
+  "combat_power": 32077925,
   "arcane_force": 1410,
-  "authentic_force": 410,
+  "authentic_force": 430,
   "union_level": 8560,
   "dojang_floor": 50,
   "boss_combat_power": 45409929
