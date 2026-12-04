@@ -11,7 +11,7 @@ on:
         type: boolean
         default: false
       boss_check:
-        description: "보스 세팅 전투력 추정식 검증만 실행 (수집·배포·data 저장 안 함, API 약 21회)"
+        description: "보스 세팅 전투력 추정식 검증만 실행 (수집·배포·data 저장 안 함, API 33회)"
         type: boolean
         default: false
   push:

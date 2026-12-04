@@ -1,6 +1,8 @@
 """보스 세팅 전투력 추정(collector.bosspower)과 --boss-check 테스트. 네트워크·실제 data/·config.toml을 쓰지 않습니다."""
 import copy
 import io
+import json
+import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -13,8 +15,8 @@ from collector.nexon import NexonError, NexonQuotaError
 OCID = "secret-ocid-0123"
 CHAR = "loss기억"
 REF, A_HUNT, B_HUNT, B_BOSS = "2026-12-03", "2026-12-02", "2026-11-30", "2026-12-01"
-BOSS = {"item": 1, "ability": 1, "hyper_stat": 1}
-HUNT = {"item": 2, "ability": 2, "hyper_stat": 2}
+BOSS = {"item": 1, "ability": 1, "hyper_stat": 1, "link": 1, "union": 1}
+HUNT = {"item": 2, "ability": 2, "hyper_stat": 2, "link": 2, "union": 2}
 
 
 # ------------------------------------------------------------------ 합성 응답
@@ -46,12 +48,42 @@ HYPER = {
     2: [("INT", 2, "지력 60 증가"), ("공격력/마력", 2, "공격력과 마력 15 증가"), ("데미지", 3, "데미지 9% 증가")],
     3: [],
 }
+# 링크 스킬 프리셋 (실제 응답 형태). 1 = 보스, 2 = 사냥, 3 = 비어 있음
+def link(name, level, effect):
+    return {"skill_name": name, "skill_level": level, "skill_effect": effect, "skill_icon": "x"}
+
+
+DEMON = link("데몬스 퓨리", 2, "보스 몬스터 공격 시 데미지 15% 증가")
+WILD = link("와일드 레이지", 2, "데미지 10% 증가")
+JUDGE = link("판단", 2, "크리티컬 데미지 4% 증가")
+SOUL = link("소울 컨트랙트", 1, "10초 동안 데미지 60% 증가\n재사용 대기시간 60초")
+LINKS = {1: [DEMON, JUDGE, SOUL], 2: [WILD, JUDGE], 3: []}
+# 유니온 상태 스탯 프리셋 (실제 응답 형태). 1 = 보스, 2 = 사냥
+UNIONS = {
+    1: ["크리티컬 데미지 20.00% 증가", "보스 몬스터 공격 시 데미지 40% 증가", "버프 지속시간 30% 증가",
+        "방어율 무시 40% 증가"],
+    2: ["크리티컬 데미지 20.00% 증가", "획득 경험치 10.0% 증가", "일반 몬스터 공격 시 데미지 40% 증가",
+        "버프 지속시간 30% 증가"],
+    3: [],
+}
+
+
+def symbol(name, **stats):
+    return {"symbol_name": name, "symbol_level": 20, **{f"symbol_{k}": str(v) for k, v in
+            {"str": 0, "dex": 0, "int": 0, "luk": 0, **stats}.items()}}
+
+
+# 심볼 (모든 날 같음): INT 300(2개 합), LUK 100. 스탯%가 곱해지지 않는 B
+SYMBOLS = [symbol("아케인심볼 : 소멸의 여로", int=200, luk=100), symbol("어센틱심볼 : 세르니움", int=100)]
 # 기준일(보스 세팅) 상태창. A=20000(INT)·3000(LUK)·5000(마력)에서 손으로 만든 값
-REF_STAT = {"INT": 23174, "LUK": 3195, "마력": 5174, "데미지": 100, "보스 몬스터 데미지": 200, "크리티컬 데미지": 60}
+# 주스탯 20000×1.15 + B(어빌 54 + 하이퍼 120 + 심볼 300), 부스탯 3000×1.06 + B(올스탯 15 + 심볼 100), 마력 5000×1.03 + B 24
+REF_STAT = {"INT": 23474, "LUK": 3295, "마력": 5174, "데미지": 100, "보스 몬스터 데미지": 200, "크리티컬 데미지": 60}
 # 손으로 계산한 재구성 결과 (스탯 = (A + 세팅 차이) × (1+p) + B)
-HAND_BOSS = {"main": 23174, "sub": 3195, "atk": 5174, "dmg": 100, "boss": 200, "crit": 60}
-HAND_HUNT = {"main": 19940 * 1.15 + 60, "sub": 2990 * 1.06 + 9, "atk": 4995 * 1.03 + 15,
-             "dmg": 70, "boss": 200, "crit": 47}
+HAND_BOSS = {"main": 23474, "sub": 3295, "atk": 5174, "dmg": 100, "boss": 200, "crit": 60}
+# 사냥: 데미지 100 + (하이퍼 9 + 와일드 레이지 10) - 하이퍼 39 = 80
+#       보공 200 + 40(잠재) - (40 + 데몬스 퓨리 15 + 유니온 40) = 145, 크뎀 60 + (0+4+20) - (13+4+20) = 47
+HAND_HUNT = {"main": 19940 * 1.15 + 60 + 300, "sub": 2990 * 1.06 + 9 + 100, "atk": 4995 * 1.03 + 15,
+             "dmg": 80, "boss": 145, "crit": 47}
 
 
 def hand_factor(s):
@@ -70,8 +102,8 @@ def stat_response(power, final=None, ap_int=1453):
 
 
 def day(applied=(1, 1, 1), power=30_000_000, final=None, tiers_in_response=True, boss_items=None,
-        hunt_items=None, ap_int=1453):
-    """한 날짜의 다섯 응답. applied = (장비, 어빌리티, 하이퍼스탯) 적용 중 프리셋"""
+        hunt_items=None, ap_int=1453, link_no=1, union_no=1, symbols=None):
+    """한 날짜의 여덟 응답. applied = (장비, 어빌리티, 하이퍼스탯) 적용 중 프리셋, link_no·union_no = 링크·유니온 적용 중 프리셋"""
     boss_items, hunt_items = boss_items or BOSS_ITEMS, hunt_items or HUNT_ITEMS
     sets = {1: boss_items, 2: hunt_items, 3: boss_items}
     count = 2 if sets[applied[0]] is boss_items else 1
@@ -91,16 +123,26 @@ def day(applied=(1, 1, 1), power=30_000_000, final=None, tiers_in_response=True,
                        **{f"hyper_stat_preset_{n}": [{"stat_type": t, "stat_level": lv, "stat_increase": inc}
                                                      for t, lv, inc in rows] for n, rows in HYPER.items()}},
         "set_effect": {"date": None, "set_effect": [entry]},
+        "link_skill": {"date": None, "character_class": "아크메이지(불,독)",
+                       "character_link_skill": copy.deepcopy(LINKS[link_no]),
+                       **{f"character_link_skill_preset_{n}": copy.deepcopy(v) for n, v in LINKS.items()}},
+        "union_raider": {"date": None, "use_preset_no": union_no, "union_state_stat": list(UNIONS[union_no]),
+                         "union_raider_stat": ["STR 100 증가"],  # 공격대원 효과는 더하지 않음
+                         "union_state_stat_preset": [{"preset_no": n, "union_state_stat": list(UNIONS.get(n, []))}
+                                                     for n in range(1, 6)]},
+        "symbol": {"date": None, "character_class": "아크메이지(불,독)",
+                   "symbol": copy.deepcopy(SYMBOLS if symbols is None else symbols)},
     }
 
 
 def scenario():
-    """기준일은 보스 세팅, 나머지 사냥 날은 사냥 세팅이 적용 중 (하루는 버프로 상태창이 달라짐)"""
+    """기준일은 보스 세팅, 나머지 사냥 날은 사냥 세팅(링크 2·유니온 2)이 적용 중 (하루는 버프로 상태창이 달라짐)"""
     return {
         REF: day((1, 1, 1)),
         A_HUNT: day((2, 2, 2), power=round(30_000_000 / HAND_MULTIPLIER), tiers_in_response=False,
-                    final={"INT": 99999, "마력": 7777, "데미지": 555}),  # 버프가 섞인 상태창
-        B_HUNT: day((2, 2, 2), power=round(30_000_000 / HAND_MULTIPLIER), tiers_in_response=False),
+                    final={"INT": 99999, "마력": 7777, "데미지": 555}, link_no=2, union_no=2),  # 버프가 섞인 상태창
+        B_HUNT: day((2, 2, 2), power=round(30_000_000 / HAND_MULTIPLIER), tiers_in_response=False,
+                    link_no=2, union_no=2),
         B_BOSS: day((1, 1, 1)),
     }
 
@@ -184,6 +226,74 @@ class ItemEffectsTest(unittest.TestCase):
         self.assertEqual(unknown, ["item_total_option.new_key=5", "수상한 옵션"])
 
 
+class LinkEffectsTest(unittest.TestCase):
+    def test_always_on_phrases_of_real_responses(self):
+        cases = [
+            (link("와일드 레이지", 2, "데미지 10% 증가"), {"DMG": 10}),
+            (link("데몬스 퓨리", 2, "보스 몬스터 공격 시 데미지 15% 증가"), {"BOSS": 15}),
+            (link("판단", 2, "크리티컬 데미지 4% 증가"), {"CRIT": 4}),
+            # 뒤의 회복 문구와 재발동 대기시간은 더하지 않음
+            (link("이네이트 기프트", 3, "데미지 5% 증가\n공격 시 100% 확률로 5초 동안 매초 최대 HP/MP의 2% 회복\n재발동 대기시간 30초"),
+             {"DMG": 5}),
+            (link("하이브리드 로직", 3, "모든 능력치 10% 증가"), {"ALL_PCT": 10}),
+            (link("시그너스 블레스", 3, "공격력과 마력 21, 상태 이상 내성 12, 모든 속성 내성 12% 증가"),
+             {"ATT": 21, "MAG": 21}),
+        ]
+        for skill, expected in cases:
+            with self.subTest(skill=skill["skill_name"]):
+                eff, unknown, unlisted = bosspower.link_effects([skill])
+                self.assertEqual(eff, {k: float(v) for k, v in expected.items()})
+                self.assertEqual((unknown, unlisted), ([], set()))
+
+    def test_several_skills_are_summed(self):
+        eff, unknown, unlisted = bosspower.link_effects(
+            [link("와일드 레이지", 2, "데미지 10% 증가"), link("이네이트 기프트", 3, "데미지 5% 증가\n재발동 대기시간 30초"),
+             link("판단", 2, "크리티컬 데미지 4% 증가")])
+        self.assertEqual(eff, {"DMG": 15.0, "CRIT": 4.0})
+
+    def test_conditional_skills_add_nothing(self):
+        for skill in (link("소울 컨트랙트", 1, "10초 동안 데미지 60% 증가\n재사용 대기시간 60초"),
+                      link("프라이어 프리퍼레이션", 3, "5초 동안 크리티컬 데미지 10% 증가")):
+            with self.subTest(skill=skill["skill_name"]):
+                self.assertEqual(bosspower.link_effects([skill]), ({}, [], set()))
+
+    def test_changed_phrase_format_is_unknown_not_zero(self):
+        eff, unknown, unlisted = bosspower.link_effects(
+            [link("와일드 레이지", 2, "10초 동안 데미지 10% 증가"), link("판단", 2, "크리티컬 데미지 4% 증가")])
+        self.assertEqual(eff, {"CRIT": 4.0})  # 해석한 스킬만 더함
+        self.assertEqual(len(unknown), 1)
+        self.assertIn("와일드 레이지", unknown[0])
+        self.assertEqual(unlisted, set())
+
+    def test_skill_not_in_table_is_unlisted(self):
+        eff, unknown, unlisted = bosspower.link_effects([link("처음 보는 링크", 1, "데미지 99% 증가")])
+        self.assertEqual((eff, unknown, unlisted), ({}, [], {"처음 보는 링크"}))
+
+    def test_empty_and_malformed_entries(self):
+        for skills in (None, [], [None, "x", {"skill_level": 1}]):
+            with self.subTest(skills=skills):
+                self.assertEqual(bosspower.link_effects(skills), ({}, [], set()))
+
+
+class LinkAppliedNoTest(unittest.TestCase):
+    def resp(self, applied, **presets):
+        return {"character_link_skill": applied,
+                **{f"character_link_skill_preset_{n}": v for n, v in presets.items()}}
+
+    def test_matches_regardless_of_order(self):
+        a, b, c = link("판단", 2, "x"), link("와일드 레이지", 2, "y"), link("소울 컨트랙트", 1, "z")
+        resp = self.resp([c, a, b], **{"1": [a], "2": [b, c, a], "3": []})
+        self.assertEqual(bosspower.link_applied_no(resp), 2)
+        self.assertEqual(bosspower.link_applied_no(self.resp([a], **{"1": [a], "2": [b], "3": []})), 1)
+        self.assertEqual(bosspower.link_applied_no(self.resp([], **{"1": [a], "2": [b], "3": []})), 3)
+
+    def test_mismatch_is_zero(self):
+        a, b = link("판단", 2, "x"), link("와일드 레이지", 2, "y")
+        self.assertEqual(bosspower.link_applied_no(self.resp([a, b], **{"1": [a], "2": [b], "3": []})), 0)
+        # 이름이 같아도 레벨이 다르면 다른 프리셋
+        self.assertEqual(bosspower.link_applied_no(self.resp([link("판단", 3, "x")], **{"1": [a], "2": [b], "3": []})), 0)
+
+
 # ------------------------------------------------------------------ 재구성 계산
 
 class ReconstructTest(unittest.TestCase):
@@ -240,6 +350,8 @@ class ModelTest(unittest.TestCase):
         self.assertAlmostEqual(result["multiplier"], HAND_MULTIPLIER, places=9)
         self.assertEqual(result["value"], round(result["base_power"] * HAND_MULTIPLIER))
         self.assertEqual(result["unknown"], [])
+        # 링크·유니온 번호가 세팅에 들어 있고, 사냥 날 응답의 적용 중 링크는 프리셋 2로 찾아짐
+        self.assertEqual((result["hunt_setting"]["link"], result["hunt_setting"]["union"]), (2, 2))
 
     def test_buff_on_that_days_status_does_not_change_the_result(self):
         days = scenario()  # A_HUNT 상태창에는 INT·마력·데미지 버프가 섞여 있음
@@ -308,8 +420,8 @@ class ModelTest(unittest.TestCase):
                         it["item_total_option"]["int"] = "30"
         result = model(days).estimate(A_HUNT, BOSS)
         self.assertIsNone(result["reason"])
-        # 훈장 INT 30 만큼 사냥 재구성 주스탯이 커진다: (19940+30)*1.15+60
-        self.assertAlmostEqual(result["hunt_status"]["main"], 19970 * 1.15 + 60)
+        # 훈장 INT 30 만큼 사냥 재구성 주스탯이 커진다: (19940+30)*1.15+60+심볼 300
+        self.assertAlmostEqual(result["hunt_status"]["main"], 19970 * 1.15 + 60 + 300)
 
     def test_changed_set_without_effect_table_cannot_be_computed(self):
         days = scenario()
@@ -327,6 +439,8 @@ class ModelTest(unittest.TestCase):
         result = model(days).estimate(A_HUNT, BOSS)
         self.assertIn("장비 모자: 처음 보는 옵션 +7", result["unknown"])
         self.assertIn("어빌리티: 이상한 어빌리티 5", result["unknown"])
+        self.assertIsNone(result["value"])  # 계산에 쓰인 합계에 있으므로 0으로 두지 않고 계산하지 않음
+        self.assertIn("모르는 문구 2개", result["reason"])
 
     def test_set_count_table_warning(self):
         days = scenario()
@@ -342,12 +456,349 @@ class ModelTest(unittest.TestCase):
         self.assertIn("hyper_stat", result["reason"])
         result = model().estimate("2026-01-01", BOSS)
         self.assertIsNone(result["value"])
+        for key in ("link_skill", "union_raider", "symbol"):
+            with self.subTest(key=key):
+                days = scenario()
+                del days[A_HUNT][key]
+                result = model(days).estimate(A_HUNT, BOSS)
+                self.assertIsNone(result["value"])
+                self.assertIn(key, result["reason"])
+                days = scenario()
+                del days[REF][key]  # 기준일 응답이 없으면 모델 자체를 만들지 못함
+                with self.assertRaises(CannotCompute):
+                    model(days)
 
     def test_observed_ratio_shows_buff(self):
         m = model()
         base = m.observed_ratio(REF)
         self.assertAlmostEqual(m.observed_ratio(B_BOSS), base)  # 버프 없는 날은 같은 비율
         self.assertGreater(abs(m.observed_ratio(A_HUNT) - base) / base, 0.01)  # 버프가 섞인 날은 다름
+
+    # -- 링크 스킬·유니온·심볼
+    def test_link_and_union_differences_reach_damage_boss_and_crit(self):
+        m = model()  # 기준일(REF)은 링크 1·유니온 1: 데몬스 퓨리(보공 15)·판단(크뎀 4), 유니온 보공 40·크뎀 20
+        cases = [
+            # (세팅 변경, 데미지, 보공, 크뎀) 기준일 상태창은 데미지 100·보공 200·크뎀 60
+            ({}, 100, 200, 60),
+            ({"link": 2}, 100 + 10, 200 - 15, 60),            # 와일드 레이지 데미지 +10, 데몬스 퓨리 -15, 판단은 같음
+            ({"union": 2}, 100, 200 - 40, 60),                # 유니온 보공 40 사라짐, 크뎀 20은 같음
+            ({"link": 2, "union": 2}, 100 + 10, 200 - 55, 60),
+            ({"link": 3}, 100, 200 - 15, 60 - 4),             # 링크 프리셋 3은 비어 있음
+            ({"union": 3}, 100, 200 - 40, 60 - 20),           # 유니온 프리셋 3은 비어 있음
+        ]
+        for change, dmg, boss, crit in cases:
+            with self.subTest(change=change):
+                status = m.status(REF, {**BOSS, **change})
+                self.assertStatus(status, {"dmg": dmg, "boss": boss, "crit": crit, "main": 23474, "sub": 3295,
+                                           "atk": 5174})
+
+    def test_conditional_link_skill_and_ignored_union_lines_are_not_added(self):
+        # 보스 링크 1의 소울 컨트랙트(데미지 60)·유니온의 경험치·일반 몬스터·버프 지속시간·방어율 무시는 효과에 없음
+        sums = model().sums(REF, BOSS)
+        self.assertEqual((sums["dmg"], sums["boss"], sums["crit"]), (39, 40 + 15 + 40, 13 + 4 + 20))
+        self.assertEqual(sums["unknown"], [])
+
+    def test_symbols_are_added_to_b_without_percent(self):
+        days = scenario()
+        days[A_HUNT]["symbol"]["symbol"] = [symbol("a", int=400, luk=150), symbol("b", int=100)]  # INT +200, LUK +50
+        result = model(days).estimate(A_HUNT, BOSS)
+        self.assertIsNone(result["reason"])
+        # 스탯%(15%, 6%)가 곱해지지 않고 그대로 더해짐: 보스 재구성 = 기준일 + 200, 사냥 재구성 = 기존 + 200
+        self.assertStatus(result["boss_status"], {"main": 23474 + 200, "sub": 3295 + 50, "atk": 5174})
+        self.assertStatus(result["hunt_status"], {"main": 19940 * 1.15 + 60 + 500, "sub": 2990 * 1.06 + 9 + 150,
+                                                  "atk": 4995 * 1.03 + 15})
+        # 기준일의 심볼은 기준일 값(INT 300)으로 빠지므로 같은 날의 두 세팅끼리는 심볼이 상쇄됨
+        same_day = model(days).status(A_HUNT, HUNT)
+        self.assertAlmostEqual(same_day["main"], 19940 * 1.15 + 60 + 500)
+
+    def test_symbol_text_numbers_are_read(self):
+        days = scenario()
+        days[REF]["symbol"]["symbol"] = [symbol("x", int=0), {**symbol("y"), "symbol_int": "1,000"}]
+        self.assertEqual(model(days).sums(REF, BOSS)["main"]["b"], 174 + 1000)
+
+    def test_broken_symbol_response_gives_reason_not_zero(self):
+        good = symbol("a", int=100)
+        cases = {
+            "symbol이 목록이 아님": ("x", None, {}, 5),
+            "항목이 dict가 아님": [good, "이상한 항목"],
+            "symbol_luk 없음": [good, {k: v for k, v in good.items() if k != "symbol_luk"}],
+            "숫자가 아님": [good, {**good, "symbol_int": "많음"}],
+            "값이 None": [good, {**good, "symbol_str": None}],
+            "값이 bool": [good, {**good, "symbol_dex": True}],
+        }
+        for name, bad in cases.items():
+            for value in (bad if isinstance(bad, tuple) else (bad,)):
+                with self.subTest(case=name, value=value):
+                    days = scenario()
+                    days[A_HUNT]["symbol"]["symbol"] = value
+                    result = model(days).estimate(A_HUNT, BOSS)
+                    self.assertIsNone(result["value"])
+                    self.assertIn(A_HUNT, result["reason"])
+                    self.assertIn("symbol", result["reason"])
+                    days = scenario()
+                    days[REF]["symbol"]["symbol"] = value  # 기준일이 깨지면 모델을 만들 수 없음
+                    with self.assertRaises(CannotCompute):
+                        model(days)
+
+    def test_broken_symbol_on_unused_date_does_not_block(self):
+        days = scenario()
+        days[B_BOSS]["symbol"]["symbol"] = "깨짐"
+        result = model(days).estimate(A_HUNT, BOSS)
+        self.assertIsNone(result["reason"])
+        self.assertAlmostEqual(result["multiplier"], HAND_MULTIPLIER, places=9)
+
+    def test_empty_symbols_are_allowed_only_when_both_sides_are_empty(self):
+        days = scenario()
+        for d in days.values():
+            d["symbol"]["symbol"] = []  # 심볼이 없는 캐릭터
+        m = model(days)
+        self.assertEqual(m.sums(REF, BOSS)["main"]["b"], 174)
+        self.assertIsNone(m.estimate(A_HUNT, BOSS)["reason"])
+        for empty_date in (A_HUNT, REF):  # 대상 날짜만, 또는 기준일만 비어 있음
+            with self.subTest(empty=empty_date):
+                days = scenario()
+                days[empty_date]["symbol"]["symbol"] = []
+                result = model(days).estimate(A_HUNT, BOSS)
+                self.assertIsNone(result["value"])
+                self.assertIn("심볼", result["reason"])
+                self.assertIn("한쪽만 비어", result["reason"])
+
+    def test_broken_set_effect_response_gives_reason(self):
+        for broken in ("x", {}, None, 5):
+            with self.subTest(value=broken):
+                days = scenario()
+                days[A_HUNT]["set_effect"]["set_effect"] = broken
+                result = model(days).estimate(A_HUNT, BOSS)
+                self.assertIsNone(result["value"])
+                self.assertIn(A_HUNT, result["reason"])
+                self.assertIn("set_effect", result["reason"])
+                self.assertIsNone(model(days).estimate(B_BOSS, BOSS)["reason"])  # 다른 날짜는 영향 없음
+                days = scenario()
+                days[REF]["set_effect"]["set_effect"] = broken
+                with self.assertRaises(CannotCompute):
+                    model(days)
+
+    def test_broken_set_effect_of_other_date_does_not_break_model_creation(self):
+        for broken in ("x", {"a": 1}, 5, ["x", None, {"set_name": "보스 장신구 세트", "set_option_full": "y",
+                                                       "set_effect_info": [None, 3]}]):
+            with self.subTest(value=broken):
+                days = scenario()
+                days[B_HUNT]["set_effect"]["set_effect"] = broken
+                days[B_BOSS]["set_effect"] = "깨진 응답"  # 응답 자체가 dict가 아님 (모델 생성 시 건너뜀)
+                result = model(days).estimate(A_HUNT, BOSS)
+                self.assertIsNone(result["reason"])
+                self.assertAlmostEqual(result["multiplier"], HAND_MULTIPLIER, places=9)
+
+    def test_empty_set_effect_list_is_allowed_without_set_items(self):
+        # 세트 장비가 하나도 없으면 빈 목록이 정상 (착용 중인데 빈 목록인 경우는 BrokenResponseTest)
+        days = scenario()
+        rename = {"골든 클로버 벨트": "그리드 펜던트", "도미네이터 펜던트": "컨티뉴어스 링"}
+        for d in days.values():
+            d["set_effect"]["set_effect"] = []
+            for key, items in d["item"].items():
+                for it in items if key.startswith("item_equipment") else []:
+                    it["item_name"] = rename.get(it["item_name"], it["item_name"])
+        result = model(days).estimate(A_HUNT, BOSS)
+        self.assertIsNone(result["reason"])
+        self.assertIsNotNone(result["value"])
+        self.assertEqual(result["set_warnings"], [])
+
+    def test_item_total_option_not_dict_gives_reason(self):
+        for broken in (None, "x", ["int"]):
+            for key in ("item_equipment", "item_equipment_preset_1"):  # 사냥(적용 중 2)과 보스(1) 쪽 모두
+                with self.subTest(value=broken, key=key):
+                    days = scenario()
+                    days[A_HUNT]["item"][key][1]["item_total_option"] = broken
+                    result = model(days).estimate(A_HUNT, BOSS)
+                    self.assertIsNone(result["value"])
+                    self.assertIn("item_total_option", result["reason"])
+                    self.assertIn(A_HUNT, result["reason"])
+
+    def test_item_total_option_missing_on_unused_preset_does_not_block(self):
+        days = scenario()
+        days[A_HUNT]["item"]["item_equipment_preset_3"][1]["item_total_option"] = None  # 계산에 쓰지 않는 프리셋
+        self.assertIsNone(model(days).estimate(A_HUNT, BOSS)["reason"])
+
+    def test_ability_info_not_list_gives_reason(self):
+        for broken in ("x", {"ability_value": "INT 1 증가"}, 5):
+            with self.subTest(applied=broken):  # 사냥 날의 적용 중(2) 어빌리티
+                days = scenario()
+                days[A_HUNT]["ability"]["ability_info"] = broken
+                result = model(days).estimate(A_HUNT, BOSS)
+                self.assertIsNone(result["value"])
+                self.assertIn("ability_info", result["reason"])
+                self.assertIn(A_HUNT, result["reason"])
+        for broken in ("x", None, {}):
+            with self.subTest(preset=broken):  # 사냥 날의 보스 어빌리티 프리셋 1
+                days = scenario()
+                days[A_HUNT]["ability"]["ability_preset_1"]["ability_info"] = broken
+                result = model(days).estimate(A_HUNT, BOSS)
+                self.assertIsNone(result["value"])
+                self.assertIn("ability_info", result["reason"])
+
+    def test_empty_ability_list_is_allowed_and_unused_preset_is_ignored(self):
+        days = scenario()
+        days[A_HUNT]["ability"]["ability_preset_3"]["ability_info"] = "깨짐"  # 쓰지 않는 프리셋
+        days[A_HUNT]["ability"]["ability_preset_2"]["ability_info"] = []  # 적용 중 2도 빈 목록
+        days[A_HUNT]["ability"]["ability_info"] = []
+        result = model(days).estimate(A_HUNT, BOSS)
+        self.assertIsNone(result["reason"])
+        # 빈 어빌리티: 사냥 부스탯 b에서 LUK 9가 빠짐 (2990*1.06 + 0 + 심볼 100)
+        self.assertAlmostEqual(result["hunt_status"]["sub"], 2990 * 1.06 + 100)
+
+    def test_hybrid_logic_and_cygnus_blessing_on_one_side(self):
+        days = scenario()
+        self.add_skill(days, (1,), link("하이브리드 로직", 3, "모든 능력치 10% 증가"))  # 보스 링크에만: 스탯% p +10
+        self.add_skill(days, (2,), link("시그너스 블레스", 3, "공격력과 마력 21, 상태 이상 내성 12, 모든 속성 내성 12% 증가"))
+        result = model(days).estimate(A_HUNT, BOSS)
+        self.assertIsNone(result["reason"])
+        # 기준일(보스): 주스탯 p=9+6+10=25, B=174+300 -> A=(23474-474)/1.25=18400
+        #              부스탯 p=6+10=16, B=15+100 -> A=(3295-115)/1.16, 마력 p=3, B=24 -> A=5000
+        # 사냥: 장비·세트 A 차이(주스탯·부스탯 -60/-10, 마력 -5 +시그너스 21), p는 하이브리드가 없어 15·6·3
+        hunt = {"main": (23000 / 1.25 - 60) * 1.15 + 60 + 300, "sub": (3180 / 1.16 - 10) * 1.06 + 9 + 100,
+                "atk": (5000 - 5 + 21) * 1.03 + 15, "dmg": 80, "boss": 145, "crit": 47}
+        self.assertStatus(result["hunt_status"], hunt)
+        self.assertStatus(result["boss_status"], HAND_BOSS)  # 보스 세팅은 기준일 세팅과 같음
+        self.assertEqual(result["value"], round(result["base_power"] * hand_factor(HAND_BOSS) / hand_factor(hunt)))
+
+    def test_reference_day_in_hunt_setting(self):
+        # 기준일(2026-12-03 실제와 같음)의 날짜 조회가 사냥 세팅이고 상태창이 사냥 재구성값과 같음
+        days = scenario()
+        hunt_final = {"INT": 19940 * 1.15 + 360, "LUK": 2990 * 1.06 + 109, "마력": 4995 * 1.03 + 15,
+                      "데미지": 80, "보스 몬스터 데미지": 145, "크리티컬 데미지": 47}
+        days[REF] = day((2, 2, 2), power=30_000_000, final=hunt_final, link_no=2, union_no=2)
+        m = model(days)
+        self.assertEqual(m.ref_setting, HUNT)
+        result = m.estimate(REF, BOSS)
+        self.assertIsNone(result["reason"])
+        self.assertEqual(result["hunt_setting"], HUNT)
+        self.assertStatus(result["hunt_status"], HAND_HUNT)
+        self.assertStatus(result["boss_status"], HAND_BOSS)
+        self.assertAlmostEqual(result["multiplier"], HAND_MULTIPLIER, places=9)
+        self.assertEqual(result["value"], round(30_000_000 * HAND_MULTIPLIER))
+        other = m.estimate(A_HUNT, BOSS)  # 다른 사냥 날도 같은 보스 상태창
+        self.assertStatus(other["boss_status"], HAND_BOSS)
+
+    def add_skill(self, days, nos, skill):
+        for d in days.values():
+            resp = d["link_skill"]
+            applied_no = bosspower.link_applied_no(resp)
+            for no in nos:
+                resp[f"character_link_skill_preset_{no}"].append(copy.deepcopy(skill))
+            if applied_no in nos:
+                resp["character_link_skill"].append(copy.deepcopy(skill))
+
+    def test_unlisted_link_skill_on_one_side_means_no_calculation(self):
+        days = scenario()
+        self.add_skill(days, (2,), link("처음 보는 링크", 1, "데미지 99% 증가"))  # 사냥 링크에만 있음
+        result = model(days).estimate(A_HUNT, BOSS)
+        self.assertIsNone(result["value"])
+        self.assertIn("처음 보는 링크", result["reason"])
+        days = scenario()
+        self.add_skill(days, (1,), link("처음 보는 링크", 1, "데미지 99% 증가"))  # 보스 링크에만 있음 (기준일 쪽)
+        result = model(days).estimate(A_HUNT, BOSS)
+        self.assertIsNone(result["value"])
+        self.assertIn("처음 보는 링크", result["reason"])
+
+    def test_unlisted_link_skill_on_both_sides_is_calculated(self):
+        days = scenario()
+        self.add_skill(days, (1, 2), link("처음 보는 링크", 1, "데미지 99% 증가"))
+        result = model(days).estimate(A_HUNT, BOSS)
+        self.assertIsNone(result["reason"])
+        self.assertStatus(result["hunt_status"], HAND_HUNT)  # 양쪽에 같으므로 값에 영향 없음
+        self.assertAlmostEqual(result["multiplier"], HAND_MULTIPLIER, places=9)
+
+    def test_unknown_phrase_used_in_calculation_blocks_value(self):
+        days = scenario()
+        days[A_HUNT]["union_raider"]["union_state_stat"].append("이상한 유니온 5")  # 사냥(유니온 2) 합계에 쓰임
+        result = model(days).estimate(A_HUNT, BOSS)
+        self.assertIsNone(result["value"])
+        self.assertIn("유니온: 이상한 유니온 5", result["reason"])
+        self.assertEqual(result["unknown"], ["유니온: 이상한 유니온 5"])
+        self.assertIsNotNone(result["hunt_status"])  # 상태창 재구성은 남김
+        days = scenario()
+        for d in days.values():
+            d["link_skill"]["character_link_skill_preset_1"][0]["skill_effect"] = "10초 동안 보스 몬스터 공격 시 데미지 15% 증가"
+        result = model(days).estimate(A_HUNT, BOSS)
+        self.assertIsNone(result["value"])
+        self.assertIn("링크 스킬: 링크 스킬 데몬스 퓨리", result["reason"])
+
+    def test_unknown_phrase_in_unused_preset_does_not_block(self):
+        days = scenario()
+        for d in days.values():  # 어느 세팅도 쓰지 않는 3번 프리셋들
+            d["union_raider"]["union_state_stat_preset"][2]["union_state_stat"].append("이상한 유니온 5")
+            d["link_skill"]["character_link_skill_preset_3"].append(link("와일드 레이지", 1, "이상한 형식 10"))
+            d["ability"]["ability_preset_3"]["ability_info"].append({"ability_value": "이상한 어빌리티 9"})
+        result = model(days).estimate(A_HUNT, BOSS)
+        self.assertIsNone(result["reason"])
+        self.assertEqual(result["unknown"], [])
+        self.assertAlmostEqual(result["multiplier"], HAND_MULTIPLIER, places=9)
+
+    def test_missing_union_or_link_preset_info_gives_reason(self):
+        days = scenario()
+        del days[A_HUNT]["union_raider"]["union_state_stat_preset"]  # 보스 유니온 1은 적용 중(2)이 아니라 프리셋에서 읽어야 함
+        result = model(days).estimate(A_HUNT, BOSS)
+        self.assertIsNone(result["value"])
+        self.assertIn("유니온 프리셋 1", result["reason"])
+        days = scenario()
+        del days[A_HUNT]["link_skill"]["character_link_skill_preset_1"]
+        result = model(days).estimate(A_HUNT, BOSS)
+        self.assertIsNone(result["value"])
+        self.assertIn("링크 스킬 프리셋 1", result["reason"])
+        days = scenario()
+        del days[REF]["union_raider"]["use_preset_no"]  # 적용 중 유니온 번호를 알 수 없음
+        result = estimate_boss_power("아크메이지(불,독)", 280, days, REF, A_HUNT, BOSS)
+        self.assertIsNone(result["value"])
+        self.assertIn("union_raider", result["reason"])
+
+    def test_link_applied_that_matches_no_preset_uses_the_applied_list(self):
+        days = scenario()
+        days[A_HUNT]["link_skill"]["character_link_skill"] = [copy.deepcopy(WILD)]  # 어느 프리셋과도 다름 (판단 없음)
+        result = model(days).estimate(A_HUNT, BOSS)
+        self.assertEqual(result["hunt_setting"]["link"], 0)
+        self.assertIsNone(result["reason"])
+        self.assertStatus(result["hunt_status"], {**HAND_HUNT, "crit": 60 + 20 - (13 + 4 + 20)})  # 판단 4가 빠져 43
+
+
+class MissingAppliedLinkTest(unittest.TestCase):
+    def test_missing_applied_link_list_is_not_treated_as_empty_preset(self):
+        # 프리셋 3이 비어 있어도, 적용 중 목록이 없는 응답을 '링크 없음'으로 계산하지 않는다
+        for broken in (None, "없음"):
+            with self.subTest(broken=broken):
+                days = scenario()
+                days[A_HUNT]["link_skill"]["character_link_skill"] = broken
+                result = model(days).estimate(A_HUNT, BOSS)
+                self.assertIsNone(result["value"])
+                self.assertIn("링크 스킬 목록이 없음", result["reason"])
+
+
+class BrokenResponseTest(unittest.TestCase):
+    """형식이 깨진 응답은 예외로 끝나지 않고 이유를 돌려준다"""
+
+    def test_null_item_in_equipment(self):
+        days = scenario()
+        days[A_HUNT]["item"]["item_equipment"].append(None)
+        result = model(days).estimate(A_HUNT, BOSS)
+        self.assertIsNone(result["value"])
+        self.assertIn("장비 목록이 아님", result["reason"])
+
+    def test_reference_stat_without_list(self):
+        days = scenario()
+        days[REF]["stat"] = {"final_stat": None}
+        result = estimate_boss_power("아크메이지(불,독)", 280, days, REF, A_HUNT, BOSS)
+        self.assertIsNone(result["value"])
+        self.assertIn("상태창 응답을 읽지 못함", result["reason"])
+
+    def test_empty_set_effect_while_wearing_set_items(self):
+        days = scenario()
+        days[A_HUNT]["set_effect"]["set_effect"] = []
+        result = model(days).estimate(A_HUNT, BOSS)
+        self.assertIsNone(result["value"])
+        self.assertIn("set_effect 응답이 비어 있는데", result["reason"])
+
+    def test_item_diff_with_text_total_option(self):
+        broken = [{**item("벨트", "벨트"), "item_total_option": "x"}]
+        self.assertEqual(bosspower.describe_item_diff(broken, broken), [])
 
 
 class JobTest(unittest.TestCase):
@@ -438,11 +889,131 @@ CFG = {"characters": {"boss_presets": {CHAR: {"hyper_stat": [1], "ability": [1],
        "api": {"daily_budget": 800}}
 
 
+class ActualBossPowerTest(unittest.TestCase):
+    LISTS = {"hyper_stat": [1], "ability": [1], "item": [1, 3]}
+
+    def test_history_power_reads_only_positive_integers(self):
+        history = [{"date": "2026-12-01", "boss_combat_power": 35609164}, {"date": "2026-12-02", "boss_combat_power": None},
+                   {"date": "2026-12-03", "boss_combat_power": "45409929"}, {"date": "2026-12-04", "boss_combat_power": -5},
+                   {"date": "2026-12-05", "boss_combat_power": True}, {"date": "2026-12-06", "boss_combat_power": 0},
+                   {"date": "2026-12-07", "boss_combat_power": 4.5e7}, {"date": "2026-12-08"}, "이상한 항목", None]
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp) / "characters" / CHAR
+            folder.mkdir(parents=True)
+            (folder / "history.json").write_text(json.dumps(history, ensure_ascii=False), encoding="utf-8")
+            with mock.patch.object(cmain, "DATA", Path(tmp)):
+                self.assertEqual(cmain._boss_history_power(CHAR, "2026-12-01"), 35609164)
+                for date in ("2026-12-02", "2026-12-03", "2026-12-04", "2026-12-05", "2026-12-06", "2026-12-07",
+                             "2026-12-08", "2026-12-09"):
+                    with self.subTest(date=date):
+                        self.assertIsNone(cmain._boss_history_power(CHAR, date))
+                self.assertIsNone(cmain._boss_history_power("없는캐릭터", "2026-12-01"))  # 파일 없음
+
+    def test_history_power_bad_file_formats_are_none(self):
+        for text in ("{}", "[", "", '"문자열"', "\ufffe\x00"):
+            with self.subTest(text=text), tempfile.TemporaryDirectory() as tmp:
+                folder = Path(tmp) / "characters" / CHAR
+                folder.mkdir(parents=True)
+                (folder / "history.json").write_text(text, encoding="utf-8")
+                with mock.patch.object(cmain, "DATA", Path(tmp)):
+                    self.assertIsNone(cmain._boss_history_power(CHAR, "2026-12-01"))
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp) / "characters" / CHAR
+            folder.mkdir(parents=True)
+            (folder / "history.json").write_bytes(b"\xff\xfe\x00 bad")  # utf-8로 읽을 수 없음
+            with mock.patch.object(cmain, "DATA", Path(tmp)):
+                self.assertIsNone(cmain._boss_history_power(CHAR, "2026-12-01"))
+
+    def test_history_path_uses_safe_name(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp) / "characters" / "ab"
+            folder.mkdir(parents=True)
+            (folder / "history.json").write_text('[{"date": "2026-12-01", "boss_combat_power": 7}]', encoding="utf-8")
+            with mock.patch.object(cmain, "DATA", Path(tmp)):
+                self.assertEqual(cmain._boss_history_power("a/b", "2026-12-01"), 7)
+
+    def days(self, applied, power=31_234_902, with_stat=True):
+        d = day(applied, power=power)
+        if not with_stat:
+            del d["stat"]
+        return {"2026-12-03": d}
+
+    def test_boss_response_uses_its_own_power(self):
+        for applied in ((1, 1, 1), (3, 1, 1)):  # 장비 3은 config 목록 안
+            with self.subTest(applied=applied), mock.patch.object(cmain, "_boss_history_power",
+                                                                  side_effect=AssertionError("기록 읽기 금지")):
+                self.assertEqual(cmain.actual_boss_power(self.days(applied, 45_000_000), "2026-12-03", self.LISTS),
+                                 (45_000_000, "날짜 조회"))
+
+    def test_hunt_response_uses_record_never_its_own_power(self):
+        for applied in ((2, 2, 1), (1, 2, 1), (1, 1, 2), (2, 2, 2)):
+            with self.subTest(applied=applied):
+                with mock.patch.object(cmain, "_boss_history_power", return_value=45_409_929):
+                    self.assertEqual(cmain.actual_boss_power(self.days(applied), "2026-12-03", self.LISTS),
+                                     (45_409_929, "수집 기록"))
+                with mock.patch.object(cmain, "_boss_history_power", return_value=None):
+                    self.assertEqual(cmain.actual_boss_power(self.days(applied), "2026-12-03", self.LISTS),
+                                     (None, None))
+
+    def test_link_or_union_differing_from_boss_constants_is_not_boss_response(self):
+        for name, kwargs in (("링크만 다름", {"link_no": 2, "union_no": 1}),
+                             ("유니온만 다름", {"link_no": 1, "union_no": 2}),
+                             ("둘 다 다름", {"link_no": 2, "union_no": 2})):
+            with self.subTest(case=name):
+                days = {"2026-12-03": day((1, 1, 1), power=31_234_902, **kwargs)}
+                self.assertFalse(cmain._is_boss_response(days["2026-12-03"], self.LISTS))
+                with mock.patch.object(cmain, "_boss_history_power", return_value=45_409_929):
+                    self.assertEqual(cmain.actual_boss_power(days, "2026-12-03", self.LISTS), (45_409_929, "수집 기록"))
+                with mock.patch.object(cmain, "_boss_history_power", return_value=None):
+                    self.assertEqual(cmain.actual_boss_power(days, "2026-12-03", self.LISTS), (None, None))
+        self.assertTrue(cmain._is_boss_response(day((1, 1, 1), link_no=1, union_no=1), self.LISTS))
+
+    def test_broken_or_missing_link_union_responses_are_not_boss_response(self):
+        def broken(key, value):
+            d = day((1, 1, 1))
+            if value == "삭제":
+                del d[key]
+            else:
+                d[key] = value
+            return d
+        cases = [("link_skill", "삭제"), ("link_skill", None), ("link_skill", "x"), ("link_skill", {}),
+                 ("link_skill", {"character_link_skill": None}), ("link_skill", {"character_link_skill": "x"}),
+                 ("union_raider", "삭제"), ("union_raider", None), ("union_raider", []), ("union_raider", {}),
+                 ("union_raider", {"use_preset_no": "abc"}), ("union_raider", {"use_preset_no": True}),
+                 ("union_raider", {"use_preset_no": None})]
+        for key, value in cases:
+            with self.subTest(key=key, value=value):
+                d = broken(key, value)
+                self.assertFalse(cmain._is_boss_response(d, self.LISTS))  # 예외 없이 False
+                with mock.patch.object(cmain, "_boss_history_power", return_value=123):
+                    self.assertEqual(cmain.actual_boss_power({"2026-12-03": d}, "2026-12-03", self.LISTS),
+                                     (123, "수집 기록"))
+        for value in (None, "x", [], 5):
+            self.assertFalse(cmain._is_boss_response(value, self.LISTS))
+
+    def test_union_number_as_text_is_accepted(self):
+        d = day((1, 1, 1))
+        d["union_raider"]["use_preset_no"] = "1"
+        self.assertTrue(cmain._is_boss_response(d, self.LISTS))
+
+    def test_missing_responses_fall_back_to_record(self):
+        with mock.patch.object(cmain, "_boss_history_power", return_value=123):
+            self.assertEqual(cmain.actual_boss_power(self.days((1, 1, 1), with_stat=False), "2026-12-03", self.LISTS),
+                             (123, "수집 기록"))
+            self.assertEqual(cmain.actual_boss_power({}, "2026-12-03", self.LISTS), (123, "수집 기록"))
+            days = self.days((1, 1, 1))
+            del days["2026-12-03"]["ability"]  # 적용 중 번호를 알 수 없으면 보스 응답으로 보지 않음
+            self.assertEqual(cmain.actual_boss_power(days, "2026-12-03", self.LISTS), (123, "수집 기록"))
+
+
 class BossCheckTest(unittest.TestCase):
-    def run_check(self, days=None, cfg=None, **client_kwargs):
+    def run_check(self, days=None, cfg=None, history=None, **client_kwargs):
+        """history = {날짜: 수집 기록의 boss_combat_power}. 실제 data/ 를 읽지 않도록 기록 읽는 함수를 대체합니다."""
         self.client = FakeClient(scenario() if days is None else days, **client_kwargs)
+        self.history = mock.Mock(side_effect=lambda name, date: (history or {}).get(date))
         lines = []
         with mock.patch.object(cmain, "Client", return_value=self.client), \
+                mock.patch.object(cmain, "_boss_history_power", self.history), \
                 mock.patch.object(Path, "write_text", side_effect=AssertionError("파일 쓰기 금지")), \
                 mock.patch.object(Path, "mkdir", side_effect=AssertionError("폴더 생성 금지")), \
                 mock.patch.object(cmain, "write_json", side_effect=AssertionError("write_json 금지")):
@@ -450,24 +1021,121 @@ class BossCheckTest(unittest.TestCase):
         self.log = "\n".join(lines)
         return code
 
-    def test_passes_with_exact_data_and_calls_21_times_without_writing(self):
-        self.assertEqual(self.run_check(), 0, self.log)
-        self.assertEqual(self.client.calls, 21)
+    def test_passes_with_exact_data_and_calls_33_times_without_writing(self):
+        self.assertEqual(self.run_check(history={REF: 1, B_BOSS: 1}), 0, self.log)  # 날짜 조회가 보스 세팅이면 기록은 안 봄
+        self.history.assert_not_called()
+        self.assertEqual(self.client.calls, 33)  # 목록 1 + 4일 x 8
         self.client.save_usage.assert_not_called()
         self.assertEqual(sum(1 for p, _ in self.client.calls_log if p == "character/list"), 1)
         dated = [(p, q["date"]) for p, q in self.client.calls_log if p != "character/list"]
         self.assertEqual({d for _, d in dated}, {REF, A_HUNT, B_HUNT, B_BOSS})
-        self.assertEqual(len(set(dated)), 20)
+        self.assertEqual(len(set(dated)), 32)
+        self.assertEqual({p for p, _ in dated}, set(cmain.BOSS_CHECK_ENDPOINTS.values()))
+        self.assertEqual(len(cmain.BOSS_CHECK_ENDPOINTS), 8)
         self.assertNotIn(OCID, self.log)
         for needle in ("사냥 재구성", "보스 재구성", "식 비율", "오차 +0.00%", "item_total_option", "set-effect 응답 구조",
-                       "보스 장신구 세트 1→2세트", "결과: 통과"):
+                       "보스 장신구 세트 1→2세트", "결과: 통과", "출처: 날짜 조회"):
             self.assertIn(needle, self.log)
+        self.assertNotIn("비교 생략", self.log)
+
+    def test_endpoints_include_link_union_and_symbol(self):
+        endpoints = cmain.BOSS_CHECK_ENDPOINTS
+        self.assertEqual((endpoints["link_skill"], endpoints["union_raider"], endpoints["symbol"]),
+                         ("character/link-skill", "user/union-raider", "character/symbol-equipment"))
+        self.assertEqual(cmain.BOSS_CHECK_LINK_UNION, {"link": 1, "union": 1})
+
+    def test_log_shows_link_and_union_numbers(self):
+        self.run_check()
+        self.assertIn("보스 프리셋: 장비 1 · 어빌리티 1 · 하이퍼스탯 1 · 링크 1 · 유니온 1", self.log)
+        self.assertIn(f"{REF}: 적용 중 장비 1 · 어빌리티 1 · 하이퍼스탯 1 · 링크 1 · 유니온 1", self.log)
+        self.assertIn(f"{A_HUNT}: 적용 중 장비 2 · 어빌리티 2 · 하이퍼스탯 2 · 링크 2 · 유니온 2", self.log)
+        self.assertIn("'link': 1, 'union': 1", self.log)  # 보스 세팅이 계산에 쓰였음
+        days = scenario()
+        days[A_HUNT]["link_skill"]["character_link_skill"] = [copy.deepcopy(WILD)]  # 어느 링크 프리셋과도 다름
+        self.run_check(days)
+        self.assertIn(f"{A_HUNT}: 적용 중 장비 2 · 어빌리티 2 · 하이퍼스탯 2 · 링크 프리셋과 다름 · 유니온 2", self.log)
+
+    def hunt_lookup_scenario(self):
+        """B의 보스 날짜(2026-12-01) 날짜 조회가 사냥 세팅 응답이고, 그 전투력은 실제 보스 값이 아님"""
+        days = scenario()
+        days[B_BOSS] = day((2, 2, 1), power=31_234_902, link_no=2, union_no=2)
+        return days
+
+    def test_hunt_setting_lookup_uses_recorded_boss_power(self):
+        days = self.hunt_lookup_scenario()
+        self.assertEqual(self.run_check(days, history={B_BOSS: 30_000_000}), 0, self.log)
+        self.history.assert_called_once_with(CHAR, B_BOSS)
+        self.assertIn("출처: 수집 기록", self.log)
+        self.assertIn("출처: 날짜 조회", self.log)  # A는 날짜 조회가 보스 세팅
+        self.assertNotIn("31,234,902", self.log.split("--- B")[1])  # 사냥 세팅 응답의 전투력을 실제값으로 쓰지 않음
+        b_log = self.log.split("--- B")[1]
+        self.assertIn("실제값 30,000,000", b_log)
+        self.assertIn("비교 생략", b_log)  # 사냥 세팅 상태창과는 보스 재구성을 비교하지 않음
+        self.assertNotIn("보스 재구성(2026-11-30) vs", b_log)
+        self.assertEqual(self.client.calls, 33)
+
+    def test_recorded_boss_power_is_compared_with_tolerance(self):
+        days = self.hunt_lookup_scenario()
+        # 기록이 20% 높으면 실패 (계산값 30,000,000)
+        self.assertEqual(self.run_check(days, history={B_BOSS: 36_000_000}), 1, self.log)
+        self.assertIn("허용 3.0% 초과", self.log)
+        # 기록과는 약 -1.96%라 통과. 사냥 세팅 응답 전투력(31,234,902)과 비교하면 약 -3.95%라 실패했을 값
+        self.assertEqual(self.run_check(days, history={B_BOSS: 30_600_000}), 0, self.log)
+
+    def test_hunt_setting_lookup_without_record_fails(self):
+        days = self.hunt_lookup_scenario()
+        for history in ({}, {B_BOSS: None}):
+            with self.subTest(history=history):
+                self.assertEqual(self.run_check(days, history=history), 1, self.log)
+                self.assertIn(f"실제 보스 전투력({B_BOSS})을 알 수 없음", self.log)
+                self.assertNotIn("실제값", self.log.split("--- B")[1])  # 사냥 세팅 값으로 비교하지 않음
+                self.assertIn("결과: 실패", self.log)
+
+    def test_one_preset_outside_config_list_is_not_boss_response(self):
+        days = scenario()
+        days[B_BOSS] = day((1, 1, 2), power=31_234_902, link_no=1, union_no=1)  # 하이퍼스탯만 사냥(2)
+        self.assertEqual(self.run_check(days, history={B_BOSS: 30_000_000}), 0, self.log)
+        self.history.assert_called_once_with(CHAR, B_BOSS)
+        days[B_BOSS] = day((3, 1, 1), power=29_000_000, link_no=1, union_no=1)  # 장비 3은 config 목록 [1, 3] 안
+        self.assertEqual(self.run_check(days, history={B_BOSS: 1}), 1, self.log)  # 응답 전투력(29M)과 비교해 실패
+        self.history.assert_not_called()
+        self.assertIn("실제값 29,000,000", self.log)
+
+    def test_link_or_union_mismatch_in_lookup_uses_record_and_skips_status_compare(self):
+        for name, kwargs in (("링크", {"link_no": 2, "union_no": 1}), ("유니온", {"link_no": 1, "union_no": 2})):
+            with self.subTest(case=name):
+                days = scenario()
+                # 장비·어빌리티·하이퍼스탯은 보스인데 링크 또는 유니온만 사냥: 응답 전투력(31,234,902)은 쓰지 않음
+                days[B_BOSS] = day((1, 1, 1), power=31_234_902, **kwargs)
+                self.assertEqual(self.run_check(days, history={B_BOSS: 30_000_000}), 0, self.log)
+                self.history.assert_called_once_with(CHAR, B_BOSS)
+                b_log = self.log.split("--- B")[1]
+                self.assertIn("출처: 수집 기록", b_log)
+                self.assertIn("비교 생략", b_log)
+                self.assertNotIn("31,234,902", b_log)
+
+    def test_missing_link_or_union_response_in_lookup_does_not_raise(self):
+        for key in ("link_skill", "union_raider"):
+            with self.subTest(key=key):
+                days = scenario()
+                del days[B_BOSS][key]  # 조회 실패와 같은 모양 (FakeClient가 NexonError를 냄)
+                self.assertEqual(self.run_check(days, history={B_BOSS: 30_000_000}), 0, self.log)
+                self.assertIn("출처: 수집 기록", self.log)
+                self.assertEqual(self.run_check(days), 1, self.log)  # 기록이 없으면 실패
+                self.assertIn(f"실제 보스 전투력({B_BOSS})을 알 수 없음", self.log)
+
+    def test_boss_response_without_stat_falls_back_to_record(self):
+        days = scenario()
+        failures = {("stat", B_BOSS): NexonError("HTTP 500")}
+        self.assertEqual(self.run_check(days, history={B_BOSS: 30_000_000}, failures=failures), 0, self.log)
+        self.assertIn("출처: 수집 기록", self.log)
 
     def test_fails_when_error_exceeds_tolerance(self):
         days = scenario()
         days[B_BOSS]["stat"] = stat_response(30_000_000 * 1.2)  # 실제 보스 전투력이 20% 높음
         self.assertEqual(self.run_check(days), 1, self.log)
         self.assertIn("허용 3.0% 초과", self.log)
+        self.assertIn("출처: 날짜 조회", self.log)
 
     def test_failed_lookups_are_logged_masked_and_run_continues(self):
         failures = {("ability", A_HUNT): NexonError(f"HTTP 400 character/ability?ocid={OCID}: 오류"),
@@ -475,7 +1143,7 @@ class BossCheckTest(unittest.TestCase):
         self.assertEqual(self.run_check(failures=failures), 1, self.log)
         self.assertNotIn(OCID, self.log)
         self.assertIn("ocid=***", self.log)
-        self.assertEqual(self.client.calls, 21)
+        self.assertEqual(self.client.calls, 33)
         self.assertIn("조회 실패", self.log)
         self.assertIn("B:", self.log)  # B는 끝까지 처리 (실제값 없음을 알림)
         self.assertIn("계산하지 못함", self.log)

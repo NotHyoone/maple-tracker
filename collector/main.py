@@ -3,7 +3,7 @@
   --site-only   : API 호출 없이 data/ 의 기존 데이터로 페이지만 다시 생성
   --full        : 하루 1회 캐시를 무시하고 캐릭터·계정 정보를 모두 조회
   --notify-test : 디스코드 웹훅 연결 확인용 테스트 메시지 전송 (--site-only 와 함께 사용)
-  --boss-check  : 보스 세팅 전투력 추정식을 실제 측정값과 비교해 검증하고 종료 (data/ 를 쓰지 않음, 약 21회 호출)
+  --boss-check  : 보스 세팅 전투력 추정식을 실제 측정값과 비교해 검증하고 종료 (data/ 를 쓰지 않음, 33회 호출)
 """
 from __future__ import annotations
 
@@ -35,10 +35,12 @@ def load_saved() -> tuple[list, list, list, list, dict]:
     return ev, upd, chars, roster, account
 
 
-# --boss-check: 검증할 캐릭터와 날짜 (코드 상수). 기준일은 버프가 없던 보스 세팅의 날입니다.
+# --boss-check: 검증할 캐릭터와 날짜 (코드 상수). 기준일은 소비 버프가 없던 날이면 되고 세팅은 무관합니다
+# (2026-12-03의 날짜 조회는 사냥 세팅이지만 버프가 없어 기준일로 씁니다).
 BOSS_CHECK_CHARACTER = "loss기억"
 BOSS_CHECK_REF = "2026-12-03"
-# (이름, 사냥 세팅이던 날, 실제로 보스 세팅 전투력을 잰 날)
+# (이름, 사냥 세팅이던 날, 실제로 보스 세팅 전투력을 잰 날). 보스 날짜의 날짜 조회가 사냥 세팅이면
+# 그 날의 실제 보스 전투력은 history.json의 boss_combat_power(수집 기록)에서 읽습니다.
 BOSS_CHECK_PAIRS = (("A", "2026-12-02", "2026-12-03"), ("B", "2026-11-30", "2026-12-01"))
 BOSS_CHECK_TOLERANCE = 3.0  # 계산값과 실제값의 허용 오차 (%)
 BOSS_CHECK_ENDPOINTS = {
@@ -47,7 +49,13 @@ BOSS_CHECK_ENDPOINTS = {
     "ability": characters.DAILY["ability"],
     "hyper_stat": characters.DAILY["hyper_stat"],
     "set_effect": characters.DAILY["set_effect"],
+    "link_skill": characters.DAILY["link_skill"],
+    "union_raider": characters.ACCOUNT["union_raider"],
+    "symbol": characters.DAILY["symbol"],
 }
+# 보스 세팅의 링크 스킬·유니온 프리셋 번호. config.toml·characters.BOSS_KEYS(일반 수집의 호출 수와 동작)는 건드리지 않고
+# 검증용으로만 코드에 둡니다 (실제 응답에서 보스는 1번, 사냥은 2번).
+BOSS_CHECK_LINK_UNION = {"link": 1, "union": 1}
 STATUS_LABELS = (("main", "주스탯"), ("sub", "부스탯"), ("atk", "공/마"), ("dmg", "데미지"),
                  ("boss", "보공"), ("crit", "크뎀"))
 
@@ -60,6 +68,56 @@ def _status_compare(say, title: str, recon: dict, actual: dict, job) -> None:
         r, a = recon[key], actual[key]
         diff = f"{(r - a) / a * 100:+.2f}%" if a else "-"
         say(f"    {names[key]}: 재구성 {r:,.2f} / 실제 {a:,.2f} (재구성-실제 {r - a:+,.2f}, {diff})")
+
+
+def _link_text(no) -> str:
+    """링크 프리셋 번호 표시. 0은 적용 중인 링크 스킬이 어느 프리셋과도 같지 않다는 뜻"""
+    return "프리셋과 다름" if no == 0 else str(no)
+
+
+def _boss_history_power(name: str, date: str) -> int | None:
+    """data/characters/<이름>/history.json 에서 그 날짜의 boss_combat_power를 읽기만 합니다.
+    파일이 없거나 형식이 이상하거나 양의 정수가 아니면 None"""
+    try:
+        history = read_json(DATA / "characters" / safe_name(name) / "history.json", None)
+    except (OSError, ValueError):
+        return None
+    if not isinstance(history, list):
+        return None
+    for entry in history:
+        if isinstance(entry, dict) and entry.get("date") == date:
+            value = entry.get("boss_combat_power")
+            return value if isinstance(value, int) and not isinstance(value, bool) and value > 0 else None
+    return None
+
+
+def _is_boss_response(day, preset_lists: dict) -> bool:
+    """그 날 응답이 보스 세팅인지: 적용 중인 hyper_stat·ability·item 번호가 모두 config 보스 프리셋 목록 안이고,
+    링크 스킬(적용 중 목록과 같은 프리셋)과 유니온(use_preset_no)도 BOSS_CHECK_LINK_UNION과 같을 때만 True.
+    응답이 없거나 깨졌으면 예외 없이 False"""
+    if not isinstance(day, dict):
+        return False
+    if not all(characters.preset_no(k, day.get(k)) in preset_lists[k] for k in characters.BOSS_KEYS):
+        return False
+    link, union = day.get("link_skill"), day.get("union_raider")
+    if not (isinstance(link, dict) and isinstance(link.get("character_link_skill"), list)
+            and isinstance(union, dict)):
+        return False
+    return (bosspower.link_applied_no(link) == BOSS_CHECK_LINK_UNION["link"]
+            and characters.to_int(union.get("use_preset_no"), None) == BOSS_CHECK_LINK_UNION["union"])
+
+
+def actual_boss_power(days: dict, boss_date: str, preset_lists: dict) -> tuple[int | None, str | None]:
+    """보스 날짜의 실제 보스 세팅 전투력과 출처. 날짜 조회 응답이 보스 세팅(장비·어빌리티·하이퍼스탯·링크·유니온)이면 그 응답의 전투력,
+    아니면 수집 기록(history.json). 사냥 세팅 응답의 전투력은 쓰지 않으며 둘 다 없으면 (None, None)"""
+    day = days.get(boss_date) or {}
+    if _is_boss_response(day, preset_lists):
+        try:
+            return bosspower.stat_power(day["stat"]), "날짜 조회"
+        except (bosspower.CannotCompute, KeyError):
+            pass
+    recorded = _boss_history_power(BOSS_CHECK_CHARACTER, boss_date)
+    return (recorded, "수집 기록") if recorded else (None, None)
 
 
 def boss_check(cfg: dict, out=print) -> int:
@@ -80,7 +138,9 @@ def boss_check(cfg: dict, out=print) -> int:
             f"{'·'.join(characters.BOSS_KEYS)} 프리셋 번호가 모두 있어야 합니다. 중단")
         return 1
     boss = {k: preset_lists[k][0] for k in characters.BOSS_KEYS}  # 목록의 첫 번호를 사용
-    say(f"보스 프리셋: 장비 {boss['item']} · 어빌리티 {boss['ability']} · 하이퍼스탯 {boss['hyper_stat']}")
+    boss.update(BOSS_CHECK_LINK_UNION)
+    say(f"보스 프리셋: 장비 {boss['item']} · 어빌리티 {boss['ability']} · 하이퍼스탯 {boss['hyper_stat']} · "
+        f"링크 {_link_text(boss['link'])} · 유니온 {boss['union']}")
 
     daily_budget = (cfg.get("api") or {}).get("daily_budget")
     client = Client(daily_budget=daily_budget)
@@ -138,7 +198,8 @@ def boss_check(cfg: dict, out=print) -> int:
                     raise bosspower.CannotCompute(model_error or "")
                 applied = model.applied(date)
                 parts.append(f"적용 중 장비 {applied['item']} · 어빌리티 {applied['ability']} · "
-                             f"하이퍼스탯 {applied['hyper_stat']}")
+                             f"하이퍼스탯 {applied['hyper_stat']} · 링크 {_link_text(applied['link'])} · "
+                             f"유니온 {applied['union']}")
                 parts.append(f"전투력 {bosspower.stat_power(days[date]['stat']):,}")
                 parts.append(f"식 비율 {model.observed_ratio(date):.4f}")
             except bosspower.CannotCompute as err:
@@ -153,10 +214,7 @@ def boss_check(cfg: dict, out=print) -> int:
                 passed.append(False)
                 continue
             est = model.estimate(hunt_date, boss)
-            try:
-                actual = bosspower.stat_power(days[boss_date]["stat"])
-            except (bosspower.CannotCompute, KeyError):
-                actual = None
+            actual, source = actual_boss_power(days, boss_date, preset_lists)
             if est["value"] is None:
                 say(f"  계산하지 못함: {est['reason']}")
             else:
@@ -164,13 +222,13 @@ def boss_check(cfg: dict, out=print) -> int:
                     f"(사냥 세팅 {est['hunt_setting']}, 보스 세팅 {est['boss_setting']})")
             if est["value"] is None or actual is None:
                 if actual is None:
-                    say(f"  실제 보스 전투력({boss_date})을 알 수 없음")
+                    say(f"  실제 보스 전투력({boss_date})을 알 수 없음 (보스 세팅(장비·어빌리티·하이퍼스탯·링크·유니온) 날짜 조회도, 수집 기록의 boss_combat_power도 없음)")
                 passed.append(False)
             else:
                 error = (est["value"] - actual) / actual * 100
                 ok = abs(error) <= BOSS_CHECK_TOLERANCE
                 passed.append(ok)
-                say(f"  계산값 {est['value']:,} / 실제값 {actual:,} / 오차 {error:+.2f}% "
+                say(f"  계산값 {est['value']:,} / 실제값 {actual:,} (출처: {source}) / 오차 {error:+.2f}% "
                     f"({'통과' if ok else f'허용 {BOSS_CHECK_TOLERANCE}% 초과'})")
             # 오차 원인을 찾기 위한 상세: 재구성 상태창과 실제 상태창
             try:
@@ -179,9 +237,13 @@ def boss_check(cfg: dict, out=print) -> int:
                                     est["hunt_status"], bosspower.status_from_stat(
                                         days[hunt_date]["stat"], model.job), model.job)
                 if est["boss_status"]:
-                    _status_compare(say, f"보스 재구성({hunt_date}) vs 실제 보스 상태창({boss_date})",
-                                    est["boss_status"], bosspower.status_from_stat(
-                                        days[boss_date]["stat"], model.job), model.job)
+                    if _is_boss_response(days.get(boss_date), preset_lists):
+                        _status_compare(say, f"보스 재구성({hunt_date}) vs 실제 보스 상태창({boss_date})",
+                                        est["boss_status"], bosspower.status_from_stat(
+                                            days[boss_date]["stat"], model.job), model.job)
+                    else:
+                        say(f"  보스 재구성 vs 실제 보스 상태창 비교 생략: {boss_date} 날짜 조회가 보스 세팅"
+                            "(장비·어빌리티·하이퍼스탯·링크·유니온)이 아니어서 그 상태창은 보스 상태창이 아님")
             except (bosspower.CannotCompute, KeyError) as err:
                 say(f"  상태창 비교 불가: {err}")
             try:
@@ -195,7 +257,8 @@ def boss_check(cfg: dict, out=print) -> int:
                 say(f"  장비 차이 비교 불가: {err}")
 
         if model is not None:
-            say("--- 모르는 문구 (전투력과 무관한 문구는 무시 목록에 있음, 이 목록은 해석하지 못해 0으로 가정한 것)")
+            say("--- 모르는 문구 (전투력과 무관한 문구는 무시 목록에 있음, 이 목록은 해석하지 못한 것이며 "
+                "계산에 쓰인 합계에 있으면 그 쌍은 계산하지 않음)")
             for u in model.unknown or ["없음"]:
                 say(f"  {u}")
             say("--- 세트 효과")

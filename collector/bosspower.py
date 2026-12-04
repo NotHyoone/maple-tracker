@@ -11,9 +11,11 @@ API를 부르지 않고, 호출 쪽(collector.main --boss-check)이 날짜별로
     A: %가 적용되는 수치(장비 옵션·세트 효과), p: 스탯%(잠재능력·올스탯%), B: %가 적용되지 않는 수치(어빌리티·하이퍼스탯)
 기준일 상태창의 총합에서 알고 있는 B와 p로 A를 역산한 뒤, A·p·B에 세팅 차이를 더해 다시 합칩니다.
 
-근사입니다. 상태창 B에는 심볼·유니온·아티팩트처럼 여기서 더하지 않는 값도 있어 역산한 A에 섞여 들어가고,
-스탯%도 장비 잠재능력과 올스탯%만 압니다. 세팅 사이 차이가 작을수록 오차가 작습니다.
-측정값에 맞추는 보정 계수는 넣지 않았습니다.
+세팅은 장비·어빌리티·하이퍼스탯·링크 스킬·유니온(상태 스탯) 프리셋이고, 심볼은 세팅과 무관하게 그날 값을 B에 넣습니다.
+
+근사입니다. 상태창 B에는 유니온 공격대원 효과·아티팩트처럼 두 세팅에서 같다고 보고 더하지 않는 값도 있어
+역산한 A에 섞여 들어가고, 스탯%도 장비 잠재능력·올스탯%·하이브리드 로직만 압니다.
+세팅 사이 차이가 작을수록 오차가 작습니다. 측정값에 맞추는 보정 계수는 넣지 않았습니다.
 """
 from __future__ import annotations
 
@@ -47,7 +49,7 @@ IGNORED_PATTERNS = tuple(re.compile(p) for p in (
     r"방어율 무시", r"크리티컬 확률", r"최대 (?:HP|MP)", r"^(?:HP|MP)\b", r"드롭률", r"메소 획득량",
     r"재사용 대기시간", r"^방어력", r"이동속도", r"점프력", r"^일반 몬스터", r"경험치", r"추가 스킬",
     r"무적시간", r"^피격", r"^공격 시 \d+% 확률", r"상태이상", r"스탠스", r"버프 지속시간",
-    r"소환수 지속시간", r"공격 속도", r"속성 내성",
+    r"소환수 지속시간", r"공격 속도", r"속성 내성", r"스킬 사용 가능",  # '[앵무의 활기 Lv.1] 스킬 사용 가능' 같은 세트 효과
 ))
 
 
@@ -158,6 +160,62 @@ def item_effects(item: dict) -> tuple[dict, list[str]]:
     return eff, unknown
 
 
+# 링크 스킬: 스킬 이름 -> (skill_effect 앞쪽에서 '조건 없이 항상 적용되는 구절'을 고르는 정규식, 구절 뒤에 붙일 말).
+# None이면 지속시간·발동 조건·중첩이 있거나 전투력과 무관해 더하지 않는 스킬입니다.
+# 공격력·마력 고정 수치(시그너스 블레스)는 장비와 같은 %적용 수치(A)로 두었으며, 실제로 %가 적용되는지는 가정입니다.
+# 하이브리드 로직의 올스탯 %는 스탯%(p)에 더합니다. 이 표에 없는 스킬이 두 세팅 중 한쪽에만 있으면 계산하지 않습니다.
+LINK_SKILLS: dict[str, tuple[str, str] | None] = {
+    "와일드 레이지": (r"^(데미지 [\d.]+% 증가)", ""),
+    "데몬스 퓨리": (r"^(보스 몬스터 공격 시 데미지 [\d.]+% 증가)", ""),
+    "판단": (r"^(크리티컬 데미지 [\d.]+% 증가)", ""),
+    "이네이트 기프트": (r"^(데미지 [\d.]+% 증가)", ""),          # 뒤의 회복 문구는 제외
+    "자연의 벗": (r"^(데미지 [\d.]+% 증가)", ""),                # 뒤의 처치 조건부 일반 몬스터 데미지는 제외
+    "하이브리드 로직": (r"^(모든 능력치 [\d.]+% 증가)", ""),
+    "시그너스 블레스": (r"^(공격력과 마력 \d+)(?=,|\s|$)", " 증가"),  # 끝에 '증가'가 없는 쉼표 목록의 앞부분
+    # 더하지 않는 스킬 (조건부·지속시간·중첩·전투력 무관)
+    "소울 컨트랙트": None, "시프 커닝": None, "인텐시브 인썰트": None, "임피리컬 널리지": None,
+    "전투의 흐름": None, "무아": None, "프라이어 프리퍼레이션": None, "자신감": None,
+    "룬 퍼시스턴스": None, "엘프의 축복": None, "콤보킬 어드밴티지": None, "데들리 인스팅트": None,
+}
+
+
+def link_effects(skills) -> tuple[dict, list[str], set[str]]:
+    """링크 스킬 목록의 (효과, 모르는 문구, 표에 없는 스킬 이름). 항상 적용되는 구절만 더합니다."""
+    eff: dict[str, float] = {}
+    unknown: list[str] = []
+    unlisted: set[str] = set()
+    for skill in skills or []:
+        name = skill.get("skill_name") if isinstance(skill, dict) else None
+        if not name:
+            continue
+        if name not in LINK_SKILLS:
+            unlisted.add(name)
+            continue
+        rule = LINK_SKILLS[name]
+        if rule is None:
+            continue
+        text = " ".join(str(skill.get("skill_effect") or "").split())  # 줄바꿈 정리
+        m = re.match(rule[0], text)
+        if not m:
+            unknown.append(f"링크 스킬 {name}: {text}")
+            continue
+        e, u = parse_option(m.group(1) + rule[1])
+        _merge(eff, e)
+        unknown += [f"링크 스킬 {name}: {x}" for x in u]
+    return eff, unknown, unlisted
+
+
+def link_applied_no(resp: dict) -> int:
+    """적용 중 링크 스킬과 이름·레벨이 같은 프리셋 번호. 응답에 적용 중 번호가 없어 내용으로 찾고, 없으면 0(적용 중 목록 그대로)"""
+    def key(skills):
+        return sorted((str(s.get("skill_name")), str(s.get("skill_level"))) for s in skills or [] if isinstance(s, dict))
+    applied = key(resp.get("character_link_skill"))
+    for no in (1, 2, 3):
+        if key(resp.get(f"character_link_skill_preset_{no}")) == applied:
+            return no
+    return 0
+
+
 # 세트 효과 대응표: 장비 이름 -> 그 장비가 개수에 포함되는 세트
 DAWN_SET = "여명의 보스 세트"
 BOSS_ACC_SET = "보스 장신구 세트"
@@ -182,12 +240,14 @@ def collect_set_tiers(set_effect_responses) -> dict[str, dict[int, str]]:
     full: dict[str, dict[int, str]] = {}
     info: dict[str, dict[int, str]] = {}
     for resp in set_effect_responses:
-        for s in (resp.get("set_effect") or []) if isinstance(resp, dict) else []:
-            name = s.get("set_name")
+        sets = resp.get("set_effect") if isinstance(resp, dict) else None
+        for s in sets if isinstance(sets, list) else []:  # 깨진 날짜의 응답은 건너뜀 (그 날을 계산할 때 이유를 돌려줌)
+            name = s.get("set_name") if isinstance(s, dict) else None
             if not name:
                 continue
             for field, target in (("set_option_full", full), ("set_effect_info", info)):
-                for e in s.get(field) or []:
+                options = s.get(field)
+                for e in options if isinstance(options, list) else []:
                     if isinstance(e, dict) and e.get("set_option"):
                         target.setdefault(name, {})[to_int(e.get("set_count"))] = e["set_option"]
     out = {name: dict(tiers) for name, tiers in info.items()}
@@ -238,7 +298,10 @@ def pick_job(character_class, stat: dict) -> Job:
     name = re.sub(r"\s+", "", str(character_class or ""))
     if name in UNSUPPORTED_CLASSES:
         raise CannotCompute(UNSUPPORTED_CLASSES[name])
-    sm = stat_map(stat)
+    try:
+        sm = stat_map(stat)
+    except (TypeError, KeyError, AttributeError) as err:
+        raise CannotCompute(f"상태창 응답을 읽지 못함 ({type(err).__name__})") from None
     ap = {s: to_int(sm.get(f"AP 배분 {s}")) for s in STAT_NAMES}
     ordered = sorted(ap.values(), reverse=True)
     if ordered[0] <= 0 or ordered[0] == ordered[1]:
@@ -252,6 +315,7 @@ def pick_job(character_class, stat: dict) -> Job:
 # ---------------------------------------------------------------- 상태창과 식
 
 STATUS_KEYS = ("main", "sub", "atk", "dmg", "boss", "crit")
+DAY_KEYS = ("stat", "item", "ability", "hyper_stat", "set_effect", "link_skill", "union_raider", "symbol")
 
 
 def _number(value) -> float:
@@ -286,7 +350,8 @@ def combat_factor(status: dict, weapon: float = 1.0) -> float:
 
 
 def build_sums(a_eff: dict, b_eff: dict, job: Job, level: int) -> tuple[dict, list[str]]:
-    """a_eff(장비·세트: %적용)와 b_eff(어빌리티·하이퍼스탯: %미적용)를 상태창 항목별 합계로 만듭니다.
+    """a_eff(장비·세트·링크 스킬: %적용)와 b_eff(어빌리티·하이퍼스탯·유니온 상태 스탯·심볼: %미적용)를
+    상태창 항목별 합계로 만듭니다.
     stat 항목마다 {a, p, b}, 나머지는 더하기만 하는 합계입니다."""
     a, b = resolve_levels(a_eff, level), resolve_levels(b_eff, level)
     unknown = [f"%미적용 항목에 % 옵션 {k}" for k, v in sorted(b.items()) if k.endswith("_PCT") and v]
@@ -319,8 +384,10 @@ def reconstruct(ref_status: dict, ref_sums: dict, target_sums: dict) -> dict[str
 # ---------------------------------------------------------------- 모델
 
 class BossPowerModel:
-    """날짜별 원본 응답(days[날짜] = {stat, item, ability, hyper_stat, set_effect})과 기준일로 재구성 상태창을 만듭니다.
-    세팅은 {'item': 번호, 'ability': 번호, 'hyper_stat': 번호}입니다. 계산할 수 없으면 CannotCompute."""
+    """날짜별 원본 응답(days[날짜] = DAY_KEYS의 8종: stat, item, ability, hyper_stat, set_effect, link_skill,
+    union_raider, symbol)과 기준일로 재구성 상태창을 만듭니다.
+    세팅은 {'item': 번호, 'ability': 번호, 'hyper_stat': 번호, 'link': 번호, 'union': 번호} 5키입니다
+    (link는 적용 중인 링크 스킬을 보려면 0). 계산할 수 없으면 CannotCompute."""
 
     def __init__(self, character_class, level, days: dict[str, dict], ref_date: str):
         if not isinstance(level, int) or isinstance(level, bool) or level <= 0:
@@ -333,7 +400,8 @@ class BossPowerModel:
         self._checked_dates: set[str] = set()
         self._require(ref_date)
         self.job = pick_job(character_class, days[ref_date]["stat"])
-        self.tiers = collect_set_tiers(d["set_effect"] for d in days.values() if "set_effect" in d)
+        self.tiers = collect_set_tiers(d["set_effect"] for d in days.values()
+                                  if isinstance(d, dict) and "set_effect" in d)
         self.ref_status = status_from_stat(days[ref_date]["stat"], self.job)
         self.ref_setting = self.applied(ref_date)
         self.ref_sums = self.sums(ref_date, self.ref_setting)
@@ -341,20 +409,22 @@ class BossPowerModel:
     # -- 입력 확인
     def _require(self, date: str) -> dict:
         day = self.days.get(date)
-        missing = [k for k in ("stat", "item", "ability", "hyper_stat", "set_effect")
+        missing = [k for k in DAY_KEYS
                    if not isinstance(day, dict) or not isinstance(day.get(k), dict)]
         if missing:
             raise CannotCompute(f"{date} 응답이 없음: {', '.join(missing)}")
         return day
 
-    def _note_unknown(self, source: str, phrases: list[str]) -> None:
+    def _note_unknown(self, source: str, phrases: list[str], sink: list | None = None) -> None:
         for p in phrases:
             entry = f"{source}: {p}"
             if entry not in self.unknown:
                 self.unknown.append(entry)
+            if sink is not None and entry not in sink:
+                sink.append(entry)
 
     def applied(self, date: str) -> dict:
-        """그 날 적용 중이던 세팅(프리셋 번호)"""
+        """그 날 적용 중이던 세팅(프리셋 번호). link는 응답에 번호가 없어 내용이 같은 프리셋 번호(없으면 0)입니다."""
         day = self._require(date)
         out = {}
         for key in ("item", "ability", "hyper_stat"):
@@ -362,28 +432,79 @@ class BossPowerModel:
             if no is None:
                 raise CannotCompute(f"{date} {key} 응답에 적용 중인 프리셋 번호가 없음")
             out[key] = no
+        if not isinstance(day["link_skill"].get("character_link_skill"), list):  # 빈 프리셋과 같다고 판정하지 않도록
+            raise CannotCompute(f"{date} link_skill 응답에 적용 중인 링크 스킬 목록이 없음")
+        out["link"] = link_applied_no(day["link_skill"])
+        union_no = to_int(day["union_raider"].get("use_preset_no"), None)
+        if union_no is None:
+            raise CannotCompute(f"{date} union_raider 응답에 적용 중인 프리셋 번호가 없음")
+        out["union"] = union_no
         return out
+
+    def link_skills(self, date: str, no: int) -> list[dict]:
+        resp = self._require(date)["link_skill"]
+        skills = resp.get("character_link_skill" if no == 0 else f"character_link_skill_preset_{no}")
+        if not isinstance(skills, list):
+            raise CannotCompute(f"{date} 링크 스킬 프리셋 {no} 정보가 없음")
+        return skills
+
+    def union_lines(self, date: str, no: int) -> list[str]:
+        resp = self._require(date)["union_raider"]
+        if no == self.applied(date)["union"]:
+            lines = resp.get("union_state_stat")
+        else:
+            preset = next((p for p in resp.get("union_state_stat_preset") or []
+                           if isinstance(p, dict) and to_int(p.get("preset_no"), None) == no), None)
+            lines = preset.get("union_state_stat") if preset else None
+        if not isinstance(lines, list):
+            raise CannotCompute(f"{date} 유니온 프리셋 {no} 정보가 없음")
+        return [str(x) for x in lines]
+
+    def symbol_stats(self, date: str) -> dict:
+        """symbol-equipment 응답의 심볼 개수와 {STR/DEX/INT/LUK: 합계}. 빈 목록은 허용(심볼 없는 캐릭터)하고
+        목록이 아니거나 항목이 dict가 아니거나 symbol_str/dex/int/luk가 없거나 숫자가 아니면 CannotCompute"""
+        symbols = self._require(date)["symbol"].get("symbol")
+        if not isinstance(symbols, list):
+            raise CannotCompute(f"{date} symbol 응답의 symbol이 목록이 아님")
+        stats = {stat: 0 for stat in STAT_NAMES}
+        for n, sym in enumerate(symbols, 1):
+            if not isinstance(sym, dict):
+                raise CannotCompute(f"{date} symbol 응답의 {n}번째 항목이 dict가 아님")
+            for stat in STAT_NAMES:
+                key = f"symbol_{stat.lower()}"
+                raw = sym.get(key)
+                value = None if raw is None or isinstance(raw, bool) else to_int(raw, None)
+                if value is None:
+                    raise CannotCompute(f"{date} symbol 응답의 {n}번째 항목에 {key}가 없거나 숫자가 아님")
+                stats[stat] += value
+        return {"count": len(symbols), "stats": stats}
 
     # -- 세팅의 구성 요소
     def items(self, date: str, no: int) -> list[dict]:
         resp = self._require(date)["item"]
-        if no == self.applied(date)["item"] and resp.get("item_equipment"):
-            return resp["item_equipment"]
-        items = resp.get(f"item_equipment_preset_{no}")
+        items = resp.get("item_equipment") if no == self.applied(date)["item"] else None
+        items = items or resp.get(f"item_equipment_preset_{no}")
         if not items:
             raise CannotCompute(f"{date} 장비 프리셋 {no} 정보가 없음")
+        if not isinstance(items, list) or not all(isinstance(it, dict) for it in items):
+            raise CannotCompute(f"{date} 장비 프리셋 {no}의 형식이 다름 (장비 목록이 아님)")
         return items
 
     def _lines(self, date: str, key: str, no: int) -> list[str]:
         resp = self._require(date)[key]
         if key == "ability":
-            if no == self.applied(date)["ability"] and resp.get("ability_info"):
-                info = resp["ability_info"]
+            applied_info = resp.get("ability_info")
+            if no == self.applied(date)["ability"] and applied_info not in (None, []):
+                if not isinstance(applied_info, list):
+                    raise CannotCompute(f"{date} 어빌리티(적용 중) ability_info가 목록이 아님")
+                info = applied_info
             else:
                 preset = resp.get(f"ability_preset_{no}")
                 if not isinstance(preset, dict):
                     raise CannotCompute(f"{date} 어빌리티 프리셋 {no} 정보가 없음")
-                info = preset.get("ability_info") or []
+                info = preset.get("ability_info")
+                if not isinstance(info, list):
+                    raise CannotCompute(f"{date} 어빌리티 프리셋 {no}의 ability_info가 목록이 아님")
             return [a.get("ability_value") for a in info if isinstance(a, dict)]
         preset = resp.get(f"hyper_stat_preset_{no}")
         if not isinstance(preset, list):
@@ -391,12 +512,17 @@ class BossPowerModel:
         return [s.get("stat_increase") for s in preset
                 if isinstance(s, dict) and to_int(s.get("stat_level")) != 0]
 
+    def _api_set_counts(self, date: str) -> dict:
+        """set-effect 응답의 {세트 이름: 개수}. 빈 목록은 허용하고 목록이 아니면 CannotCompute"""
+        sets = self._require(date)["set_effect"].get("set_effect")
+        if not isinstance(sets, list):
+            raise CannotCompute(f"{date} set_effect 응답의 set_effect가 목록이 아님")
+        return {s["set_name"]: to_int(s.get("total_set_count")) for s in sets if isinstance(s, dict) and s.get("set_name")}
+
     def set_counts(self, date: str, setting: dict) -> tuple[dict, dict, set]:
         """(그 세팅의 세트 개수, 응답의 적용 중 세팅 개수, 바뀐 세트). 적용 중이 아닌 세팅은 달라진 장비만 대응표로 가감합니다."""
         applied = self.applied(date)
-        base = {s["set_name"]: to_int(s.get("total_set_count"))
-                for s in self.days[date]["set_effect"].get("set_effect") or []
-                if isinstance(s, dict) and s.get("set_name")}
+        base = self._api_set_counts(date)
         if setting["item"] == applied["item"]:
             return dict(base), base, set()
         current = item_names(self.items(date, applied["item"]))
@@ -417,18 +543,18 @@ class BossPowerModel:
         """적용 중 세팅의 장비를 대응표로 세어 응답의 세트 개수와 맞는지 확인합니다(맞지 않으면 대응표가 틀렸을 수 있음)."""
         if date in self._checked_dates:
             return
-        self._checked_dates.add(date)
+        api = self._api_set_counts(date)
         names = item_names(self.items(date, self.applied(date)["item"]))
-        api = {s["set_name"]: to_int(s.get("total_set_count"))
-               for s in self.days[date]["set_effect"].get("set_effect") or []
-               if isinstance(s, dict) and s.get("set_name")}
+        if not api and any(n in SET_ITEMS for n in names):  # 빈 응답을 '세트 효과 0'으로 계산하지 않도록
+            raise CannotCompute(f"{date} set_effect 응답이 비어 있는데 세트 장비를 착용 중")
+        self._checked_dates.add(date)  # 입력이 깨졌으면 위에서 예외가 나 기록하지 않음 (다음에도 다시 검사)
         for set_name in sorted({s for sets in SET_ITEMS.values() for s in sets}):
             predicted = sum(1 for n in names if set_name in SET_ITEMS.get(n, ()))
             if predicted != api.get(set_name, 0):
                 self.set_warnings.append(
                     f"{date} {set_name}: 응답 {api.get(set_name, 0)}개 / 대응표로 센 개수 {predicted}개")
 
-    def _set_effects(self, date: str, setting: dict) -> dict:
+    def _set_effects(self, date: str, setting: dict, sink: list) -> dict:
         counts, base, changed = self.set_counts(date, setting)
         eff: dict[str, float] = {}
         for name, count in sorted(counts.items()):
@@ -441,7 +567,7 @@ class BossPowerModel:
                 if need <= count:
                     e, u = parse_option(text)
                     _merge(eff, e)
-                    self._note_unknown("세트 효과", u)
+                    self._note_unknown("세트 효과", u, sink)
             if name in changed:
                 lo, hi = sorted((base.get(name, 0), count))
                 gained = [f"{need}세트 {text}" for need, text in sorted(tiers.items()) if lo < need <= hi]
@@ -455,27 +581,52 @@ class BossPowerModel:
         if cache_key in self._sums_cache:
             return self._sums_cache[cache_key]
         self._check_table(date)
+        unknown: list[str] = []  # 이 합계에 쓰인 모르는 문구
         a_eff: dict[str, float] = {}
         for item in self.items(date, setting["item"]):
+            if not isinstance(item.get("item_total_option"), dict):
+                raise CannotCompute(f"{date} 장비 프리셋 {setting['item']}의 {item.get('item_equipment_slot')} "
+                                    "item_total_option이 없거나 형식이 다름")
             e, u = item_effects(item)
             _merge(a_eff, e)
-            self._note_unknown(f"장비 {item.get('item_equipment_slot')}", u)
-        _merge(a_eff, self._set_effects(date, setting))
+            self._note_unknown(f"장비 {item.get('item_equipment_slot')}", u, unknown)
+        _merge(a_eff, self._set_effects(date, setting, unknown))
+        e, u, unlisted = link_effects(self.link_skills(date, setting["link"]))
+        _merge(a_eff, e)
+        self._note_unknown("링크 스킬", u, unknown)
         b_eff: dict[str, float] = {}
         for key, source in (("ability", "어빌리티"), ("hyper_stat", "하이퍼스탯")):
             for line in self._lines(date, key, setting[key]):
                 e, u = parse_option(line)
                 _merge(b_eff, e)
-                self._note_unknown(source, u)
-        sums, unknown = build_sums(a_eff, b_eff, self.job, self.level)
-        self._note_unknown("계산", unknown)
+                self._note_unknown(source, u, unknown)
+        for line in self.union_lines(date, setting["union"]):
+            e, u = parse_option(line)
+            _merge(b_eff, e)
+            self._note_unknown("유니온", u, unknown)
+        # 심볼 스탯은 스탯%가 적용되지 않아(B) 세팅과 무관하게 그날 값을 더합니다
+        symbols = self.symbol_stats(date)
+        for stat in STAT_NAMES:
+            b_eff[stat] = b_eff.get(stat, 0.0) + symbols["stats"][stat]
+        sums, extra = build_sums(a_eff, b_eff, self.job, self.level)
+        self._note_unknown("계산", extra, unknown)
+        sums["unknown"] = unknown
+        sums["link_unlisted"] = frozenset(unlisted)  # 표에 없는 링크 스킬 이름
+        sums["symbol_count"] = symbols["count"]
         self._sums_cache[cache_key] = sums
         return sums
 
     # -- 결과
     def status(self, date: str, setting: dict) -> dict:
         """날짜 date에 세팅(setting)을 적용했을 때의 재구성 상태창"""
-        return reconstruct(self.ref_status, self.ref_sums, self.sums(date, setting))
+        target = self.sums(date, setting)
+        diff = sorted(target["link_unlisted"] ^ self.ref_sums["link_unlisted"])
+        if diff:
+            raise CannotCompute(f"링크 스킬 표에 없는 스킬이 두 세팅 중 한쪽에만 있음: {', '.join(diff)}")
+        if bool(target["symbol_count"]) != bool(self.ref_sums["symbol_count"]):
+            raise CannotCompute(f"심볼이 기준일({self.ref_date}) {self.ref_sums['symbol_count']}개, "
+                                f"{date} {target['symbol_count']}개로 한쪽만 비어 있음")
+        return reconstruct(self.ref_status, self.ref_sums, target)
 
     def weapon(self, date: str, setting: dict) -> float:
         return weapon_factor(self.items(date, setting["item"]))
@@ -494,20 +645,26 @@ class BossPowerModel:
         value가 None이고 reason에 이유가 있습니다."""
         result = {"from_date": from_date, "boss_setting": dict(boss_setting), "hunt_setting": None,
                   "base_power": None, "value": None, "reason": None, "multiplier": None,
-                  "hunt_status": None, "boss_status": None}
+                  "hunt_status": None, "boss_status": None, "unknown": []}
         try:
             hunt = self.applied(from_date)
             result["hunt_setting"] = hunt
             result["base_power"] = stat_power(self._require(from_date)["stat"])
             result["hunt_status"] = self.status(from_date, hunt)
             result["boss_status"] = self.status(from_date, boss_setting)
+            used = []  # 계산에 쓰인 합계의 모르는 문구 (0으로 두고 넘어가지 않고 계산하지 않음)
+            for sums in (self.ref_sums, self.sums(from_date, hunt), self.sums(from_date, boss_setting)):
+                used += [u for u in sums["unknown"] if u not in used]
+            result["unknown"] = used
+            if used:
+                raise CannotCompute(f"계산에 쓰인 모르는 문구 {len(used)}개를 해석하지 못함: " + " / ".join(used[:3])
+                                    + (" ..." if len(used) > 3 else ""))
             multiplier = (combat_factor(result["boss_status"], self.weapon(from_date, boss_setting))
                           / combat_factor(result["hunt_status"], self.weapon(from_date, hunt)))
             result["multiplier"] = multiplier
             result["value"] = round(result["base_power"] * multiplier)
         except CannotCompute as err:
             result["reason"] = str(err)
-        result["unknown"] = list(self.unknown)
         result["set_notes"] = list(self.set_notes)
         result["set_warnings"] = list(self.set_warnings)
         return result
@@ -546,7 +703,7 @@ def describe_item_diff(before: list[dict], after: list[dict]) -> list[str]:
             parts.append(f"이름 {x.get('item_name')} → {y.get('item_name')}")
         if str(x.get("starforce")) != str(y.get("starforce")):
             parts.append(f"스타포스 {x.get('starforce')} → {y.get('starforce')}")
-        tx, ty = x.get("item_total_option") or {}, y.get("item_total_option") or {}
+        tx, ty = (o if isinstance(o, dict) else {} for o in (x.get("item_total_option"), y.get("item_total_option")))
         changes = [f"{k} {tx.get(k, 0)}→{ty.get(k, 0)}" for k in sorted(set(tx) | set(ty))
                    if to_int(tx.get(k)) != to_int(ty.get(k))]
         if changes:
