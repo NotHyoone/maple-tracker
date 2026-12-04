@@ -70,6 +70,34 @@ def _status_compare(say, title: str, recon: dict, actual: dict, job) -> None:
         say(f"    {names[key]}: 재구성 {r:,.2f} / 실제 {a:,.2f} (재구성-실제 {r - a:+,.2f}, {diff})")
 
 
+def _sums_text(job, sums: dict) -> str:
+    """합계(sums) 한 덩어리를 한 줄로: 주스탯·부스탯·공/마는 a(%적용) p(스탯%) b(%미적용), 나머지는 더하기 값. 0은 생략"""
+    names = {"main": f"주스탯({job.main})", "sub": f"부스탯({job.sub})", "atk": job.atk, "dmg": "데미지",
+             "boss": "보공", "crit": "크뎀"}
+    parts = []
+    for key in ("main", "sub", "atk"):
+        shown = [f"{k}={sums[key][k]:g}" for k in ("a", "p", "b") if sums[key][k]]
+        if shown:
+            parts.append(f"{names[key]} " + " ".join(shown))
+    for key in ("dmg", "boss", "crit"):
+        if sums[key]:
+            parts.append(f"{names[key]} {sums[key]:g}")
+    return ", ".join(parts) or "없음"
+
+
+def _say_sums(say, model, title: str, date: str, setting: dict) -> None:
+    """세팅의 출처별 합계(장비/세트 효과/링크/어빌리티/하이퍼스탯/유니온/심볼)와 총합을 출력합니다. 숫자만 출력합니다."""
+    try:
+        sums = model.sums(date, setting)
+    except bosspower.CannotCompute as err:
+        say(f"  {title}: 합계를 구하지 못함 ({err})")
+        return
+    say(f"  {title} 출처별 합계 {setting} (a=%적용 수치, p=스탯%, b=%미적용 수치, 0은 생략)")
+    for source, part in sums["by_source"].items():
+        say(f"    {source}: {_sums_text(model.job, part)}")
+    say(f"    합계: {_sums_text(model.job, sums)}")
+
+
 def _link_text(no) -> str:
     """링크 프리셋 번호 표시. 0은 적용 중인 링크 스킬이 어느 프리셋과도 같지 않다는 뜻"""
     return "프리셋과 다름" if no == 0 else str(no)
@@ -190,7 +218,8 @@ def boss_check(cfg: dict, out=print) -> int:
             model, model_error = None, str(err)
             say(f"재구성 모델을 만들지 못함: {model_error}")
 
-        say("날짜별 적용 프리셋과 전투력 (식 비율 = 실제 전투력 / f(그날 상태창), 버프 없는 날끼리는 비슷해야 함)")
+        say("날짜별 적용 프리셋과 전투력 (식 비율 = 실제 전투력 / f(그날 상태창), 버프 없는 날끼리는 비슷해야 함, "
+            "재구성 식 비율 = 실제 전투력 / f(적용 중 세팅의 재구성 상태창))")
         for date in dates:
             parts = []
             try:
@@ -202,10 +231,16 @@ def boss_check(cfg: dict, out=print) -> int:
                              f"유니온 {applied['union']}")
                 parts.append(f"전투력 {bosspower.stat_power(days[date]['stat']):,}")
                 parts.append(f"식 비율 {model.observed_ratio(date):.4f}")
+                try:  # 재구성 상태창 기준 비율: 재구성이 맞다면 버프 없는 날끼리 같아야 하고, 어긋남이 곧 재구성 오차
+                    parts.append(f"재구성 식 비율 {model.reconstructed_ratio(date):.4f}")
+                except bosspower.CannotCompute as err:
+                    parts.append(f"재구성 식 비율 계산 불가 ({err})")
             except bosspower.CannotCompute as err:
                 parts.append(f"확인 불가 ({err})")
             say(f"  {date}: " + ", ".join(parts))
 
+        if model is not None:
+            _say_sums(say, model, f"기준일({BOSS_CHECK_REF}) 적용 세팅", BOSS_CHECK_REF, model.ref_setting)
         passed = []
         for label, hunt_date, boss_date in BOSS_CHECK_PAIRS:
             say(f"--- {label}: 사냥 {hunt_date} → 실제 보스 {boss_date}")
@@ -230,7 +265,10 @@ def boss_check(cfg: dict, out=print) -> int:
                 passed.append(ok)
                 say(f"  계산값 {est['value']:,} / 실제값 {actual:,} (출처: {source}) / 오차 {error:+.2f}% "
                     f"({'통과' if ok else f'허용 {BOSS_CHECK_TOLERANCE}% 초과'})")
-            # 오차 원인을 찾기 위한 상세: 재구성 상태창과 실제 상태창
+            # 오차 원인을 찾기 위한 상세: 두 세팅의 출처별 합계, 재구성 상태창과 실제 상태창
+            if est["hunt_setting"]:
+                _say_sums(say, model, f"사냥 세팅({hunt_date})", hunt_date, est["hunt_setting"])
+                _say_sums(say, model, f"보스 세팅({hunt_date})", hunt_date, boss)
             try:
                 if est["hunt_status"]:
                     _status_compare(say, f"사냥 재구성({hunt_date}) vs 그날 실제 상태창(버프가 섞였을 수 있음)",

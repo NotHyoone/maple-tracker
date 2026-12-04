@@ -151,6 +151,30 @@ def model(days=None, cls="아크메이지(불,독)", level=280):
     return BossPowerModel(cls, level, days or scenario(), REF)
 
 
+# 저장된 기록으로 추정한 실제 상황: 핑크빛 성배가 보스 장신구 세트라면 사냥(응답 4)·보스(응답 5) 모두 대응표 개수와 일치
+R_COMMON = [WEAPON, HAT, BELT, item("눈장식", "아쿠아틱 레터 눈장식"), item("얼굴장식", "블랙빈 마크"),
+            item("컵", "핑크빛 성배")]  # 대응표 세트: 골든 클로버·아쿠아틱·블랙빈 + 핑크빛 성배 = 4개
+R_BOSS = [*R_COMMON, item("펜던트", "도미네이터 펜던트", {"int": "100"}), item("훈장", "보스 훈장")]  # 세트 5개
+R_HUNT = [*R_COMMON, item("펜던트", "정령의 펜던트", {"int": "50"}), item("반지1", "어센던트 펄스 링"),
+          item("반지2", "테네브리스 원정대 반지"), item("반지3", "그리드 펜던트"), item("훈장", "사냥 훈장")]  # 세트 4개
+R_TIERS = [*TIERS, {"set_count": 4, "set_option": "마력 : +10"},
+           {"set_count": 5, "set_option": "보스 몬스터 공격 시 데미지 : +20%"}]
+
+
+def real_set_scenario(hunt_api=4, boss_api=5):
+    """위 실제 상황의 네 날. 세트 응답 개수: 사냥 날 hunt_api, 보스 날 boss_api"""
+    kw = {"boss_items": R_BOSS, "hunt_items": R_HUNT}
+    power = round(30_000_000 / HAND_MULTIPLIER)
+    days = {REF: day((1, 1, 1), **kw), B_BOSS: day((1, 1, 1), **kw),
+            A_HUNT: day((2, 2, 2), power=power, link_no=2, union_no=2, **kw),
+            B_HUNT: day((2, 2, 2), power=power, link_no=2, union_no=2, **kw)}
+    for date, d in days.items():
+        entry = d["set_effect"]["set_effect"][0]
+        entry["total_set_count"] = boss_api if date in (REF, B_BOSS) else hunt_api
+        entry["set_option_full"], entry["set_effect_info"] = copy.deepcopy(R_TIERS), []
+    return days
+
+
 # ------------------------------------------------------------------ 문구 해석
 
 class ParseOptionTest(unittest.TestCase):
@@ -661,6 +685,21 @@ class ModelTest(unittest.TestCase):
         self.assertStatus(result["boss_status"], HAND_BOSS)  # 보스 세팅은 기준일 세팅과 같음
         self.assertEqual(result["value"], round(result["base_power"] * hand_factor(HAND_BOSS) / hand_factor(hunt)))
 
+    def test_cygnus_blessing_attack_is_a_so_percent_applies(self):
+        # 근거: 같은 버프 조건의 두 날 마력 차이 6 = 시그너스 블레스 +4 × 마력% 1.39(5.56)에 가까움 (반올림 포함)
+        days = scenario()
+        text = "공격력과 마력 {}, 상태 이상 내성 12, 모든 속성 내성 12% 증가"
+        self.add_skill(days, (1,), link("시그너스 블레스", 3, text.format(21)))  # 기준일(보스 링크)
+        self.add_skill(days, (2,), link("시그너스 블레스", 3, text.format(25)))  # 사냥 링크: +4
+        m = model(days)
+        # 기준일 마력 5174 = A×1.03 + B(하이퍼 24) -> A = 5000 (시그너스 21은 A에 포함)
+        # 사냥: A = 5000 + (25 - 21) - 세트 마력 5, B = 15
+        self.assertAlmostEqual(m.status(A_HUNT, HUNT)["atk"], (5000 + 4 - 5) * 1.03 + 15)
+        # 링크만 바꾸면(장비 같음) 마력 +4가 마력% 적용 후로 들어가 5174 + 4×1.03
+        self.assertAlmostEqual(m.status(REF, {**BOSS, "link": 2})["atk"], 5174 + 4 * 1.03)
+        sums = m.sums(REF, {**BOSS, "link": 2})
+        self.assertEqual(sums["atk"], {"a": 1000.0 + 5 + 25, "p": 3.0, "b": 24.0})  # a = 무기 1000 + 세트 5 + 시그너스 25
+
     def test_reference_day_in_hunt_setting(self):
         # 기준일(2026-12-03 실제와 같음)의 날짜 조회가 사냥 세팅이고 상태창이 사냥 재구성값과 같음
         days = scenario()
@@ -758,6 +797,150 @@ class ModelTest(unittest.TestCase):
         self.assertEqual(result["hunt_setting"]["link"], 0)
         self.assertIsNone(result["reason"])
         self.assertStatus(result["hunt_status"], {**HAND_HUNT, "crit": 60 + 20 - (13 + 4 + 20)})  # 판단 4가 빠져 43
+
+
+class PinkChaliceSetTest(unittest.TestCase):
+    """핑크빛 성배를 보스 장신구 세트로 본다(저장된 기록 세 건으로 추론한 것): 사냥 응답 4 / 표 4, 보스 응답 5 / 표 5"""
+    SET = "보스 장신구 세트"
+
+    def test_pink_chalice_is_in_the_table_and_the_four_items_are_not(self):
+        self.assertEqual(bosspower.SET_ITEMS["핑크빛 성배"], (self.SET,))
+        for name in ("정령의 펜던트", "어센던트 펄스 링", "테네브리스 원정대 반지", "그리드 펜던트"):
+            self.assertIn(name, bosspower.NO_SET_ITEMS)
+            self.assertNotIn(name, bosspower.SET_ITEMS)
+
+    def test_table_counts_match_responses_so_no_warning(self):
+        m = model(real_set_scenario())
+        for date in (REF, A_HUNT, B_HUNT, B_BOSS):
+            m.sums(date, m.applied(date))
+        self.assertEqual(m.set_warnings, [])
+        # 성배가 표에 없었다면 두 날 모두 응답이 1개 더 많다고 경고했을 것
+        days = real_set_scenario()
+        for d in days.values():
+            for key in ("item_equipment", "item_equipment_preset_1", "item_equipment_preset_2", "item_equipment_preset_3"):
+                for it in d["item"][key]:
+                    if it["item_name"] == "핑크빛 성배":
+                        it["item_name"] = "다른 컵"
+        m = model(days)
+        self.assertEqual(m.set_warnings, [f"{REF} {self.SET}: 응답 5개 / 대응표로 센 개수 4개"])
+
+    def test_hunt_four_responses_gives_boss_five_sets_with_fifth_tier(self):
+        m = model(real_set_scenario())
+        # 사냥 날 응답 4 -> 보스로 바꾸면 도미네이터 +1 = 5세트 (정령의 펜던트 등은 NO_SET_ITEMS라 가감 없음)
+        self.assertEqual(m.set_counts(A_HUNT, BOSS), ({self.SET: 5}, {self.SET: 4}, {self.SET}))
+        result = m.estimate(A_HUNT, BOSS)
+        self.assertIsNone(result["reason"])
+        self.assertTrue(any("4→5세트" in n and "보스 몬스터 공격 시 데미지 : +20%" in n for n in result["set_notes"]))
+        # 5세트 효과(보공 +20)가 보스 세팅에 적용되어 보스 재구성이 기준일(5세트)과 같음
+        for key, value in HAND_BOSS.items():
+            self.assertAlmostEqual(result["boss_status"][key], value, places=6, msg=key)
+        # 사냥(4세트)은 보공 합계 = 잠재 40 + 3세트 10 = 50, 기준일 = 40 + 10 + 20 + 링크 15 + 유니온 40 = 125 -> 200 + 50 - 125
+        # 장비 차이는 정령 50 -> 도미네이터 100 (-50), 세트 올스탯·마력 효과는 4세트와 5세트가 같아 상쇄
+        hunt = {"main": 19950 * 1.15 + 60 + 300, "sub": 3000 * 1.06 + 9 + 100, "atk": 5000 * 1.03 + 15,
+                "dmg": 80, "boss": 200 + 50 - 125, "crit": 47}
+        for key, value in hunt.items():
+            self.assertAlmostEqual(result["hunt_status"][key], value, places=6, msg=key)
+        multiplier = hand_factor(HAND_BOSS) / hand_factor(hunt)
+        self.assertEqual(result["value"], round(result["base_power"] * multiplier))
+
+    def test_boss_day_to_hunt_goes_down_to_four(self):
+        m = model(real_set_scenario())
+        self.assertEqual(m.set_counts(B_BOSS, HUNT), ({self.SET: 4}, {self.SET: 5}, {self.SET}))
+
+
+class SourceSumsTest(unittest.TestCase):
+    SOURCES = ["장비", "세트 효과", "링크", "어빌리티", "하이퍼스탯", "유니온", "심볼"]
+
+    def test_sources_add_up_to_the_total_for_every_setting(self):
+        m = model()
+        for date, setting in ((REF, BOSS), (A_HUNT, HUNT), (A_HUNT, BOSS), (REF, {**BOSS, "link": 2, "union": 3})):
+            sums = m.sums(date, setting)
+            self.assertEqual(list(sums["by_source"]), self.SOURCES)
+            for key in ("main", "sub", "atk"):
+                for part in ("a", "p", "b"):
+                    with self.subTest(date=date, setting=setting, key=key, part=part):
+                        self.assertAlmostEqual(sum(src[key][part] for src in sums["by_source"].values()),
+                                               sums[key][part])
+            for key in ("dmg", "boss", "crit"):
+                with self.subTest(date=date, setting=setting, key=key):
+                    self.assertAlmostEqual(sum(src[key] for src in sums["by_source"].values()), sums[key])
+
+    def test_hand_computed_sources_of_boss_setting(self):
+        by = model().sums(REF, BOSS)["by_source"]
+        # 장비: 무기 INT 500·마력 1000, 모자 INT 1000·올스탯% 6·잠재 INT 9%·마력 3%·보공 40, 도미네이터 INT 100
+        self.assertEqual(by["장비"]["main"], {"a": 1600.0, "p": 15.0, "b": 0.0})
+        self.assertEqual((by["장비"]["atk"], by["장비"]["boss"]), ({"a": 1000.0, "p": 3.0, "b": 0.0}, 40.0))
+        self.assertEqual(by["세트 효과"]["main"]["a"], 10.0)  # 2세트 올스탯 +10 (보공 3세트 효과는 없음)
+        self.assertEqual((by["세트 효과"]["atk"]["a"], by["세트 효과"]["boss"]), (5.0, 0.0))
+        self.assertEqual((by["링크"]["boss"], by["링크"]["crit"], by["링크"]["dmg"]), (15.0, 4.0, 0.0))
+        self.assertEqual(by["어빌리티"]["main"]["b"], 54.0)  # INT 39 + 올스탯 15
+        self.assertEqual(by["하이퍼스탯"]["main"]["b"], 120.0)
+        self.assertEqual((by["하이퍼스탯"]["dmg"], by["하이퍼스탯"]["crit"], by["하이퍼스탯"]["atk"]["b"]), (39.0, 13.0, 24.0))
+        self.assertEqual((by["유니온"]["boss"], by["유니온"]["crit"]), (40.0, 20.0))
+        self.assertEqual((by["심볼"]["main"]["b"], by["심볼"]["sub"]["b"]), (300.0, 100.0))
+        self.assertEqual(by["심볼"]["main"]["a"], 0.0)
+
+    def test_cygnus_attack_is_listed_as_link_a(self):
+        days = scenario()
+        for d in days.values():
+            d["link_skill"]["character_link_skill_preset_1"].append(
+                link("시그너스 블레스", 3, "공격력과 마력 21, 상태 이상 내성 12, 모든 속성 내성 12% 증가"))
+        by = model(days).sums(REF, BOSS)["by_source"]
+        self.assertEqual(by["링크"]["atk"], {"a": 21.0, "p": 0.0, "b": 0.0})
+
+
+class NonPositiveFactorTest(unittest.TestCase):
+    """식 f가 0 이하이면 ZeroDivisionError 대신 CannotCompute"""
+
+    def test_positive_factor(self):
+        self.assertEqual(bosspower.positive_factor(2.5, "x"), 2.5)
+        for bad in (0, 0.0, -1.5, float("nan")):
+            with self.subTest(value=bad), self.assertRaises(CannotCompute) as ctx:
+                bosspower.positive_factor(bad, "그날 상태창")
+            self.assertIn("그날 상태창", str(ctx.exception))
+            self.assertIn("0 이하", str(ctx.exception))
+
+    def test_observed_ratio_with_zero_attack(self):
+        days = scenario()
+        days[B_BOSS]["stat"] = stat_response(30_000_000, {"마력": 0})  # 실제 상태창 마력 0 -> f = 0
+        m = model(days)
+        with self.assertRaises(CannotCompute) as ctx:
+            m.observed_ratio(B_BOSS)
+        self.assertIn("0 이하", str(ctx.exception))
+        self.assertGreater(m.observed_ratio(REF), 0)  # 다른 날은 정상
+
+    def test_hunt_reconstruction_with_zero_factor(self):
+        # 기준일 데미지를 -225로 두면 사냥 재구성의 (100 + 데미지 + 보공) = 100 + (-225-20) + (200-55) = 0
+        days = scenario()
+        days[REF]["stat"] = stat_response(30_000_000, {"데미지": -225})
+        m = model(days)
+        with self.assertRaises(CannotCompute) as ctx:
+            m.reconstructed_ratio(A_HUNT)
+        self.assertIn("0 이하", str(ctx.exception))
+        result = m.estimate(A_HUNT, BOSS)
+        self.assertIsNone(result["value"])
+        self.assertIn("사냥 재구성 상태창", result["reason"])
+        self.assertIn("0 이하", result["reason"])
+        self.assertGreater(m.reconstructed_ratio(REF), 0)  # 기준일(보스 세팅)은 정상: 100-225+200 = 75
+
+    def test_boss_reconstruction_with_zero_factor(self):
+        days = scenario()
+        days[REF]["stat"] = stat_response(30_000_000, {"데미지": -300})  # 보스(기준일과 같음): 100 - 300 + 200 = 0
+        result = model(days).estimate(A_HUNT, BOSS)
+        self.assertIsNone(result["value"])
+        self.assertIn("보스 재구성 상태창", result["reason"])
+
+    def test_boss_check_logs_reason_instead_of_crashing(self):
+        days = scenario()
+        days[B_BOSS]["stat"] = stat_response(30_000_000, {"마력": 0})
+        client = FakeClient(days)
+        lines = []
+        with mock.patch.object(cmain, "Client", return_value=client), \
+                mock.patch.object(cmain, "_boss_history_power", return_value=None):
+            cmain.boss_check(CFG, out=lines.append)  # ZeroDivisionError 없이 끝남
+        line = next(x for x in lines if f"{B_BOSS}: 적용 중" in x)
+        self.assertIn("확인 불가", line)
+        self.assertIn("0 이하", line)
 
 
 class MissingAppliedLinkTest(unittest.TestCase):
@@ -1043,6 +1226,58 @@ class BossCheckTest(unittest.TestCase):
         self.assertEqual((endpoints["link_skill"], endpoints["union_raider"], endpoints["symbol"]),
                          ("character/link-skill", "user/union-raider", "character/symbol-equipment"))
         self.assertEqual(cmain.BOSS_CHECK_LINK_UNION, {"link": 1, "union": 1})
+
+    def test_log_shows_reconstructed_ratio_per_date(self):
+        self.run_check()
+        # 손 계산: 모든 날의 재구성 상태창이 보스 상태창(또는 같은 전투력)이라 실제 전투력 / f(HAND_BOSS) 로 같음
+        ratio = f"{30_000_000 / hand_factor(HAND_BOSS):.4f}"
+        date_lines = [line for line in self.log.splitlines() if "적용 중 장비" in line]
+        self.assertEqual(len(date_lines), 4)
+        for line in date_lines:
+            with self.subTest(line=line):
+                self.assertIn(f"재구성 식 비율 {ratio}", line)
+        a_line = next(line for line in date_lines if A_HUNT in line)
+        self.assertNotIn(f"식 비율 {ratio},", a_line.replace("재구성 식 비율", ""))  # 버프가 섞인 날의 기존 식 비율은 다름
+
+    def test_reconstructed_ratio_failure_gives_reason_only(self):
+        days = scenario()
+        days[A_HUNT]["symbol"]["symbol"] = []  # 재구성은 못 하지만 기존 식 비율은 계산됨
+        self.run_check(days)
+        line = next(line for line in self.log.splitlines() if f"{A_HUNT}: 적용 중" in line)
+        self.assertIn("재구성 식 비율 계산 불가", line)
+        self.assertIn("한쪽만 비어", line)
+        self.assertIn("식 비율 ", line)
+        self.assertNotIn("확인 불가", line)
+
+    def test_log_shows_sums_by_source_for_both_settings(self):
+        self.assertEqual(self.run_check(), 0, self.log)
+        for label in ("A", "B"):
+            block = self.log.split(f"--- {label}:")[1].split("--- ")[0]
+            self.assertIn("사냥 세팅", block)
+            self.assertIn("보스 세팅", block)
+            for source in SourceSumsTest.SOURCES:
+                self.assertEqual(block.count(f"    {source}: "), 2, (label, source))  # 사냥·보스 한 번씩
+            self.assertEqual(block.count("    합계: "), 2)
+        a = self.log.split("--- A:")[1].split("--- ")[0]
+        hunt_block, boss_block = a.split(f"보스 세팅({A_HUNT})")
+        hunt_block = hunt_block.split(f"사냥 세팅({A_HUNT})")[1]
+        # 손 계산 (사냥 날 A_HUNT 응답 기준). 보스: 데미지 = 하이퍼 39, 보공 = 잠재 40 + 링크 15 + 유니온 40, 크뎀 = 13 + 4 + 20
+        self.assertIn("    합계: 주스탯(INT) a=1610 p=15 b=474, 부스탯(LUK) a=10 p=6 b=115, 마력 a=1005 p=3 b=24, "
+                      "데미지 39, 보공 95, 크뎀 37", boss_block)
+        # 사냥: 데미지 = 하이퍼 9 + 링크 10, 보공 40, 크뎀 = 0 + 4 + 20, 세트 1개라 세트 효과 없음
+        self.assertIn("    합계: 주스탯(INT) a=1550 p=15 b=360, 부스탯(LUK) p=6 b=109, 마력 a=1000 p=3 b=15, "
+                      "데미지 19, 보공 40, 크뎀 24", hunt_block)
+        self.assertIn("    유니온: 보공 40, 크뎀 20", boss_block)
+        self.assertIn("    심볼: 주스탯(INT) b=300, 부스탯(LUK) b=100", boss_block)
+        self.assertIn("    세트 효과: 없음", hunt_block)
+        self.assertIn("기준일(2026-12-03) 적용 세팅 출처별 합계", self.log)
+        self.assertNotIn(OCID, self.log)
+
+    def test_sums_log_gives_reason_when_not_computable(self):
+        days = scenario()
+        del days[A_HUNT]["union_raider"]["union_state_stat_preset"]
+        self.run_check(days)
+        self.assertIn("합계를 구하지 못함", self.log)
 
     def test_log_shows_link_and_union_numbers(self):
         self.run_check()

@@ -8,10 +8,13 @@ API를 부르지 않고, 호출 쪽(collector.main --boss-check)이 날짜별로
 그날 상태창에는 소비 버프가 섞이므로 쓰지 않고, 버프가 없던 기준일의 상태창에서 재구성합니다.
     재구성 상태창(세팅 X, 날짜 d) = 기준일 상태창 + 합계(X, d) - 합계(기준일에 적용 중이던 세팅, 기준일)
 스탯%가 있어 주스탯·부스탯·마력(공격력)은 A×(1+p)+B로 다룹니다.
-    A: %가 적용되는 수치(장비 옵션·세트 효과), p: 스탯%(잠재능력·올스탯%), B: %가 적용되지 않는 수치(어빌리티·하이퍼스탯)
+    A: %가 적용되는 수치(장비 옵션·세트 효과·링크 스킬의 공격력/마력 고정 수치), p: 스탯%(잠재능력·올스탯%·하이브리드 로직),
+    B: %가 적용되지 않는 수치(어빌리티·하이퍼스탯·유니온 상태 스탯·심볼)
 기준일 상태창의 총합에서 알고 있는 B와 p로 A를 역산한 뒤, A·p·B에 세팅 차이를 더해 다시 합칩니다.
 
 세팅은 장비·어빌리티·하이퍼스탯·링크 스킬·유니온(상태 스탯) 프리셋이고, 심볼은 세팅과 무관하게 그날 값을 B에 넣습니다.
+링크 스킬의 공격력·마력 고정 수치(시그너스 블레스)는 A(%적용)입니다: 같은 소비 버프 조건의 두 날(12-02 2,991과 12-04 2,997,
+크뎀이 둘 다 97.25)의 마력 차이 6이 시그너스 블레스 8→10레벨의 +4에 마력% 1.39를 곱한 5.56과 맞고 4와는 맞지 않았습니다.
 
 근사입니다. 상태창 B에는 유니온 공격대원 효과·아티팩트처럼 두 세팅에서 같다고 보고 더하지 않는 값도 있어
 역산한 A에 섞여 들어가고, 스탯%도 장비 잠재능력·올스탯%·하이브리드 로직만 압니다.
@@ -162,8 +165,11 @@ def item_effects(item: dict) -> tuple[dict, list[str]]:
 
 # 링크 스킬: 스킬 이름 -> (skill_effect 앞쪽에서 '조건 없이 항상 적용되는 구절'을 고르는 정규식, 구절 뒤에 붙일 말).
 # None이면 지속시간·발동 조건·중첩이 있거나 전투력과 무관해 더하지 않는 스킬입니다.
-# 공격력·마력 고정 수치(시그너스 블레스)는 장비와 같은 %적용 수치(A)로 두었으며, 실제로 %가 적용되는지는 가정입니다.
-# 하이브리드 로직의 올스탯 %는 스탯%(p)에 더합니다. 이 표에 없는 스킬이 두 세팅 중 한쪽에만 있으면 계산하지 않습니다.
+# 공격력·마력 고정 수치(시그너스 블레스)는 장비와 같은 %적용 수치(A)로 더합니다.
+# 근거: 12-02 상태창에는 INT·크뎀(과 마력 +2)이 오르는 버프가 켜져 있었고, 버프 조건이 같은 12-02 마력 2,991과 12-04
+# 2,997(둘 다 크뎀 97.25)의 차이 6이 시그너스 블레스 8→10레벨의 마력 +4에 1.39를 곱한 5.56과 맞습니다(4와는 맞지 않음).
+# 데미지·보공·크뎀은 더하기만 하고, 하이브리드 로직의 올스탯 %는 스탯%(p)에 더합니다.
+# 이 표에 없는 스킬이 두 세팅 중 한쪽에만 있으면 계산하지 않습니다.
 LINK_SKILLS: dict[str, tuple[str, str] | None] = {
     "와일드 레이지": (r"^(데미지 [\d.]+% 증가)", ""),
     "데몬스 퓨리": (r"^(보스 몬스터 공격 시 데미지 [\d.]+% 증가)", ""),
@@ -226,9 +232,12 @@ SET_ITEMS: dict[str, tuple[str, ...]] = {
         "응축된 힘의 결정석", "아쿠아틱 레터 눈장식", "블랙빈 마크", "파풀라투스 마크", "지옥의 불꽃",
         "데아 시두스 이어링", "매커네이터 펜던트", "도미네이터 펜던트", "혼테일의 목걸이",
         "카오스 혼테일의 목걸이", "실버블라썸 링", "고귀한 이피아의 반지", "가디언 엔젤 링",
-        "분노한 자쿰의 벨트", "골든 클로버 벨트", "로얄 블랙메탈 숄더", "영생의 돌", "크리스탈 웬투스 뱃지")},
+        "분노한 자쿰의 벨트", "골든 클로버 벨트", "로얄 블랙메탈 숄더", "영생의 돌", "크리스탈 웬투스 뱃지",
+        # 핑크빛 성배: 직접 확인한 것이 아니라 저장된 기록으로 추론해 넣음. 세 기록(12-01 사냥, 12-03 보스, 12-04 사냥)의
+        # 응답 개수(4, 5, 4)가 표 개수(3, 4, 3)보다 모두 1 많았고 공통 장비인 이 장비를 세트로 보면 모두 일치함
+        "핑크빛 성배")},
 }
-# 세트가 없는 것으로 확인한 장비 (바뀌어도 세트 개수에 영향이 없음)
+# 세트에 속하지 않는다고 가정한 장비 (실제 응답으로 하나씩 확인한 것은 아님. 바뀌어도 세트 개수에 영향이 없다고 봄)
 NO_SET_ITEMS = frozenset({"정령의 펜던트", "어센던트 펄스 링", "테네브리스 원정대 반지", "그리드 펜던트",
                           "컨티뉴어스 링", "리스트레인트 링"})
 MEDAL_SLOT = "훈장"  # 훈장이 바뀐 경우는 세트 개수는 보지 않고 item_total_option만 반영
@@ -341,6 +350,13 @@ def stat_power(stat) -> int:
     if power <= 0:
         raise CannotCompute("상태창 응답에 전투력이 없음")
     return power
+
+
+def positive_factor(value: float, what: str) -> float:
+    """식 f의 값이 0 이하면 나눗셈 대신 CannotCompute (재구성 상태창이 비정상인 경우)"""
+    if not value > 0:
+        raise CannotCompute(f"{what}의 식 값이 0 이하라 계산하지 못함 ({value:g})")
+    return value
 
 
 def combat_factor(status: dict, weapon: float = 1.0) -> float:
@@ -582,34 +598,46 @@ class BossPowerModel:
             return self._sums_cache[cache_key]
         self._check_table(date)
         unknown: list[str] = []  # 이 합계에 쓰인 모르는 문구
-        a_eff: dict[str, float] = {}
+        parts: dict[str, tuple[dict, dict]] = {}  # 출처 -> (A 효과, B 효과) 진단 로그용
+        a_item: dict[str, float] = {}
         for item in self.items(date, setting["item"]):
             if not isinstance(item.get("item_total_option"), dict):
                 raise CannotCompute(f"{date} 장비 프리셋 {setting['item']}의 {item.get('item_equipment_slot')} "
                                     "item_total_option이 없거나 형식이 다름")
             e, u = item_effects(item)
-            _merge(a_eff, e)
+            _merge(a_item, e)
             self._note_unknown(f"장비 {item.get('item_equipment_slot')}", u, unknown)
-        _merge(a_eff, self._set_effects(date, setting, unknown))
+        parts["장비"] = (a_item, {})
+        parts["세트 효과"] = (self._set_effects(date, setting, unknown), {})
         e, u, unlisted = link_effects(self.link_skills(date, setting["link"]))
-        _merge(a_eff, e)
+        parts["링크"] = (e, {})  # 공격력·마력 고정 수치도 %가 적용되는 A (LINK_SKILLS 주석 참고)
         self._note_unknown("링크 스킬", u, unknown)
-        b_eff: dict[str, float] = {}
         for key, source in (("ability", "어빌리티"), ("hyper_stat", "하이퍼스탯")):
+            b_part: dict[str, float] = {}
             for line in self._lines(date, key, setting[key]):
                 e, u = parse_option(line)
-                _merge(b_eff, e)
+                _merge(b_part, e)
                 self._note_unknown(source, u, unknown)
+            parts[source] = ({}, b_part)
+        b_union: dict[str, float] = {}
         for line in self.union_lines(date, setting["union"]):
             e, u = parse_option(line)
-            _merge(b_eff, e)
+            _merge(b_union, e)
             self._note_unknown("유니온", u, unknown)
+        parts["유니온"] = ({}, b_union)
         # 심볼 스탯은 스탯%가 적용되지 않아(B) 세팅과 무관하게 그날 값을 더합니다
         symbols = self.symbol_stats(date)
-        for stat in STAT_NAMES:
-            b_eff[stat] = b_eff.get(stat, 0.0) + symbols["stats"][stat]
+        parts["심볼"] = ({}, {stat: float(symbols["stats"][stat]) for stat in STAT_NAMES})
+        a_eff: dict[str, float] = {}
+        b_eff: dict[str, float] = {}
+        for a_part, b_part in parts.values():
+            _merge(a_eff, a_part)
+            _merge(b_eff, b_part)
         sums, extra = build_sums(a_eff, b_eff, self.job, self.level)
         self._note_unknown("계산", extra, unknown)
+        # 출처별 합계 (더하면 sums와 같음). 진단 로그에 씁니다
+        sums["by_source"] = {name: build_sums(a_part, b_part, self.job, self.level)[0]
+                             for name, (a_part, b_part) in parts.items()}
         sums["unknown"] = unknown
         sums["link_unlisted"] = frozenset(unlisted)  # 표에 없는 링크 스킬 이름
         sums["symbol_count"] = symbols["count"]
@@ -632,13 +660,20 @@ class BossPowerModel:
         return weapon_factor(self.items(date, setting["item"]))
 
     def factor(self, date: str, setting: dict) -> float:
-        return combat_factor(self.status(date, setting), self.weapon(date, setting))
+        return positive_factor(combat_factor(self.status(date, setting), self.weapon(date, setting)),
+                               f"{date} 세팅 {setting}의 재구성 상태창")
 
     def observed_ratio(self, date: str) -> float:
         """그 날 실제 전투력 ÷ f(그 날 실제 상태창). 버프가 없는 날끼리는 비슷해야 해서 버프 판별에 씁니다."""
         applied = self.applied(date)
         status = status_from_stat(self._require(date)["stat"], self.job)
-        return stat_power(self.days[date]["stat"]) / combat_factor(status, self.weapon(date, applied))
+        return stat_power(self.days[date]["stat"]) / positive_factor(
+            combat_factor(status, self.weapon(date, applied)), f"{date} 실제 상태창")
+
+    def reconstructed_ratio(self, date: str) -> float:
+        """그 날 실제 전투력 ÷ f(적용 중 세팅의 재구성 상태창). 재구성이 맞다면 버프 없는 날끼리 같아야 합니다(진단용)."""
+        applied = self.applied(date)
+        return stat_power(self._require(date)["stat"]) / self.factor(date, applied)
 
     def estimate(self, from_date: str, boss_setting: dict) -> dict:
         """from_date의 전투력을 boss_setting 기준으로 환산합니다. 항상 dict를 돌려주며 계산하지 못하면
@@ -659,8 +694,10 @@ class BossPowerModel:
             if used:
                 raise CannotCompute(f"계산에 쓰인 모르는 문구 {len(used)}개를 해석하지 못함: " + " / ".join(used[:3])
                                     + (" ..." if len(used) > 3 else ""))
-            multiplier = (combat_factor(result["boss_status"], self.weapon(from_date, boss_setting))
-                          / combat_factor(result["hunt_status"], self.weapon(from_date, hunt)))
+            multiplier = (positive_factor(combat_factor(result["boss_status"], self.weapon(from_date, boss_setting)),
+                                          f"{from_date} 보스 재구성 상태창")
+                          / positive_factor(combat_factor(result["hunt_status"], self.weapon(from_date, hunt)),
+                                            f"{from_date} 사냥 재구성 상태창"))
             result["multiplier"] = multiplier
             result["value"] = round(result["base_power"] * multiplier)
         except CannotCompute as err:
