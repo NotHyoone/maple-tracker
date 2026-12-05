@@ -7,8 +7,8 @@
   "character_class": "레테",
   "character_class_level": "6",
   "character_level": 287,
-  "character_exp": 26278043496400,
-  "character_exp_rate": "21.824",
+  "character_exp": 30973506943753,
+  "character_exp_rate": "25.723",
   "character_guild_name": "역고드름",
   "character_image": "https://open.api.nexon.com/static/maplestory/character/look/FPJEAJNKOOKBMOLKAADENDOOKEHJCGAHNFDODJHPBOKAHAPLNAPOJPGKOMEIGJIDJGHAGOMHINBPFABGEJKMLGPEGKMILODCGJHPDHDOOAJAFLNLEJFAGIKFOOBFLHJCLNBCOEPPMMKCLJDEOBDKBEGMOHKNCOKHKLFLMCOKJDFMMAGKLLAPGFPEHEGLBJODKICDEEJCBHKEOBMADOBKPCDJPMKJONLHOKOCOKJGABEMIBNPGNJBGKMFGMAINOICNKMOPBCEPJLLOEHGMNOOIKFLKFJHDJGLMDOOFDBDFMEECLFNDEFLDLBMJALOEKHNOKNDACPKHKJPLALIALNHLJNJCAOBBFLOIMFICGBLCDFEAONKKBJDIKFEHJAKGIMGEFHBDNGNOIHMBFCBGCKIGKHBEIGBLMLBJBMCLJABOKCCEEDBPABBDGIFNLBIABJOLCEJIBLLKNLCEAHBGGCLBCKEJPHPGLBDPIPIDAGANALEICLPFGDAFBLACHDKJJDKBIJGCNAOLIFEIAFJCEGFIOEMDGDMODKMDNBJMJGMBJJNHKPOHIGENJCKKMLLBOFKJLDDAGCBIFBCBILJMEJAECDOPDGBCPEBBBDPAFPANPEONCKDFCIDMFCOABAENJBPAOOKMFHGHAACBGLAHHKDHNILGPGPCNONNENCHKMFBCJNHCAIDNHMBAICDMJAIKGNGLDCIKNMKIBAFHOJJFIMPDDNBFAPKLPIPOGPAJFJEOKPDFLHJMPNCBOAGNGBLCJCHDPKJFJGALAHFDGPENDDDEMNOJPKFMJIDNNJNBLDHCHIFOGACOHOHHDGEPLNBCOBCPPACKPCNEBMILOBDALDIJFBGJKCJHBIFPHIMNLPIBNDHIBOHCBHICOPGGBPPLCPNIJOCEHKDGLKPPPBNKONOLJFMMCEHACNCFNCPPNPBFAHGCLGBAEDPHDGKKOGBFKMGIACOOCOIBCJLNCNHOKBPGHBIFBNFFHJIGIGGKDKGBLNHEFBFLKCOJMBMAFAHAKP?wmotion=W00",
   "character_date_create": "2026-08-30T00:00+09:00",
@@ -16,49 +16,49 @@
   "liberation_quest_clear": "1"
  },
  "stat": {
-  "최소 스탯공격력": "31540742",
-  "최대 스탯공격력": "35045265",
-  "데미지": "96.00",
-  "보스 몬스터 데미지": "264.00",
-  "최종 데미지": "186.70",
-  "방어율 무시": "90.99",
-  "크리티컬 확률": "86",
-  "크리티컬 데미지": "59.25",
+  "최소 스탯공격력": "37681873",
+  "최대 스탯공격력": "41408649",
+  "데미지": "107.00",
+  "보스 몬스터 데미지": "269.00",
+  "최종 데미지": "188.93",
+  "방어율 무시": "91.90",
+  "크리티컬 확률": "96",
+  "크리티컬 데미지": "67.25",
   "상태이상 내성": "65",
   "스탠스": "100",
-  "방어력": "17880",
+  "방어력": "17879",
   "이동속도": "168",
   "점프력": "123",
   "스타포스": "216",
   "아케인포스": "1410",
   "어센틱포스": "430",
-  "STR": "2925",
+  "STR": "2914",
   "DEX": "2604",
-  "INT": "41638",
-  "LUK": "4461",
-  "HP": "58191",
-  "MP": "82582",
+  "INT": "41437",
+  "LUK": "4500",
+  "HP": "76123",
+  "MP": "92746",
   "AP 배분 STR": "4",
   "AP 배분 DEX": "4",
   "AP 배분 INT": "1453",
   "AP 배분 LUK": "4",
   "AP 배분 HP": "0",
   "AP 배분 MP": "0",
-  "아이템 드롭률": "20",
+  "아이템 드롭률": "54",
   "메소 획득량": "48",
   "버프 지속시간": "60",
-  "공격 속도": "6",
+  "공격 속도": "8",
   "일반 몬스터 데미지": "119.00",
   "재사용 대기시간 감소 (초)": "2",
   "재사용 대기시간 감소 (%)": "6",
   "재사용 대기시간 미적용": "7",
   "속성 내성 무시": "5.00",
   "상태이상 추가 데미지": "0.00",
-  "무기 숙련도": "90",
-  "추가 경험치 획득": "89.00",
-  "공격력": "1389",
-  "마력": "3039",
-  "전투력": "31825447",
+  "무기 숙련도": "91",
+  "추가 경험치 획득": "224.00",
+  "공격력": "1404",
+  "마력": "3389",
+  "전투력": "36584011",
   "소환수 지속시간 증가": "10"
  },
  "ability": {
@@ -80,9 +80,9 @@
    {
     "grade": "레전드리",
     "lines": [
-     "INT 39 증가",
+     "스킬 사용 시 17% 확률로 재사용 대기시간이 미적용",
      "보스 몬스터 공격 시 데미지 10% 증가",
-     "DEX 18 증가"
+     "상태 이상에 걸린 대상 공격 시 데미지 5% 증가"
     ]
    },
    {
@@ -125,7 +125,7 @@
   {
    "hexa_core_name": "인보크 : 템플러 VI/이딕트 : 템플러 아츠 VI",
    "hexa_core_type": "마스터리 코어",
-   "hexa_core_level": 21
+   "hexa_core_level": 22
   },
   {
    "hexa_core_name": "임펠 VI/팩트 매니페스트",
@@ -328,7 +328,7 @@
    "symbol_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEIDIHOB",
    "symbol_level": 8,
    "symbol_force": "80",
-   "symbol_growth_count": 2016,
+   "symbol_growth_count": 2050,
    "symbol_require_growth_count": 736
   },
   {
@@ -336,7 +336,7 @@
    "symbol_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEIDIHOA",
    "symbol_level": 7,
    "symbol_force": "70",
-   "symbol_growth_count": 1057,
+   "symbol_growth_count": 1076,
    "symbol_require_growth_count": 581
   },
   {
@@ -344,7 +344,7 @@
    "symbol_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEIDIHOD",
    "symbol_level": 7,
    "symbol_force": "70",
-   "symbol_growth_count": 1003,
+   "symbol_growth_count": 1022,
    "symbol_require_growth_count": 581
   },
   {
@@ -352,7 +352,7 @@
    "symbol_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEIDIHOC",
    "symbol_level": 6,
    "symbol_force": "60",
-   "symbol_growth_count": 1373,
+   "symbol_growth_count": 1392,
    "symbol_require_growth_count": 444
   },
   {
@@ -360,7 +360,7 @@
    "symbol_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEIDIHOF",
    "symbol_level": 6,
    "symbol_force": "60",
-   "symbol_growth_count": 1321,
+   "symbol_growth_count": 1340,
    "symbol_require_growth_count": 444
   },
   {
@@ -368,7 +368,7 @@
    "symbol_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEIDIHOE",
    "symbol_level": 6,
    "symbol_force": "60",
-   "symbol_growth_count": 283,
+   "symbol_growth_count": 306,
    "symbol_require_growth_count": 444
   }
  ],
@@ -628,10 +628,10 @@
    "starforce_scroll_flag": "미사용",
    "item_level": 200,
    "add_option": {
-    "str": 18,
-    "int": 73,
-    "max_mp": 2400,
-    "damage": 4
+    "str": 85,
+    "luk": 30,
+    "magic_power": 192,
+    "damage": 6
    }
   },
   {
@@ -663,10 +663,10 @@
    "potential_option_1": "INT +12%",
    "potential_option_2": "INT +9%",
    "potential_option_3": "STR +9%",
-   "additional_potential_option_grade": "레어",
-   "additional_potential_option_1": "마력 +10",
-   "additional_potential_option_2": "LUK +10",
-   "additional_potential_option_3": "마력 +3",
+   "additional_potential_option_grade": "에픽",
+   "additional_potential_option_1": "최대 HP +5%",
+   "additional_potential_option_2": "최대 MP +2%",
+   "additional_potential_option_3": "최대 HP +100",
    "scroll_upgrade": "0",
    "starforce_scroll_flag": "미사용",
    "item_level": 120,
@@ -859,9 +859,9 @@
    "item_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEOLLCJI",
    "starforce": "0",
    "potential_option_grade": "레전드리",
-   "potential_option_1": "몬스터 방어율 무시 +35%",
-   "potential_option_2": "STR +9%",
-   "potential_option_3": "마력 +9%",
+   "potential_option_1": "마력 +12%",
+   "potential_option_2": "몬스터 방어율 무시 +40%",
+   "potential_option_3": "데미지 +9%",
    "additional_potential_option_grade": "유니크",
    "additional_potential_option_1": "마력 +9%",
    "additional_potential_option_2": "몬스터 방어율 무시 +3%",
@@ -899,6 +899,14 @@
   {
    "name": "에테르넬 세트(마법사)",
    "count": 4
+  },
+  {
+   "name": "삼앵삼색 세트",
+   "count": 2
+  },
+  {
+   "name": "달콤한 정령",
+   "count": 1
   },
   {
    "name": "보스 장신구 세트",
@@ -1506,10 +1514,10 @@
     "starforce_scroll_flag": "미사용",
     "item_level": 200,
     "add_option": {
-     "str": 18,
-     "int": 73,
-     "max_mp": 2400,
-     "damage": 4
+     "str": 85,
+     "luk": 30,
+     "magic_power": 192,
+     "damage": 6
     }
    },
    {
@@ -1522,10 +1530,10 @@
     "potential_option_1": "INT +12%",
     "potential_option_2": "INT +9%",
     "potential_option_3": "STR +9%",
-    "additional_potential_option_grade": "레어",
-    "additional_potential_option_1": "마력 +10",
-    "additional_potential_option_2": "LUK +10",
-    "additional_potential_option_3": "마력 +3",
+    "additional_potential_option_grade": "에픽",
+    "additional_potential_option_1": "최대 HP +5%",
+    "additional_potential_option_2": "최대 MP +2%",
+    "additional_potential_option_3": "최대 HP +100",
     "scroll_upgrade": "0",
     "starforce_scroll_flag": "미사용",
     "item_level": 120,
@@ -1661,9 +1669,9 @@
     "item_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEOLLCJI",
     "starforce": "0",
     "potential_option_grade": "레전드리",
-    "potential_option_1": "몬스터 방어율 무시 +35%",
-    "potential_option_2": "STR +9%",
-    "potential_option_3": "마력 +9%",
+    "potential_option_1": "마력 +12%",
+    "potential_option_2": "몬스터 방어율 무시 +40%",
+    "potential_option_3": "데미지 +9%",
     "additional_potential_option_grade": "유니크",
     "additional_potential_option_1": "마력 +9%",
     "additional_potential_option_2": "몬스터 방어율 무시 +3%",
@@ -2150,10 +2158,10 @@
     "starforce_scroll_flag": "미사용",
     "item_level": 200,
     "add_option": {
-     "str": 18,
-     "int": 73,
-     "max_mp": 2400,
-     "damage": 4
+     "str": 85,
+     "luk": 30,
+     "magic_power": 192,
+     "damage": 6
     }
    },
    {
@@ -2166,10 +2174,10 @@
     "potential_option_1": "INT +12%",
     "potential_option_2": "INT +9%",
     "potential_option_3": "STR +9%",
-    "additional_potential_option_grade": "레어",
-    "additional_potential_option_1": "마력 +10",
-    "additional_potential_option_2": "LUK +10",
-    "additional_potential_option_3": "마력 +3",
+    "additional_potential_option_grade": "에픽",
+    "additional_potential_option_1": "최대 HP +5%",
+    "additional_potential_option_2": "최대 MP +2%",
+    "additional_potential_option_3": "최대 HP +100",
     "scroll_upgrade": "0",
     "starforce_scroll_flag": "미사용",
     "item_level": 120,
@@ -2305,9 +2313,9 @@
     "item_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEOLLCJI",
     "starforce": "0",
     "potential_option_grade": "레전드리",
-    "potential_option_1": "몬스터 방어율 무시 +35%",
-    "potential_option_2": "STR +9%",
-    "potential_option_3": "마력 +9%",
+    "potential_option_1": "마력 +12%",
+    "potential_option_2": "몬스터 방어율 무시 +40%",
+    "potential_option_3": "데미지 +9%",
     "additional_potential_option_grade": "유니크",
     "additional_potential_option_1": "마력 +9%",
     "additional_potential_option_2": "몬스터 방어율 무시 +3%",
@@ -2574,10 +2582,10 @@
     "starforce_scroll_flag": "미사용",
     "item_level": 200,
     "add_option": {
-     "str": 18,
-     "int": 73,
-     "max_mp": 2400,
-     "damage": 4
+     "str": 85,
+     "luk": 30,
+     "magic_power": 192,
+     "damage": 6
     }
    },
    {
@@ -2590,10 +2598,10 @@
     "potential_option_1": "INT +12%",
     "potential_option_2": "INT +9%",
     "potential_option_3": "STR +9%",
-    "additional_potential_option_grade": "레어",
-    "additional_potential_option_1": "마력 +10",
-    "additional_potential_option_2": "LUK +10",
-    "additional_potential_option_3": "마력 +3",
+    "additional_potential_option_grade": "에픽",
+    "additional_potential_option_1": "최대 HP +5%",
+    "additional_potential_option_2": "최대 MP +2%",
+    "additional_potential_option_3": "최대 HP +100",
     "scroll_upgrade": "0",
     "starforce_scroll_flag": "미사용",
     "item_level": 120,
@@ -2729,9 +2737,9 @@
     "item_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEOLLCJI",
     "starforce": "0",
     "potential_option_grade": "레전드리",
-    "potential_option_1": "몬스터 방어율 무시 +35%",
-    "potential_option_2": "STR +9%",
-    "potential_option_3": "마력 +9%",
+    "potential_option_1": "마력 +12%",
+    "potential_option_2": "몬스터 방어율 무시 +40%",
+    "potential_option_3": "데미지 +9%",
     "additional_potential_option_grade": "유니크",
     "additional_potential_option_1": "마력 +9%",
     "additional_potential_option_2": "몬스터 방어율 무시 +3%",
@@ -2874,7 +2882,7 @@
   "union_grade": "그랜드 마스터 유니온 2",
   "union_artifact_level": 38
  },
- "collected_at": "2026-12-05T12:49:53.122602+09:00",
- "daily_collected_at": "2026-12-05T06:38:36.806600+09:00",
+ "collected_at": "2026-12-06T02:29:53.146264+09:00",
+ "daily_collected_at": "2026-12-06T02:29:53.146264+09:00",
  "errors": []
 }
