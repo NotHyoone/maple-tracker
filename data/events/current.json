@@ -1,26 +1,6 @@
 {
- "collected_at": "2026-12-06T21:37:17.198066+09:00",
+ "collected_at": "2026-12-07T06:29:13.346775+09:00",
  "events": [
-  {
-   "notice_id": 1424,
-   "title": "썬데이 메이플",
-   "url": "https://maplestory.nexon.com/News/Event/1424",
-   "thumbnail_url": "https://file.nexon.com/NxFile/download/FileDownloader.aspx?oidFile=4764901031022691118",
-   "date": "2026-12-04T10:00+09:00",
-   "date_event_start": "2026-12-06T00:00+09:00",
-   "date_event_end": "2026-12-06T23:59+09:00",
-   "text": "썬데이 메이플\n이벤트 기간\n소울 조각 사용 시 위대한 소울 획득 확률 5배!\n위대한 소울 획득 확률 1% → 5%"
-  },
-  {
-   "notice_id": 1422,
-   "title": "제 2회 금손 어워즈 1차 투표",
-   "url": "https://maplestory.nexon.com/News/Event/1422",
-   "thumbnail_url": "https://file.nexon.com/NxFile/download/FileDownloader.aspx?oidFile=5053131269735449948",
-   "date": "2026-11-30T10:09+09:00",
-   "date_event_start": "2026-11-30T10:00+09:00",
-   "date_event_end": "2026-12-06T23:59+09:00",
-   "text": "제 2회 금손 어워즈 1차 투표\n바로가기"
-  },
   {
    "notice_id": 1408,
    "title": "직업 추천 AWARDS",

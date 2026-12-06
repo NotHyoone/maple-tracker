@@ -89,5 +89,42 @@
     }
    }
   }
+ },
+ "2026-12-06": {
+  "starforce": {},
+  "potential": {
+   "main|메멘토 실버 큐브 (200제)|epic|normal": {
+    "n": 8,
+    "up": 0,
+    "guaranteed": 0,
+    "levels": {
+     "120": 8
+    }
+   },
+   "additional|메멘토 브론즈 에디셔널 큐브 (200제)|rare|normal": {
+    "n": 83,
+    "up": 1,
+    "guaranteed": 0,
+    "levels": {
+     "120": 83
+    }
+   },
+   "main|카르마 블랙 큐브|legendary|normal": {
+    "n": 55,
+    "up": 0,
+    "guaranteed": 0,
+    "levels": {
+     "100": 55
+    }
+   },
+   "main|메멘토 골드 큐브 (200제)|legendary|normal": {
+    "n": 5,
+    "up": 0,
+    "guaranteed": 0,
+    "levels": {
+     "100": 5
+    }
+   }
+  }
  }
 }
