@@ -398,12 +398,13 @@
  {
   "date": "2026-12-07",
   "level": 287,
-  "exp": 36134406120821,
-  "exp_rate": 30.01,
-  "combat_power": 36584011,
+  "exp": 36139152796961,
+  "exp_rate": 30.013,
+  "combat_power": 52540159,
   "arcane_force": 1410,
   "authentic_force": 430,
   "union_level": 8560,
-  "dojang_floor": 50
+  "dojang_floor": 50,
+  "boss_combat_power": 52540159
  }
 ]
