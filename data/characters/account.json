@@ -18,7 +18,7 @@
    "LUK 80 증가",
    "INT 80 증가",
    "LUK 80 증가",
-   "STR 20 증가",
+   "STR 40 증가",
    "LUK 80 증가",
    "STR 80 증가",
    "STR 80 증가",
@@ -60,12 +60,12 @@
  "union_artifact": {
   "effects": [
    {
-    "name": "올스탯 120 증가",
-    "level": 8
+    "name": "올스탯 135 증가",
+    "level": 9
    },
    {
-    "name": "공격력 24, 마력 24 증가",
-    "level": 8
+    "name": "공격력 27, 마력 27 증가",
+    "level": 9
    },
    {
     "name": "데미지 15.00% 증가",
@@ -84,8 +84,8 @@
     "level": 10
    },
    {
-    "name": "메소 획득량 9% 증가",
-    "level": 8
+    "name": "메소 획득량 10% 증가",
+    "level": 9
    },
    {
     "name": "크리티컬 확률 20% 증가",
@@ -115,14 +115,14 @@
    },
    {
     "name": "크리스탈 : 스톤골렘",
-    "level": 4
+    "level": 5
    },
    {
     "name": "크리스탈 : 발록",
     "level": 4
    }
   ],
-  "remain_ap": 3
+  "remain_ap": 0
  },
  "union_champion": {
   "champions": [
@@ -146,6 +146,6 @@
  "achievement": {
   "count": 368
  },
- "collected_at": "2026-12-07T06:29:13.965969+09:00",
+ "collected_at": "2026-12-08T07:07:51.128262+09:00",
  "errors": []
 }

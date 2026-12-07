@@ -2,9 +2,9 @@
  "loss기억": {
   "analysis": {
    "level": 287,
-   "exp_rate": 30.013,
-   "exp_per_day": 4.421285714285715,
-   "days_to_next": 15.82955830559953,
+   "exp_rate": 32.558,
+   "exp_per_day": 4.3502857142857145,
+   "days_to_next": 15.502889793773809,
    "symbol_todo": [
     {
      "name": "어센틱심볼 : 세르니움",
@@ -56,10 +56,10 @@
      "hexa_core_level": 1
     }
    ],
-   "starforce_avg": 13.4,
+   "starforce_avg": 14.1875,
    "union_level": 8560,
-   "artifact_ap": 3,
-   "artifact_crystals_low": 2,
+   "artifact_ap": 0,
+   "artifact_crystals_low": 1,
    "champions_low": [
     {
      "name": "loss기억",
@@ -72,8 +72,7 @@
    ],
    "propensity_low": [],
    "inner_todo": [
-    "유니온 아티팩트 남은 AP 3 — 효과에 배분하세요",
-    "아티팩트 크리스탈 2개가 5레벨 미만",
+    "아티팩트 크리스탈 1개가 5레벨 미만",
     "챔피언 SSS 미만: loss기억 S, 실피드군주 C"
    ]
   },
@@ -91,7 +90,7 @@
      "경험치 4배 쿠폰 (30분)",
      "솔 에르다 / 솔 에르다 조각 선택권"
     ],
-    "days_left": 9.5,
+    "days_left": 8.7,
     "upcoming": false
    },
    {
@@ -107,7 +106,7 @@
      "솔 에르다 / 솔 에르다 조각",
      "솔 에르다 / 솔 에르다 조각 선택권"
     ],
-    "days_left": 9.5,
+    "days_left": 8.7,
     "upcoming": false
    },
    {
@@ -116,9 +115,9 @@
     "url": "https://maplestory.nexon.com/News/Event/1334",
     "score": 5,
     "category": "경험치/레벨업",
-    "reason": "Lv.287 (30.0%) — 지금 속도면 다음 레벨까지 약 16일. 경험치 이벤트를 챙기면 레벨업이 빨라집니다.",
+    "reason": "Lv.287 (32.6%) — 지금 속도면 다음 레벨까지 약 16일. 경험치 이벤트를 챙기면 레벨업이 빨라집니다.",
     "rewards": [],
-    "days_left": 9.5,
+    "days_left": 8.7,
     "upcoming": false
    },
    {
@@ -134,7 +133,7 @@
      "주말 누적 접속 시간 보상",
      "총 누적 접속 시간 보상"
     ],
-    "days_left": 10.5,
+    "days_left": 9.7,
     "upcoming": false
    },
    {
@@ -150,7 +149,7 @@
      "상급 EXP 교환권",
      "솔 에르다/솔 에르다 조각 선택권"
     ],
-    "days_left": 23.5,
+    "days_left": 22.7,
     "upcoming": false
    },
    {
@@ -159,14 +158,14 @@
     "url": "https://maplestory.nexon.com/News/Event/1413",
     "score": 3,
     "category": "장비 강화",
-    "reason": "장착 장비 평균 스타포스 13.4성. 강화 할인·확률 이벤트 때 몰아서 강화하세요.",
+    "reason": "장착 장비 평균 스타포스 14.2성. 강화 할인·확률 이벤트 때 몰아서 강화하세요.",
     "rewards": [
      "크레딧 획득 방법",
      "소라의 메소샵 판매 물품",
      "카르마 놀라운 긍정의 혼돈 주문서 100%",
      "펫장비 능력치 이전 주문서"
     ],
-    "days_left": 9.5,
+    "days_left": 8.7,
     "upcoming": false
    },
    {
@@ -177,7 +176,7 @@
     "category": "버닝/신규 육성",
     "reason": "본캐는 해당 없지만, 260 미만 부캐 52명을 키울 때 쓰기 좋습니다(유니온·링크 스킬).",
     "rewards": [],
-    "days_left": 9.5,
+    "days_left": 8.7,
     "upcoming": false
    }
   ]
@@ -205,8 +204,8 @@
    "low_cores": [],
    "starforce_avg": 15.0,
    "union_level": 8560,
-   "artifact_ap": 3,
-   "artifact_crystals_low": 2,
+   "artifact_ap": 0,
+   "artifact_crystals_low": 1,
    "champions_low": [
     {
      "name": "loss기억",
@@ -244,8 +243,7 @@
     }
    ],
    "inner_todo": [
-    "유니온 아티팩트 남은 AP 3 — 효과에 배분하세요",
-    "아티팩트 크리스탈 2개가 5레벨 미만",
+    "아티팩트 크리스탈 1개가 5레벨 미만",
     "챔피언 SSS 미만: loss기억 S, 실피드군주 C",
     "성향 미완성: 카리스마 10/100, 감성 4/100, 통찰력 2/100, 의지 5/100, 손재주 0/100, 매력 32/100"
    ]
@@ -264,7 +262,7 @@
      "경험치 4배 쿠폰 (30분)",
      "솔 에르다 / 솔 에르다 조각 선택권"
     ],
-    "days_left": 9.5,
+    "days_left": 8.7,
     "upcoming": false
    },
    {
@@ -280,7 +278,7 @@
      "솔 에르다 / 솔 에르다 조각",
      "솔 에르다 / 솔 에르다 조각 선택권"
     ],
-    "days_left": 9.5,
+    "days_left": 8.7,
     "upcoming": false
    },
    {
@@ -291,7 +289,7 @@
     "category": "경험치/레벨업",
     "reason": "Lv.260 (7.3%). 경험치 이벤트를 챙기면 레벨업이 빨라집니다.",
     "rewards": [],
-    "days_left": 9.5,
+    "days_left": 8.7,
     "upcoming": false
    },
    {
@@ -307,7 +305,7 @@
      "주말 누적 접속 시간 보상",
      "총 누적 접속 시간 보상"
     ],
-    "days_left": 10.5,
+    "days_left": 9.7,
     "upcoming": false
    },
    {
@@ -323,7 +321,7 @@
      "상급 EXP 교환권",
      "솔 에르다/솔 에르다 조각 선택권"
     ],
-    "days_left": 23.5,
+    "days_left": 22.7,
     "upcoming": false
    },
    {
@@ -339,7 +337,7 @@
      "카르마 놀라운 긍정의 혼돈 주문서 100%",
      "펫장비 능력치 이전 주문서"
     ],
-    "days_left": 9.5,
+    "days_left": 8.7,
     "upcoming": false
    },
    {
@@ -350,7 +348,7 @@
     "category": "버닝/신규 육성",
     "reason": "본캐는 해당 없지만, 260 미만 부캐 52명을 키울 때 쓰기 좋습니다(유니온·링크 스킬).",
     "rewards": [],
-    "days_left": 9.5,
+    "days_left": 8.7,
     "upcoming": false
    }
   ]
@@ -373,8 +371,8 @@
    "low_cores": [],
    "starforce_avg": 10.428571428571429,
    "union_level": 8560,
-   "artifact_ap": 3,
-   "artifact_crystals_low": 2,
+   "artifact_ap": 0,
+   "artifact_crystals_low": 1,
    "champions_low": [
     {
      "name": "loss기억",
@@ -412,8 +410,7 @@
     }
    ],
    "inner_todo": [
-    "유니온 아티팩트 남은 AP 3 — 효과에 배분하세요",
-    "아티팩트 크리스탈 2개가 5레벨 미만",
+    "아티팩트 크리스탈 1개가 5레벨 미만",
     "챔피언 SSS 미만: loss기억 S, 실피드군주 C",
     "성향 미완성: 카리스마 4/100, 감성 7/100, 통찰력 5/100, 의지 1/100, 손재주 30/100, 매력 6/100"
    ]
@@ -427,7 +424,7 @@
     "category": "버닝/신규 육성",
     "reason": "Lv.203로 버닝 혜택을 받을 수 있는 구간입니다.",
     "rewards": [],
-    "days_left": 9.5,
+    "days_left": 8.7,
     "upcoming": false
    },
    {
@@ -443,7 +440,7 @@
      "경험치 4배 쿠폰 (30분)",
      "솔 에르다 / 솔 에르다 조각 선택권"
     ],
-    "days_left": 9.5,
+    "days_left": 8.7,
     "upcoming": false
    },
    {
@@ -459,7 +456,7 @@
      "솔 에르다 / 솔 에르다 조각",
      "솔 에르다 / 솔 에르다 조각 선택권"
     ],
-    "days_left": 9.5,
+    "days_left": 8.7,
     "upcoming": false
    },
    {
@@ -470,7 +467,7 @@
     "category": "경험치/레벨업",
     "reason": "Lv.203 (28.0%). 경험치 이벤트를 챙기면 레벨업이 빨라집니다.",
     "rewards": [],
-    "days_left": 9.5,
+    "days_left": 8.7,
     "upcoming": false
    },
    {
@@ -486,7 +483,7 @@
      "상급 EXP 교환권",
      "솔 에르다/솔 에르다 조각 선택권"
     ],
-    "days_left": 23.5,
+    "days_left": 22.7,
     "upcoming": false
    },
    {
@@ -502,7 +499,7 @@
      "카르마 놀라운 긍정의 혼돈 주문서 100%",
      "펫장비 능력치 이전 주문서"
     ],
-    "days_left": 9.5,
+    "days_left": 8.7,
     "upcoming": false
    },
    {
@@ -518,7 +515,7 @@
      "탐험 코인 100개교환권 1개",
      "탐험 코인 500개교환권 1개"
     ],
-    "days_left": 10.5,
+    "days_left": 9.7,
     "upcoming": false
    }
   ]

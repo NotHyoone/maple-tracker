@@ -406,5 +406,16 @@
   "union_level": 8560,
   "dojang_floor": 50,
   "boss_combat_power": 52540159
+ },
+ {
+  "date": "2026-12-08",
+  "level": 287,
+  "exp": 39202867103683,
+  "exp_rate": 32.558,
+  "combat_power": 40475102,
+  "arcane_force": 1410,
+  "authentic_force": 430,
+  "union_level": 8560,
+  "dojang_floor": 50
  }
 ]

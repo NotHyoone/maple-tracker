@@ -1,5 +1,5 @@
 {
- "collected_at": "2026-12-07T12:48:28.299862+09:00",
+ "collected_at": "2026-12-08T07:07:51.128262+09:00",
  "characters": [
   {
    "character_name": "loss기억",
@@ -290,6 +290,12 @@
    "character_level": 183
   },
   {
+   "character_name": "hw0031",
+   "world_name": "스카니아",
+   "character_class": "아델",
+   "character_level": 170
+  },
+  {
    "character_name": "GORYEO수련생",
    "world_name": "루나",
    "character_class": "은월",
@@ -312,12 +318,6 @@
    "world_name": "루나",
    "character_class": "데몬어벤져",
    "character_level": 135
-  },
-  {
-   "character_name": "hw0031",
-   "world_name": "스카니아",
-   "character_class": "아델",
-   "character_level": 120
   },
   {
    "character_name": "GORYEO수년생",
