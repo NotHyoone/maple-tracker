@@ -113,7 +113,17 @@ class SlimTest(unittest.TestCase):
                     "presets": [[{"stat_type": f"능력치{i}", "stat_level": i,
                                   "stat_increase": f"증가량{i}"}]
                                 for i in range(1, 4)],
+                    "remain_points": [None, None, None],
                 })
+
+    def test_hyper_stat_remain_points(self):
+        raw = {"hyper_stat": {
+            "use_preset_no": "1",
+            "hyper_stat_preset_1": [], "hyper_stat_preset_1_remain_point": 18,
+            "hyper_stat_preset_2": [], "hyper_stat_preset_2_remain_point": "1,466",
+            "hyper_stat_preset_3": [], "hyper_stat_preset_3_remain_point": "x",
+        }}
+        self.assertEqual(characters.slim(raw)["hyper_stat"]["remain_points"], [18, 1466, None])
 
     def test_null_and_missing_preset_fields(self):
         for fields in ({}, {
@@ -135,6 +145,7 @@ class SlimTest(unittest.TestCase):
                 })
                 self.assertEqual(result["hyper_stat"], {
                     "preset_no": None, "presets": [[], [], []],
+                    "remain_points": [None, None, None],
                 })
 
     def test_missing_hyper_stat_key_is_omitted(self):
@@ -142,7 +153,7 @@ class SlimTest(unittest.TestCase):
 
     def test_null_hyper_stat_response(self):
         self.assertEqual(characters.slim({"hyper_stat": None})["hyper_stat"], {
-            "preset_no": None, "presets": [[], [], []],
+            "preset_no": None, "presets": [[], [], []], "remain_points": [None, None, None],
         })
 
     def test_invalid_hyper_stat_preset_number(self):

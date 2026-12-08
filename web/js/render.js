@@ -4,6 +4,7 @@ import { fold, foldCard } from "./fold.js";
 import { availablePresets, pickPreset, diffItems } from "./presets.js";
 import { addOptionCoefficients, addOptionScore, addOptionText } from "./calc/addoption.js";
 import { guessMainStat } from "./potgoal.js";
+import { pointsLineHtml, analysisFoldHtml, analysisCtx } from "./hyperstat.js";
 
 const GRADE = { 레전드리: "L", 유니크: "U", 에픽: "E", 레어: "R" };
 const STAT_ROWS = ["보스 몬스터 데미지", "방어율 무시", "최종 데미지", "크리티컬 데미지", "데미지",
@@ -110,7 +111,7 @@ function presetCard({ id, title, meta, group, presets, current, renderBody, fall
     ` class="${no === selected ? "on" : ""}" aria-pressed="${no === selected}">${no}` +
     `${no === Number(current) ? ' <span class="sub">적용 중</span>' : ""}</button>`).join("");
   const bodies = numbers.map((no) => `<div class="preset-body" data-p="${no}"${no === selected ? "" : " hidden"}>` +
-    renderBody(pickPreset(presets, no)) + "</div>").join("");
+    renderBody(pickPreset(presets, no), no) + "</div>").join("");
   const body = '<div class="preset-heading">' +
     `<div class="presets" data-group="${esc(group)}" role="group" aria-label="프리셋"><span class="sub">프리셋</span>${buttons}</div>` +
     `</div>${bodies}${footer}`;
@@ -164,14 +165,19 @@ function abilityCard(ability, group, id) {
     current: ability.preset_no, renderBody: body, fallback: ability.grade || ability.lines?.length ? body(ability) : "" });
 }
 
-function hyperStatCard(hyper, group, id) {
+// analysis = { c, rules, charKey }. rules 가 없으면(null) 포인트 줄·분석 없이 예전과 같은 화면
+function hyperStatCard(hyper, group, id, analysis = null) {
   if (!hyper) return "";
   const current = Number(hyper.preset_no);
   const meta = [1, 2, 3].includes(current) ? `프리셋 ${current} 적용 중` : "";
+  const rules = analysis?.rules;
   return presetCard({ id, title: "하이퍼스탯", meta, group, presets: hyper.presets, current,
-    renderBody: (stats) => '<ul class="list">' + stats.map((stat) =>
-      `<li><span>${esc(stat.stat_type)}<br><span class="sub">${esc(stat.stat_increase)}</span></span>` +
-      `<span class="r">Lv.${esc(stat.stat_level)}</span></li>`).join("") + "</ul>" });
+    renderBody: (stats, no) => (rules ? pointsLineHtml(stats, hyper.remain_points?.[no - 1], rules) : "") +
+      '<ul class="list">' + stats.map((stat) =>
+        `<li><span>${esc(stat.stat_type)}<br><span class="sub">${esc(stat.stat_increase)}</span></span>` +
+        `<span class="r">Lv.${esc(stat.stat_level)}</span></li>`).join("") + "</ul>" +
+      (rules ? analysisFoldHtml({ foldId: `${id}:analysis:${no}`, charKey: analysis.charKey, no,
+        ctx: analysisCtx(analysis.c, no, rules) }) : "") });
 }
 
 function summaryRows(rows) {
@@ -221,13 +227,13 @@ export function accountCard(account) {
   return rows.length || details ? `<div class="card"><h2>계정 공통 내실</h2>${summaryRows(rows)}${details}</div>` : "";
 }
 
-export function characterPane(c, guide, eventsById, now, group = JSON.stringify([c.basic.world_name, c.basic.character_name]), addOptionRules = null) {
+export function characterPane(c, guide, eventsById, now, group = JSON.stringify([c.basic.world_name, c.basic.character_name]), addOptionRules = null, hyperRules = null) {
   const a = guide?.analysis || { hexa_avg: 0, starforce_avg: 0, exp_per_day: null };
   const prefix = `char:${c.basic.character_name}`;
   const errors = c.errors?.length ? `<p class="muted">일부 정보 조회 실패: ${esc(c.errors.join("; ").slice(0, 300))}</p>` : "";
   return heroCard(c, a) + guideCard(guide, eventsById, now, prefix) + statCard(c.stat || {}, `${prefix}:stat`) +
     hexaCard(c.hexamatrix, a, `${prefix}:hexa`) + symbolCard(c.symbol, `${prefix}:symbol`) + itemCard(c, a, `${group}:item`, `${prefix}:item`, addOptionRules) +
-    abilityCard(c.ability, `${group}:ability`, `${prefix}:ability`) + hyperStatCard(c.hyper_stat, `${group}:hyper`, `${prefix}:hyper`) +
+    abilityCard(c.ability, `${group}:ability`, `${prefix}:ability`) + hyperStatCard(c.hyper_stat, `${group}:hyper`, `${prefix}:hyper`, { c, rules: hyperRules, charKey: group }) +
     innerGrowthCard(c, `${prefix}:inner`) + errors;
 }
 

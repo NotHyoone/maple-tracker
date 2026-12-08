@@ -156,6 +156,9 @@ def slim(raw: dict) -> dict:
                  if to_int(s.get("stat_level")) != 0]
                 for i in range(1, 4)
             ],
+            # 프리셋별 남은 포인트 (수치표로 계산한 사용 포인트 + 남은 포인트 = 총 포인트). 숫자가 아니면 None
+            "remain_points": [to_int(hyper_stat.get(f"hyper_stat_preset_{i}_remain_point"), None)
+                              for i in range(1, 4)],
         }
     if "link_skill" in raw:
         link = raw.get("link_skill") or {}
