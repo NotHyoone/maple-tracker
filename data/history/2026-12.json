@@ -126,5 +126,18 @@
     }
    }
   }
+ },
+ "2026-12-08": {
+  "starforce": {},
+  "potential": {
+   "main|카르마 블랙 큐브|unique|normal": {
+    "n": 2,
+    "up": 0,
+    "guaranteed": 0,
+    "levels": {
+     "250": 2
+    }
+   }
+  }
  }
 }
