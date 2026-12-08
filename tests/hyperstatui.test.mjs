@@ -176,7 +176,7 @@ test("방어율을 못 뚫는 현재 배분: 효율표는 방어율 돌파 표�
   const h = html(c, 1, { defense: 380 });
   assert.match(h, /현재 배분으로는 방어율을 뚫지 못함 · 추천 배분은 돌파 \(사용 \d+ \/ 예산 75\)/);
   assert.doesNotMatch(h, /예상 데미지/);
-  assert.match(h, /<tr><td>방어율 무시 <span class="good">최고 효율<\/span><\/td><td class="n">0<\/td><td class="n">1<\/td><td class="n"><b>방어율 돌파<\/b><\/td><td class="n">-<\/td><\/tr>/);
+  assert.match(h, /<tr><td>방어율 무시 <span class="good">최고 효율<\/span><\/td><td class="n">0<\/td><td class="n">1<\/td><td class="n"><b>Lv\.1에서 돌파<\/b><\/td><td class="n">돌파까지 1포인트<\/td><\/tr>/);
   assert.equal((h.match(/최고 효율/g) ?? []).length, 1);
   assert.doesNotMatch(h, /\+0\.000%/);
   assert.match(h, /사용 25 \/ 예산 75 · 현재 배분으로는 방어율을 뚫지 못함<\/p>/);
@@ -187,6 +187,39 @@ test("방어율을 못 뚫는 현재 배분: 효율표는 방어율 돌파 표�
   assert.match(html(c, 1, { defense: 380 }, sim), /방어율을 뚫지 못함 · 이 조정은 돌파/);
   // 방어율이 낮으면 일반 문구
   assert.match(html(c, 1, { defense: 100 }), /예상 데미지 [+-]/);
+});
+
+test("방무 여러 레벨이 필요하면 효율표에 돌파 레벨과 포인트, 최고 효율 표시", () => {
+  // 방무 60%, 방어율 300 → 방무 Lv6(누적 40)에서 돌파
+  const stat = { ...STAT, "방어율 무시": "60" };
+  const c = character({ preset_no: 1, presets: [[row("INT", 5)], [], []], remain_points: [100, null, null] }, { stat });
+  const h = html(c, 1, { defense: 300 });
+  assert.match(h, /<tr><td>방어율 무시 <span class="good">최고 효율<\/span><\/td><td class="n">0<\/td><td class="n">1<\/td><td class="n"><b>Lv\.6에서 돌파<\/b><\/td><td class="n">돌파까지 40포인트<\/td><\/tr>/);
+  assert.equal((h.match(/최고 효율/g) ?? []).length, 1);
+  assert.doesNotMatch(h, /예산 부족/);
+  // 남은 포인트(10)가 돌파 비용(40)보다 적으면 예산 부족 표시
+  const poor = character({ preset_no: 1, presets: [[row("INT", 5)], [], []], remain_points: [10, null, null] }, { stat });
+  assert.match(html(poor, 1, { defense: 300 }), /돌파까지 40포인트<br><span class="sub">예산 부족<\/span>/);
+  assert.doesNotMatch(h, /한 스탯만 올려서는/);
+  assert.match(h, /방어율을 뚫지 못함/);
+});
+
+test("한 스탯으로 돌파할 수 없으면 최고 효율 없이 안내 문구", () => {
+  const stat = { ...STAT, "방어율 무시": "50" };
+  const c = character({ preset_no: 1, presets: [[row("INT", 5)], [], []], remain_points: [100, null, null] }, { stat });
+  const h = html(c, 1, { defense: 1000 });
+  assert.match(h, /<p class="muted">한 스탯만 올려서는 방어율을 뚫지 못함<\/p>/);
+  assert.doesNotMatch(h, /최고 효율|에서 돌파/);
+  // 정상 상태에서는 안내 문구가 없다
+  assert.doesNotMatch(html(character(hyper({ remain_points: [100, null, null] }))), /한 스탯만 올려서는/);
+});
+
+test("상태창과 하이퍼가 어긋나 곱 항이 0 이하면 방어율 문구 대신 불일치 이유", () => {
+  // 하이퍼 공마 15레벨(45)인데 상태창 마력이 45 → 기준 마력 0
+  const c = character(hyper(), { stat: { ...STAT, 마력: "45" } });
+  const h = html(c);
+  assert.match(h, /<p class="muted">상태창과 하이퍼스탯 값이 맞지 않아 계산할 수 없음 \(항목: 마력\)<\/p>/);
+  assert.doesNotMatch(h, /방어율을 뚫지 못함|<table/);
 });
 
 test("토글 핸들러: 바깥 카드 토글은 무시하고 분석 fold 본문의 영역만 그린다", () => {

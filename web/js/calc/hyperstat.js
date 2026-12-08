@@ -148,7 +148,7 @@ export function baseWithoutHyper(stat, levels, job, rules) {
   const eff = (type) => effectAt(rules, type, levelOf(rules, levels, type));
   const hyperIed = eff(IED);
   if (hyperIed >= 100) return { reason: "하이퍼 방어율 무시 값이 올바르지 않음" };
-  return {
+  const base = {
     main: v.main - eff(job.main),
     sub: v.sub - eff(job.sub),
     atk: v.atk - eff(ATK),
@@ -158,6 +158,13 @@ export function baseWithoutHyper(stat, levels, job, rules) {
     ied: 100 * (1 - (1 - v.ied / 100) / (1 - hyperIed / 100)),
     critRate: v.critRate - eff(CRIT_RATE),
   };
+  // 데미지 식의 곱 항이 0 이하이면 상태창과 하이퍼 데이터가 어긋난 것 (방어율 항 때문에 0이 되는 것과 구분한다)
+  const broken = [
+    [4 * base.main + base.sub, "4×주스탯+부스탯"], [base.atk, job.atk],
+    [100 + base.dmg + base.boss, "100+데미지+보공"], [135 + base.crit, "135+크뎀"],
+  ].filter(([value]) => !(value > 0)).map(([, name]) => name);
+  if (broken.length) return { reason: `상태창과 하이퍼스탯 값이 맞지 않아 계산할 수 없음 (항목: ${broken.join(", ")})` };
+  return base;
 }
 
 /** 기준 상태에 하이퍼 레벨을 더한 상태. base 가 { reason } 이거나 없으면 { reason } */
@@ -212,8 +219,12 @@ export function relevantStats(job, rules) {
  * gainPct = damageFactor 증가율(%), perPoint = gainPct / nextCost.
  * 15레벨이면 nextCost·gainPct·perPoint 는 null.
  * 크리티컬 확률은 데미지 식에 없으므로 gainPct·perPoint 는 0 (최적화에서는 100% 맞추기용으로만 쓴다).
- * 지금 데미지 지표가 0(방어율을 못 뚫음)이면 증가율을 비로 구할 수 없으므로 gainPct·perPoint 는 null 이고
- * unlocks = (다음 레벨에서 지표가 0보다 커지는가) 를 둔다. 이 필드는 그 경우에만 있다.
+ * 지금 데미지 지표가 0(방어율을 못 뚫음)이면 증가율을 비로 구할 수 없으므로 gainPct·perPoint 는 null 이고,
+ * 크확을 뺀 행에 돌파 정보를 둔다 (이 필드들은 그 경우에만 있다):
+ *   unlockLevel = 다른 스탯은 그대로 두고 이 스탯만 올렸을 때 지표가 0보다 커지는 최소 레벨 (최대 15, 못 뚫으면 null),
+ *   unlockCost = 현재 레벨에서 그 레벨까지의 누적 포인트 (못 뚫으면 null),
+ *   unlocks = unlockLevel != null.
+ * 15레벨 행은 올릴 수 없으므로 세 값이 null/false.
  * 기준 상태가 없으면 [].
  */
 export function efficiencyTable(base, levels, job, rules, opts) {
@@ -222,10 +233,21 @@ export function efficiencyTable(base, levels, job, rules, opts) {
   return relevantStats(job, rules).map((statType) => {
     const level = levelOf(rules, levels, statType);
     const cost = nextCost(rules, level);
-    if (cost == null) return { statType, level, nextCost: null, gainPct: null, perPoint: null };
-    const f1 = damageFactor(applyLevels(base, { ...levels, [statType]: level + 1 }, job, rules), opts);
+    const blocked = !(f0 > 0) && statType !== CRIT_RATE;
+    if (cost == null) {
+      return { statType, level, nextCost: null, gainPct: null, perPoint: null,
+        ...(blocked ? { unlockLevel: null, unlockCost: null, unlocks: false } : {}) };
+    }
     if (statType === CRIT_RATE) return { statType, level, nextCost: cost, gainPct: 0, perPoint: 0 };
-    if (!(f0 > 0)) return { statType, level, nextCost: cost, gainPct: null, perPoint: null, unlocks: f1 > 0 };
+    if (blocked) {
+      let unlockLevel = null;
+      for (let lv = level + 1; lv <= maxLevel(rules) && unlockLevel == null; lv++) {
+        if (damageFactor(applyLevels(base, { ...levels, [statType]: lv }, job, rules), opts) > 0) unlockLevel = lv;
+      }
+      const unlockCost = unlockLevel == null ? null : cumulativeCost(rules, unlockLevel) - cumulativeCost(rules, level);
+      return { statType, level, nextCost: cost, gainPct: null, perPoint: null, unlockLevel, unlockCost, unlocks: unlockLevel != null };
+    }
+    const f1 = damageFactor(applyLevels(base, { ...levels, [statType]: level + 1 }, job, rules), opts);
     const gainPct = (f1 / f0 - 1) * 100;
     return { statType, level, nextCost: cost, gainPct, perPoint: gainPct / cost };
   });

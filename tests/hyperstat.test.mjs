@@ -211,20 +211,87 @@ test("efficiencyTable: 증가율 = 다음 레벨 적용 전후 비, perPoint = g
   assert.ok(by["공격력/마력"].gainPct > 0);
 });
 
-test("efficiencyTable: 데미지 지표가 0(방어율을 못 뚫음)이면 증가율 대신 unlocks", () => {
-  // 방무 72.89%, 방어율 380: (1 − 3.8×0.2711) < 0 → 지표 0
+test("efficiencyTable: 데미지 지표가 0(방어율을 못 뚫음)이면 증가율 대신 돌파 정보", () => {
+  // 방무 72.89%, 방어율 380: (1 − 3.8×0.2711) < 0 → 지표 0. 방무 1레벨(+3%)이면 뚫는다
   const blocked = { ...BASE, ied: 72.89 };
-  assert.equal(damageFactor(applyLevels(blocked, {}, INT_JOB, R), { defense: 380 }), 0);
-  const by = Object.fromEntries(efficiencyTable(blocked, {}, INT_JOB, R, { defense: 380 }).map((r) => [r.statType, r]));
-  assert.deepEqual(by["방어율 무시"], { statType: "방어율 무시", level: 0, nextCost: 1, gainPct: null, perPoint: null, unlocks: true });
-  // 다른 스탯은 올려도 여전히 0
-  assert.deepEqual(by["데미지"], { statType: "데미지", level: 0, nextCost: 1, gainPct: null, perPoint: null, unlocks: false });
-  assert.equal(by.INT.unlocks, false);
-  // 크확은 식에 없어 그대로 0, 15레벨은 null
+  const opts = { defense: 380 };
+  assert.equal(damageFactor(applyLevels(blocked, {}, INT_JOB, R), opts), 0);
+  const by = Object.fromEntries(efficiencyTable(blocked, {}, INT_JOB, R, opts).map((r) => [r.statType, r]));
+  assert.deepEqual(by["방어율 무시"], { statType: "방어율 무시", level: 0, nextCost: 1, gainPct: null, perPoint: null, unlockLevel: 1, unlockCost: 1, unlocks: true });
+  // 다른 스탯은 올려도 방어율 항이 그대로라 못 뚫는다
+  assert.deepEqual(by["데미지"], { statType: "데미지", level: 0, nextCost: 1, gainPct: null, perPoint: null, unlockLevel: null, unlockCost: null, unlocks: false });
+  assert.equal(by.INT.unlockLevel, null);
+  // 크확은 식에 없어 그대로 0이고 돌파 필드가 붙지 않는다
   assert.deepEqual(by["크리티컬 확률"], { statType: "크리티컬 확률", level: 0, nextCost: 1, gainPct: 0, perPoint: 0 });
-  assert.equal(efficiencyTable(blocked, { "방어율 무시": 15 }, INT_JOB, R, { defense: 380 }).find((r) => r.statType === "방어율 무시").nextCost, null);
-  // 뚫고 있으면 unlocks 필드가 없다
-  assert.equal("unlocks" in efficiencyTable(BASE, {}, INT_JOB, R, { defense: 300 })[0], false);
+  // 뚫고 있으면 돌파 필드가 없다
+  const normal = efficiencyTable(BASE, {}, INT_JOB, R, { defense: 300 });
+  for (const r of normal) assert.equal("unlockLevel" in r || "unlocks" in r, false, r.statType);
+});
+
+test("efficiencyTable: 방무 여러 레벨이 필요하면 최소 레벨과 누적 비용", () => {
+  // 방무 60%, 방어율 300: 1 − 3×0.4×(1−H/100) > 0 ⇔ H > 16.67% → 방무 Lv6 (18%). Lv5 (15%)까지는 지표 0
+  const base = { ...BASE, ied: 60 };
+  const opts = { defense: 300 };
+  const factorAt = (lv) => damageFactor(applyLevels(base, { "방어율 무시": lv }, INT_JOB, R), opts);
+  assert.equal(factorAt(1), 0);
+  assert.equal(factorAt(5), 0);
+  assert.ok(factorAt(6) > 0);
+  const row = (levels) => efficiencyTable(base, levels, INT_JOB, R, opts).find((r) => r.statType === "방어율 무시");
+  assert.deepEqual(row({}), { statType: "방어율 무시", level: 0, nextCost: 1, gainPct: null, perPoint: null, unlockLevel: 6, unlockCost: 40, unlocks: true });
+  // 이미 4레벨이면 현재 레벨(누적 15)에서 6레벨(누적 40)까지
+  assert.deepEqual([row({ "방어율 무시": 4 }).unlockLevel, row({ "방어율 무시": 4 }).unlockCost], [6, 25]);
+  // 5레벨이면 다음 1레벨(비용 15)로 돌파
+  assert.deepEqual([row({ "방어율 무시": 5 }).unlockLevel, row({ "방어율 무시": 5 }).unlockCost], [6, 15]);
+  // 6레벨부터는 뚫고 있어 일반 행(증가율 있음)
+  assert.equal(row({ "방어율 무시": 6 }).unlocks, undefined);
+  assert.ok(row({ "방어율 무시": 6 }).gainPct > 0);
+});
+
+test("efficiencyTable: 한 스탯으로 돌파할 수 없으면 unlockLevel·unlockCost 는 null", () => {
+  const base = { ...BASE, ied: 50 };
+  const rows = efficiencyTable(base, {}, INT_JOB, R, { defense: 1000 }); // 방무 45%를 더해도 1 − 10×0.5×0.55 < 0
+  assert.equal(damageFactor(applyLevels(base, { "방어율 무시": 15 }, INT_JOB, R), { defense: 1000 }), 0);
+  for (const r of rows.filter((x) => x.statType !== "크리티컬 확률")) {
+    assert.equal(r.unlockLevel, null, r.statType);
+    assert.equal(r.unlockCost, null, r.statType);
+    assert.equal(r.unlocks, false, r.statType);
+    assert.equal(r.gainPct, null);
+  }
+});
+
+test("efficiencyTable: 못 뚫는 상태의 15레벨 행은 null 필드만, 크확 15레벨은 돌파 필드 없음", () => {
+  const base = { ...BASE, ied: 50 };
+  const levels = { "방어율 무시": 15, "크리티컬 확률": 15 };
+  const rows = efficiencyTable(base, levels, INT_JOB, R, { defense: 1000 });
+  assert.deepEqual(rows.find((r) => r.statType === "방어율 무시"),
+    { statType: "방어율 무시", level: 15, nextCost: null, gainPct: null, perPoint: null, unlockLevel: null, unlockCost: null, unlocks: false });
+  assert.deepEqual(rows.find((r) => r.statType === "크리티컬 확률"),
+    { statType: "크리티컬 확률", level: 15, nextCost: null, gainPct: null, perPoint: null });
+});
+
+test("baseWithoutHyper: 곱 항이 0 이하가 되면(상태창과 하이퍼가 어긋남) 항목을 알려 주는 reason", () => {
+  const levels = { INT: 15, 데미지: 15, "크리티컬 데미지": 15, "공격력/마력": 15, "보스 몬스터 공격 시 데미지 증가": 15 };
+  // 상태창 INT 400 < 하이퍼 INT 450 → 4×주스탯+부스탯 < 0
+  let r = baseWithoutHyper({ ...STAT, INT: "400", LUK: "10" }, levels, INT_JOB, R);
+  assert.match(r.reason, /상태창과 하이퍼스탯 값이 맞지 않아 계산할 수 없음 \(항목: 4×주스탯\+부스탯\)/);
+  // 마력 0 이하, 데미지 합 0 이하, 크뎀 합 0 이하
+  r = baseWithoutHyper({ ...STAT, 마력: "45" }, levels, INT_JOB, R);
+  assert.match(r.reason, /항목: 마력\)/);
+  r = baseWithoutHyper({ ...STAT, 데미지: "45", "보스 몬스터 데미지": "55" }, levels, INT_JOB, R); // 하이퍼를 빼면 둘 다 0 → 100 > 0
+  assert.equal(r.reason, undefined);
+  r = baseWithoutHyper({ ...STAT, 데미지: "0", "보스 몬스터 데미지": "0" }, { 데미지: 15, "보스 몬스터 공격 시 데미지 증가": 15 }, INT_JOB, R);
+  assert.match(r.reason, /항목: 100\+데미지\+보공\)/); // 100 − 45 − 55 = 0
+  r = baseWithoutHyper({ ...STAT, "크리티컬 데미지": "-135" }, {}, INT_JOB, R);
+  assert.match(r.reason, /항목: 135\+크뎀\)/);
+  // 여러 항목이면 모두 나열, 직업이 STR 계열이면 공격력
+  r = baseWithoutHyper({ ...STAT, 마력: "0", "크리티컬 데미지": "-200" }, {}, INT_JOB, R);
+  assert.match(r.reason, /항목: 마력, 135\+크뎀\)/);
+  const str = { main: "STR", sub: "DEX", atk: "공격력" };
+  r = baseWithoutHyper({ ...STAT, STR: "100", DEX: "50", 공격력: "0" }, {}, str, R);
+  assert.match(r.reason, /항목: 공격력\)/);
+  // 경계: 정확히 0이면 reason, 양수 최소는 통과
+  assert.ok(baseWithoutHyper({ ...STAT, 마력: "0" }, {}, INT_JOB, R).reason);
+  assert.equal(baseWithoutHyper({ ...STAT, 마력: "1" }, {}, INT_JOB, R).reason, undefined);
 });
 
 test("efficiencyTable: 빈 입력", () => {

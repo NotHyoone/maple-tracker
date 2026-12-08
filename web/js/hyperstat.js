@@ -134,13 +134,17 @@ function recommendHtml(a) {
 
 function efficiencyHtml(a, sim) {
   const table = efficiencyTable(a.base, sim, a.job, a.rules, { defense: a.opts.defense });
-  // 최고 효율: 1포인트당 증가율이 가장 큰 행. 지표가 0이라 증가율이 없으면 방어율을 뚫는 행 중 비용이 가장 낮은 행
+  // 최고 효율: 1포인트당 증가율이 가장 큰 행. 지표가 0이라 증가율이 없으면 방어율을 뚫는 데 드는 포인트(unlockCost)가 가장 낮은 행
   let best = table.reduce((m, r) => (r.perPoint > (m?.perPoint ?? 0) ? r : m), null);
-  if (!best) best = table.filter((r) => r.unlocks).reduce((m, r) => (!m || r.nextCost < m.nextCost ? r : m), null);
+  if (!best) best = table.filter((r) => r.unlocks).reduce((m, r) => (!m || r.unlockCost < m.unlockCost ? r : m), null);
+  const blocked = table.some((r) => "unlocks" in r);
   const dash = '<td class="n">-</td>';
+  const left = a.budget - usedOf(a.rules, sim); // 시뮬레이션 기준 남은 포인트
   const rows = table.map((r) => {
     const noGain = r.gainPct == null || r.statType === CRIT_RATE;
-    const gainCells = r.unlocks ? `<td class="n"><b>방어율 돌파</b></td>${dash}` :
+    const short = r.unlocks && r.unlockCost > left ? '<br><span class="sub">예산 부족</span>' : "";
+    const gainCells = r.unlocks ? `<td class="n"><b>Lv.${esc(r.unlockLevel)}에서 돌파</b></td>` +
+      `<td class="n">돌파까지 ${fmtInt(r.unlockCost)}포인트${short}</td>` :
       noGain ? dash + dash : `<td class="n">${signedPct(r.gainPct, 3)}</td><td class="n">${signedPct(r.perPoint, 3)}</td>`;
     return `<tr><td>${esc(r.statType)}${r === best ? ' <span class="good">최고 효율</span>' : ""}</td>` +
       `<td class="n">${esc(r.level)}</td>` +
@@ -148,7 +152,8 @@ function efficiencyHtml(a, sim) {
   }).join("");
   return "<h4>② 레벨 효율 (다음 1레벨)</h4>" +
     '<table><thead><tr><th>스탯</th><th class="n">Lv</th><th class="n">다음 비용</th><th class="n">증가율</th><th class="n">1포인트당</th></tr></thead>' +
-    `<tbody>${rows}</tbody></table>`;
+    `<tbody>${rows}</tbody></table>` +
+    (blocked && !best ? '<p class="muted">한 스탯만 올려서는 방어율을 뚫지 못함</p>' : "");
 }
 
 function simHtml(a, sim) {
