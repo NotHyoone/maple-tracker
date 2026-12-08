@@ -1,0 +1,26 @@
+{
+ "_doc": "하이퍼 스탯 수치표. cost[n-1]: 레벨 n-1→n 에 필요한 포인트. stats[스탯명].effect: 레벨 구간별 레벨당 효과 [{from, to, per}] (누적 효과는 구간을 더해 계산). damage:false 인 스탯은 데미지와 무관해 효과값을 두지 않는다.",
+ "max_level": 15,
+ "cost": [1, 2, 4, 8, 10, 15, 20, 25, 30, 35, 50, 65, 80, 95, 110],
+ "cost_verified": "누적 550포인트(Lv15). Lv.287 캐릭터 총 포인트 Σ_{lv=140}^{287}(3+floor((lv-140)/10)) = 1466 이 프리셋 사용 1448 + 남은 18 과 일치하는 것으로 교차 확인 (tests/hyperstat.test.mjs)",
+ "stats": {
+  "STR": {"damage": true, "effect": [{"from": 1, "to": 15, "per": 30}]},
+  "DEX": {"damage": true, "effect": [{"from": 1, "to": 15, "per": 30}]},
+  "INT": {"damage": true, "effect": [{"from": 1, "to": 15, "per": 30}]},
+  "LUK": {"damage": true, "effect": [{"from": 1, "to": 15, "per": 30}]},
+  "크리티컬 확률": {"damage": true, "effect": [{"from": 1, "to": 5, "per": 1}, {"from": 6, "to": 15, "per": 2}]},
+  "크리티컬 데미지": {"damage": true, "effect": [{"from": 1, "to": 15, "per": 1}]},
+  "방어율 무시": {"damage": true, "effect": [{"from": 1, "to": 15, "per": 3}]},
+  "데미지": {"damage": true, "effect": [{"from": 1, "to": 15, "per": 3}]},
+  "보스 몬스터 공격 시 데미지 증가": {"damage": true, "effect": [{"from": 1, "to": 5, "per": 3}, {"from": 6, "to": 15, "per": 4}]},
+  "공격력/마력": {"damage": true, "effect": [{"from": 1, "to": 15, "per": 3}]},
+  "HP": {"damage": false},
+  "MP": {"damage": false},
+  "DF/TF/PP": {"damage": false},
+  "상태 이상 내성": {"damage": false},
+  "획득 경험치": {"damage": false},
+  "아케인포스": {"damage": false},
+  "일반 몬스터 공격 시 데미지 증가": {"damage": false}
+ },
+ "effect_verified": "메코어 실측과 대조: 보공 Lv14=51, 방무 Lv11=33, 데미지 Lv13=39, 크뎀 Lv13=13, 공마 Lv8=24, INT Lv5=150, 크확 Lv3=3, 크확 Lv9=13 (tests/hyperstat.test.mjs)"
+}
