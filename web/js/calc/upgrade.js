@@ -1,17 +1,23 @@
 // 강화 효율 추천: 스타포스 다음 1성, 심볼 다음 레벨마다 (보스 데미지 증가율, 기대 메소, 1억 메소당 증가율).
 // DOM이 없는 순수 함수만 둔다. 입력은 저장된 그대로(문자열 숫자, 필드 누락 가능)를 받는다.
 // 증가율은 하이퍼스탯 분석과 같은 damageFactor 로 구하는 근사값이다.
-//   rules = { starforce, starforceStats (web/rules/starforce_stats.json), symbol }
-import { pickJob, damageFactor } from "./hyperstat.js";
-import { KINDS } from "./potential.js";
+//   rules = { starforce, starforceStats (web/rules/starforce_stats.json), symbol,
+//             potential, potentialMeta, hyperStat (없으면 잠재능력 표만 빠진다) }
+import { pickJob, damageFactor, parseLevels, effectAt, combineIed } from "./hyperstat.js";
+import { KINDS, GRADES, GRADE_KO, tableFor, partCode, resetCost, enumerateLines } from "./potential.js";
 import { expected, maxStar, nextStar } from "./starforce.js";
 import { parseSymbolName, mesoCost, growthReq, daysFor } from "./symbol.js";
 
-export const DEFAULT_OPTS = { safeguard: [], mvp: 0, pcroom: false, includeZero: false };
+export const DEFAULT_DEFENSE = 300;
+export const DEFAULT_OPTS = { safeguard: [], mvp: 0, pcroom: false, includeZero: false, defense: DEFAULT_DEFENSE };
 
 // 스타포스·심볼은 방어율 무시를 바꾸지 않아 방어율 항이 증가율 비율에서 약분된다.
 // 방무가 낮은 캐릭터도 지표가 0이 되지 않도록 방어율 0(항 = 1)으로 계산한다.
+// 잠재능력은 방무가 바뀌므로 옵션의 보스 방어율(opts.defense)로 따로 계산한다.
 const DAMAGE_OPTS = { defense: 0 };
+const HYPER_ATK = "공격력/마력"; // hyperstat.json 의 공마 스탯 이름
+const EPS_GAIN = 1e-9; // 증가율(%)이 이 값 이하면 부동소수점 오차로 보고 "좋아지지 않음"으로 센다
+const POTENTIAL_KIND_LABEL = { main: "윗잠", additional: "에디" };
 
 // sfgoal.js 의 NO_STARFORCE 와 같은 목록 (계산 모듈이 화면 모듈을 가져오지 않도록 따로 둔다)
 const NO_STARFORCE = new Set(["엠블렘", "뱃지", "훈장", "포켓 아이템", "보조무기"]);
@@ -228,13 +234,154 @@ export function rankUpgrades(rows) {
   return [...ranked, ...all.filter((r) => r.efficiency == null)].map((r, i) => ({ ...r, rank: i + 1 }));
 }
 
+// ---------- 잠재능력 재설정 ----------
+
+const ZERO_EFFECT = Object.freeze({
+  mainPct: 0, subPct: 0, atkPct: 0, mainFlat: 0, subFlat: 0, atkFlat: 0, boss: 0, dmg: 0, crit: 0, keep: 1,
+});
+
+/**
+ * 잠재·에디 옵션 문구 하나 → 효과 벡터.
+ *   mainPct·subPct·atkPct: 주스탯·부스탯·공마 % (올스탯 %는 주·부스탯 모두),
+ *   mainFlat·subFlat·atkFlat: 고정 수치 (레벨당 줄은 floor(캐릭터 레벨/N)×값),
+ *   boss·dmg·crit: 더해지는 %, keep: 방어율 무시를 곱연산으로 합치기 위한 (1 − 방무/100).
+ * 공마는 직업의 공마 종류(job.atk)만 센다. 해석하지 못하는 문구(쿨감, 드롭, HP 등)는 모두 0.
+ */
+export function optionEffect(name, job, charLevel) {
+  const v = { ...ZERO_EFFECT };
+  if (typeof name !== "string") return v;
+  const s = name.replace(/\s*:\s*/g, " ").trim(); // API 의 "옵션 : +수치" 표기를 "옵션 +수치" 로
+  let m;
+  if ((m = s.match(/^(STR|DEX|INT|LUK|올스탯) \+(\d+)(%?)$/))) {
+    const suffix = m[3] ? "Pct" : "Flat", amount = Number(m[2]);
+    if (m[1] === "올스탯" || m[1] === job.main) v[`main${suffix}`] += amount;
+    if (m[1] === "올스탯" || m[1] === job.sub) v[`sub${suffix}`] += amount;
+  } else if ((m = s.match(/^캐릭터 기준 (\d+)레벨 당 (STR|DEX|INT|LUK) \+(\d+)$/))) {
+    const per = Number(m[1]);
+    const amount = per > 0 && Number.isFinite(charLevel) ? Math.floor(charLevel / per) * Number(m[3]) : 0;
+    if (m[2] === job.main) v.mainFlat += amount;
+    if (m[2] === job.sub) v.subFlat += amount;
+  } else if ((m = s.match(/^(공격력|마력) \+(\d+)(%?)$/))) {
+    if (m[1] === job.atk) v[m[3] ? "atkPct" : "atkFlat"] += Number(m[2]);
+  } else if ((m = s.match(/^(보스 몬스터 데미지|데미지|크리티컬 데미지|몬스터 방어율 무시) \+(\d+)%$/))) {
+    const amount = Number(m[2]);
+    if (m[1] === "보스 몬스터 데미지") v.boss += amount;
+    else if (m[1] === "데미지") v.dmg += amount;
+    else if (m[1] === "크리티컬 데미지") v.crit += amount;
+    else v.keep = 1 - amount / 100;
+  }
+  return v;
+}
+
+/** 효과 벡터들의 합 (방무는 곱) */
+function addEffects(list) {
+  const out = { ...ZERO_EFFECT };
+  for (const v of list) {
+    for (const k of Object.keys(out)) {
+      if (k === "keep") out.keep *= v.keep;
+      else out[k] += v[k];
+    }
+  }
+  return out;
+}
+
+/**
+ * 장비 줄이 바뀌었을 때의 최종 스탯을 근사하는 모델 { A, B } 또는 { reason }.
+ * 주스탯 최종값 M = A × (1 + p/100) + B 로 보고 A = (M − B) / (1 + p/100) 를 역산한다 (p = 장착 장비 잠재·에디의 % 합).
+ * B = % 가 적용되지 않는 고정치: 주스탯은 심볼 symbol_stat 합 + 적용 중인 하이퍼스탯 프리셋, 부스탯·공마는 하이퍼스탯만.
+ * 하이퍼스탯 정보가 없으면 그 몫은 0으로 본다. A 가 0 이하면 { reason }.
+ */
+export function potentialModel(c, job, base, scale, rules) {
+  const symbols = Array.isArray(c?.symbol) ? c.symbol : [];
+  const hs = c?.hyper_stat, hyperRules = rules?.hyperStat;
+  const preset = Array.isArray(hs?.presets) ? hs.presets[Math.trunc(Number(hs.preset_no)) - 1] : null;
+  const levels = hyperRules ? parseLevels(preset, hyperRules) : {};
+  const eff = (type) => (hyperRules ? effectAt(hyperRules, type, levels[type] ?? 0) : 0);
+  const B = {
+    main: symbols.reduce((sum, sym) => sum + num0(sym?.symbol_stat), 0) + eff(job.main),
+    sub: eff(job.sub),
+    atk: eff(HYPER_ATK),
+  };
+  const names = { main: job.main, sub: job.sub, atk: job.atk };
+  const A = {};
+  for (const k of ["main", "sub", "atk"]) {
+    A[k] = (base[k] - B[k]) / (1 + scale[k] / 100);
+    if (!(A[k] > 0)) {
+      return { reason: `${names[k]} 상태창 값 ${base[k]}에서 % 미적용 고정치 ${B[k]}를 빼면 0 이하라 최종 스탯을 근사할 수 없음` };
+    }
+  }
+  return { A, B };
+}
+
+/**
+ * 현재 줄(cur = 효과 벡터 합)을 새 줄 조합으로 바꿨을 때 보스 데미지 지표의 증가율(%)을 돌려주는 함수를 만든다.
+ * 주스탯 M' = (A + Δ고정) × (1 + (p + Δ%)/100) + B (고정은 % 적용 대상으로 본다), 부스탯·공마도 같다.
+ * 보공·데미지·크뎀은 더하고, 방무는 현재 줄의 몫을 빼고(1 − (1 − 방무)/현재 줄 곱) 새 줄을 곱한다.
+ * 반환 함수는 (효과 벡터 3개) → 증가율(%). 효과 벡터를 한 번 더하고 damageFactor 를 한 번 부른다.
+ */
+function makeEvaluator({ A, B }, base, scale, cur, dmgOpts, f0) {
+  const iedWithout = cur.keep > 0 ? Math.max(0, 100 * (1 - (1 - base.ied / 100) / cur.keep)) : base.ied;
+  return (x, y, z) => {
+    const km = 1 + (scale.main + x.mainPct + y.mainPct + z.mainPct - cur.mainPct) / 100;
+    const ks = 1 + (scale.sub + x.subPct + y.subPct + z.subPct - cur.subPct) / 100;
+    const ka = 1 + (scale.atk + x.atkPct + y.atkPct + z.atkPct - cur.atkPct) / 100;
+    const after = {
+      main: (A.main + x.mainFlat + y.mainFlat + z.mainFlat - cur.mainFlat) * km + B.main,
+      sub: (A.sub + x.subFlat + y.subFlat + z.subFlat - cur.subFlat) * ks + B.sub,
+      atk: (A.atk + x.atkFlat + y.atkFlat + z.atkFlat - cur.atkFlat) * ka + B.atk,
+      dmg: base.dmg + x.dmg + y.dmg + z.dmg - cur.dmg,
+      boss: base.boss + x.boss + y.boss + z.boss - cur.boss,
+      crit: base.crit + x.crit + y.crit + z.crit - cur.crit,
+      ied: combineIed(iedWithout, 100 * (1 - x.keep * y.keep * z.keep)),
+    };
+    return (damageFactor(after, dmgOpts) / f0 - 1) * 100;
+  };
+}
+
+/** 줄별 표 한 장 → { chance: Pr[g > 0], gain: E[max(0, g)] } (g = 1회 재설정 결과의 증가율 %) */
+function tableOutcome(lines, exclusive, vecOf, evaluate) {
+  let chance = 0, gain = 0;
+  enumerateLines(lines, exclusive, (names, prob) => {
+    const g = evaluate(vecOf(names[0]), vecOf(names[1]), vecOf(names[2]));
+    if (g > EPS_GAIN) { chance += prob; gain += prob * g; }
+  });
+  return { chance, gain };
+}
+
+/**
+ * 장비 하나·종류(윗잠/에디) 하나의 재설정 효율. 좋아질 때만 채택한다고 보고,
+ * 1회 비용 cost 에 대해 P = Pr[g > 0], E = E[max(0, g)] 로
+ *   gainPct = E (1회 기대 증가율), chance = P, expectedMeso = cost / P, avgGain = E / P 를 돌려준다.
+ * 레전드리 미만이면 1회에 등급이 오를 확률 tierRate 를 섞는다: (1 − r) × 현재 등급 + r × 다음 등급 (천장은 무시).
+ * nextLines 가 없으면(레전드리) 등급 상승은 섞지 않는다. 표는 [[[이름, 확률] ...] x3] 형식.
+ */
+export function rerollOutcome({ cost, currentLines, nextLines, tierRate, exclusive, vecOf, evaluate }) {
+  const now = tableOutcome(currentLines, exclusive, vecOf, evaluate);
+  const r = nextLines ? tierRate : 0;
+  const up = r > 0 ? tableOutcome(nextLines, exclusive, vecOf, evaluate) : { chance: 0, gain: 0 };
+  const chance = (1 - r) * now.chance + r * up.chance;
+  const gain = (1 - r) * now.gain + r * up.gain;
+  return {
+    meso: cost, gainPct: gain, chance,
+    expectedMeso: chance > 0 ? cost / chance : null,
+    avgGain: chance > 0 ? gain / chance : null,
+    tierRate: r,
+  };
+}
+
 // ---------- 전체 ----------
 
 /**
  * 한 캐릭터의 강화 효율.
- * opts = { safeguard[], mvp, pcroom, includeZero } (없는 값은 DEFAULT_OPTS), sfEvents = detectStarforceEvents 결과 { events }.
- * 반환 { job, base, scale, starforce: 순위표, symbol: 순위표, excluded: [{ kind, status: "unknown"|"excluded", name, reason, ... }] }
+ * opts = { safeguard[], mvp, pcroom, includeZero, defense } (없는 값은 DEFAULT_OPTS), sfEvents = detectStarforceEvents 결과 { events }.
+ * defense(보스 방어율 %)는 잠재능력의 방어율 무시 계산에만 쓰고, 스타포스·심볼 증가율은 방어율 항을 1로 둔다.
+ * 반환 { job, base, scale, starforce: 순위표, symbol: 순위표, potential: 순위표, potentialReason: string|null,
+ *        excluded: [{ kind, status: "unknown"|"excluded", name, reason, ... }] }
  * 또는 계산할 수 없으면 { reason }.
+ * potential 행: { kind: "potential", potKind: "main"|"additional", slot, name, level, grade, gradeName,
+ *   meso: 1회 재설정 비용, gainPct: E[max(0,g)], chance: 좋아질 확률, expectedMeso, avgGain, tierRate,
+ *   lostLines: 현재 줄 중 쿨감·드롭·메소 문구(효과 0으로 계산되어 재설정하면 잃을 수 있는 줄), efficiency, rank }
+ * 잠재 결과는 (캐릭터 객체, 수치표, 방어율)이 같으면 재사용한다. 스타포스 옵션(MVP·PC방·파괴 방지·0성)과는 무관하다.
  */
 export function analyzeUpgrades(c, rules, rawOpts = null, sfEvents = null) {
   const sfRules = rules?.starforce, table = rules?.starforceStats, symRules = rules?.symbol;
@@ -245,6 +392,7 @@ export function analyzeUpgrades(c, rules, rawOpts = null, sfEvents = null) {
   const base = baseState(c.stat, job);
   if (base.reason) return { reason: base.reason };
   const opts = { ...DEFAULT_OPTS, ...(rawOpts ?? {}) };
+  const defense = Number.isFinite(num(opts.defense)) ? num(opts.defense) : DEFAULT_DEFENSE;
   const dmg = DAMAGE_OPTS;
   if (!(damageFactor(base, dmg) > 0)) {
     return { reason: "상태창 값(주·부스탯, 공마, 데미지, 크리티컬 데미지)이 올바르지 않아 증가율을 구할 수 없음" };
@@ -296,5 +444,97 @@ export function analyzeUpgrades(c, rules, rawOpts = null, sfEvents = null) {
     });
   }
 
-  return { job, base, scale, starforce: rankUpgrades(sfRows), symbol: rankUpgrades(symRows), excluded };
+  const pot = cachedPotential(c, rules, defense, () => {
+    const r = potentialRows(c, items, job, base, scale, rules, defense);
+    return { ...r, rows: rankUpgrades(r.rows) };
+  });
+  excluded.push(...pot.excluded);
+  return {
+    job, base, scale, starforce: rankUpgrades(sfRows), symbol: rankUpgrades(symRows),
+    potential: pot.rows, potentialReason: pot.reason, excluded,
+  };
+}
+
+// 잠재 결과는 캐릭터 데이터·수치표·방어율에만 의존하므로 옵션(MVP·PC방 등)이 바뀌어도 다시 순회하지 않는다.
+// 캐릭터 객체는 불변으로 가정한다(제자리 수정 시 이전 결과가 나옴). 반환한 순위표 배열·행도 캐시와 공유되므로 호출부에서 고치지 않는다.
+const potentialCache = new WeakMap(); // 캐릭터 객체 → Map(방어율 → { refs, value })
+
+function cachedPotential(c, rules, defense, compute) {
+  const refs = [rules?.potential, rules?.potentialMeta, rules?.hyperStat];
+  let byDefense = potentialCache.get(c);
+  if (!byDefense) { byDefense = new Map(); potentialCache.set(c, byDefense); }
+  const hit = byDefense.get(defense);
+  if (hit && hit.refs.every((r, i) => r === refs[i])) return hit.value;
+  const value = compute();
+  byDefense.set(defense, { refs, value });
+  return value;
+}
+
+/** 효과 0으로 계산하지만 실제로는 가치가 있는 줄(쿨감·드롭·메소). 재설정하면 잃을 수 있어 표시한다 */
+function isIgnoredLine(name) {
+  if (typeof name !== "string") return false;
+  const s = name.replace(/\s*:\s*/g, " ").trim();
+  return ["cooldown", "drop", "meso"].some((k) => KINDS[k].value(s) > 0);
+}
+
+/** 장착 장비 전체의 잠재·에디 재설정 효율. 반환 { rows, excluded, reason } (reason = 표 전체를 못 만든 이유) */
+function potentialRows(c, items, job, base, scale, rules, defense) {
+  const pot = rules?.potential, meta = rules?.potentialMeta;
+  if (!pot || !meta) return { rows: [], excluded: [], reason: "잠재능력 수치표가 없음" };
+  const dmgOpts = { defense };
+  const f0 = damageFactor(base, dmgOpts);
+  if (!(f0 > 0)) {
+    return { rows: [], excluded: [], reason: `보스 방어율 ${defense}%를 현재 방어율 무시 ${base.ied}%로 뚫지 못해 증가율을 구할 수 없음` };
+  }
+  const model = potentialModel(c, job, base, scale, rules);
+  const charLevel = num(c?.basic?.character_level);
+  const cache = new Map();
+  const vecOf = (name) => {
+    let v = cache.get(name);
+    if (!v) { v = optionEffect(name, job, charLevel); cache.set(name, v); }
+    return v;
+  };
+  const rows = [], excluded = [];
+  for (const it of items) {
+    if (!it) continue;
+    for (const kind of ["main", "additional"]) {
+      const prefix = kind === "main" ? "potential" : "additional_potential";
+      const rawGrade = it[`${prefix}_option_grade`];
+      if (rawGrade == null || rawGrade === "") continue; // 잠재능력이 없는 장비
+      const grade = GRADE_KO[rawGrade] ?? (GRADES.includes(rawGrade) ? rawGrade : null);
+      const level = num(it.item_level);
+      const id = {
+        kind: "potential", potKind: kind, slot: it.item_equipment_slot, name: it.item_name, level,
+        grade, gradeName: meta.grade_names?.[grade] ?? String(rawGrade),
+      };
+      const skip = (reason) => excluded.push({ ...id, status: "unknown", reason });
+      if (!grade) { skip(`알 수 없는 잠재능력 등급 (${rawGrade})`); continue; }
+      if (model.reason) { skip(model.reason); continue; }
+      if (!(level > 0)) { skip("착용 레벨 정보가 없음"); continue; }
+      const code = partCode(pot, it);
+      if (code == null) { skip("이 부위는 잠재능력 확률표가 없음"); continue; }
+      const currentLines = tableFor(pot, kind, grade, code, level);
+      if (!currentLines) { skip(`${POTENTIAL_KIND_LABEL[kind]} ${id.gradeName} 확률표가 없음 (착용 레벨 ${level})`); continue; }
+      const cost = resetCost(meta, kind, level, grade);
+      if (cost == null) { skip("재설정 비용표가 없음"); continue; }
+      let nextLines = null, tierRate = 0;
+      if (grade !== "legendary") {
+        tierRate = meta.tier?.[kind]?.[grade]?.rate;
+        if (!(tierRate >= 0)) { skip("등급 상승 확률이 없음"); continue; }
+        const next = GRADES[GRADES.indexOf(grade) + 1];
+        nextLines = tableFor(pot, kind, next, code, level);
+        if (!nextLines) { skip(`다음 등급(${meta.grade_names?.[next] ?? next}) 확률표가 없음`); continue; }
+      }
+      const curNames = [1, 2, 3].map((n) => it[`${prefix}_option_${n}`]);
+      const cur = addEffects(curNames.map(vecOf));
+      const lostLines = curNames.filter(isIgnoredLine);
+      const evaluate = makeEvaluator(model, base, scale, cur, dmgOpts, f0);
+      rows.push({
+        ...id,
+        ...rerollOutcome({ cost, currentLines, nextLines, tierRate, exclusive: meta.exclusive, vecOf, evaluate }),
+        lostLines,
+      });
+    }
+  }
+  return { rows, excluded, reason: null };
 }

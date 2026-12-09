@@ -74,13 +74,16 @@ function categoryOf(name, rules) {
   return null;
 }
 
-/** 한 번 재설정했을 때 조건을 만족할 확률 */
-export function conditionProbability(lines, predicate, exclusive) {
+/**
+ * 세 줄 조합을 중복 제한까지 반영해 모두 펼친다. 조합마다 visit(옵션 이름 배열 3개, 그 조합이 나올 확률)을 부른다.
+ * 확률의 합은 1(표기 확률의 반올림 오차 안). 확률이 0 이하인 옵션과 제한에 걸려 빠진 옵션은 나오지 않는다.
+ * lines = [[ [이름, 확률] ... ] x3], exclusive = potential_meta.exclusive ({max1, max2}, 없으면 제한 없음)
+ */
+export function enumerateLines(lines, exclusive, visit) {
   const rules = exclusive || { max1: [], max2: [] };
   const cats = lines.map((line) => line.map(([n]) => categoryOf(n, rules)));
-  let total = 0;
   const pick = (li, chosen, counts, prob) => {
-    if (li === 3) { if (predicate(chosen)) total += prob; return; }
+    if (li === 3) { visit(chosen, prob); return; }
     const line = lines[li];
     // 이 줄에서 빠지는 옵션(한도에 다다른 계열)
     let excluded = 0;
@@ -100,6 +103,12 @@ export function conditionProbability(lines, predicate, exclusive) {
     });
   };
   pick(0, [], {}, 1);
+}
+
+/** 한 번 재설정했을 때 조건을 만족할 확률 */
+export function conditionProbability(lines, predicate, exclusive) {
+  let total = 0;
+  enumerateLines(lines, exclusive, (names, prob) => { if (predicate(names)) total += prob; });
   return total;
 }
 
