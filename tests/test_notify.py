@@ -115,6 +115,39 @@ class WeeklyTest(unittest.TestCase):
         )
         self.assertEqual(value, "12.03 → 12.10\n레벨 260\n전투력(보스 세팅) +1,120만 (11.26 → 12.08)")
 
+    def test_boss_power_includes_estimates_and_marks_them(self):
+        base = {"level": 260, "exp_rate": 1.0, "combat_power": 1}
+        cases = {
+            "끝이 계산값": ([{"date": "2026-12-02", **base, "boss_combat_power": 40_000_000},
+                          {"date": "2026-12-09", **base, "boss_combat_power": None, "boss_power_estimate": 41_000_000},
+                          {"date": "2026-12-10", **base}], "전투력(보스 세팅) +100만 (12.02 → 12.09) (계산값 포함)"),
+            "시작이 계산값": ([{"date": "2026-12-02", **base, "boss_combat_power": None, "boss_power_estimate": 40_000_000},
+                           {"date": "2026-12-09", **base, "boss_combat_power": 41_000_000},
+                           {"date": "2026-12-10", **base}], "전투력(보스 세팅) +100만 (12.02 → 12.09) (계산값 포함)"),
+            "둘 다 측정값": ([{"date": "2026-12-02", **base, "boss_combat_power": 40_000_000},
+                           {"date": "2026-12-09", **base, "boss_combat_power": 41_000_000, "boss_power_estimate": 99},
+                           {"date": "2026-12-10", **base}], "전투력(보스 세팅) +100만 (12.02 → 12.09)"),  # 측정값 우선
+            "가운데만 계산값": ([{"date": "2026-12-02", **base, "boss_combat_power": 40_000_000},
+                            {"date": "2026-12-05", **base, "boss_combat_power": None, "boss_power_estimate": 70_000_000},
+                            {"date": "2026-12-09", **base, "boss_combat_power": 41_000_000},
+                            {"date": "2026-12-10", **base}], "전투력(보스 세팅) +100만 (12.02 → 12.09)"),
+            "계산값만": ([{"date": "2026-12-02", **base, "boss_combat_power": None, "boss_power_estimate": 40_000_000},
+                       {"date": "2026-12-09", **base, "boss_combat_power": None, "boss_power_estimate": 38_000_000},
+                       {"date": "2026-12-10", **base}], "전투력(보스 세팅) -200만 (12.02 → 12.09) (계산값 포함)"),
+        }
+        for label, (history, expected) in cases.items():
+            with self.subTest(label):
+                self.assertEqual(self.boss_summary(*history), f"12.02 → 12.10\n레벨 260\n{expected}")
+
+    def test_boss_power_ignores_null_and_non_number_estimates(self):
+        value = self.boss_summary(
+            {"date": "2026-12-02", "level": 260, "exp_rate": 1.0, "combat_power": 10_000_000,
+             "boss_combat_power": None, "boss_power_estimate": None},
+            {"date": "2026-12-10", "level": 260, "exp_rate": 1.0, "combat_power": 11_000_000,
+             "boss_combat_power": None, "boss_power_estimate": True},
+        )
+        self.assertEqual(value, "12.02 → 12.10\n레벨 260\n전투력 +100만")  # 계산값이 없으면 기존 전체 기록 비교
+
     def test_boss_power_uses_first_boss_record_after_start_when_none_before(self):
         value = self.boss_summary(
             {"date": "2026-12-02", "level": 260, "exp_rate": 1.0, "combat_power": 1},

@@ -2,6 +2,7 @@
 import copy
 import io
 import json
+import shutil
 import tempfile
 import unittest
 from pathlib import Path
@@ -1301,12 +1302,22 @@ class ActualBossPowerTest(unittest.TestCase):
 
 
 class BossCheckTest(unittest.TestCase):
-    def run_check(self, days=None, cfg=None, history=None, **client_kwargs):
+    def run_check(self, days=None, cfg=None, history=None, data=None, seed=True, **client_kwargs):
         """history = {날짜: 수집 기록의 boss_combat_power}. 실제 data/ 를 읽지 않도록 기록 읽는 함수를 대체합니다."""
         self.client = FakeClient(scenario() if days is None else days, **client_kwargs)
         self.history = mock.Mock(side_effect=lambda name, date: (history or {}).get(date))
         lines = []
+        tmp = tempfile.TemporaryDirectory()  # 기준 비율 파일(boss_estimate.json)을 읽는 data/ 를 임시 폴더로 대체
+        self.addCleanup(tmp.cleanup)
+        self.data = data or Path(tmp.name)
+        if data is None and seed:
+            # 합성 시나리오에는 5% 안에 묶이는 버프 날이 없어(실제 로그는 12-01·12-03과 11-30·12-02가 각각 짝) 저장된 비율 하나를 둔다
+            self.seeded = self.data / "characters" / CHAR / "boss_estimate.json"
+            self.seeded.parent.mkdir(parents=True)
+            self.seeded.write_text(json.dumps({"ratios": [{"date": "2026-11-20", "ratio": model().observed_ratio(B_HUNT)}]}),
+                                   encoding="utf-8")
         with mock.patch.object(cmain, "Client", return_value=self.client), \
+                mock.patch.object(cmain, "DATA", self.data), \
                 mock.patch.object(cmain, "_boss_history_power", self.history), \
                 mock.patch.object(Path, "write_text", side_effect=AssertionError("파일 쓰기 금지")), \
                 mock.patch.object(Path, "mkdir", side_effect=AssertionError("폴더 생성 금지")), \
@@ -1331,6 +1342,58 @@ class BossCheckTest(unittest.TestCase):
                        "보스 장신구 세트 1→2세트", "결과: 통과", "출처: 날짜 조회"):
             self.assertIn(needle, self.log)
         self.assertNotIn("비교 생략", self.log)
+
+    def test_auto_reference_is_compared_next_to_the_fixed_reference(self):
+        self.assertEqual(self.run_check(history={REF: 1, B_BOSS: 1}), 0, self.log)
+        self.assertEqual(self.client.calls, 33)  # 자동 선택은 받은 응답만 쓰고 더 조회하지 않음
+        self.assertIn("자동 기준일: 기준 비율", self.log)
+        self.assertIn("저장된 비율 1개와", self.log)
+        # 각 쌍의 실제 보스 날짜는 기준일 후보에서 빠지므로 A(보스 12-03)는 12-01을, B(보스 12-01)는 12-03을 기준일로 씀
+        for label, auto_ref in (("A", B_BOSS), ("B", REF)):
+            block = self.log.split(f"--- {label}:")[1].split("--- ")[0]
+            self.assertIn("고정 기준일(2026-12-03) 계산값", block)
+            self.assertIn(f"자동 기준일 {auto_ref}(가장 가까운 버프 없는 날): 계산값", block)
+            self.assertEqual(block.count("오차 +0.00%"), 2)
+        self.assertIn("결과: 통과", self.log)
+        self.assertEqual([p for p in self.data.rglob("*") if p.is_file()], [self.seeded])  # 기준 비율 파일을 새로 만들거나 고치지 않음
+
+    def saved_ratio_file(self, *ratios):
+        folder = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, folder, True)
+        path = folder / "characters" / CHAR / "boss_estimate.json"
+        path.parent.mkdir(parents=True)
+        path.write_text(json.dumps({"ratios": [{"date": f"2026-11-{20 + i}", "ratio": r} for i, r in enumerate(ratios)]}),
+                        encoding="utf-8")
+        return folder, path
+
+    def test_auto_reference_uses_saved_ratios_read_only(self):
+        folder, path = self.saved_ratio_file(model().observed_ratio(B_HUNT))  # 11-30 응답의 식 비율 (버프 날끼리 묶여 기준 비율이 확정됨)
+        text = path.read_text(encoding="utf-8")
+        self.assertEqual(self.run_check(data=folder), 0, self.log)
+        self.assertEqual(path.read_text(encoding="utf-8"), text)
+        self.assertIn("저장된 비율 1개와", self.log)
+
+    def test_auto_reference_failure_fails_even_when_fixed_reference_passes(self):
+        folder, _ = self.saved_ratio_file(10.0, 10.1)  # 어느 날도 버프 없는 날이 아니라 기준일을 찾지 못함
+        self.assertEqual(self.run_check(data=folder), 1)
+        self.assertIn("오차 +0.00% (통과)", self.log)  # 고정 기준일은 통과
+        self.assertIn("자동 기준일: 계산하지 못함", self.log)
+        self.assertIn("결과: 실패", self.log)
+
+    def test_auto_reference_error_over_tolerance_fails(self):
+        days = scenario()
+        # 12-01(자동 기준일 후보)의 주스탯만 크게 낮춰 재구성 배수를 어긋나게 하고, 전투력도 낮춰 식 비율은 버프 없는 날 그대로 둔다
+        low = day((1, 1, 1), final={"INT": 3000})
+        cls = "아크메이지(불,독)"
+        now = BossPowerModel(cls, 280, {B_BOSS: low}, B_BOSS).observed_ratio(B_BOSS)
+        low["stat"] = stat_response(round(30_000_000 * model().observed_ratio(REF) / now), final={"INT": 3000})
+        days[B_BOSS] = low
+        self.run_check(days, history={B_BOSS: 30_000_000})
+        block = self.log.split("--- A:")[1].split("--- ")[0]
+        self.assertIn("고정 기준일(2026-12-03) 계산값", block)
+        self.assertIn("오차 +0.00% (통과)", block)  # 고정 기준일 경로는 그대로 통과
+        self.assertRegex(block, rf"자동 기준일 {B_BOSS}\(가장 가까운 버프 없는 날\).*허용 3.0% 초과")
+        self.assertIn("결과: 실패", self.log)
 
     def test_endpoints_include_link_union_and_symbol(self):
         endpoints = cmain.BOSS_CHECK_ENDPOINTS
@@ -1434,8 +1497,11 @@ class BossCheckTest(unittest.TestCase):
         # 기록이 20% 높으면 실패 (계산값 30,000,000)
         self.assertEqual(self.run_check(days, history={B_BOSS: 36_000_000}), 1, self.log)
         self.assertIn("허용 3.0% 초과", self.log)
-        # 기록과는 약 -1.96%라 통과. 사냥 세팅 응답 전투력(31,234,902)과 비교하면 약 -3.95%라 실패했을 값
-        self.assertEqual(self.run_check(days, history={B_BOSS: 30_600_000}), 0, self.log)
+        # 고정 경로는 기록과 약 -1.96%라 통과. 사냥 세팅 응답 전투력(31,234,902)과 비교하면 약 -3.95%라 실패했을 값
+        self.run_check(days, history={B_BOSS: 30_600_000})
+        b_log = self.log.split("--- B:")[1]
+        self.assertRegex(b_log, r"고정 기준일\(2026-12-03\) 계산값 [\d,]+ / 실제값 30,600,000 \(출처: 수집 기록\) / "
+                                r"오차 -1\.96% \(통과\)")
 
     def test_hunt_setting_lookup_without_record_fails(self):
         days = self.hunt_lookup_scenario()
@@ -1474,16 +1540,17 @@ class BossCheckTest(unittest.TestCase):
             with self.subTest(key=key):
                 days = scenario()
                 del days[B_BOSS][key]  # 조회 실패와 같은 모양 (FakeClient가 NexonError를 냄)
-                self.assertEqual(self.run_check(days, history={B_BOSS: 30_000_000}), 0, self.log)
-                self.assertIn("출처: 수집 기록", self.log)
+                self.run_check(days, history={B_BOSS: 30_000_000})
+                # 12-01 응답이 깨져도 고정 경로는 수집 기록으로 통과 (자동 경로는 A의 기준일 후보가 모자라 별개)
+                self.assertRegex(self.log.split("--- B:")[1], r"출처: 수집 기록\) / 오차 \+0\.00% \(통과\)")
                 self.assertEqual(self.run_check(days), 1, self.log)  # 기록이 없으면 실패
                 self.assertIn(f"실제 보스 전투력({B_BOSS})을 알 수 없음", self.log)
 
     def test_boss_response_without_stat_falls_back_to_record(self):
         days = scenario()
         failures = {("stat", B_BOSS): NexonError("HTTP 500")}
-        self.assertEqual(self.run_check(days, history={B_BOSS: 30_000_000}, failures=failures), 0, self.log)
-        self.assertIn("출처: 수집 기록", self.log)
+        self.run_check(days, history={B_BOSS: 30_000_000}, failures=failures)
+        self.assertRegex(self.log.split("--- B:")[1], r"출처: 수집 기록\) / 오차 \+0\.00% \(통과\)")
 
     def test_fails_when_error_exceeds_tolerance(self):
         days = scenario()

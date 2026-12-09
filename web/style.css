@@ -51,6 +51,7 @@ tr.diff td:first-child{box-shadow:inset 3px 0 var(--acc)}
 svg.spark{width:100%;height:60px}
 .sp-l{fill:none;stroke:var(--acc2);stroke-width:2}
 .sp-d{fill:var(--acc2)}
+.sp-e{fill:var(--card);stroke:var(--acc2);stroke-width:1.5}
 .muted{color:var(--mut);font-size:13px}
 table{width:100%;border-collapse:collapse;font-size:13px}
 .setup-table{overflow-x:auto}

@@ -339,6 +339,7 @@ def fill_history(client: Client, entries: list[tuple[str, str, list, Path]], tod
 
 
 BOSS_KEYS = ("hyper_stat", "ability", "item")  # 보스 세팅 확인 순서
+BOSS_CALC_KEYS = (*BOSS_KEYS, "union")  # config에 적을 수 있는 항목. union은 보스 전투력 계산에만 쓰고 세팅 확인에는 쓰지 않음
 BOSS_PRESET_FIELD = {"hyper_stat": "use_preset_no", "ability": "preset_no", "item": "preset_no"}
 BOSS_CHECK_PER_RUN = 10  # 실행당 캐릭터별로 보스 세팅 여부를 확인하는 과거 최대 일수
 
@@ -348,7 +349,8 @@ class _OutOfBudget(Exception):
 
 
 def parse_boss_presets(value) -> dict[str, dict[str, list[int]]]:
-    """config의 보스 프리셋 번호를 {캐릭터: {hyper_stat|ability|item: [번호, ...]}}로 검증합니다.
+    """config의 보스 프리셋 번호를 {캐릭터: {hyper_stat|ability|item|union: [번호, ...]}}로 검증합니다.
+    union(유니온 상태 스탯 프리셋)은 보스 전투력 계산에만 쓰고 보스 세팅 확인에는 쓰지 않으므로 혼자 있으면 오류입니다.
     잘못된 설정은 로그만 남기고 그 캐릭터(또는 전체)의 세팅 구분을 끕니다."""
     if value is None:
         return {}
@@ -360,15 +362,17 @@ def parse_boss_presets(value) -> dict[str, dict[str, list[int]]]:
         problem = None
         if not isinstance(setting, dict) or not setting:
             problem = "항목이 없거나 표가 아님"
-        elif unknown := [key for key in setting if key not in BOSS_KEYS]:
+        elif unknown := [key for key in setting if key not in BOSS_CALC_KEYS]:
             problem = f"모르는 항목 {unknown}"
+        elif not any(key in setting for key in BOSS_KEYS):
+            problem = f"{'·'.join(BOSS_KEYS)} 중 하나는 있어야 함"
         elif any(not isinstance(nums, list) or not nums or not all(type(n) is int for n in nums)
                  for nums in setting.values()):
             problem = "프리셋 번호는 비어 있지 않은 정수 목록이어야 함"
         if problem:
             print(f"[characters] {name} 보스 프리셋 설정 오류({problem}), 세팅 구분을 끔")
         else:
-            out[name] = {key: list(setting[key]) for key in BOSS_KEYS if key in setting}
+            out[name] = {key: list(setting[key]) for key in BOSS_CALC_KEYS if key in setting}
     return out
 
 
@@ -401,18 +405,31 @@ def _boss_get(client: Client, reserve: int, path: str, **params) -> dict:
     return client.get(path, **params)
 
 
+def _dated_get(client: Client, reserve: int, key: str, path: str, ocid: str, date: str, cache: dict | None) -> dict:
+    """날짜 지정 조회. cache({날짜: {항목: 응답}})가 있으면 이미 받은 응답은 다시 받지 않고, 새로 받은 응답은 넣습니다."""
+    day = cache.setdefault(date, {}) if cache is not None else None
+    if day is not None and key in day:
+        return day[key]
+    response = _boss_get(client, reserve, path, ocid=ocid, date=date)
+    if day is not None:
+        day[key] = response
+    return response
+
+
 def boss_setting_matches(client: Client, reserve: int, ocid: str, wanted: dict, known: dict | None = None,
-                         date: str | None = None) -> bool:
+                         date: str | None = None, cache: dict | None = None) -> bool:
     """보스 프리셋이 모두 적용 중인지 hyper_stat → ability → item 순서로 확인하고, 하나라도 다르면 바로 멈춥니다.
     known은 이번 실행에서 이미 받은 {항목: 응답}이라 다시 조회하지 않고, date가 없으면 지금 상태를 조회합니다.
+    cache는 date 조회에서 받은 응답을 이번 실행 동안 재사용하기 위한 {날짜: {항목: 응답}}입니다(보스 전투력 계산이 같은 응답을 씀).
     응답에 프리셋 번호가 없으면 ValueError, 예산이 없으면 _OutOfBudget입니다."""
     known = known or {}
     if _boss_mismatch(wanted, known):
         return False
-    params = {"date": date} if date else {}
     for key in BOSS_KEYS:
         if key in wanted and key not in known:
-            no = preset_no(key, _boss_get(client, reserve, DAILY[key], ocid=ocid, **params))
+            response = (_dated_get(client, reserve, key, DAILY[key], ocid, date, cache) if date
+                        else _boss_get(client, reserve, DAILY[key], ocid=ocid))
+            no = preset_no(key, response)
             if no is None:
                 raise ValueError(f"{key} 응답에 프리셋 번호가 없음")
             if no not in wanted[key]:
@@ -466,8 +483,9 @@ def check_boss_history(client: Client, entries: list[dict], today, reserve: int)
         for day in [d for d in window if d in by_date and "boss_combat_power" not in by_date[d]][:BOSS_CHECK_PER_RUN]:
             try:
                 value = None
-                if boss_setting_matches(client, reserve, ocid, wanted, date=day):
-                    value = stat_power(_boss_get(client, reserve, EVERY_RUN["stat"], ocid=ocid, date=day))
+                if boss_setting_matches(client, reserve, ocid, wanted, date=day, cache=e.get("day_cache")):
+                    value = stat_power(_dated_get(client, reserve, "stat", EVERY_RUN["stat"], ocid, day,
+                                                  e.get("day_cache")))
                     if value is None:
                         print(f"[characters] {name} {day} 전투력 응답이 불완전해 보스 세팅 확인 중단")
                         break
@@ -489,6 +507,12 @@ def check_boss_history(client: Client, entries: list[dict], today, reserve: int)
             print(f"[characters] {name} 보스 세팅 {checked}일 확인")
         if stop_all:
             return
+
+
+def estimate_boss_history(client: Client, entries: list[dict], today, reserve: int) -> None:
+    """check_boss_history 다음에 부르는 보스 전투력 계산 (bossestimate와 서로 가져오므로 여기서 늦게 가져옴)"""
+    from . import bossestimate
+    bossestimate.estimate_boss_history(client, entries, today, reserve)
 
 
 def collect(client: Client, cfg: dict, roster_enabled: bool = True, full: bool = False,
@@ -565,7 +589,9 @@ def collect(client: Client, cfg: dict, roster_enabled: bool = True, full: bool =
             # 프리셋 정보는 하루 1회만 받으므로, 이번 실행에서 받은(raw에 있는) 것만 오늘 stat과 짝지을 수 있습니다.
             boss_entries.append({
                 "ocid": t["ocid"], "name": name, "wanted": wanted, "history": history,
-                "path": folder / "history.json", "today": snap,
+                "path": folder / "history.json", "today": snap, "day_cache": {},
+                "class": t.get("character_class"), "level": c["basic"].get("character_level"),
+                "stat": raw.get("stat"),
                 "known": {key: raw[key] for key in wanted if key in raw},
                 "power": snap["combat_power"] if "stat" in raw and snap["combat_power"] > 0 else None})
         results.append(c)
@@ -595,4 +621,5 @@ def collect(client: Client, cfg: dict, roster_enabled: bool = True, full: bool =
     measure_boss_today(client, boss_entries, reserve)
     fill_history(client, fill_entries, now.date(), reserve)
     check_boss_history(client, boss_entries, now.date(), reserve)
+    estimate_boss_history(client, boss_entries, now.date(), reserve)
     return {"characters": results, "roster": public_roster, "account": account}

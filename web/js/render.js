@@ -18,24 +18,36 @@ export function badge(ev, now) {
   return b ? `<span class="chip${b.kind ? " " + b.kind : ""}">${esc(b.text)}</span>` : "";
 }
 
-export function sparkline(values, emptyText = "기록이 쌓이면(2일 이상) 그래프가 표시됩니다.") {
+/**
+ * estimated를 주면(values와 같은 길이의 true/false) 점마다 원을 그린다: 측정은 채운 원, 계산값(true)은 빈 원.
+ * 주지 않으면 기존처럼 마지막 점에만 채운 원을 그린다.
+ */
+export function sparkline(values, emptyText = "기록이 쌓이면(2일 이상) 그래프가 표시됩니다.", estimated = null) {
   const pts = sparkPoints(values);
   if (!pts) return `<p class="muted">${esc(emptyText)}</p>`;
-  const [x, y] = pts.at(-1);
+  const dot = ([x, y], hollow) =>
+    `<circle class="${hollow ? "sp-e" : "sp-d"}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3"/>`;
+  // sparkPoints가 숫자가 아닌 값을 빼므로 같은 기준으로 표시 배열도 맞춘다
+  const flags = Array.isArray(estimated)
+    ? values.map((v, i) => [v, estimated[i]]).filter(([v]) => v != null && Number.isFinite(Number(v))).map(([, e]) => !!e)
+    : null;
+  const dots = flags ? pts.map((p, i) => dot(p, flags[i])).join("") : dot(pts.at(-1), false);
   return `<svg class="spark" viewBox="0 0 300 60" preserveAspectRatio="none" role="img" aria-label="전투력 추이">` +
-    `<polyline class="sp-l" points="${pts.map(([a, b]) => `${a.toFixed(1)},${b.toFixed(1)}`).join(" ")}"/>` +
-    `<circle class="sp-d" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3"/></svg>`;
+    `<polyline class="sp-l" points="${pts.map(([a, b]) => `${a.toFixed(1)},${b.toFixed(1)}`).join(" ")}"/>${dots}</svg>`;
 }
 
-// 전투력 추이 영역: 보스 세팅으로 측정한 기록이 있으면 그 값만, 없으면 전체 기록을 그린다.
+// 전투력 추이 영역: 보스 세팅 기록(측정값, 없는 날은 계산값)이 있으면 그 값만, 없으면 전체 기록을 그린다.
 function powerTrendSection(hist) {
   const trend = powerTrend(hist);
   if (trend.mode === "boss") {
     const last = trend.days.at(-1);
     const date = String(last.date ?? "");
+    const hasEstimate = trend.days.some((d) => d.estimated);
     return '<h3>전투력 추이 <span class="sub">보스 세팅 기준</span></h3>' +
-      sparkline(trend.days.map((d) => d.value), "보스 세팅 기록이 2일 이상 쌓이면 그래프가 표시됩니다.") +
-      `<p class="muted">최근 측정 ${esc(date.slice(5, 7))}.${esc(date.slice(8, 10))} · ${esc(fmtNum(last.value))}</p>`;
+      sparkline(trend.days.map((d) => d.value), "보스 세팅 기록이 2일 이상 쌓이면 그래프가 표시됩니다.",
+        trend.days.map((d) => d.estimated)) +
+      (hasEstimate ? '<p class="muted">빈 점은 계산값(추정)입니다. 사냥 세팅으로 끝난 날의 보스 전투력을 계산했습니다.</p>' : "") +
+      `<p class="muted">최근 ${last.estimated ? "계산" : "측정"} ${esc(date.slice(5, 7))}.${esc(date.slice(8, 10))} · ${esc(fmtNum(last.value))}</p>`;
   }
   return "<h3>전투력 추이</h3>" + sparkline(hist.map((h) => h.combat_power)) +
     (trend.mode === "fallback" ? '<p class="muted">보스 세팅으로 측정된 기록이 없어 전체 기록을 표시합니다.</p>' : "");
