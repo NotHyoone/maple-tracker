@@ -1,16 +1,6 @@
 {
- "collected_at": "2026-12-09T22:38:03.822694+09:00",
+ "collected_at": "2026-12-10T08:42:04.908564+09:00",
  "events": [
-  {
-   "notice_id": 1408,
-   "title": "직업 추천 AWARDS",
-   "url": "https://maplestory.nexon.com/News/Event/1408",
-   "thumbnail_url": "https://file.nexon.com/NxFile/download/FileDownloader.aspx?oidFile=4909016090249528560",
-   "date": "2026-11-12T17:51+09:00",
-   "date_event_start": "2026-11-12T20:00+09:00",
-   "date_event_end": "2026-12-09T23:59+09:00",
-   "text": "직업 추천 AWARDS\n바로가기"
-  },
   {
    "notice_id": 1423,
    "title": "손자국메달",

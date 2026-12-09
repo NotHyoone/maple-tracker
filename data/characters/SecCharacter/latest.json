@@ -6,60 +6,60 @@
   "character_gender": "남",
   "character_class": "은월",
   "character_class_level": "5",
-  "character_level": 203,
-  "character_exp": 867009617,
-  "character_exp_rate": "27.962",
+  "character_level": 232,
+  "character_exp": 53270037003,
+  "character_exp_rate": "89.550",
   "character_guild_name": null,
-  "character_image": "https://open.api.nexon.com/static/maplestory/character/look/DMFLEFOGDHOFAFHDGIONBKCFEIEIMGDHPPGOFOICFPGOPODFGLINFPPCAAJOPNIMPNLIAOCOAOMIFDFDAINIMEBIDDCBHGDDGOPCEBOLPLPPBGBOJOKLNHNHELHEPKGLHKELNNMFFPNNHACLBBKFIMBIGFHDLOLMDABJLBDEOOHGIKEFHCFFBFLMBNIAMMEKFGPHBLJCMIJMLNGFNPEJCCOLNFLKLBMIGDDKEDAJPBIAELIAJHDGLPDDMFEJBFMLAOHFJEMLOHLIONDNEOOPJLKFICJCOBLCIMIEPEPHAMGFICAFCLIFGAEMAHJNNNBFPIEJJBKNNBMIHMNLEOBKDIJNMOKMHLPHHEGDLICMGJHOMDGACFEGJIADPFCHICPAJEKCMHLCANDLKMAAJKOBNIEHDKOPFJFBPPFEFBGAKFEJMDGKCENNMPPLJFNLKOFPMPHDIIBPEANFCMIIDHMBNKFFNNFMAOIOHCEBOHDJDOLGKDLHEGCDCBJFLFINNOHOOPDGIIEFHOIBADINFNBKDAJNBHLLFODNOEFFBBDPBKHDAMGKLNGELIMEJEMKBLEGAACFJIDOMFFINCKDGDMEBFJNPOGEDPHKPONACJLNPPKLHDHHIGLGNHDJCEMNCAHKGNGCFOKAMJLCBLEDMDHJMDEMNGFAEEPLNFNDAFOKIKPNNJNEKGIHEGHPGDJBKPDPBEEHOHNHJIBHIPFBJNKOOEKBEEHPNMCALCPMDKHMHMNLHBPMMHCIGCIOKHDKKEBMKPDFCAMOBDLICBNLEIEGAABLIDBNLDPHPPILENDFGJPAJGICMLENKBABEKBADEFBBHHIPLEHEGINMPIPMAOMHNBFBINJHIKJMJNBPMDPHILPLDJGJNENIDKAHAHOGBAFMGJNAFEFLCOFCJOBDJECOKFBKJJBJBKIBIEOBEDPOBCAHKNBLGENCLBFCAEGIMFEFPMELKIHPHPAGFIPIHMGJEOLIBHHGEBMDACDFBECOJMFGPBIKOINJAPLPNACJIKN?wmotion=W00",
+  "character_image": "https://open.api.nexon.com/static/maplestory/character/look/MIAOGMNNPMDCDFDPCFOCCOCINAGBHMLMKCHCFIHDJNMJDABCDFDMEHFEDFNDEBLEGKDJGLOEHDDOHCCEAECBOEMPDIIKIKKNEHPKALMLOGBNPNOIKKMPABKPEDCIKAAPDAFHJIEOMCGGHMCANMMKPOAMMCLNHMHAFHECLHKOOHDGHKGCJKBDHKLNAAEBGPMPMAOLGDENLBOPMELFPAEFJBNJGEEIGHLLEGNDFDLPJELOEPNAEIJIOFGGCJDHHAABPOKNBLDKHJLKHGPFKLNGBKAPBEMDMDKDHFLJDCDBNBOMGBBAGBBCPLOCJAEGOOIMPHCMBPNPKPIOCHHFMIMKKHHMDDNKBPFOKDHDNEDEMEGCEKGOELAKKKOCJKKAIEAGDNLOFNEJGLJJIKPFDJMJEHAJAMJCBPKNDDGLPHIDHNOPBEMMFEJNOMBDCHEFOPJDKEGDJCIEJBOHOACJAFJACOIPBNODJJENGFICFGPIMOLEIFIFJPJEKFEFAHMMAFBCAIKCBJBIKLNDAPIBFOKPDHHEHBBCOICECMCBBEBDILPKHCFNIALKNPMOALIIIOADDELKGPMCHBBJIPLJEJHEJEHKAAECJFGNBMGFBFMFBLNJNEIEALKFGOLLJDJEMHPDNMPMOFADABABPOAOMNIPBKIIKIBOKHEJHFHMLDHDODAAKDODFHMLGMNCCHINEDKPLNBIGCPNKIBBBLALOOJHJNGEKEEACPGFEGAIIMNNIOBGOPCMHAEEMAFKLHCDKFGPHBLBMJEBKCNNBCKKBCJFGGDEOLFFHCNOCHHBDBJHFIDPPIKIPAPALNKMDCEFABPBLAPIMHLCLKOJIAGBLHHLGLLAGICOOOLFPIPFCKIMHBBLNACAEOBIFGLNHBLIPFGNJBMBAJFMDDLKMAAPALABFEJCNLJJMFFAGICOHMDEJKCACKEJDNHJNFGJCINGOFBENHDLEBIHMHIPJNEJBKGHEKKMEIAPGMMDNLACKBMIEPNGCABCEIMKEPJGIHPHHGMF?wmotion=W00",
   "character_date_create": "2026-08-31T00:00+09:00",
-  "access_flag": "false",
+  "access_flag": "true",
   "liberation_quest_clear": "0"
  },
  "stat": {
-  "최소 스탯공격력": "291023",
-  "최대 스탯공격력": "323357",
-  "데미지": "93.00",
-  "보스 몬스터 데미지": "180.00",
+  "최소 스탯공격력": "558510",
+  "최대 스탯공격력": "620564",
+  "데미지": "135.00",
+  "보스 몬스터 데미지": "140.00",
   "최종 데미지": "84.01",
-  "방어율 무시": "72.89",
-  "크리티컬 확률": "117",
-  "크리티컬 데미지": "56.00",
-  "상태이상 내성": "44",
+  "방어율 무시": "87.32",
+  "크리티컬 확률": "68",
+  "크리티컬 데미지": "65.00",
+  "상태이상 내성": "61",
   "스탠스": "100",
-  "방어력": "9286",
-  "이동속도": "141",
-  "점프력": "116",
-  "스타포스": "103",
-  "아케인포스": "70",
+  "방어력": "13975",
+  "이동속도": "149",
+  "점프력": "111",
+  "스타포스": "87",
+  "아케인포스": "370",
   "어센틱포스": "0",
-  "STR": "2813",
-  "DEX": "976",
-  "INT": "978",
-  "LUK": "888",
-  "HP": "29773",
-  "MP": "12540",
-  "AP 배분 STR": "1033",
+  "STR": "5908",
+  "DEX": "979",
+  "INT": "1185",
+  "LUK": "989",
+  "HP": "29352",
+  "MP": "10834",
+  "AP 배분 STR": "1178",
   "AP 배분 DEX": "4",
   "AP 배분 INT": "4",
   "AP 배분 LUK": "4",
   "AP 배분 HP": "-30",
   "AP 배분 MP": "-30",
   "아이템 드롭률": "0",
-  "메소 획득량": "12",
-  "버프 지속시간": "20",
-  "공격 속도": "7",
-  "일반 몬스터 데미지": "55.00",
+  "메소 획득량": "14",
+  "버프 지속시간": "21",
+  "공격 속도": "8",
+  "일반 몬스터 데미지": "43.00",
   "재사용 대기시간 감소 (초)": "0",
   "재사용 대기시간 감소 (%)": "6",
-  "재사용 대기시간 미적용": "6",
-  "속성 내성 무시": "0.00",
+  "재사용 대기시간 미적용": "7",
+  "속성 내성 무시": "0.50",
   "상태이상 추가 데미지": "0.00",
   "무기 숙련도": "90",
-  "추가 경험치 획득": "42.50",
-  "공격력": "438",
-  "마력": "116",
-  "전투력": "205606",
-  "소환수 지속시간 증가": "5"
+  "추가 경험치 획득": "85.00",
+  "공격력": "343",
+  "마력": "190",
+  "전투력": "229754",
+  "소환수 지속시간 증가": "15"
  },
  "ability": {
   "grade": "유니크",
@@ -111,117 +111,142 @@
   {
    "symbol_name": "아케인심볼 : 소멸의 여로",
    "symbol_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEIDJHOA",
-   "symbol_level": 3,
-   "symbol_force": "50",
-   "symbol_growth_count": 26,
-   "symbol_require_growth_count": 20,
-   "symbol_stat": 500
+   "symbol_level": 5,
+   "symbol_force": "70",
+   "symbol_growth_count": 29,
+   "symbol_require_growth_count": 36,
+   "symbol_stat": 700
+  },
+  {
+   "symbol_name": "아케인심볼 : 츄츄 아일랜드",
+   "symbol_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEIDJHOD",
+   "symbol_level": 4,
+   "symbol_force": "60",
+   "symbol_growth_count": 4,
+   "symbol_require_growth_count": 27,
+   "symbol_stat": 600
+  },
+  {
+   "symbol_name": "아케인심볼 : 레헬른",
+   "symbol_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEIDJHOC",
+   "symbol_level": 4,
+   "symbol_force": "60",
+   "symbol_growth_count": 4,
+   "symbol_require_growth_count": 27,
+   "symbol_stat": 600
+  },
+  {
+   "symbol_name": "아케인심볼 : 아르카나",
+   "symbol_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEIDJHOF",
+   "symbol_level": 4,
+   "symbol_force": "60",
+   "symbol_growth_count": 4,
+   "symbol_require_growth_count": 27,
+   "symbol_stat": 600
+  },
+  {
+   "symbol_name": "아케인심볼 : 모라스",
+   "symbol_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEIDJHOE",
+   "symbol_level": 4,
+   "symbol_force": "60",
+   "symbol_growth_count": 4,
+   "symbol_require_growth_count": 27,
+   "symbol_stat": 600
   }
  ],
  "item": [
   {
    "item_equipment_part": "모자",
    "item_equipment_slot": "모자",
-   "item_name": "하이네스 원더러햇",
-   "item_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEPCOFOB",
-   "starforce": "12",
-   "potential_option_grade": "에픽",
-   "potential_option_1": "DEX +6%",
-   "potential_option_2": "LUK +12",
-   "potential_option_3": "STR +3%",
+   "item_name": "블랙 햇",
+   "item_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEPCPDOF",
+   "starforce": "8",
+   "potential_option_grade": "레어",
+   "potential_option_1": "방어력 +100",
+   "potential_option_2": "최대 MP +50",
+   "potential_option_3": "최대 MP +50",
    "additional_potential_option_grade": null,
    "additional_potential_option_1": null,
    "additional_potential_option_2": null,
    "additional_potential_option_3": null,
-   "scroll_upgrade": "11",
+   "scroll_upgrade": "0",
    "starforce_scroll_flag": "미사용",
-   "item_level": 150,
+   "item_level": 100,
    "add_option": {
-    "str": 28,
-    "int": 16,
-    "luk": 12,
-    "magic_power": 6,
-    "jump": 5
+    "str": 27,
+    "dex": 9,
+    "max_mp": 900,
+    "armor": 18
    },
    "starforce_option": {
-    "str": 31,
-    "dex": 31
+    "str": 19,
+    "dex": 19,
+    "int": 19,
+    "luk": 19
    },
    "base_attack": {
-    "attack_power": 2
+    "attack_power": 1,
+    "magic_power": 1
    },
-   "etc_attack": {
-    "attack_power": 1
-   }
+   "etc_attack": {}
   },
   {
-   "item_equipment_part": "상의",
+   "item_equipment_part": "얼굴장식",
+   "item_equipment_slot": "얼굴장식",
+   "item_name": "화려한 가면",
+   "item_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEPDJCHA",
+   "starforce": "0",
+   "potential_option_grade": null,
+   "potential_option_1": null,
+   "potential_option_2": null,
+   "potential_option_3": null,
+   "additional_potential_option_grade": null,
+   "additional_potential_option_1": null,
+   "additional_potential_option_2": null,
+   "additional_potential_option_3": null,
+   "scroll_upgrade": "0",
+   "starforce_scroll_flag": "미사용",
+   "item_level": 0,
+   "add_option": {},
+   "starforce_option": {},
+   "base_attack": {},
+   "etc_attack": {}
+  },
+  {
+   "item_equipment_part": "한벌옷",
    "item_equipment_slot": "상의",
-   "item_name": "이글아이 원더러코트",
-   "item_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEPGJEHA",
-   "starforce": "12",
-   "potential_option_grade": "에픽",
-   "potential_option_1": "최대 HP +6%",
-   "potential_option_2": "최대 MP +120",
-   "potential_option_3": "DEX +12",
+   "item_name": "블랙 슈트",
+   "item_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEPHJPHC",
+   "starforce": "8",
+   "potential_option_grade": "레어",
+   "potential_option_1": "최대 HP +3%",
+   "potential_option_2": "DEX +6",
+   "potential_option_3": "LUK +6",
    "additional_potential_option_grade": null,
    "additional_potential_option_1": null,
    "additional_potential_option_2": null,
    "additional_potential_option_3": null,
-   "scroll_upgrade": "7",
+   "scroll_upgrade": "0",
    "starforce_scroll_flag": "미사용",
-   "item_level": 150,
+   "item_level": 100,
    "add_option": {
-    "str": 12,
-    "dex": 16,
-    "int": 28,
-    "luk": 24,
-    "equipment_level_decrease": 20
+    "dex": 9,
+    "int": 18,
+    "luk": 9,
+    "all_stat": 3,
+    "equipment_level_decrease": 15
    },
    "starforce_option": {
-    "str": 31,
-    "dex": 31
+    "str": 19,
+    "dex": 19,
+    "int": 19,
+    "luk": 19
    },
    "base_attack": {
-    "attack_power": 2
+    "attack_power": 1,
+    "magic_power": 1
    },
-   "etc_attack": {
-    "attack_power": 1
-   }
-  },
-  {
-   "item_equipment_part": "하의",
-   "item_equipment_slot": "하의",
-   "item_name": "트릭스터 원더러팬츠",
-   "item_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEPEJFLG",
-   "starforce": "12",
-   "potential_option_grade": "에픽",
-   "potential_option_1": "최대 HP +6%",
-   "potential_option_2": "방어력 +120",
-   "potential_option_3": "최대 HP +120",
-   "additional_potential_option_grade": null,
-   "additional_potential_option_1": null,
-   "additional_potential_option_2": null,
-   "additional_potential_option_3": null,
-   "scroll_upgrade": "7",
-   "starforce_scroll_flag": "미사용",
-   "item_level": 150,
-   "add_option": {
-    "str": 48,
-    "dex": 24,
-    "luk": 24,
-    "max_mp": 2250
-   },
-   "starforce_option": {
-    "str": 31,
-    "dex": 31
-   },
-   "base_attack": {
-    "attack_power": 2
-   },
-   "etc_attack": {
-    "attack_power": 1
-   }
+   "etc_attack": {}
   },
   {
    "item_equipment_part": "신발",
@@ -347,38 +372,57 @@
   {
    "item_equipment_part": "너클",
    "item_equipment_slot": "무기",
-   "item_name": "파프니르 펜리르탈론",
-   "item_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KELKJFNB",
-   "starforce": "12",
-   "potential_option_grade": "에픽",
-   "potential_option_1": "공격력 +6%",
-   "potential_option_2": "데미지 +3%",
-   "potential_option_3": "크리티컬 확률 +4%",
+   "item_name": "블랙 그립",
+   "item_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KELKJFPG",
+   "starforce": "8",
+   "potential_option_grade": "레어",
+   "potential_option_1": "공격 시 5% 확률로 2레벨 봉인효과 적용",
+   "potential_option_2": "LUK +6",
+   "potential_option_3": "마력 +6",
    "additional_potential_option_grade": null,
    "additional_potential_option_1": null,
    "additional_potential_option_2": null,
    "additional_potential_option_3": null,
-   "scroll_upgrade": "8",
+   "scroll_upgrade": "0",
    "starforce_scroll_flag": "미사용",
-   "item_level": 150,
+   "item_level": 100,
    "add_option": {
-    "dex": 12,
-    "int": 24,
-    "luk": 36,
-    "max_hp": 2250,
-    "magic_power": 31
+    "dex": 18,
+    "int": 9,
+    "luk": 27,
+    "equipment_level_decrease": 15
    },
    "starforce_option": {
-    "str": 31,
-    "dex": 31,
-    "attack_power": 52
+    "str": 19,
+    "dex": 19,
+    "attack_power": 20
    },
    "base_attack": {
-    "attack_power": 128
+    "attack_power": 92
    },
-   "etc_attack": {
-    "attack_power": 40
-   }
+   "etc_attack": {}
+  },
+  {
+   "item_equipment_part": "펜던트",
+   "item_equipment_slot": "펜던트",
+   "item_name": "정령의 펜던트",
+   "item_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEOAJFPE",
+   "starforce": "0",
+   "potential_option_grade": null,
+   "potential_option_1": null,
+   "potential_option_2": null,
+   "potential_option_3": null,
+   "additional_potential_option_grade": null,
+   "additional_potential_option_1": null,
+   "additional_potential_option_2": null,
+   "additional_potential_option_3": null,
+   "scroll_upgrade": "0",
+   "starforce_scroll_flag": "미사용",
+   "item_level": 0,
+   "add_option": {},
+   "starforce_option": {},
+   "base_attack": {},
+   "etc_attack": {}
   },
   {
    "item_equipment_part": "훈장",
@@ -432,15 +476,15 @@
  ],
  "set_effect": [
   {
-   "name": "루타비스 세트(해적)",
-   "count": 4
-  },
-  {
    "name": "블랙 세트",
-   "count": 2
+   "count": 5
   },
   {
    "name": "8th 파이렛 세트",
+   "count": 1
+  },
+  {
+   "name": "삼앵삼색 세트",
    "count": 1
   },
   {
@@ -457,7 +501,7 @@
   "dojang_best_time": 0
  },
  "hyper_stat": {
-  "preset_no": 1,
+  "preset_no": 2,
   "presets": [
    [
     {
@@ -481,40 +525,112 @@
      "stat_increase": "일반 몬스터 공격 시 데미지 15% 증가"
     }
    ],
-   [],
+   [
+    {
+     "stat_type": "획득 경험치",
+     "stat_level": 15,
+     "stat_increase": "획득 경험치 10.0% 증가"
+    },
+    {
+     "stat_type": "일반 몬스터 공격 시 데미지 증가",
+     "stat_level": 7,
+     "stat_increase": "일반 몬스터 공격 시 데미지 23% 증가"
+    }
+   ],
    []
   ],
   "remain_points": [
-   26,
-   366,
-   366
+   326,
+   56,
+   666
   ]
  },
  "link_skill": {
-  "skills": [],
+  "skills": [
+   {
+    "name": "룬 퍼시스턴스",
+    "level": 2,
+    "icon": "https://open.api.nexon.com/static/maplestory/skill/icon/KFHCLHOCKJ"
+   },
+   {
+    "name": "무아",
+    "level": 2,
+    "icon": "https://open.api.nexon.com/static/maplestory/skill/icon/KFHCLHOENE"
+   },
+   {
+    "name": "시그너스 블레스",
+    "level": 10,
+    "icon": "https://open.api.nexon.com/static/maplestory/skill/icon/KFHCLHOBJF"
+   },
+   {
+    "name": "엘프의 축복",
+    "level": 2,
+    "icon": "https://open.api.nexon.com/static/maplestory/skill/icon/KFHCLHPBIA"
+   },
+   {
+    "name": "와일드 레이지",
+    "level": 2,
+    "icon": "https://open.api.nexon.com/static/maplestory/skill/icon/KFHCLHOBJA"
+   },
+   {
+    "name": "이네이트 기프트",
+    "level": 2,
+    "icon": "https://open.api.nexon.com/static/maplestory/skill/icon/KFHCLHNDOE"
+   },
+   {
+    "name": "자신감",
+    "level": 2,
+    "icon": "https://open.api.nexon.com/static/maplestory/skill/icon/KFHCLHOHMJ"
+   },
+   {
+    "name": "자연의 벗",
+    "level": 2,
+    "icon": "https://open.api.nexon.com/static/maplestory/skill/icon/KFHCLHNBJI"
+   },
+   {
+    "name": "전투의 흐름",
+    "level": 2,
+    "icon": "https://open.api.nexon.com/static/maplestory/skill/icon/KFHCLHODKI"
+   },
+   {
+    "name": "콤보킬 어드밴티지",
+    "level": 2,
+    "icon": "https://open.api.nexon.com/static/maplestory/skill/icon/KFHCLHOCLA"
+   },
+   {
+    "name": "판단",
+    "level": 2,
+    "icon": "https://open.api.nexon.com/static/maplestory/skill/icon/KFHCLHOAEI"
+   },
+   {
+    "name": "하이브리드 로직",
+    "level": 2,
+    "icon": "https://open.api.nexon.com/static/maplestory/skill/icon/KFHCLHOBIH"
+   }
+  ],
   "own": {
    "name": "구사 일생",
    "level": 2
   }
  },
  "propensity": {
-  "charisma": 4,
-  "sensibility": 7,
-  "insight": 5,
-  "willingness": 1,
-  "handicraft": 30,
-  "charm": 6
+  "charisma": 19,
+  "sensibility": 14,
+  "insight": 11,
+  "willingness": 14,
+  "handicraft": 31,
+  "charm": 12
  },
  "vmatrix": {
   "cores": [
    {
     "name": "환혼요호진",
-    "level": 1,
+    "level": 30,
     "type": "직업 코어"
    },
    {
     "name": "귀문진",
-    "level": 1,
+    "level": 30,
     "type": "직업 코어"
    },
    {
@@ -529,32 +645,32 @@
    },
    {
     "name": "귀참 강화",
-    "level": 0,
+    "level": 1,
     "type": "강화 코어"
    },
    {
     "name": "여우령 강화",
-    "level": 0,
+    "level": 60,
     "type": "강화 코어"
    },
    {
     "name": "폭류권/사혼 각인 강화",
-    "level": 0,
+    "level": 60,
     "type": "강화 코어"
    },
    {
     "name": "소혼 장막/속박술 강화",
-    "level": 0,
+    "level": 1,
     "type": "강화 코어"
    },
    {
     "name": "정령의 화신/파쇄철조/환령 강신 강화",
-    "level": 0,
+    "level": 1,
     "type": "강화 코어"
    },
    {
     "name": "섬권/파력권/통백권 강화",
-    "level": 0,
+    "level": 1,
     "type": "강화 코어"
    },
    {
@@ -599,7 +715,7 @@
    },
    {
     "name": "로프 커넥트",
-    "level": 0,
+    "level": 1,
     "type": "공용 코어"
    },
    {
@@ -656,6 +772,11 @@
     "name": "크레스트 오브 더 솔라",
     "level": 0,
     "type": "공용 코어"
+   },
+   {
+    "name": "룬의 경험 I",
+    "level": 1,
+    "type": "특수 코어"
    }
   ],
   "remain_slot_upgrade_point": 0
@@ -666,106 +787,95 @@
    {
     "item_equipment_part": "모자",
     "item_equipment_slot": "모자",
-    "item_name": "하이네스 원더러햇",
-    "item_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEPCOFOB",
-    "starforce": "12",
-    "potential_option_grade": "에픽",
-    "potential_option_1": "DEX +6%",
-    "potential_option_2": "LUK +12",
-    "potential_option_3": "STR +3%",
+    "item_name": "블랙 햇",
+    "item_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEPCPDOF",
+    "starforce": "8",
+    "potential_option_grade": "레어",
+    "potential_option_1": "방어력 +100",
+    "potential_option_2": "최대 MP +50",
+    "potential_option_3": "최대 MP +50",
     "additional_potential_option_grade": null,
     "additional_potential_option_1": null,
     "additional_potential_option_2": null,
     "additional_potential_option_3": null,
-    "scroll_upgrade": "11",
+    "scroll_upgrade": "0",
     "starforce_scroll_flag": "미사용",
-    "item_level": 150,
+    "item_level": 100,
     "add_option": {
-     "str": 28,
-     "int": 16,
-     "luk": 12,
-     "magic_power": 6,
-     "jump": 5
+     "str": 27,
+     "dex": 9,
+     "max_mp": 900,
+     "armor": 18
     },
     "starforce_option": {
-     "str": 31,
-     "dex": 31
+     "str": 19,
+     "dex": 19,
+     "int": 19,
+     "luk": 19
     },
     "base_attack": {
-     "attack_power": 2
+     "attack_power": 1,
+     "magic_power": 1
     },
-    "etc_attack": {
-     "attack_power": 1
-    }
+    "etc_attack": {}
    },
    {
-    "item_equipment_part": "상의",
+    "item_equipment_part": "얼굴장식",
+    "item_equipment_slot": "얼굴장식",
+    "item_name": "화려한 가면",
+    "item_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEPDJCHA",
+    "starforce": "0",
+    "potential_option_grade": null,
+    "potential_option_1": null,
+    "potential_option_2": null,
+    "potential_option_3": null,
+    "additional_potential_option_grade": null,
+    "additional_potential_option_1": null,
+    "additional_potential_option_2": null,
+    "additional_potential_option_3": null,
+    "scroll_upgrade": "0",
+    "starforce_scroll_flag": "미사용",
+    "item_level": 0,
+    "add_option": {},
+    "starforce_option": {},
+    "base_attack": {},
+    "etc_attack": {}
+   },
+   {
+    "item_equipment_part": "한벌옷",
     "item_equipment_slot": "상의",
-    "item_name": "이글아이 원더러코트",
-    "item_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEPGJEHA",
-    "starforce": "12",
-    "potential_option_grade": "에픽",
-    "potential_option_1": "최대 HP +6%",
-    "potential_option_2": "최대 MP +120",
-    "potential_option_3": "DEX +12",
+    "item_name": "블랙 슈트",
+    "item_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEPHJPHC",
+    "starforce": "8",
+    "potential_option_grade": "레어",
+    "potential_option_1": "최대 HP +3%",
+    "potential_option_2": "DEX +6",
+    "potential_option_3": "LUK +6",
     "additional_potential_option_grade": null,
     "additional_potential_option_1": null,
     "additional_potential_option_2": null,
     "additional_potential_option_3": null,
-    "scroll_upgrade": "7",
+    "scroll_upgrade": "0",
     "starforce_scroll_flag": "미사용",
-    "item_level": 150,
+    "item_level": 100,
     "add_option": {
-     "str": 12,
-     "dex": 16,
-     "int": 28,
-     "luk": 24,
-     "equipment_level_decrease": 20
+     "dex": 9,
+     "int": 18,
+     "luk": 9,
+     "all_stat": 3,
+     "equipment_level_decrease": 15
     },
     "starforce_option": {
-     "str": 31,
-     "dex": 31
+     "str": 19,
+     "dex": 19,
+     "int": 19,
+     "luk": 19
     },
     "base_attack": {
-     "attack_power": 2
+     "attack_power": 1,
+     "magic_power": 1
     },
-    "etc_attack": {
-     "attack_power": 1
-    }
-   },
-   {
-    "item_equipment_part": "하의",
-    "item_equipment_slot": "하의",
-    "item_name": "트릭스터 원더러팬츠",
-    "item_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEPEJFLG",
-    "starforce": "12",
-    "potential_option_grade": "에픽",
-    "potential_option_1": "최대 HP +6%",
-    "potential_option_2": "방어력 +120",
-    "potential_option_3": "최대 HP +120",
-    "additional_potential_option_grade": null,
-    "additional_potential_option_1": null,
-    "additional_potential_option_2": null,
-    "additional_potential_option_3": null,
-    "scroll_upgrade": "7",
-    "starforce_scroll_flag": "미사용",
-    "item_level": 150,
-    "add_option": {
-     "str": 48,
-     "dex": 24,
-     "luk": 24,
-     "max_mp": 2250
-    },
-    "starforce_option": {
-     "str": 31,
-     "dex": 31
-    },
-    "base_attack": {
-     "attack_power": 2
-    },
-    "etc_attack": {
-     "attack_power": 1
-    }
+    "etc_attack": {}
    },
    {
     "item_equipment_part": "신발",
@@ -891,38 +1001,57 @@
    {
     "item_equipment_part": "너클",
     "item_equipment_slot": "무기",
-    "item_name": "파프니르 펜리르탈론",
-    "item_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KELKJFNB",
-    "starforce": "12",
-    "potential_option_grade": "에픽",
-    "potential_option_1": "공격력 +6%",
-    "potential_option_2": "데미지 +3%",
-    "potential_option_3": "크리티컬 확률 +4%",
+    "item_name": "블랙 그립",
+    "item_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KELKJFPG",
+    "starforce": "8",
+    "potential_option_grade": "레어",
+    "potential_option_1": "공격 시 5% 확률로 2레벨 봉인효과 적용",
+    "potential_option_2": "LUK +6",
+    "potential_option_3": "마력 +6",
     "additional_potential_option_grade": null,
     "additional_potential_option_1": null,
     "additional_potential_option_2": null,
     "additional_potential_option_3": null,
-    "scroll_upgrade": "8",
+    "scroll_upgrade": "0",
     "starforce_scroll_flag": "미사용",
-    "item_level": 150,
+    "item_level": 100,
     "add_option": {
-     "dex": 12,
-     "int": 24,
-     "luk": 36,
-     "max_hp": 2250,
-     "magic_power": 31
+     "dex": 18,
+     "int": 9,
+     "luk": 27,
+     "equipment_level_decrease": 15
     },
     "starforce_option": {
-     "str": 31,
-     "dex": 31,
-     "attack_power": 52
+     "str": 19,
+     "dex": 19,
+     "attack_power": 20
     },
     "base_attack": {
-     "attack_power": 128
+     "attack_power": 92
     },
-    "etc_attack": {
-     "attack_power": 40
-    }
+    "etc_attack": {}
+   },
+   {
+    "item_equipment_part": "펜던트",
+    "item_equipment_slot": "펜던트",
+    "item_name": "정령의 펜던트",
+    "item_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEOAJFPE",
+    "starforce": "0",
+    "potential_option_grade": null,
+    "potential_option_1": null,
+    "potential_option_2": null,
+    "potential_option_3": null,
+    "additional_potential_option_grade": null,
+    "additional_potential_option_1": null,
+    "additional_potential_option_2": null,
+    "additional_potential_option_3": null,
+    "scroll_upgrade": "0",
+    "starforce_scroll_flag": "미사용",
+    "item_level": 0,
+    "add_option": {},
+    "starforce_option": {},
+    "base_attack": {},
+    "etc_attack": {}
    },
    {
     "item_equipment_part": "훈장",
@@ -978,106 +1107,95 @@
    {
     "item_equipment_part": "모자",
     "item_equipment_slot": "모자",
-    "item_name": "하이네스 원더러햇",
-    "item_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEPCOFOB",
-    "starforce": "12",
-    "potential_option_grade": "에픽",
-    "potential_option_1": "DEX +6%",
-    "potential_option_2": "LUK +12",
-    "potential_option_3": "STR +3%",
+    "item_name": "블랙 햇",
+    "item_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEPCPDOF",
+    "starforce": "8",
+    "potential_option_grade": "레어",
+    "potential_option_1": "방어력 +100",
+    "potential_option_2": "최대 MP +50",
+    "potential_option_3": "최대 MP +50",
     "additional_potential_option_grade": null,
     "additional_potential_option_1": null,
     "additional_potential_option_2": null,
     "additional_potential_option_3": null,
-    "scroll_upgrade": "11",
+    "scroll_upgrade": "0",
     "starforce_scroll_flag": "미사용",
-    "item_level": 150,
+    "item_level": 100,
     "add_option": {
-     "str": 28,
-     "int": 16,
-     "luk": 12,
-     "magic_power": 6,
-     "jump": 5
+     "str": 27,
+     "dex": 9,
+     "max_mp": 900,
+     "armor": 18
     },
     "starforce_option": {
-     "str": 31,
-     "dex": 31
+     "str": 19,
+     "dex": 19,
+     "int": 19,
+     "luk": 19
     },
     "base_attack": {
-     "attack_power": 2
+     "attack_power": 1,
+     "magic_power": 1
     },
-    "etc_attack": {
-     "attack_power": 1
-    }
+    "etc_attack": {}
    },
    {
-    "item_equipment_part": "상의",
+    "item_equipment_part": "얼굴장식",
+    "item_equipment_slot": "얼굴장식",
+    "item_name": "화려한 가면",
+    "item_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEPDJCHA",
+    "starforce": "0",
+    "potential_option_grade": null,
+    "potential_option_1": null,
+    "potential_option_2": null,
+    "potential_option_3": null,
+    "additional_potential_option_grade": null,
+    "additional_potential_option_1": null,
+    "additional_potential_option_2": null,
+    "additional_potential_option_3": null,
+    "scroll_upgrade": "0",
+    "starforce_scroll_flag": "미사용",
+    "item_level": 0,
+    "add_option": {},
+    "starforce_option": {},
+    "base_attack": {},
+    "etc_attack": {}
+   },
+   {
+    "item_equipment_part": "한벌옷",
     "item_equipment_slot": "상의",
-    "item_name": "이글아이 원더러코트",
-    "item_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEPGJEHA",
-    "starforce": "12",
-    "potential_option_grade": "에픽",
-    "potential_option_1": "최대 HP +6%",
-    "potential_option_2": "최대 MP +120",
-    "potential_option_3": "DEX +12",
+    "item_name": "블랙 슈트",
+    "item_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEPHJPHC",
+    "starforce": "8",
+    "potential_option_grade": "레어",
+    "potential_option_1": "최대 HP +3%",
+    "potential_option_2": "DEX +6",
+    "potential_option_3": "LUK +6",
     "additional_potential_option_grade": null,
     "additional_potential_option_1": null,
     "additional_potential_option_2": null,
     "additional_potential_option_3": null,
-    "scroll_upgrade": "7",
+    "scroll_upgrade": "0",
     "starforce_scroll_flag": "미사용",
-    "item_level": 150,
+    "item_level": 100,
     "add_option": {
-     "str": 12,
-     "dex": 16,
-     "int": 28,
-     "luk": 24,
-     "equipment_level_decrease": 20
+     "dex": 9,
+     "int": 18,
+     "luk": 9,
+     "all_stat": 3,
+     "equipment_level_decrease": 15
     },
     "starforce_option": {
-     "str": 31,
-     "dex": 31
+     "str": 19,
+     "dex": 19,
+     "int": 19,
+     "luk": 19
     },
     "base_attack": {
-     "attack_power": 2
+     "attack_power": 1,
+     "magic_power": 1
     },
-    "etc_attack": {
-     "attack_power": 1
-    }
-   },
-   {
-    "item_equipment_part": "하의",
-    "item_equipment_slot": "하의",
-    "item_name": "트릭스터 원더러팬츠",
-    "item_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEPEJFLG",
-    "starforce": "12",
-    "potential_option_grade": "에픽",
-    "potential_option_1": "최대 HP +6%",
-    "potential_option_2": "방어력 +120",
-    "potential_option_3": "최대 HP +120",
-    "additional_potential_option_grade": null,
-    "additional_potential_option_1": null,
-    "additional_potential_option_2": null,
-    "additional_potential_option_3": null,
-    "scroll_upgrade": "7",
-    "starforce_scroll_flag": "미사용",
-    "item_level": 150,
-    "add_option": {
-     "str": 48,
-     "dex": 24,
-     "luk": 24,
-     "max_mp": 2250
-    },
-    "starforce_option": {
-     "str": 31,
-     "dex": 31
-    },
-    "base_attack": {
-     "attack_power": 2
-    },
-    "etc_attack": {
-     "attack_power": 1
-    }
+    "etc_attack": {}
    },
    {
     "item_equipment_part": "신발",
@@ -1203,38 +1321,57 @@
    {
     "item_equipment_part": "너클",
     "item_equipment_slot": "무기",
-    "item_name": "파프니르 펜리르탈론",
-    "item_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KELKJFNB",
-    "starforce": "12",
-    "potential_option_grade": "에픽",
-    "potential_option_1": "공격력 +6%",
-    "potential_option_2": "데미지 +3%",
-    "potential_option_3": "크리티컬 확률 +4%",
+    "item_name": "블랙 그립",
+    "item_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KELKJFPG",
+    "starforce": "8",
+    "potential_option_grade": "레어",
+    "potential_option_1": "공격 시 5% 확률로 2레벨 봉인효과 적용",
+    "potential_option_2": "LUK +6",
+    "potential_option_3": "마력 +6",
     "additional_potential_option_grade": null,
     "additional_potential_option_1": null,
     "additional_potential_option_2": null,
     "additional_potential_option_3": null,
-    "scroll_upgrade": "8",
+    "scroll_upgrade": "0",
     "starforce_scroll_flag": "미사용",
-    "item_level": 150,
+    "item_level": 100,
     "add_option": {
-     "dex": 12,
-     "int": 24,
-     "luk": 36,
-     "max_hp": 2250,
-     "magic_power": 31
+     "dex": 18,
+     "int": 9,
+     "luk": 27,
+     "equipment_level_decrease": 15
     },
     "starforce_option": {
-     "str": 31,
-     "dex": 31,
-     "attack_power": 52
+     "str": 19,
+     "dex": 19,
+     "attack_power": 20
     },
     "base_attack": {
-     "attack_power": 128
+     "attack_power": 92
     },
-    "etc_attack": {
-     "attack_power": 40
-    }
+    "etc_attack": {}
+   },
+   {
+    "item_equipment_part": "펜던트",
+    "item_equipment_slot": "펜던트",
+    "item_name": "정령의 펜던트",
+    "item_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEOAJFPE",
+    "starforce": "0",
+    "potential_option_grade": null,
+    "potential_option_1": null,
+    "potential_option_2": null,
+    "potential_option_3": null,
+    "additional_potential_option_grade": null,
+    "additional_potential_option_1": null,
+    "additional_potential_option_2": null,
+    "additional_potential_option_3": null,
+    "scroll_upgrade": "0",
+    "starforce_scroll_flag": "미사용",
+    "item_level": 0,
+    "add_option": {},
+    "starforce_option": {},
+    "base_attack": {},
+    "etc_attack": {}
    },
    {
     "item_equipment_part": "훈장",
@@ -1290,106 +1427,95 @@
    {
     "item_equipment_part": "모자",
     "item_equipment_slot": "모자",
-    "item_name": "하이네스 원더러햇",
-    "item_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEPCOFOB",
-    "starforce": "12",
-    "potential_option_grade": "에픽",
-    "potential_option_1": "DEX +6%",
-    "potential_option_2": "LUK +12",
-    "potential_option_3": "STR +3%",
+    "item_name": "블랙 햇",
+    "item_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEPCPDOF",
+    "starforce": "8",
+    "potential_option_grade": "레어",
+    "potential_option_1": "방어력 +100",
+    "potential_option_2": "최대 MP +50",
+    "potential_option_3": "최대 MP +50",
     "additional_potential_option_grade": null,
     "additional_potential_option_1": null,
     "additional_potential_option_2": null,
     "additional_potential_option_3": null,
-    "scroll_upgrade": "11",
+    "scroll_upgrade": "0",
     "starforce_scroll_flag": "미사용",
-    "item_level": 150,
+    "item_level": 100,
     "add_option": {
-     "str": 28,
-     "int": 16,
-     "luk": 12,
-     "magic_power": 6,
-     "jump": 5
+     "str": 27,
+     "dex": 9,
+     "max_mp": 900,
+     "armor": 18
     },
     "starforce_option": {
-     "str": 31,
-     "dex": 31
+     "str": 19,
+     "dex": 19,
+     "int": 19,
+     "luk": 19
     },
     "base_attack": {
-     "attack_power": 2
+     "attack_power": 1,
+     "magic_power": 1
     },
-    "etc_attack": {
-     "attack_power": 1
-    }
+    "etc_attack": {}
    },
    {
-    "item_equipment_part": "상의",
+    "item_equipment_part": "얼굴장식",
+    "item_equipment_slot": "얼굴장식",
+    "item_name": "화려한 가면",
+    "item_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEPDJCHA",
+    "starforce": "0",
+    "potential_option_grade": null,
+    "potential_option_1": null,
+    "potential_option_2": null,
+    "potential_option_3": null,
+    "additional_potential_option_grade": null,
+    "additional_potential_option_1": null,
+    "additional_potential_option_2": null,
+    "additional_potential_option_3": null,
+    "scroll_upgrade": "0",
+    "starforce_scroll_flag": "미사용",
+    "item_level": 0,
+    "add_option": {},
+    "starforce_option": {},
+    "base_attack": {},
+    "etc_attack": {}
+   },
+   {
+    "item_equipment_part": "한벌옷",
     "item_equipment_slot": "상의",
-    "item_name": "이글아이 원더러코트",
-    "item_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEPGJEHA",
-    "starforce": "12",
-    "potential_option_grade": "에픽",
-    "potential_option_1": "최대 HP +6%",
-    "potential_option_2": "최대 MP +120",
-    "potential_option_3": "DEX +12",
+    "item_name": "블랙 슈트",
+    "item_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEPHJPHC",
+    "starforce": "8",
+    "potential_option_grade": "레어",
+    "potential_option_1": "최대 HP +3%",
+    "potential_option_2": "DEX +6",
+    "potential_option_3": "LUK +6",
     "additional_potential_option_grade": null,
     "additional_potential_option_1": null,
     "additional_potential_option_2": null,
     "additional_potential_option_3": null,
-    "scroll_upgrade": "7",
+    "scroll_upgrade": "0",
     "starforce_scroll_flag": "미사용",
-    "item_level": 150,
+    "item_level": 100,
     "add_option": {
-     "str": 12,
-     "dex": 16,
-     "int": 28,
-     "luk": 24,
-     "equipment_level_decrease": 20
+     "dex": 9,
+     "int": 18,
+     "luk": 9,
+     "all_stat": 3,
+     "equipment_level_decrease": 15
     },
     "starforce_option": {
-     "str": 31,
-     "dex": 31
+     "str": 19,
+     "dex": 19,
+     "int": 19,
+     "luk": 19
     },
     "base_attack": {
-     "attack_power": 2
+     "attack_power": 1,
+     "magic_power": 1
     },
-    "etc_attack": {
-     "attack_power": 1
-    }
-   },
-   {
-    "item_equipment_part": "하의",
-    "item_equipment_slot": "하의",
-    "item_name": "트릭스터 원더러팬츠",
-    "item_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEPEJFLG",
-    "starforce": "12",
-    "potential_option_grade": "에픽",
-    "potential_option_1": "최대 HP +6%",
-    "potential_option_2": "방어력 +120",
-    "potential_option_3": "최대 HP +120",
-    "additional_potential_option_grade": null,
-    "additional_potential_option_1": null,
-    "additional_potential_option_2": null,
-    "additional_potential_option_3": null,
-    "scroll_upgrade": "7",
-    "starforce_scroll_flag": "미사용",
-    "item_level": 150,
-    "add_option": {
-     "str": 48,
-     "dex": 24,
-     "luk": 24,
-     "max_mp": 2250
-    },
-    "starforce_option": {
-     "str": 31,
-     "dex": 31
-    },
-    "base_attack": {
-     "attack_power": 2
-    },
-    "etc_attack": {
-     "attack_power": 1
-    }
+    "etc_attack": {}
    },
    {
     "item_equipment_part": "신발",
@@ -1515,38 +1641,57 @@
    {
     "item_equipment_part": "너클",
     "item_equipment_slot": "무기",
-    "item_name": "파프니르 펜리르탈론",
-    "item_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KELKJFNB",
-    "starforce": "12",
-    "potential_option_grade": "에픽",
-    "potential_option_1": "공격력 +6%",
-    "potential_option_2": "데미지 +3%",
-    "potential_option_3": "크리티컬 확률 +4%",
+    "item_name": "블랙 그립",
+    "item_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KELKJFPG",
+    "starforce": "8",
+    "potential_option_grade": "레어",
+    "potential_option_1": "공격 시 5% 확률로 2레벨 봉인효과 적용",
+    "potential_option_2": "LUK +6",
+    "potential_option_3": "마력 +6",
     "additional_potential_option_grade": null,
     "additional_potential_option_1": null,
     "additional_potential_option_2": null,
     "additional_potential_option_3": null,
-    "scroll_upgrade": "8",
+    "scroll_upgrade": "0",
     "starforce_scroll_flag": "미사용",
-    "item_level": 150,
+    "item_level": 100,
     "add_option": {
-     "dex": 12,
-     "int": 24,
-     "luk": 36,
-     "max_hp": 2250,
-     "magic_power": 31
+     "dex": 18,
+     "int": 9,
+     "luk": 27,
+     "equipment_level_decrease": 15
     },
     "starforce_option": {
-     "str": 31,
-     "dex": 31,
-     "attack_power": 52
+     "str": 19,
+     "dex": 19,
+     "attack_power": 20
     },
     "base_attack": {
-     "attack_power": 128
+     "attack_power": 92
     },
-    "etc_attack": {
-     "attack_power": 40
-    }
+    "etc_attack": {}
+   },
+   {
+    "item_equipment_part": "펜던트",
+    "item_equipment_slot": "펜던트",
+    "item_name": "정령의 펜던트",
+    "item_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEOAJFPE",
+    "starforce": "0",
+    "potential_option_grade": null,
+    "potential_option_1": null,
+    "potential_option_2": null,
+    "potential_option_3": null,
+    "additional_potential_option_grade": null,
+    "additional_potential_option_1": null,
+    "additional_potential_option_2": null,
+    "additional_potential_option_3": null,
+    "scroll_upgrade": "0",
+    "starforce_scroll_flag": "미사용",
+    "item_level": 0,
+    "add_option": {},
+    "starforce_option": {},
+    "base_attack": {},
+    "etc_attack": {}
    },
    {
     "item_equipment_part": "훈장",
@@ -1605,7 +1750,7 @@
   "union_grade": "그랜드 마스터 유니온 2",
   "union_artifact_level": 38
  },
- "collected_at": "2026-12-09T22:38:04.518068+09:00",
- "daily_collected_at": "2026-12-09T22:38:04.518068+09:00",
+ "collected_at": "2026-12-10T08:42:05.675161+09:00",
+ "daily_collected_at": "2026-12-10T08:42:05.675161+09:00",
  "errors": []
 }

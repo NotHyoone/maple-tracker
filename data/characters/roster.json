@@ -1,5 +1,5 @@
 {
- "collected_at": "2026-12-09T22:38:04.518068+09:00",
+ "collected_at": "2026-12-10T08:42:05.675161+09:00",
  "characters": [
   {
    "character_name": "loss기억",
@@ -14,16 +14,16 @@
    "character_level": 260
   },
   {
+   "character_name": "SecCharacter",
+   "world_name": "스카니아",
+   "character_class": "은월",
+   "character_level": 232
+  },
+  {
    "character_name": "hw0028",
    "world_name": "스카니아",
    "character_class": "카이저",
    "character_level": 208
-  },
-  {
-   "character_name": "SecCharacter",
-   "world_name": "스카니아",
-   "character_class": "은월",
-   "character_level": 203
   },
   {
    "character_name": "hw0023",

@@ -2,9 +2,9 @@
  "loss기억": {
   "analysis": {
    "level": 287,
-   "exp_rate": 35.651,
-   "exp_per_day": 4.619571428571429,
-   "days_to_next": 13.929647153415589,
+   "exp_rate": 37.73,
+   "exp_per_day": 4.433714285714285,
+   "days_to_next": 14.044657816728963,
    "symbol_todo": [
     {
      "name": "어센틱심볼 : 세르니움",
@@ -56,7 +56,7 @@
      "hexa_core_level": 1
     }
    ],
-   "starforce_avg": 13.4,
+   "starforce_avg": 14.1875,
    "union_level": 8560,
    "artifact_ap": 0,
    "artifact_crystals_low": 1,
@@ -90,7 +90,7 @@
      "경험치 4배 쿠폰 (30분)",
      "솔 에르다 / 솔 에르다 조각 선택권"
     ],
-    "days_left": 7.0,
+    "days_left": 6.6,
     "upcoming": false
    },
    {
@@ -106,7 +106,7 @@
      "솔 에르다 / 솔 에르다 조각",
      "솔 에르다 / 솔 에르다 조각 선택권"
     ],
-    "days_left": 7.0,
+    "days_left": 6.6,
     "upcoming": false
    },
    {
@@ -115,9 +115,9 @@
     "url": "https://maplestory.nexon.com/News/Event/1334",
     "score": 5,
     "category": "경험치/레벨업",
-    "reason": "Lv.287 (35.7%) — 지금 속도면 다음 레벨까지 약 14일. 경험치 이벤트를 챙기면 레벨업이 빨라집니다.",
+    "reason": "Lv.287 (37.7%) — 지금 속도면 다음 레벨까지 약 14일. 경험치 이벤트를 챙기면 레벨업이 빨라집니다.",
     "rewards": [],
-    "days_left": 7.0,
+    "days_left": 6.6,
     "upcoming": false
    },
    {
@@ -133,7 +133,7 @@
      "주말 누적 접속 시간 보상",
      "총 누적 접속 시간 보상"
     ],
-    "days_left": 8.0,
+    "days_left": 7.6,
     "upcoming": false
    },
    {
@@ -149,7 +149,7 @@
      "상급 EXP 교환권",
      "솔 에르다/솔 에르다 조각 선택권"
     ],
-    "days_left": 21.0,
+    "days_left": 20.6,
     "upcoming": false
    },
    {
@@ -158,14 +158,14 @@
     "url": "https://maplestory.nexon.com/News/Event/1413",
     "score": 3,
     "category": "장비 강화",
-    "reason": "장착 장비 평균 스타포스 13.4성. 강화 할인·확률 이벤트 때 몰아서 강화하세요.",
+    "reason": "장착 장비 평균 스타포스 14.2성. 강화 할인·확률 이벤트 때 몰아서 강화하세요.",
     "rewards": [
      "크레딧 획득 방법",
      "소라의 메소샵 판매 물품",
      "카르마 놀라운 긍정의 혼돈 주문서 100%",
      "펫장비 능력치 이전 주문서"
     ],
-    "days_left": 7.0,
+    "days_left": 6.6,
     "upcoming": false
    },
    {
@@ -176,7 +176,7 @@
     "category": "버닝/신규 육성",
     "reason": "본캐는 해당 없지만, 260 미만 부캐 52명을 키울 때 쓰기 좋습니다(유니온·링크 스킬).",
     "rewards": [],
-    "days_left": 7.0,
+    "days_left": 6.6,
     "upcoming": false
    }
   ]
@@ -262,7 +262,7 @@
      "경험치 4배 쿠폰 (30분)",
      "솔 에르다 / 솔 에르다 조각 선택권"
     ],
-    "days_left": 7.0,
+    "days_left": 6.6,
     "upcoming": false
    },
    {
@@ -278,7 +278,7 @@
      "솔 에르다 / 솔 에르다 조각",
      "솔 에르다 / 솔 에르다 조각 선택권"
     ],
-    "days_left": 7.0,
+    "days_left": 6.6,
     "upcoming": false
    },
    {
@@ -289,7 +289,7 @@
     "category": "경험치/레벨업",
     "reason": "Lv.260 (7.3%). 경험치 이벤트를 챙기면 레벨업이 빨라집니다.",
     "rewards": [],
-    "days_left": 7.0,
+    "days_left": 6.6,
     "upcoming": false
    },
    {
@@ -305,7 +305,7 @@
      "주말 누적 접속 시간 보상",
      "총 누적 접속 시간 보상"
     ],
-    "days_left": 8.0,
+    "days_left": 7.6,
     "upcoming": false
    },
    {
@@ -321,7 +321,7 @@
      "상급 EXP 교환권",
      "솔 에르다/솔 에르다 조각 선택권"
     ],
-    "days_left": 21.0,
+    "days_left": 20.6,
     "upcoming": false
    },
    {
@@ -337,7 +337,7 @@
      "카르마 놀라운 긍정의 혼돈 주문서 100%",
      "펫장비 능력치 이전 주문서"
     ],
-    "days_left": 7.0,
+    "days_left": 6.6,
     "upcoming": false
    },
    {
@@ -348,28 +348,48 @@
     "category": "버닝/신규 육성",
     "reason": "본캐는 해당 없지만, 260 미만 부캐 52명을 키울 때 쓰기 좋습니다(유니온·링크 스킬).",
     "rewards": [],
-    "days_left": 7.0,
+    "days_left": 6.6,
     "upcoming": false
    }
   ]
  },
  "SecCharacter": {
   "analysis": {
-   "level": 203,
-   "exp_rate": 27.962,
-   "exp_per_day": 0.0,
-   "days_to_next": null,
+   "level": 232,
+   "exp_rate": 89.55,
+   "exp_per_day": 423.084,
+   "days_to_next": 0.02469958684327463,
    "symbol_todo": [
     {
      "name": "아케인심볼 : 소멸의 여로",
-     "level": 3,
+     "level": 5,
+     "max": 20
+    },
+    {
+     "name": "아케인심볼 : 츄츄 아일랜드",
+     "level": 4,
+     "max": 20
+    },
+    {
+     "name": "아케인심볼 : 레헬른",
+     "level": 4,
+     "max": 20
+    },
+    {
+     "name": "아케인심볼 : 아르카나",
+     "level": 4,
+     "max": 20
+    },
+    {
+     "name": "아케인심볼 : 모라스",
+     "level": 4,
      "max": 20
     }
    ],
    "hexa_avg": 0,
    "hexa_count": 0,
    "low_cores": [],
-   "starforce_avg": 10.428571428571429,
+   "starforce_avg": 8.166666666666666,
    "union_level": 8560,
    "artifact_ap": 0,
    "artifact_crystals_low": 1,
@@ -386,33 +406,33 @@
    "propensity_low": [
     {
      "name": "카리스마",
-     "level": 4
+     "level": 19
     },
     {
      "name": "감성",
-     "level": 7
+     "level": 14
     },
     {
      "name": "통찰력",
-     "level": 5
+     "level": 11
     },
     {
      "name": "의지",
-     "level": 1
+     "level": 14
     },
     {
      "name": "손재주",
-     "level": 30
+     "level": 31
     },
     {
      "name": "매력",
-     "level": 6
+     "level": 12
     }
    ],
    "inner_todo": [
     "아티팩트 크리스탈 1개가 5레벨 미만",
     "챔피언 SSS 미만: loss기억 S, 실피드군주 C",
-    "성향 미완성: 카리스마 4/100, 감성 7/100, 통찰력 5/100, 의지 1/100, 손재주 30/100, 매력 6/100"
+    "성향 미완성: 카리스마 19/100, 감성 14/100, 통찰력 11/100, 의지 14/100, 손재주 31/100, 매력 12/100"
    ]
   },
   "recommendations": [
@@ -422,9 +442,9 @@
     "url": "https://maplestory.nexon.com/News/Event/1384",
     "score": 5,
     "category": "버닝/신규 육성",
-    "reason": "Lv.203로 버닝 혜택을 받을 수 있는 구간입니다.",
+    "reason": "Lv.232로 버닝 혜택을 받을 수 있는 구간입니다.",
     "rewards": [],
-    "days_left": 7.0,
+    "days_left": 6.6,
     "upcoming": false
    },
    {
@@ -433,14 +453,14 @@
     "url": "https://maplestory.nexon.com/News/Event/1416",
     "score": 4,
     "category": "경험치/레벨업",
-    "reason": "Lv.203 (28.0%). 경험치 이벤트를 챙기면 레벨업이 빨라집니다.",
+    "reason": "Lv.232 (89.5%) — 지금 속도면 다음 레벨까지 약 0일. 경험치 이벤트를 챙기면 레벨업이 빨라집니다.",
     "rewards": [
      "상급 EXP 교환권",
      "VIP 사우나 이용권",
      "경험치 4배 쿠폰 (30분)",
      "솔 에르다 / 솔 에르다 조각 선택권"
     ],
-    "days_left": 7.0,
+    "days_left": 6.6,
     "upcoming": false
    },
    {
@@ -449,14 +469,14 @@
     "url": "https://maplestory.nexon.com/News/Event/1414",
     "score": 4,
     "category": "경험치/레벨업",
-    "reason": "Lv.203 (28.0%). 경험치 이벤트를 챙기면 레벨업이 빨라집니다.",
+    "reason": "Lv.232 (89.5%) — 지금 속도면 다음 레벨까지 약 0일. 경험치 이벤트를 챙기면 레벨업이 빨라집니다.",
     "rewards": [
      "경험치 4배 쿠폰 (30분)",
      "상급 EXP 교환권",
      "솔 에르다 / 솔 에르다 조각",
      "솔 에르다 / 솔 에르다 조각 선택권"
     ],
-    "days_left": 7.0,
+    "days_left": 6.6,
     "upcoming": false
    },
    {
@@ -465,9 +485,9 @@
     "url": "https://maplestory.nexon.com/News/Event/1334",
     "score": 4,
     "category": "경험치/레벨업",
-    "reason": "Lv.203 (28.0%). 경험치 이벤트를 챙기면 레벨업이 빨라집니다.",
+    "reason": "Lv.232 (89.5%) — 지금 속도면 다음 레벨까지 약 0일. 경험치 이벤트를 챙기면 레벨업이 빨라집니다.",
     "rewards": [],
-    "days_left": 7.0,
+    "days_left": 6.6,
     "upcoming": false
    },
    {
@@ -476,14 +496,14 @@
     "url": "https://maplestory.nexon.com/News/Event/1411",
     "score": 4,
     "category": "경험치/레벨업",
-    "reason": "Lv.203 (28.0%). 경험치 이벤트를 챙기면 레벨업이 빨라집니다.",
+    "reason": "Lv.232 (89.5%) — 지금 속도면 다음 레벨까지 약 0일. 경험치 이벤트를 챙기면 레벨업이 빨라집니다.",
     "rewards": [
      "경험치 4배 쿠폰 (30분)",
      "VIP 사우나 이용권",
      "상급 EXP 교환권",
      "솔 에르다/솔 에르다 조각 선택권"
     ],
-    "days_left": 21.0,
+    "days_left": 20.6,
     "upcoming": false
    },
    {
@@ -492,14 +512,14 @@
     "url": "https://maplestory.nexon.com/News/Event/1413",
     "score": 3,
     "category": "장비 강화",
-    "reason": "장착 장비 평균 스타포스 10.4성. 강화 할인·확률 이벤트 때 몰아서 강화하세요.",
+    "reason": "장착 장비 평균 스타포스 8.2성. 강화 할인·확률 이벤트 때 몰아서 강화하세요.",
     "rewards": [
      "크레딧 획득 방법",
      "소라의 메소샵 판매 물품",
      "카르마 놀라운 긍정의 혼돈 주문서 100%",
      "펫장비 능력치 이전 주문서"
     ],
-    "days_left": 7.0,
+    "days_left": 6.6,
     "upcoming": false
    },
    {
@@ -508,14 +528,14 @@
     "url": "https://maplestory.nexon.com/News/Event/1410",
     "score": 2,
     "category": "출석/접속 보상",
-    "reason": "접속·출석만으로 받는 보상 — 손이 적게 가니 놓치지 마세요. 성향 미완성: 카리스마 4/100, 감성 7/100, 통찰력 5/100",
+    "reason": "접속·출석만으로 받는 보상 — 손이 적게 가니 놓치지 마세요. 성향 미완성: 카리스마 19/100, 감성 14/100, 통찰력 11/100",
     "rewards": [
      "프리미엄 PC방 접속 보상 이벤트",
      "일일 누적 접속 시간 보상",
      "탐험 코인 100개교환권 1개",
      "탐험 코인 500개교환권 1개"
     ],
-    "days_left": 8.0,
+    "days_left": 7.6,
     "upcoming": false
    }
   ]
