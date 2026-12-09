@@ -1,0 +1,169 @@
+// 강화 효율 카드 UI. 계산은 calc/upgrade.js, 여기서는 HTML 생성과 이벤트 연결만 합니다.
+// HTML 생성(upgradeInnerHtml 등)은 순수 함수라 DOM 없이 테스트합니다.
+import { esc, fmtNum, fmtInt, fmtSmall } from "./format.js";
+import { fold, foldCard, foldState } from "./fold.js";
+import { load, save } from "./store.js";
+import { detectStarforceEvents } from "./sfgoal.js";
+import { analyzeUpgrades } from "./calc/upgrade.js";
+
+export const OPTS_KEY = "upgrade:opts";
+const SAFEGUARD_STARS = [15, 16, 17];
+const MVP_OPTIONS = [[0, "없음"], [0.03, "실버 3%"], [0.05, "골드 5%"], [0.1, "다이아/레드 10%"]];
+const TOP = 10;
+
+/** 저장값·입력값 → { safeguard, mvp, pcroom, includeZero }. 알 수 없는 값은 기본값, 예전 defense 키 등 모르는 키는 버린다 */
+export function normalizeOpts(raw) {
+  const o = raw && typeof raw === "object" ? raw : {};
+  const mvp = Number(o.mvp);
+  return {
+    safeguard: Array.isArray(o.safeguard)
+      ? SAFEGUARD_STARS.filter((s) => o.safeguard.some((v) => Number(v) === s)) : [],
+    mvp: MVP_OPTIONS.some(([v]) => v === mvp) ? mvp : 0,
+    pcroom: typeof o.pcroom === "boolean" ? o.pcroom : false,
+    includeZero: typeof o.includeZero === "boolean" ? o.includeZero : false,
+  };
+}
+
+export const loadOpts = (storage) => normalizeOpts(load(OPTS_KEY, null, storage));
+export const saveOpts = (opts, storage) => save(OPTS_KEY, normalizeOpts(opts), storage);
+
+const hasRules = (rules) => !!(rules?.starforce && rules?.starforceStats && rules?.symbol);
+const signedPct = (v) => (Number.isFinite(v) ? `${v >= 0 ? "+" : ""}${v.toFixed(3)}%` : "-");
+
+function optsHtml(o) {
+  const mvp = MVP_OPTIONS.map(([v, label]) => `<option value="${v}"${v === o.mvp ? " selected" : ""}>${esc(label)}</option>`).join("");
+  const safeguard = SAFEGUARD_STARS.map((s) =>
+    `<label class="nw"><input type="checkbox" data-upgrade-opt="safeguard" value="${s}"${o.safeguard.includes(s) ? " checked" : ""}> ${s}→${s + 1}</label>`).join(" ");
+  return '<div class="row">' +
+    `<span>파괴 방지: ${safeguard}</span>` +
+    `<label>MVP 할인 <select data-upgrade-opt="mvp">${mvp}</select></label>` +
+    `<label><input type="checkbox" data-upgrade-opt="pcroom"${o.pcroom ? " checked" : ""}> PC방</label>` +
+    `<label><input type="checkbox" data-upgrade-opt="includeZero"${o.includeZero ? " checked" : ""}> 0성 장비 포함</label>` +
+    "</div>";
+}
+
+const effText = (r) => (r.efficiency == null ? "-" : `<b>${signedPct(r.efficiency)}</b>`);
+
+function starforceRow(r) {
+  const booms = r.booms >= 0.005 ? `${fmtSmall(r.booms, 2)}회` : "-";
+  return `<tr><td class="n">${esc(r.rank)}</td>` +
+    `<td>${esc(r.slot)}<br><span class="sub">${esc(r.name)} · Lv.${esc(r.level)}</span></td>` +
+    `<td class="n nw">★${esc(r.from)}→${esc(r.to)}</td><td class="n">${effText(r)}</td><td class="n">${signedPct(r.gainPct)}</td>` +
+    `<td class="n">${fmtNum(r.meso)}</td><td class="n">${booms}</td></tr>`;
+}
+
+const starforceTable = (rows) => '<div class="setup-table"><table><thead><tr><th class="n">순위</th><th>부위·이름</th>' +
+  '<th class="n">성급</th><th class="n">1억당 증가율</th><th class="n">증가율</th><th class="n">기대 메소</th>' +
+  `<th class="n">파괴 기대</th></tr></thead><tbody>${rows.map(starforceRow).join("")}</tbody></table></div>`;
+
+function starforceHtml(rows, foldId) {
+  if (!rows.length) return '<h4>스타포스 다음 단계</h4><p class="muted">추천할 수 있는 장비가 없습니다. 아래 미확인·제외 목록을 확인하세요.</p>';
+  const rest = rows.slice(TOP);
+  const more = rest.length
+    ? fold({ id: `${foldId}:more`, title: `더 보기 (${rest.length}개)`, cls: "more", body: starforceTable(rest) }) : "";
+  return `<h4>스타포스 다음 단계</h4>${starforceTable(rows.slice(0, TOP))}${more}`;
+}
+
+function symbolRow(r) {
+  const state = r.ready ? '<span class="good">지금 가능</span>'
+    : `${r.remaining == null ? "-" : `성장치 ${fmtInt(r.remaining)}`} · ${r.days == null ? "일수 미상" : `약 ${esc(r.days)}일`}`;
+  return `<tr><td>${esc(r.region)}<br><span class="sub">${esc(r.symKind)}</span></td>` +
+    `<td class="n nw">Lv.${esc(r.from)}→${esc(r.to)}</td><td class="n">${effText(r)}</td><td class="n">${signedPct(r.gainPct)}</td>` +
+    `<td class="n">${fmtNum(r.meso)}</td><td class="n">${state}</td></tr>`;
+}
+
+function symbolHtml(rows) {
+  if (!rows.length) return '<h4>심볼 다음 레벨</h4><p class="muted">추천할 수 있는 심볼이 없습니다.</p>';
+  return '<h4>심볼 다음 레벨</h4><div class="setup-table"><table><thead><tr><th>지역</th><th class="n">레벨</th>' +
+    '<th class="n">1억당 증가율</th><th class="n">증가율</th><th class="n">메소</th><th class="n">남은 성장치·일수</th></tr></thead>' +
+    `<tbody>${rows.map(symbolRow).join("")}</tbody></table></div>`;
+}
+
+function excludedHtml(list, foldId) {
+  if (!list.length) return "";
+  const sorted = [...list.filter((x) => x.status === "unknown"), ...list.filter((x) => x.status !== "unknown")];
+  const items = sorted.map((x) => {
+    const label = x.kind === "starforce" ? `${x.slot} · ${x.name} ★${x.star}` : x.name;
+    const chip = x.status === "unknown" ? "미확인" : "제외";
+    return `<li><span><span class="chip">${chip}</span> ${esc(label)}<br><span class="sub">${esc(x.reason)}</span></span></li>`;
+  }).join("");
+  return fold({ id: `${foldId}:excluded`, title: `미확인·제외 ${list.length}개`, cls: "more", body: `<ul class="list">${items}</ul>` });
+}
+
+const NOTE = '<p class="muted">근사값입니다. 상태창 값에 소비 버프가 섞여 있으면 오차가 생기고, 잠재능력의 주스탯·부스탯·공격력/마력 %만 스탯 %로 반영합니다. ' +
+  "심볼 스탯은 % 없이 주스탯에 그대로 더하며 아케인·어센틱 포스 효과는 반영하지 않습니다. " +
+  "파괴됐을 때 장비 값(대체 비용)은 비용에 포함하지 않았고, 파괴 기대는 횟수만 표시합니다. " +
+  "스타포스 표는 실측으로 확인된 (착용 레벨 구간, 성급)만 쓰며, 확인되지 않은 곳은 추천에서 빼고 아래 목록에 이유를 적었습니다. " +
+  "스타포스·심볼은 방어율 무시를 바꾸지 않아 보스 방어율과 무관한 증가율입니다. 슈페리얼 장비는 수치가 달라 제외합니다. " +
+  "잠재능력과 HEXA는 계산하지 않습니다.</p>";
+
+/**
+ * 카드 본문(옵션 + 표 + 안내). 순수 함수.
+ * c = 캐릭터, rules = { starforce, starforceStats, symbol }, rawOpts = 저장된 옵션, sfEvents = detectStarforceEvents 결과, foldId = 카드 id
+ */
+export function upgradeInnerHtml(c, rules, rawOpts, sfEvents, foldId) {
+  if (!hasRules(rules)) return "";
+  const opts = normalizeOpts(rawOpts);
+  const head = optsHtml(opts);
+  let a;
+  try { a = analyzeUpgrades(c, rules, opts, sfEvents); } catch (err) {
+    a = { reason: `강화 효율을 계산하지 못했습니다: ${err.message}` }; // 한 캐릭터의 계산 오류로 화면 전체가 멈추지 않게 한다
+  }
+  if (a.reason) return `${head}<p class="muted">${esc(a.reason)}</p>`;
+  const titles = sfEvents?.titles ?? [];
+  const eventNote = titles.length ? `진행 중 스타포스 이벤트 반영: ${titles.join(", ")}` : "진행 중인 스타포스 이벤트가 없어 이벤트 없이 계산했습니다.";
+  return head + `<p class="muted">${esc(eventNote)}</p>` + starforceHtml(a.starforce, foldId) + symbolHtml(a.symbol) +
+    excludedHtml(a.excluded, foldId) + NOTE;
+}
+
+/** 캐릭터 탭의 접이식 카드. 기본은 접힘이고, 열려 있을 때만 내용을 미리 그린다(닫혀 있으면 열 때 채움). rules 가 없으면 "" */
+export function upgradeCardHtml({ id, charKey, c, rules, events = null, now = Date.now() }) {
+  if (!hasRules(rules)) return "";
+  const inner = foldState(id, false) ? upgradeInnerHtml(c, rules, loadOpts(), detectStarforceEvents(events, now), id) : "";
+  return foldCard({
+    id, title: "강화 효율", meta: "스타포스·심볼 다음 단계",
+    body: `<div class="upgrade-box" data-upgrade-char="${esc(charKey)}" data-upgrade-fold="${esc(id)}">${inner}</div>`,
+  });
+}
+
+const bound = new WeakMap();
+
+/**
+ * 카드 이벤트를 root 에 한 번만 건다 (다시 부르면 이전 리스너를 떼고 새로 건다).
+ * charsByGroup: Map(data-upgrade-char 값 → 캐릭터). change: 옵션 저장 후 열려 있는 카드 모두 다시 그림 / toggle: 열 때 내용 채움.
+ */
+export function bindUpgrade(root, charsByGroup, rules, events = null) {
+  if (!root || !hasRules(rules)) return;
+  bound.get(root)?.forEach(([type, fn, capture]) => root.removeEventListener(type, fn, capture));
+  const redraw = (box) => {
+    const c = charsByGroup.get(box.dataset.upgradeChar);
+    if (c) box.innerHTML = upgradeInnerHtml(c, rules, loadOpts(), detectStarforceEvents(events), box.dataset.upgradeFold);
+  };
+
+  const onChange = (event) => {
+    const input = event.target.closest?.("[data-upgrade-opt]");
+    const box = input?.closest(".upgrade-box");
+    if (!box || !root.contains(box)) return;
+    const name = input.dataset.upgradeOpt;
+    const opts = loadOpts();
+    if (name === "safeguard") {
+      opts.safeguard = [...box.querySelectorAll('[data-upgrade-opt="safeguard"]')].filter((x) => x.checked).map((x) => Number(x.value));
+    } else opts[name] = input.type === "checkbox" ? input.checked : input.value;
+    saveOpts(opts);
+    root.querySelectorAll(".upgrade-box").forEach((b) => {
+      if (b.closest("details")?.open) redraw(b);
+    });
+  };
+
+  const onToggle = (event) => {
+    const details = event.target;
+    if (!details.matches?.("details[data-fold]") || !details.open) return;
+    // 이 카드의 본문 직계 영역만 찾는다 (fold.js 마크업: details > .fold-b > 본문)
+    const box = details.querySelector(":scope > .fold-b > .upgrade-box");
+    if (box) redraw(box);
+  };
+
+  const handlers = [["change", onChange, false], ["toggle", onToggle, true]];
+  handlers.forEach(([type, fn, capture]) => root.addEventListener(type, fn, capture));
+  bound.set(root, handlers);
+}

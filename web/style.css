@@ -126,8 +126,8 @@ nav button{padding:8px 6px;font-size:14px}
 .card.fold > summary h2{margin:0}
 .fold-m{color:var(--mut);font-size:13px;margin-left:auto}
 .fold.more > summary{min-height:auto;font-size:13px;color:var(--mut)}
-.hyper-analysis h4{margin:12px 0 4px;font-size:13px}
-.hyper-analysis .n{text-align:right;white-space:nowrap}
-.hyper-analysis input[type=number]{width:72px;font:inherit}
-.hyper-analysis label{font-size:13px}
+.hyper-analysis h4,.upgrade-box h4{margin:12px 0 4px;font-size:13px}
+.hyper-analysis .n,.upgrade-box .n{text-align:right;white-space:nowrap}
+.hyper-analysis input[type=number],.upgrade-box input[type=number]{width:72px;font:inherit}
+.hyper-analysis label,.upgrade-box label{font-size:13px}
 .btn:disabled{opacity:.4;cursor:default}
