@@ -51,6 +51,10 @@ ADD_OPTION_KEYS = (
     "str", "dex", "int", "luk", "max_hp", "max_mp", "attack_power", "magic_power", "armor",
     "speed", "jump", "boss_damage", "damage", "all_stat", "equipment_level_decrease",
 )
+# 스타포스로 오른 수치 (강화 효율 계산과 성급별 증가표 검증용)
+STARFORCE_OPTION_KEYS = ("str", "dex", "int", "luk", "attack_power", "magic_power")
+# 장비 기본·주문서 공격력·마력 (15성 이하 무기의 공마 증가는 기본+주문서+이전 성급 공마에 비례)
+BASE_ATTACK_KEYS = ("attack_power", "magic_power")
 
 
 def shape(obj, depth=0, max_depth=4):
@@ -90,11 +94,23 @@ def stat_map(stat: dict) -> dict:
     return {s["stat_name"]: s["stat_value"] for s in stat.get("final_stat", [])}
 
 
-def slim_add_option(option: dict | None) -> dict | None:
-    """붙은 추가옵션만 숫자로 남깁니다. 응답에 정보가 없으면 None, 붙은 옵션이 없으면 {}입니다."""
+def slim_numbers(option: dict | None, keys) -> dict | None:
+    """keys 중 0이 아닌 값만 숫자로 남깁니다. 응답에 정보가 없으면 None, 남는 값이 없으면 {}입니다."""
     if not isinstance(option, dict):
         return None
-    return {k: v for k in ADD_OPTION_KEYS if (v := to_int(option.get(k)))}
+    return {k: v for k in keys if (v := to_int(option.get(k)))}
+
+
+def slim_add_option(option: dict | None) -> dict | None:
+    """붙은 추가옵션만 숫자로 남깁니다. 응답에 정보가 없으면 None, 붙은 옵션이 없으면 {}입니다."""
+    return slim_numbers(option, ADD_OPTION_KEYS)
+
+
+def symbol_stat(symbol: dict) -> int | None:
+    """심볼이 올려 주는 스탯 (symbol_str/dex/int/luk 중 가장 큰 값). 값이 하나도 없으면 None"""
+    values = [v for k in ("symbol_str", "symbol_dex", "symbol_int", "symbol_luk")
+              if (v := to_int(symbol.get(k), None)) is not None]
+    return max(values) if values else None
 
 
 def slim_items(items: list[dict] | None) -> list[dict]:
@@ -102,7 +118,10 @@ def slim_items(items: list[dict] | None) -> list[dict]:
         {**{k: it.get(k) for k in ITEM_KEYS},
          # 스타포스 강화 비용은 아이템 레벨로 정해집니다
          "item_level": (it.get("item_base_option") or {}).get("base_equipment_level"),
-         "add_option": slim_add_option(it.get("item_add_option"))}
+         "add_option": slim_add_option(it.get("item_add_option")),
+         "starforce_option": slim_numbers(it.get("item_starforce_option"), STARFORCE_OPTION_KEYS),
+         "base_attack": slim_numbers(it.get("item_base_option"), BASE_ATTACK_KEYS),
+         "etc_attack": slim_numbers(it.get("item_etc_option"), BASE_ATTACK_KEYS)}
         for it in items or []
     ]
 
@@ -118,9 +137,10 @@ def slim(raw: dict) -> dict:
         ]
         out["item_preset_no"] = item.get("preset_no")
     if "symbol" in raw:
-        out["symbol"] = [{k: s.get(k) for k in (
+        out["symbol"] = [{**{k: s.get(k) for k in (
             "symbol_name", "symbol_icon", "symbol_level", "symbol_force",
-            "symbol_growth_count", "symbol_require_growth_count")} for s in raw["symbol"].get("symbol", [])]
+            "symbol_growth_count", "symbol_require_growth_count")}, "symbol_stat": symbol_stat(s)}
+            for s in raw["symbol"].get("symbol", [])]
     if "stat" in raw:
         out["stat"] = stat_map(raw["stat"])
     if "hexamatrix" in raw:
