@@ -32,7 +32,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 
-from .characters import preset_no, stat_map, to_int
+from .characters import ACCOUNT, DAILY, EVERY_RUN, preset_no, stat_map, to_int
 
 STAT_NAMES = ("STR", "DEX", "INT", "LUK")
 
@@ -332,6 +332,17 @@ def pick_job(character_class, stat: dict) -> Job:
 
 STATUS_KEYS = ("main", "sub", "atk", "dmg", "boss", "crit")
 DAY_KEYS = ("stat", "item", "ability", "hyper_stat", "set_effect", "link_skill", "union_raider", "symbol")
+# 날짜별 원본 응답 8종의 API 경로 (--boss-check와 자동 계산 bossestimate가 함께 씀)
+DAY_ENDPOINTS = {
+    "stat": EVERY_RUN["stat"],
+    "item": DAILY["item"],
+    "ability": DAILY["ability"],
+    "hyper_stat": DAILY["hyper_stat"],
+    "set_effect": DAILY["set_effect"],
+    "link_skill": DAILY["link_skill"],
+    "union_raider": ACCOUNT["union_raider"],
+    "symbol": DAILY["symbol"],
+}
 
 
 def _number(value) -> float:

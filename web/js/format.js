@@ -94,17 +94,23 @@ export function sparkPoints(values, w = 300, h = 60, pad = 6) {
   ]);
 }
 
+const isNum = (v) => typeof v === "number" && Number.isFinite(v);
+
 /**
  * 전투력 추이에 쓸 기록 선택. boss_combat_power는 보스 세팅으로 측정한 값(숫자), 보스 세팅이 아니었던 날은 null,
- * 키가 없으면 아직 확인하지 않은 날이다.
- * - 숫자인 날이 있으면 {mode: "boss", days: [{date, value}]} (그 값만 사용)
+ * 키가 없으면 아직 확인하지 않은 날이다. boss_power_estimate는 null인 날에 계산한 보스 전투력(숫자, 계산 불가면 null)이다.
+ * - 측정값이 숫자면 측정값, 아니면 계산값이 숫자일 때 계산값을 쓴다 (측정값이 있으면 언제나 측정값이 우선).
+ *   숫자인 날이 있으면 {mode: "boss", days: [{date, value, estimated}]} (estimated는 계산값이면 true)
  * - 필드는 있는데 숫자가 하루도 없으면 {mode: "fallback"} (전체 기록 사용)
  * - 필드가 전혀 없으면 {mode: "all"} (기존 표시)
  */
 export function powerTrend(history) {
   const hist = Array.isArray(history) ? history : [];
-  const days = hist.filter((h) => typeof h?.boss_combat_power === "number" && Number.isFinite(h.boss_combat_power))
-    .map((h) => ({ date: h.date, value: h.boss_combat_power }));
+  const days = [];
+  for (const h of hist) {
+    if (isNum(h?.boss_combat_power)) days.push({ date: h.date, value: h.boss_combat_power, estimated: false });
+    else if (isNum(h?.boss_power_estimate)) days.push({ date: h.date, value: h.boss_power_estimate, estimated: true });
+  }
   if (days.length) return { mode: "boss", days };
   return { mode: hist.some((h) => h && "boss_combat_power" in h) ? "fallback" : "all" };
 }

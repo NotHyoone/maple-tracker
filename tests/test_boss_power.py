@@ -33,6 +33,10 @@ class BossPowerBase(unittest.TestCase):
                       mock.patch.object(characters, "HISTORY_FILL_DAYS", self.fill_days)):
             patch.start()
             self.addCleanup(patch.stop)
+        # 보스 전투력 계산(bossestimate)은 tests/test_bossestimate.py에서 따로 확인하므로 여기서는 호출 수에서 뺀다
+        patch = mock.patch.object(characters, "estimate_boss_history")
+        self.estimate = patch.start()
+        self.addCleanup(patch.stop)
         self.client = mock.Mock()
         self.client.get.side_effect = self.response
         self.client.remaining.return_value = 10**9
@@ -580,6 +584,40 @@ class PastCheckTest(BossPowerBase):
         self.assertIn("boss_combat_power", saved["2026-11-27"])
         self.assertEqual(saved["2026-11-27"]["level"], 270)
 
+    def test_estimate_runs_last_with_entries_and_shares_the_day_cache(self):
+        order = []
+        real = characters.check_boss_history
+        with mock.patch.object(characters, "check_boss_history",
+                               side_effect=lambda *a, **k: (order.append("check"), real(*a, **k))[1]):
+            self.estimate.side_effect = lambda *a, **k: order.append("estimate")
+            self.collect()
+        self.assertEqual(order, ["check", "estimate"])
+        client, entries, today, reserve = self.estimate.call_args.args
+        self.assertIs(client, self.client)
+        self.assertEqual([e["name"] for e in entries], ["캐릭터0"])
+        self.assertEqual((entries[0]["class"], entries[0]["level"], today), ("직업", 280, self.now.date()))
+        self.assertEqual(entries[0]["stat"], self.stat(self.live_power))  # 직업·주스탯 판정에 쓰는 오늘 상태창 원본
+        # 확인한 날의 프리셋·전투력 응답은 계산이 다시 받지 않도록 캐시에 들어 있음
+        cache = entries[0]["day_cache"]
+        self.assertEqual(sorted(cache), sorted(days("2026-11-28", 10)))
+        self.assertEqual(sorted(cache["2026-11-28"]), ["ability", "hyper_stat", "item", "stat"])
+
+    def test_estimate_is_not_called_for_unconfigured_characters_only(self):
+        self.cfg = {}
+        self.collect()
+        self.assertEqual(self.estimate.call_args.args[1], [])
+
+    def test_dated_cache_avoids_repeated_calls_and_is_optional(self):
+        cache = {}
+        args = (self.client, 0, "secret-0", {"hyper_stat": [2], "ability": [2], "item": [1, 3]})
+        self.assertTrue(characters.boss_setting_matches(*args, date="2026-11-28", cache=cache))
+        first = len(self.client.get.call_args_list)
+        self.assertEqual(sorted(cache["2026-11-28"]), ["ability", "hyper_stat", "item"])
+        self.assertTrue(characters.boss_setting_matches(*args, date="2026-11-28", cache=cache))
+        self.assertEqual(len(self.client.get.call_args_list), first)  # 두 번째는 호출 없음
+        self.assertTrue(characters.boss_setting_matches(*args, date="2026-11-28"))  # cache를 안 주면 기존대로 조회
+        self.assertEqual(len(self.client.get.call_args_list), first + 3)
+
     def test_saved_files_and_log_do_not_contain_ocid(self):
         self.failures[("character/ability", "2026-11-26")] = NexonError("bad secret-0")
         self.collect()
@@ -620,6 +658,31 @@ class BossConfigTest(BossPowerBase):
                 result, log = self.parse({"나쁨": bad, "좋음": {"hyper_stat": [2]}})
                 self.assertEqual(result, {"좋음": {"hyper_stat": [2]}})
                 self.assertIn("나쁨 보스 프리셋 설정 오류", log)
+
+    def test_union_is_accepted_for_calculation_only(self):
+        result, log = self.parse({"loss기억": {"hyper_stat": [2], "ability": [2], "item": [1, 3], "union": [1]},
+                                  "다른": {"item": [1], "union": [2, 3]}})
+        self.assertEqual(log, "")
+        self.assertEqual(result["loss기억"], {"hyper_stat": [2], "ability": [2], "item": [1, 3], "union": [1]})
+        self.assertEqual(result["다른"], {"item": [1], "union": [2, 3]})
+        self.assertEqual(characters.BOSS_KEYS, ("hyper_stat", "ability", "item"))  # 세팅 확인 항목은 그대로
+
+    def test_invalid_union_or_union_alone_disables_that_character(self):
+        for label, bad in {"빈 목록": {"hyper_stat": [2], "union": []}, "숫자 아님": {"hyper_stat": [2], "union": "1"},
+                           "문자열 번호": {"hyper_stat": [2], "union": ["1"]},
+                           "union만 있음": {"union": [1]}}.items():
+            with self.subTest(label):
+                result, log = self.parse({"나쁨": bad, "좋음": {"item": [1]}})
+                self.assertEqual(result, {"좋음": {"item": [1]}})
+                self.assertIn("나쁨 보스 프리셋 설정 오류", log)
+
+    def test_union_does_not_add_boss_setting_checks_or_calls(self):
+        self.cfg = {"boss_presets": {"캐릭터0": {"hyper_stat": [2], "union": [1]}}}
+        self.seed_today_cached()
+        self.live.update({"ability": 1, "item": 2})
+        self.collect()
+        self.assertEqual([c.args[0] for c in self.calls(*PRESET_PATHS, ocid="secret-0")], ["character/hyper-stat"])
+        self.assertEqual(self.saved()[TODAY]["boss_combat_power"], 45_410_000)
 
     def test_non_table_config_disables_everything_without_crashing(self):
         for value in ([1], "text", 3):

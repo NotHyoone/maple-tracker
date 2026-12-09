@@ -4,6 +4,7 @@
   --full        : 하루 1회 캐시를 무시하고 캐릭터·계정 정보를 모두 조회
   --notify-test : 디스코드 웹훅 연결 확인용 테스트 메시지 전송 (--site-only 와 함께 사용)
   --boss-check  : 보스 세팅 전투력 추정식을 실제 측정값과 비교해 검증하고 종료 (data/ 를 쓰지 않음, 33회 호출)
+                  고정 기준일과 자동 기준일(bossestimate) 두 경로를 모두 비교
 """
 from __future__ import annotations
 
@@ -12,7 +13,7 @@ import sys
 import tomllib
 from http.client import HTTPException
 
-from . import bosspower, characters, events, growth, history, notify, site
+from . import bossestimate, bosspower, characters, events, growth, history, notify, site
 from .nexon import Client, NexonError, NexonQuotaError
 from .util import DATA, ROOT, read_json, safe_name, write_json
 
@@ -43,16 +44,7 @@ BOSS_CHECK_REF = "2026-12-03"
 # 그 날의 실제 보스 전투력은 history.json의 boss_combat_power(수집 기록)에서 읽습니다.
 BOSS_CHECK_PAIRS = (("A", "2026-12-02", "2026-12-03"), ("B", "2026-11-30", "2026-12-01"))
 BOSS_CHECK_TOLERANCE = 3.0  # 계산값과 실제값의 허용 오차 (%)
-BOSS_CHECK_ENDPOINTS = {
-    "stat": characters.EVERY_RUN["stat"],
-    "item": characters.DAILY["item"],
-    "ability": characters.DAILY["ability"],
-    "hyper_stat": characters.DAILY["hyper_stat"],
-    "set_effect": characters.DAILY["set_effect"],
-    "link_skill": characters.DAILY["link_skill"],
-    "union_raider": characters.ACCOUNT["union_raider"],
-    "symbol": characters.DAILY["symbol"],
-}
+BOSS_CHECK_ENDPOINTS = bosspower.DAY_ENDPOINTS  # 날짜별 원본 응답 8종의 경로 (자동 계산과 같은 표)
 # 보스 세팅의 링크 스킬·유니온 프리셋 번호. config.toml·characters.BOSS_KEYS(일반 수집의 호출 수와 동작)는 건드리지 않고
 # 검증용으로만 코드에 둡니다 (실제 응답에서 보스는 1번, 사냥은 2번).
 BOSS_CHECK_LINK_UNION = {"link": 1, "union": 1}
@@ -146,6 +138,26 @@ def actual_boss_power(days: dict, boss_date: str, preset_lists: dict) -> tuple[i
             pass
     recorded = _boss_history_power(BOSS_CHECK_CHARACTER, boss_date)
     return (recorded, "수집 기록") if recorded else (None, None)
+
+
+def _auto_reference_check(say, auto, hunt_date: str, boss_date: str, boss: dict, actual: int | None) -> bool:
+    """자동 기준일 선택(bossestimate) 결과를 출력하고 실제값과의 오차가 허용 안인지 돌려줍니다.
+    이미 받은 응답만 쓰며 추가 조회·저장은 하지 않습니다. 실제 보스 날짜(boss_date)는 검증의 정답이 나온 날이라
+    기준일 후보에서 뺍니다."""
+    out = auto.compute(hunt_date, setting=boss, exclude={boss_date})
+    if out["state"] != "value":
+        say(f"  자동 기준일: 계산하지 못함 ({'다시 시도할 수 있음' if out['state'] == 'defer' else '계산 불가'}: {out['reason']})")
+        return False
+    ref = out["ref"]
+    kind = "그 날 자신" if ref == hunt_date else "가장 가까운 버프 없는 날"
+    if actual is None:
+        say(f"  자동 기준일 {ref}({kind}): 계산값 {out['value']:,} (실제 보스 전투력을 몰라 비교하지 못함)")
+        return False
+    error = (out["value"] - actual) / actual * 100
+    ok = abs(error) <= BOSS_CHECK_TOLERANCE
+    say(f"  자동 기준일 {ref}({kind}): 계산값 {out['value']:,} / 실제값 {actual:,} / 오차 {error:+.2f}% "
+        f"({'통과' if ok else f'허용 {BOSS_CHECK_TOLERANCE}% 초과'})")
+    return ok
 
 
 def boss_check(cfg: dict, out=print) -> int:
@@ -242,6 +254,19 @@ def boss_check(cfg: dict, out=print) -> int:
 
         if model is not None:
             _say_sums(say, model, f"기준일({BOSS_CHECK_REF}) 적용 세팅", BOSS_CHECK_REF, model.ref_setting)
+        # 자동 기준일: 받은 날짜 응답의 식 비율로 버프 없는 날을 가려 기준일을 고름 (data/ 의 기준 비율 파일은 읽기만 함)
+        saved_ratios = bossestimate.load_ratios(
+            DATA / "characters" / safe_name(BOSS_CHECK_CHARACTER) / bossestimate.RATIO_FILE)
+        auto = bossestimate.Estimator(me.get("character_class"), days, lambda date: level, saved=saved_ratios)
+        for date in dates:
+            auto.learn(date)
+        if auto.confirmed:
+            say(f"자동 기준일: 기준 비율 {auto.baseline:.4f} (저장된 비율 {len(saved_ratios)}개와 받은 날의 최댓값, "
+                f"{'비율이 퍼져 있어 확정' if auto.confirmed == 'spread' else '퍼짐 없이 7일 이상이라 확정'}), "
+                f"버프 없는 날 {', '.join(d for d in dates if auto.buff_free(d)) or '없음'} "
+                "(각 쌍의 실제 보스 날짜는 기준일 후보에서 뺌, 추가 조회 없음)")
+        else:
+            say(f"자동 기준일: 기준 비율을 확정하지 못함 (비율을 아는 날 {len(auto.known)}일 중 5% 안에 묶인 날 {len(bossestimate.clustered(auto.known))}일, 퍼짐이 없고 {bossestimate.SPREAD_FREE_DAYS}일 미만)")
         passed = []
         for label, hunt_date, boss_date in BOSS_CHECK_PAIRS:
             say(f"--- {label}: 사냥 {hunt_date} → 실제 보스 {boss_date}")
@@ -251,6 +276,7 @@ def boss_check(cfg: dict, out=print) -> int:
                 continue
             est = model.estimate(hunt_date, boss)
             actual, source = actual_boss_power(days, boss_date, preset_lists)
+            fixed_ok = False
             if est["value"] is None:
                 say(f"  계산하지 못함: {est['reason']}")
             else:
@@ -259,13 +285,13 @@ def boss_check(cfg: dict, out=print) -> int:
             if est["value"] is None or actual is None:
                 if actual is None:
                     say(f"  실제 보스 전투력({boss_date})을 알 수 없음 (보스 세팅(장비·어빌리티·하이퍼스탯·링크·유니온) 날짜 조회도, 수집 기록의 boss_combat_power도 없음)")
-                passed.append(False)
             else:
                 error = (est["value"] - actual) / actual * 100
-                ok = abs(error) <= BOSS_CHECK_TOLERANCE
-                passed.append(ok)
-                say(f"  계산값 {est['value']:,} / 실제값 {actual:,} (출처: {source}) / 오차 {error:+.2f}% "
-                    f"({'통과' if ok else f'허용 {BOSS_CHECK_TOLERANCE}% 초과'})")
+                fixed_ok = abs(error) <= BOSS_CHECK_TOLERANCE
+                say(f"  고정 기준일({BOSS_CHECK_REF}) 계산값 {est['value']:,} / 실제값 {actual:,} (출처: {source}) / "
+                    f"오차 {error:+.2f}% ({'통과' if fixed_ok else f'허용 {BOSS_CHECK_TOLERANCE}% 초과'})")
+            auto_ok = _auto_reference_check(say, auto, hunt_date, boss_date, boss, actual)
+            passed.append(fixed_ok and auto_ok)
             # 오차 원인을 찾기 위한 상세: 두 세팅의 출처별 합계, 재구성 상태창과 실제 상태창
             if est["hunt_setting"]:
                 _say_sums(say, model, f"사냥 세팅({hunt_date})", hunt_date, est["hunt_setting"])
@@ -315,7 +341,8 @@ def boss_check(cfg: dict, out=print) -> int:
                 {k: v for k, v in item_sample.items() if k in ("item_total_option", "soul_option")}),
                 ensure_ascii=False))
         result = len(passed) == len(BOSS_CHECK_PAIRS) and all(passed)
-        say(f"결과: {'통과' if result else '실패 또는 검증 불가'} (A·B 모두 오차 {BOSS_CHECK_TOLERANCE}% 이내여야 통과)")
+        say(f"결과: {'통과' if result else '실패 또는 검증 불가'} (A·B 모두 고정 기준일과 자동 기준일 두 경로의 오차가 "
+            f"{BOSS_CHECK_TOLERANCE}% 이내여야 통과)")
         return 0 if result else 1
     finally:
         # 의도적으로 client.save_usage()를 부르지 않습니다 (data/ 에 쓰지 않음)
