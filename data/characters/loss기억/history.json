@@ -285,7 +285,8 @@
   "authentic_force": 370,
   "union_level": null,
   "dojang_floor": null,
-  "boss_combat_power": null
+  "boss_combat_power": null,
+  "boss_power_estimate": 33662278
  },
  {
   "date": "2026-11-28",
@@ -297,7 +298,8 @@
   "authentic_force": 370,
   "union_level": 8551,
   "dojang_floor": 50,
-  "boss_combat_power": null
+  "boss_combat_power": null,
+  "boss_power_estimate": 33662278
  },
  {
   "date": "2026-11-29",
@@ -309,7 +311,8 @@
   "authentic_force": 370,
   "union_level": 8551,
   "dojang_floor": 50,
-  "boss_combat_power": null
+  "boss_combat_power": null,
+  "boss_power_estimate": 34295175
  },
  {
   "date": "2026-11-30",
@@ -426,8 +429,8 @@
  {
   "date": "2026-12-09",
   "level": 287,
-  "exp": 42751787113180,
-  "exp_rate": 35.505,
+  "exp": 42927382488784,
+  "exp_rate": 35.651,
   "combat_power": 36691201,
   "arcane_force": 1410,
   "authentic_force": 430,
