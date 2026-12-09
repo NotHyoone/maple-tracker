@@ -394,8 +394,7 @@
   "authentic_force": 430,
   "union_level": 8560,
   "dojang_floor": 50,
-  "boss_combat_power": null,
-  "boss_power_estimate": null
+  "boss_combat_power": null
  },
  {
   "date": "2026-12-07",
@@ -419,8 +418,7 @@
   "authentic_force": 430,
   "union_level": 8560,
   "dojang_floor": 50,
-  "boss_combat_power": null,
-  "boss_power_estimate": null
+  "boss_combat_power": null
  },
  {
   "date": "2026-12-09",
