@@ -124,7 +124,7 @@ export function pointsInfo(preset, remain, rules) {
 const levelOf = (rules, levels, type) => clampLevel(rules, levels?.[type]);
 
 /** 방어율 무시 두 값을 곱연산으로 합친다 (%) */
-const combineIed = (a, b) => 100 * (1 - (1 - a / 100) * (1 - b / 100));
+export const combineIed = (a, b) => 100 * (1 - (1 - a / 100) * (1 - b / 100));
 
 /**
  * 상태창에서 하이퍼 스탯 기여분을 뺀 기준 상태.

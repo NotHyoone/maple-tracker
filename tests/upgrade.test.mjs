@@ -3,15 +3,17 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import {
   bracketOf, statPerStar, starStep, starforceGain, symbolStat, symbolGain, statScale, baseState, increasePct,
-  efficiencyOf, rankUpgrades, analyzeUpgrades,
+  efficiencyOf, rankUpgrades, analyzeUpgrades, optionEffect, potentialModel, rerollOutcome,
 } from "../web/js/calc/upgrade.js";
-import { pickJob, damageFactor } from "../web/js/calc/hyperstat.js";
+import { pickJob, damageFactor, combineIed } from "../web/js/calc/hyperstat.js";
+import { enumerateLines, conditionProbability, makePredicate, tableFor, resetCost } from "../web/js/calc/potential.js";
 import { expected } from "../web/js/calc/starforce.js";
 import {
   normalizeOpts, loadOpts, saveOpts, upgradeInnerHtml, upgradeCardHtml, bindUpgrade,
 } from "../web/js/upgrade.js";
 import { characterPane } from "../web/js/render.js";
 import { load, save } from "../web/js/store.js";
+import { fmtNum } from "../web/js/format.js";
 
 const rule = (name) => JSON.parse(readFileSync(new URL(`../web/rules/${name}`, import.meta.url)));
 const RULES = { starforce: rule("starforce.json"), starforceStats: rule("starforce_stats.json"), symbol: rule("symbol.json") };
@@ -404,12 +406,16 @@ test("지원하지 않는 직업·상태창 문제는 이유만 돌려준다", (
 // ---------- 화면 ----------
 
 test("normalizeOpts·loadOpts·saveOpts: 기본값, 범위, 저장 키 upgrade:opts", (t) => {
-  assert.deepEqual(normalizeOpts(undefined), { safeguard: [], mvp: 0, pcroom: false, includeZero: false });
-  assert.deepEqual(normalizeOpts({ safeguard: [17, "15", 99, 15], mvp: "0.05", pcroom: true, includeZero: true }),
-    { safeguard: [15, 17], mvp: 0.05, pcroom: true, includeZero: true });
-  // 예전 defense 키는 무시한다
-  assert.deepEqual(normalizeOpts({ defense: 150, mvp: 0.1 }), { safeguard: [], mvp: 0.1, pcroom: false, includeZero: false });
-  assert.equal("defense" in normalizeOpts({ defense: 150 }), false);
+  assert.deepEqual(normalizeOpts(undefined), { safeguard: [], mvp: 0, pcroom: false, includeZero: false, defense: 300 });
+  assert.deepEqual(normalizeOpts({ safeguard: [17, "15", 99, 15], mvp: "0.05", pcroom: true, includeZero: true, defense: "250" }),
+    { safeguard: [15, 17], mvp: 0.05, pcroom: true, includeZero: true, defense: 250 });
+  // 보스 방어율: 숫자면 0~1000 으로 자르고, 숫자가 아니면 기본 300. 모르는 키는 버린다
+  assert.equal(normalizeOpts({ defense: 150 }).defense, 150);
+  assert.deepEqual([0, 1000, "0", 0.5].map((d) => normalizeOpts({ defense: d }).defense), [0, 1000, 0, 0.5]);
+  assert.deepEqual([1200, -5, "1200", "-5", 1001, -1].map((d) => normalizeOpts({ defense: d }).defense), [1000, 0, 1000, 0, 1000, 0]);
+  assert.deepEqual(["abc", "", "  ", null, NaN, Infinity, true, [], {}].map((d) => normalizeOpts({ defense: d }).defense),
+    Array(9).fill(300));
+  assert.equal("zzz" in normalizeOpts({ zzz: 1 }), false);
   assert.equal(normalizeOpts({ mvp: 0.2 }).mvp, 0);
   assert.equal(normalizeOpts({ mvp: "x" }).mvp, 0);
   assert.deepEqual(normalizeOpts({ safeguard: "15" }).safeguard, []);
@@ -418,11 +424,14 @@ test("normalizeOpts·loadOpts·saveOpts: 기본값, 범위, 저장 키 upgrade:o
   const storage = mockStorage(t);
   assert.deepEqual(loadOpts(), normalizeOpts(null));
   saveOpts({ defense: 150, safeguard: [16], mvp: 0.03, pcroom: true, includeZero: false });
-  assert.deepEqual(loadOpts(), { safeguard: [16], mvp: 0.03, pcroom: true, includeZero: false });
+  assert.deepEqual(loadOpts(), { safeguard: [16], mvp: 0.03, pcroom: true, includeZero: false, defense: 150 });
   assert.ok(storage.getItem("maple-tracker:upgrade:opts"));
-  // 예전 버전이 저장해 둔 값에 defense 가 남아 있어도 무시한다
-  storage.setItem("maple-tracker:upgrade:opts", JSON.stringify({ defense: 700, safeguard: [15], mvp: 0.05, pcroom: false, includeZero: true }));
-  assert.deepEqual(loadOpts(), { safeguard: [15], mvp: 0.05, pcroom: false, includeZero: true });
+  // 1단계 버전이 defense 없이 저장해 둔 값은 기본 300, 범위를 벗어난 값도 기본값
+  storage.setItem("maple-tracker:upgrade:opts", JSON.stringify({ safeguard: [15], mvp: 0.05, pcroom: false, includeZero: true }));
+  assert.deepEqual(loadOpts(), { safeguard: [15], mvp: 0.05, pcroom: false, includeZero: true, defense: 300 });
+  storage.setItem("maple-tracker:upgrade:opts", JSON.stringify({ defense: 5000 }));
+  assert.equal(loadOpts().defense, 1000);
+  assert.equal(storage.getItem("maple-tracker:upgrade:opts").includes("5000"), true, "읽기만 하고 다시 쓰지는 않는다");
   storage.setItem("maple-tracker:upgrade:opts", "{깨짐");
   assert.deepEqual(loadOpts(), normalizeOpts(null));
 });
@@ -455,7 +464,8 @@ test("카드: 저장한 옵션이 입력에 반영되고 계산에도 쓰인다"
   const c = character({ item: [mage("귀고리", 160, 15, { item_name: "귀", starforce_option: { int: 40, luk: 40 } })] });
   const opts = { safeguard: [15, 17], mvp: 0.05, pcroom: true, includeZero: true };
   const html = inner(c, opts);
-  assert.doesNotMatch(html, /defense|방어율 <input/);
+  assert.match(html, /보스 방어율 <input type="number" min="0" max="1000" step="10" value="300" data-upgrade-opt="defense"> %/);
+  assert.match(inner(c, { defense: 150 }), /value="150" data-upgrade-opt="defense"/);
   assert.match(html, /data-upgrade-opt="safeguard" value="15" checked/);
   assert.doesNotMatch(html, /data-upgrade-opt="safeguard" value="16" checked/);
   assert.match(html, /data-upgrade-opt="safeguard" value="17" checked/);
@@ -649,7 +659,12 @@ test("bindUpgrade: 옵션 변경은 저장하고 열린 카드만 다시 그리�
   assert.deepEqual(loadOpts().safeguard, [15, 17]);
   on("change")(input("mvp", { type: "select-one", value: "0.1" }));
   assert.equal(loadOpts().mvp, 0.1);
-  assert.deepEqual(loadOpts(), { safeguard: [15, 17], mvp: 0.1, pcroom: true, includeZero: true });
+  on("change")(input("defense", { type: "number", value: "250" }));
+  assert.equal(loadOpts().defense, 250);
+  assert.match(openBox.innerHTML, /value="250" data-upgrade-opt="defense"/);
+  on("change")(input("defense", { type: "number", value: "abc" }));
+  assert.equal(loadOpts().defense, 300);
+  assert.deepEqual(loadOpts(), { safeguard: [15, 17], mvp: 0.1, pcroom: true, includeZero: true, defense: 300 });
   // 관계없는 입력은 무시
   const before = JSON.stringify(load("upgrade:opts"));
   on("change")({ target: { closest: () => null } });
@@ -730,4 +745,534 @@ test("1+1: 두 성급 중 하나라도 표에 없으면 미확인", () => {
   delete noBase.base_attack;
   assert.match(starforceGain(noBase, MAGE, TABLE, 11).reason, /무기 증가량을 계산할 수 없음/);
   assert.equal(analyzeUpgrades(character({ item: [noBase] }), RULES, OPTS, { events: ["onePlusOne"] }).excluded[0].status, "unknown");
+});
+
+// ---------- 잠재능력 재설정 ----------
+
+const POT_TABLES = rule("potential.json");
+const POT_META = rule("potential_meta.json");
+const HYPER = rule("hyperstat.json");
+const close = (a, b, eps = 1e-9) => assert.ok(Math.abs(a - b) < eps, `${a} != ${b}`);
+
+test("enumerateLines: 확률 합 1, 조합 수, 확률 0 이하 옵션은 나오지 않는다", () => {
+  const lines = [[["A", 0.5], ["B", 0.5]], [["A", 0.25], ["B", 0.75], ["C", 0]], [["Z", 1]]];
+  const seen = [];
+  enumerateLines(lines, undefined, (names, prob) => seen.push([names.join(","), prob]));
+  assert.deepEqual(seen, [["A,A,Z", 0.125], ["A,B,Z", 0.375], ["B,A,Z", 0.125], ["B,B,Z", 0.375]]);
+  // visit 가 받은 배열을 보관해도 다음 조합에 덮이지 않는다
+  const kept = [];
+  enumerateLines(lines, undefined, (names) => kept.push(names));
+  assert.deepEqual(kept.map((n) => n.join("")), ["AAZ", "ABZ", "BAZ", "BBZ"]);
+  // 실제 표: 모든 표에서 합이 1 (공식 표기 확률의 반올림 오차 안)
+  for (const h of Object.values(POT_TABLES.tables)) {
+    let sum = 0;
+    enumerateLines(h, POT_META.exclusive, (_, p) => { sum += p; });
+    close(sum, 1, 1e-4);
+  }
+});
+
+test("enumerateLines: 중복 제한을 반영한다 (최대 1줄·최대 2줄, 줄이 비면 그 가지는 없음)", () => {
+  const collect = (lines, ex) => {
+    const m = new Map();
+    enumerateLines(lines, ex, (names, p) => m.set(names.join(","), p));
+    return m;
+  };
+  const max1 = { max1: ["^<쓸만한"], max2: [] };
+  const a = collect([[["<쓸만한 A>", 0.5], ["X", 0.5]], [["<쓸만한 A>", 0.5], ["Y", 0.5]], [["Z", 1]]], max1);
+  assert.deepEqual([...a.keys()].sort(), ["<쓸만한 A>,Y,Z", "X,<쓸만한 A>,Z", "X,Y,Z"]);
+  close(a.get("<쓸만한 A>,Y,Z"), 0.5); // 둘째 줄에서 쓸만한이 빠져 Y 가 1
+  close(a.get("X,<쓸만한 A>,Z"), 0.25);
+  close(a.get("X,Y,Z"), 0.25);
+  // 제한이 없으면 독립
+  assert.equal(collect([[["<쓸만한 A>", 0.5], ["X", 0.5]], [["<쓸만한 A>", 0.5], ["Y", 0.5]], [["Z", 1]]], { max1: [], max2: [] }).size, 4);
+  // 최대 2줄: 세 줄 모두 같은 계열인 조합은 없고, 나머지는 재정규화돼 합이 1
+  const max2 = { max1: [], max2: ["^피격"] };
+  const b = collect([[["피격 A", 0.5], ["X", 0.5]], [["피격 A", 0.5], ["X", 0.5]], [["피격 A", 0.5], ["X", 0.5]]], max2);
+  assert.equal(b.has("피격 A,피격 A,피격 A"), false);
+  close(b.get("피격 A,피격 A,X"), 0.25 * 1);
+  close([...b.values()].reduce((x, y) => x + y, 0), 1);
+  // 한 줄의 모든 옵션이 빠지면 그 가지는 확률 0 으로 사라진다
+  assert.equal(collect([[["<쓸만한 A>", 1]], [["<쓸만한 B>", 1]], [["Z", 1]]], max1).size, 0);
+  // exclusive 가 없으면 제한 없음
+  assert.equal(collect([[["<쓸만한 A>", 1]], [["<쓸만한 B>", 1]], [["Z", 1]]], null).size, 1);
+});
+
+test("conditionProbability: 공용 순회로 바꾼 뒤에도 값이 같다 (고정값 + 순회 합과 일치)", () => {
+  const real = tableFor(POT_TABLES, "main", "legendary", 1, 200);
+  // 바꾸기 전 구현으로 구한 값
+  close(conditionProbability(real, makePredicate({ mode: "lines", kinds: ["boss"], min: 2 }), POT_META.exclusive), 0.0276500526338784, 1e-12);
+  close(conditionProbability(real, makePredicate({ mode: "sum", kind: "boss", min: 40 }), POT_META.exclusive), 0.07861530897128122, 1e-12);
+  // 손계산: 첫 줄이 A 이고 둘째 줄이 B
+  const lines = [[["A", 0.5], ["B", 0.5]], [["A", 0.25], ["B", 0.75]], [["Z", 1]]];
+  close(conditionProbability(lines, (n) => n[0] === "A" && n[1] === "B", undefined), 0.375, 1e-15);
+  close(conditionProbability(lines, () => true, { max1: [], max2: [] }), 1, 1e-15);
+  let manual = 0;
+  enumerateLines(real, POT_META.exclusive, (n, p) => { if (n.filter((x) => x.startsWith("보스")).length >= 2) manual += p; });
+  assert.equal(conditionProbability(real, makePredicate({ mode: "lines", kinds: ["boss"], min: 2 }), POT_META.exclusive), manual);
+});
+
+test("optionEffect: 주스탯·올스탯 %, 고정, 레벨당 줄, 직업 공마만, 데미지류, 방무는 곱 형태", () => {
+  const E = (name, job = MAGE, lv = 287) => optionEffect(name, job, lv);
+  const zero = E("쓸데없는 문구");
+  assert.deepEqual(zero, { mainPct: 0, subPct: 0, atkPct: 0, mainFlat: 0, subFlat: 0, atkFlat: 0, boss: 0, dmg: 0, crit: 0, keep: 1 });
+  assert.equal(E("INT +9%").mainPct, 9);
+  assert.equal(E("LUK +9%").subPct, 9);
+  assert.deepEqual([E("STR +9%").mainPct, E("STR +9%").subPct], [0, 0]); // 법사에게 STR 은 쓸모 없음
+  assert.deepEqual([E("STR +9%", ARCHER).subPct, E("DEX +9%", ARCHER).mainPct], [9, 9]);
+  // 올스탯 %: 주·부스탯 모두
+  assert.deepEqual([E("올스탯 +7%").mainPct, E("올스탯 +7%").subPct], [7, 7]);
+  // 고정 수치 (올스탯 고정 포함)
+  assert.deepEqual([E("INT +14").mainFlat, E("INT +14").mainPct, E("LUK +14").subFlat], [14, 0, 14]);
+  assert.deepEqual([E("올스탯 +20").mainFlat, E("올스탯 +20").subFlat], [20, 20]);
+  // 레벨당 줄: floor(캐릭터 레벨 / N) × 값, 주스탯이 아닌 스탯은 0
+  assert.equal(E("캐릭터 기준 9레벨 당 INT +2").mainFlat, 31 * 2);
+  assert.equal(E("캐릭터 기준 9레벨 당 INT +2", MAGE, 8).mainFlat, 0);
+  assert.equal(E("캐릭터 기준 9레벨 당 INT +2", MAGE, 9).mainFlat, 2);
+  assert.equal(E("캐릭터 기준 9레벨 당 LUK +1").subFlat, 31);
+  assert.equal(E("캐릭터 기준 9레벨 당 STR +2").mainFlat, 0);
+  assert.equal(E("캐릭터 기준 9레벨 당 INT +2", MAGE, NaN).mainFlat, 0, "캐릭터 레벨을 모르면 0");
+  // 공마는 직업의 공마 종류만 (% 와 고정)
+  assert.deepEqual([E("마력 +9%").atkPct, E("공격력 +9%").atkPct, E("마력 +30").atkFlat, E("공격력 +30").atkFlat], [9, 0, 30, 0]);
+  assert.deepEqual([E("마력 +9%", ARCHER).atkPct, E("공격력 +9%", ARCHER).atkPct, E("공격력 +30", ARCHER).atkFlat], [0, 9, 30]);
+  // 보공·데미지·크뎀은 더하는 값이고 서로 섞이지 않는다
+  assert.deepEqual([E("보스 몬스터 데미지 +40%").boss, E("보스 몬스터 데미지 +40%").dmg], [40, 0]);
+  assert.deepEqual([E("데미지 +12%").dmg, E("데미지 +12%").boss], [12, 0]);
+  assert.equal(E("크리티컬 데미지 +8%").crit, 8);
+  assert.equal(E("크리티컬 확률 +8%").crit, 0);
+  // 방무는 곱 형태 keep = 1 − 방무/100
+  assert.ok(Math.abs(E("몬스터 방어율 무시 +40%").keep - 0.6) < 1e-15);
+  // 퍼센트가 없는 데미지 문구·잘못된 입력·API 의 "옵션 : +수치" 표기
+  assert.equal(E("데미지 +12").dmg, 0);
+  assert.deepEqual(E(null), zero);
+  assert.deepEqual(E(undefined), zero);
+  assert.equal(E("INT : +9%").mainPct, 9);
+  assert.equal(E("최대 HP +9%").mainPct, 0);
+  assert.equal(E("스킬 재사용 대기시간 -2초").boss, 0);
+  // 원본 상수가 오염되지 않는다
+  E("INT +9%").mainPct = 99;
+  assert.equal(E("INT +9%").mainPct, 9);
+  assert.equal(E("없음").mainPct, 0);
+});
+
+test("방무: combineIed 는 하이퍼스탯과 같은 곱연산이고 현재 줄은 빼고 새 줄을 곱한다", () => {
+  close(combineIed(50, 40), 70);
+  // 92.25% 에서 +30% 줄을 빼고 +40% 줄을 넣으면 남는 비율 7.75% × 0.6/0.7
+  const without = 100 * (1 - (1 - 0.9225) / 0.7);
+  close(combineIed(without, 40), 100 * (1 - 0.0775 * 0.6 / 0.7), 1e-9);
+});
+
+// ---- 합성 표 픽스처: 모자(부위 6), 레벨 200, 윗잠·에디 레전드리/유니크 ----
+
+const HP = "최대 HP +9%"; // 효과 0
+const BOSS40 = "보스 몬스터 데미지 +40%";
+const BOSS_BASE = 100 + 120.5 + 251; // STAT 의 100 + 데미지 + 보공
+const gBoss = (n) => (40 * n / BOSS_BASE) * 100; // 보스 줄 n개 늘어난 증가율 (%)
+const synth = (tables) => ({
+  parts: { 모자: 6, 상의: 6, 하의: 6, 신발: 6, 망토: 6, 벨트: 6, 장갑: 6, 어깨장식: 6, 귀고리: 6, 눈장식: 6, 얼굴장식: 6, 펜던트: 6 },
+  index: Object.fromEntries(Object.keys(tables).map((k) => [k, k])), tables,
+});
+const same3 = (...opts) => [opts, opts, opts]; // 세 줄이 같은 표
+const SYN_BOSS = synth({
+  "main|legendary|6|200": same3([BOSS40, 0.25], [HP, 0.75]),
+  "main|unique|6|200": same3([BOSS40, 0.5], [HP, 0.5]),
+  "additional|legendary|6|200": same3([BOSS40, 0.25], [HP, 0.75]),
+});
+const SYN = { ...RULES, potential: SYN_BOSS, potentialMeta: POT_META, hyperStat: HYPER };
+const potItem = (over = {}) => ({
+  item_equipment_slot: "모자", item_equipment_part: "모자", item_name: "잠재모자", item_level: 200, starforce: "0", starforce_scroll_flag: "미사용",
+  potential_option_grade: "레전드리", potential_option_1: HP, potential_option_2: HP, potential_option_3: HP, ...over,
+});
+const potOf = (c, rules = SYN, opts = OPTS) => analyzeUpgrades(c, rules, opts, null);
+
+test("잠재 재설정: 확실히 좋아지는 표는 손계산과 일치 (P, E, 기대 메소, 평균, 1억당)", () => {
+  const a = potOf(character({ item: [potItem()] }));
+  assert.equal(a.potentialReason, null);
+  assert.equal(a.potential.length, 1);
+  const r = a.potential[0];
+  const cost = resetCost(POT_META, "main", 200, "legendary");
+  assert.equal(cost, 45000000);
+  const P = 1 - 0.75 ** 3, E = gBoss(0.75); // 보스 줄 수의 기대값 3 × 0.25
+  assert.deepEqual([r.kind, r.potKind, r.slot, r.name, r.level, r.grade, r.gradeName, r.rank], ["potential", "main", "모자", "잠재모자", 200, "legendary", "레전드리", 1]);
+  close(r.chance, P, 1e-4);
+  close(r.gainPct, E, 1e-4);
+  assert.equal(r.meso, cost);
+  close(r.expectedMeso, cost / r.chance, 1e-3);
+  close(r.avgGain, r.gainPct / r.chance, 1e-9);
+  close(r.efficiency, (E / cost) * 1e8, 1e-3);
+  assert.equal(r.tierRate, 0);
+  assert.equal(a.excluded.filter((x) => x.kind === "potential").length, 0);
+  // 줄별 확률이 정확히 1/4 이므로 합은 거의 1
+  close(r.chance, P, 1e-12);
+  close(r.gainPct, E, 1e-12);
+});
+
+test("잠재 재설정: 현재 줄과 같은 효과만 나오는 표는 P=0, 효율 0, 기대 메소는 없음", () => {
+  const only = synth({ "main|legendary|6|200": [[["INT +9%", 1]], [["INT +9%", 1]], [["INT +9%", 1]]] });
+  // 현재 줄이 INT +9% 세 줄이면 바꿔도 똑같다 (부동소수점 오차로 좋아진다고 세지 않는다)
+  const c = character({ item: [potItem({ potential_option_1: "INT +9%", potential_option_2: "INT +9%", potential_option_3: "INT +9%" })] });
+  const r = potOf(c, { ...SYN, potential: only }).potential[0];
+  assert.equal(r.chance, 0);
+  assert.equal(r.gainPct, 0);
+  assert.equal(r.efficiency, 0);
+  assert.equal(r.expectedMeso, null);
+  assert.equal(r.avgGain, null);
+  assert.equal(r.rank, 1);
+  // 줄 순서만 다른 같은 합도 좋아지지 않는다 (효과는 합으로 본다)
+  const swapped = synth({ "main|legendary|6|200": [[["INT +9%", 1]], [[HP, 1]], [["INT +9%", 1]]] });
+  const c2 = character({ item: [potItem({ potential_option_1: HP, potential_option_2: "INT +9%", potential_option_3: "INT +9%" })] });
+  assert.equal(potOf(c2, { ...SYN, potential: swapped }).potential[0].chance, 0);
+});
+
+test("잠재 재설정: 좋아질 때만 채택 — 나빠지는 결과는 E 에 음수로 들어가지 않는다", () => {
+  // 현재: 보스 +40% 한 줄. 새 결과가 k줄 보스면 증가율은 (k−1) 줄분 (k=0 은 나빠짐)
+  const c = character({ item: [potItem({ potential_option_1: BOSS40 })] });
+  const r = potOf(c).potential[0];
+  const pk = (k) => [0.75 ** 3, 3 * 0.25 * 0.75 ** 2, 3 * 0.25 ** 2 * 0.75, 0.25 ** 3][k];
+  close(r.chance, pk(2) + pk(3), 1e-4);
+  close(r.gainPct, pk(2) * gBoss(1) + pk(3) * gBoss(2), 1e-4);
+  // 현재 줄이 최고(보스 세 줄)면 다 같거나 나빠지므로 P=0
+  const best = potOf(character({ item: [potItem({ potential_option_1: BOSS40, potential_option_2: BOSS40, potential_option_3: BOSS40 })] })).potential[0];
+  assert.equal(best.chance, 0);
+  assert.equal(best.gainPct, 0);
+  // 지금 현재 줄 효과는 되돌려지고(빼기) 새 결과로 바뀐다: 보스 두 줄 → 한 줄도 나빠짐일 뿐
+  const two = potOf(character({ item: [potItem({ potential_option_1: BOSS40, potential_option_2: BOSS40 })] })).potential[0];
+  close(two.chance, 0.25 ** 3, 1e-4);
+  close(two.gainPct, 0.25 ** 3 * gBoss(1), 1e-4);
+});
+
+test("잠재 재설정: 레전드리 미만은 등급 상승 확률 r 을 섞는다 (천장 무시)", () => {
+  const c = character({ item: [potItem({ potential_option_grade: "유니크" })] });
+  const r = potOf(c).potential[0];
+  const rate = POT_META.tier.main.unique.rate;
+  assert.equal(rate, 0.014);
+  const cost = resetCost(POT_META, "main", 200, "unique");
+  assert.equal(r.tierRate, rate);
+  assert.equal(r.meso, cost, "1회 비용은 현재 등급(유니크) 기준");
+  assert.equal(r.gradeName, "유니크");
+  const pu = 1 - 0.5 ** 3, pl = 1 - 0.75 ** 3;
+  close(r.chance, (1 - rate) * pu + rate * pl, 1e-4);
+  close(r.gainPct, (1 - rate) * gBoss(1.5) + rate * gBoss(0.75), 1e-4);
+  // 레전드리는 섞지 않는다
+  assert.equal(potOf(character({ item: [potItem()] })).potential[0].tierRate, 0);
+  // 에디는 에디의 상승 확률·비용
+  const add = potOf(character({ item: [potItem({
+    potential_option_grade: null, additional_potential_option_grade: "레전드리",
+    additional_potential_option_1: HP, additional_potential_option_2: HP, additional_potential_option_3: HP,
+  })] })).potential[0];
+  assert.equal(add.potKind, "additional");
+  assert.equal(add.meso, 88000000);
+  // rerollOutcome 직접: 다음 등급 표가 없으면(레전드리) 섞지 않고, r 이 0 이어도 같다
+  const ev = (x, y, z) => (x.boss + y.boss + z.boss > 0 ? 5 : -5);
+  const vec = (name) => optionEffect(name, MAGE, 287);
+  const L = same3([BOSS40, 0.5], [HP, 0.5]);
+  const out = rerollOutcome({ cost: 100, currentLines: L, nextLines: null, tierRate: 0.5, exclusive: POT_META.exclusive, vecOf: vec, evaluate: ev });
+  close(out.chance, 0.875);
+  close(out.gainPct, 0.875 * 5);
+  assert.equal(out.tierRate, 0);
+});
+
+test("잠재 재설정: 레벨당 줄은 고정으로 더하고 % 를 적용하며, 하이퍼·심볼 고정치는 % 에서 빠진다", () => {
+  const level = synth({ "main|legendary|6|200": [[["캐릭터 기준 9레벨 당 INT +2", 1]], [[HP, 1]], [[HP, 1]]] });
+  const other = { item_equipment_slot: "신발", item_name: "다른템", item_level: 200, potential_option_1: "INT +12%" };
+  const M = 41474, S = 9876;
+  const gMain = (main) => ((4 * main + S) / (4 * M + S) - 1) * 100;
+  // 주스탯 % 합 p = 12: 고정 +62 는 62 × 1.12
+  const a = potOf(character({ item: [potItem(), other] }), { ...SYN, potential: level }).potential;
+  assert.equal(a.length, 1);
+  close(a[0].gainPct, gMain(M + 62 * 1.12), 1e-9);
+  assert.equal(a[0].chance, 1);
+  // 심볼 symbol_stat 1000 + 하이퍼 INT 2레벨(60): 이 둘은 % 미적용이라 INT +10% 는 (M − 1060) 에만 붙는다
+  const pct = synth({ "main|legendary|6|200": [[["INT +10%", 1]], [[HP, 1]], [[HP, 1]]] });
+  const hyper = { preset_no: 2, presets: [[], [{ stat_type: "INT", stat_level: 2, stat_increase: "" }], []] };
+  const withB = potOf(character({
+    item: [potItem()], symbol: [{ ...sym("아케인심볼 : 모라스", 5, 0, 30), symbol_stat: 1000 }], hyper_stat: hyper,
+  }), { ...SYN, potential: pct });
+  close(withB.potential[0].gainPct, gMain(M + 0.1 * (M - 1060)), 1e-9);
+  const noB = potOf(character({ item: [potItem()] }), { ...SYN, potential: pct });
+  close(noB.potential[0].gainPct, gMain(M + 0.1 * M), 1e-9);
+  assert.ok(noB.potential[0].gainPct > withB.potential[0].gainPct);
+  // 하이퍼스탯 정보가 없으면(키 없음·프리셋 번호 없음) 그 몫은 0
+  assert.equal(potOf(character({ item: [potItem()], hyper_stat: { preset_no: 9, presets: [] } }), { ...SYN, potential: pct }).potential[0].gainPct,
+    noB.potential[0].gainPct);
+  assert.equal(potOf(character({ item: [potItem()] }), { ...SYN, hyperStat: undefined, potential: pct }).potential[0].gainPct, noB.potential[0].gainPct);
+  // 공마: 하이퍼 공격력/마력 3레벨(+9)은 % 미적용. 직업 공마(마력)만 반영하고 공격력 줄은 효과 0
+  const atk = synth({ "main|legendary|6|200": [[["마력 +10%", 1]], [[HP, 1]], [[HP, 1]]] });
+  const hyperAtk = { preset_no: 1, presets: [[{ stat_type: "공격력/마력", stat_level: 3, stat_increase: "" }]] };
+  const ra = potOf(character({ item: [potItem()], hyper_stat: hyperAtk }), { ...SYN, potential: atk }).potential[0];
+  close(ra.gainPct, ((3456 + 0.1 * (3456 - 9)) / 3456 - 1) * 100, 1e-9);
+  const wrongAtk = synth({ "main|legendary|6|200": [[["공격력 +50%", 1]], [[HP, 1]], [[HP, 1]]] });
+  assert.equal(potOf(character({ item: [potItem()] }), { ...SYN, potential: wrongAtk }).potential[0].chance, 0);
+});
+
+test("잠재 재설정: 방무는 곱연산이고 보스 방어율 옵션에 따라 달라진다", () => {
+  const ied = synth({ "main|legendary|6|200": [[["몬스터 방어율 무시 +40%", 1]], [[HP, 1]], [[HP, 1]]] });
+  const c = character({ item: [potItem({ potential_option_1: "몬스터 방어율 무시 +30%" })] });
+  const term = (d, keep) => 1 - (d / 100) * 0.0775 * keep; // 방어율 항: 상태창 방무 92.25% 의 남은 7.75% 에 줄 비율을 곱한다
+  for (const d of [300, 100, 0]) {
+    const r = potOf(c, { ...SYN, potential: ied }, { defense: d }).potential[0];
+    close(r.gainPct, (term(d, 0.6 / 0.7) / term(d, 1) - 1) * 100, 1e-9);
+    assert.equal(r.chance, d > 0 ? 1 : 0, `방어율 ${d}`); // 방어율 0 이면 방무가 의미 없어 좋아지지 않는다
+  }
+  // 기본 방어율은 300, 옵션을 안 주거나 NaN 이어도 300
+  const base = potOf(c, { ...SYN, potential: ied }).potential[0].gainPct;
+  close(base, potOf(c, { ...SYN, potential: ied }, { defense: 300 }).potential[0].gainPct, 1e-12);
+  close(base, potOf(c, { ...SYN, potential: ied }, { defense: "abc" }).potential[0].gainPct, 1e-12);
+  // 현재 줄의 방무 30% 줄이 빠지고 40% 줄이 들어간다: 새 줄이 10% 라면 오히려 나빠진다
+  const weaker = synth({ "main|legendary|6|200": [[["몬스터 방어율 무시 +20%", 1]], [[HP, 1]], [[HP, 1]]] });
+  assert.equal(potOf(c, { ...SYN, potential: weaker }).potential[0].chance, 0);
+});
+
+test("잠재 재설정: 스타포스·심볼 증가율은 방어율 옵션과 무관하다", () => {
+  const c = character({ item: [...SF_ITEMS, potItem()], symbol: [sym("아케인심볼 : 모라스", 5, 0, 30)] });
+  const a = potOf(c, SYN, { defense: 300 }), b = potOf(c, SYN, { defense: 0 });
+  assert.deepEqual(a.starforce.map((r) => r.gainPct), b.starforce.map((r) => r.gainPct));
+  assert.deepEqual(a.symbol.map((r) => r.gainPct), b.symbol.map((r) => r.gainPct));
+});
+
+test("잠재 재설정: 방어율을 못 뚫으면(지표 0) 잠재 표만 이유를 보여 주고 스타포스는 계산된다", () => {
+  const c = character({ stat: { ...STAT, "방어율 무시": "0" }, item: [...SF_ITEMS, potItem()] });
+  const a = potOf(c);
+  assert.equal(a.reason, undefined);
+  assert.ok(a.starforce.length > 0);
+  assert.deepEqual(a.potential, []);
+  assert.match(a.potentialReason, /방어율 300%.*뚫지 못해/);
+  // 방어율을 낮추면 계산된다
+  const low = potOf(c, SYN, { defense: 50 });
+  assert.equal(low.potentialReason, null);
+  assert.equal(low.potential.length, 1);
+  // 수치표가 없으면 이유만
+  assert.match(potOf(c, RULES).potentialReason, /수치표가 없음/);
+  assert.match(potOf(c, { ...SYN, potentialMeta: undefined }).potentialReason, /수치표가 없음/);
+});
+
+test("잠재 재설정: A 근사 실패(고정치가 최종값 이상)는 미확인 목록으로", () => {
+  const model = potentialModel(character({ symbol: [{ symbol_stat: 99999 }] }), MAGE, { main: 41474, sub: 9876, atk: 3456 }, { main: 0, sub: 0, atk: 0 }, SYN);
+  assert.match(model.reason, /INT 상태창 값 41474.*99999.*근사할 수 없음/);
+  const ok = potentialModel(character(), MAGE, { main: 41474, sub: 9876, atk: 3456 }, { main: 27, sub: 12, atk: 9 }, SYN);
+  close(ok.A.main, 41474 / 1.27, 1e-9);
+  assert.deepEqual(ok.B, { main: 0, sub: 0, atk: 0 });
+  // 부스탯·공마가 하이퍼 고정치보다 작아도 실패
+  const hyperAtk = { preset_no: 1, presets: [[{ stat_type: "공격력/마력", stat_level: 15, stat_increase: "" }]] };
+  assert.match(potentialModel(character({ hyper_stat: hyperAtk }), MAGE, { main: 41474, sub: 9876, atk: 40 }, { main: 0, sub: 0, atk: 0 }, SYN).reason, /마력 상태창 값 40/);
+
+  const c = character({
+    item: [potItem(), potItem({ potential_option_grade: null, additional_potential_option_grade: "레어", item_name: "에디모자" }), potItem({ potential_option_grade: null })],
+    symbol: [{ ...sym("아케인심볼 : 모라스", 5, 0, 30), symbol_stat: 99999 }],
+  });
+  const a = potOf(c);
+  assert.deepEqual(a.potential, []);
+  const rows = a.excluded.filter((x) => x.kind === "potential");
+  assert.deepEqual(rows.map((x) => [x.potKind, x.name, x.status]), [["main", "잠재모자", "unknown"], ["additional", "에디모자", "unknown"]]);
+  assert.ok(rows.every((x) => /근사할 수 없음/.test(x.reason)));
+});
+
+test("잠재 재설정: 제외·미확인 (등급 없음은 조용히, 부위·표·비용·알 수 없는 등급은 이유와 함께)", () => {
+  const items = [
+    potItem({ item_name: "정상" }),
+    potItem({ item_name: "등급없음", potential_option_grade: null }),
+    potItem({ item_name: "빈문자열", potential_option_grade: "" }),
+    { item_equipment_slot: "뱃지", item_name: "부위없음", item_level: 100, potential_option_grade: "레전드리", potential_option_1: HP },
+    potItem({ item_name: "표없음", item_level: 170 }),
+    potItem({ item_name: "레벨없음", item_level: undefined }),
+    potItem({ item_name: "이상한등급", potential_option_grade: "신화" }),
+    potItem({ item_name: "레어", potential_option_grade: "레어" }),
+  ];
+  const a = potOf(character({ item: items }));
+  assert.deepEqual(a.potential.map((r) => r.name), ["정상"]);
+  const pe = Object.fromEntries(a.excluded.filter((x) => x.kind === "potential").map((x) => [x.name, x]));
+  assert.deepEqual(Object.keys(pe).sort(), ["레벨없음", "레어", "부위없음", "이상한등급", "표없음"]);
+  assert.ok(Object.values(pe).every((x) => x.status === "unknown" && x.potKind === "main"));
+  assert.match(pe["부위없음"].reason, /부위는 잠재능력 확률표가 없음/);
+  assert.match(pe["표없음"].reason, /윗잠 레전드리 확률표가 없음 \(착용 레벨 170\)/);
+  assert.match(pe["레벨없음"].reason, /착용 레벨/);
+  assert.match(pe["이상한등급"].reason, /알 수 없는 잠재능력 등급 \(신화\)/);
+  assert.match(pe["레어"].reason, /확률표가 없음/);
+  // 비용표 없음 / 등급 상승 확률 없음 / 다음 등급 표 없음
+  const noCost = { ...POT_META, cost: { main: {} } };
+  assert.match(potOf(character({ item: [potItem()] }), { ...SYN, potentialMeta: noCost }).excluded.find((x) => x.kind === "potential").reason, /재설정 비용표가 없음/);
+  const uniq = [potItem({ potential_option_grade: "유니크" })];
+  const noTier = { ...POT_META, tier: { main: {}, additional: {} } };
+  assert.match(potOf(character({ item: uniq }), { ...SYN, potentialMeta: noTier }).excluded.find((x) => x.kind === "potential").reason, /등급 상승 확률이 없음/);
+  const noNext = synth({ "main|unique|6|200": SYN_BOSS.tables["main|unique|6|200"] });
+  assert.match(potOf(character({ item: uniq }), { ...SYN, potential: noNext }).excluded.find((x) => x.kind === "potential").reason, /다음 등급\(레전드리\) 확률표가 없음/);
+  // item 에 null 이 섞여도 죽지 않는다
+  assert.doesNotThrow(() => potOf(character({ item: [null, undefined, potItem()] })));
+});
+
+test("잠재 재설정: 윗잠·에디를 따로 계산하고 1억당 증가율 큰 순으로 순위를 매긴다", () => {
+  const both = potItem({
+    item_name: "둘다", additional_potential_option_grade: "레전드리",
+    additional_potential_option_1: HP, additional_potential_option_2: HP, additional_potential_option_3: HP,
+  });
+  const half = potItem({ item_name: "보스한줄", potential_option_1: BOSS40 });
+  const top = potItem({ item_name: "보스세줄", potential_option_1: BOSS40, potential_option_2: BOSS40, potential_option_3: BOSS40 });
+  const a = potOf(character({ item: [top, both, half] }));
+  assert.equal(a.potential.length, 4);
+  assert.deepEqual(a.potential.map((r) => r.rank), [1, 2, 3, 4]);
+  const effs = a.potential.map((r) => r.efficiency);
+  assert.deepEqual([...effs].sort((x, y) => y - x), effs);
+  // 윗잠(45M) 이 에디(88M)보다 싸므로 같은 표에서 윗잠 "둘다" 가 1위, 에디가 2위
+  assert.deepEqual(a.potential.slice(0, 2).map((r) => [r.name, r.potKind]), [["둘다", "main"], ["둘다", "additional"]]);
+  assert.ok(Math.abs(a.potential[0].efficiency / a.potential[1].efficiency - 88 / 45) < 1e-9);
+  assert.equal(a.potential[3].name, "보스세줄");
+  assert.equal(a.potential[3].efficiency, 0);
+  // 효율을 구할 수 없는 행(비용 0)은 맨 끝
+  const free = { ...POT_META, cost: { main: { "200-249": { legendary: 0 } }, additional: POT_META.cost.additional } };
+  const f = potOf(character({ item: [top, half] }), { ...SYN, potentialMeta: free }).potential;
+  assert.deepEqual(f.map((r) => r.efficiency), [null, null]);
+});
+
+test("잠재 재설정: 실제 확률표·메타·하이퍼 표로도 계산되고 값이 유한하다", () => {
+  const real = { ...RULES, potential: POT_TABLES, potentialMeta: POT_META, hyperStat: HYPER };
+  const items = [
+    potItem({ item_equipment_slot: "신발", item_equipment_part: "신발", item_name: "신발", potential_option_1: "INT +9%", potential_option_2: "INT +9%", potential_option_3: "STR +9%", potential_option_grade: "유니크" }),
+    potItem({ item_equipment_slot: "무기", item_equipment_part: "무기", item_name: "무기", potential_option_1: "INT +12%" }),
+  ];
+  const a = analyzeUpgrades(character({ item: items }), real, OPTS, null);
+  assert.equal(a.potentialReason, null);
+  assert.equal(a.potential.length, 2);
+  for (const r of a.potential) {
+    assert.ok(r.chance > 0 && r.chance < 1, `${r.name} P=${r.chance}`);
+    assert.ok(Number.isFinite(r.efficiency) && r.efficiency > 0);
+    assert.ok(r.expectedMeso > r.meso, "기대 메소는 1회 비용보다 크다");
+  }
+});
+
+// ---- 화면 ----
+
+const EV = { events: [], titles: [] };
+const innerPot = (c, opts = null, rules = SYN) => upgradeInnerHtml(c, rules, opts, EV, ID);
+const potSection = (html) => html.split("<h4>잠재능력 재설정</h4>")[1]?.split("</table>")[0] ?? "";
+const heads = (h) => [...h.matchAll(/<th[^>]*>([^<]*)<\/th>/g)].map((m) => m[1]);
+const cellsOf = (h) => [...h.match(/<tbody>.*?<\/tr>/s)[0].matchAll(/<td[^>]*>(.*?)<\/td>/gs)].map((m) => m[1].replace(/<[^>]+>/g, ""));
+
+test("카드: 잠재능력 표는 심볼 표 다음, 열 순서와 값 표기", () => {
+  const c = character({ item: [potItem()], symbol: [sym("아케인심볼 : 모라스", 5, 0, 30)] });
+  const html = innerPot(c);
+  assert.ok(html.indexOf("심볼 다음 레벨") < html.indexOf("잠재능력 재설정"));
+  assert.ok(html.indexOf("잠재능력 재설정") < html.indexOf("근사값입니다"));
+  const sec = potSection(html);
+  assert.deepEqual(heads(sec), ["순위", "부위·이름", "종류·등급", "1억당 증가율", "좋아질 확률", "기대 메소(좋아질 때까지)", "평균 증가율"]);
+  const r = potOf(c).potential[0];
+  const cells = cellsOf(sec);
+  assert.equal(cells[0], "1");
+  assert.equal(cells[1], "모자잠재모자 · Lv.200");
+  assert.equal(cells[2], "윗잠 레전드리");
+  assert.match(cells[3], /^\+\d+\.\d{3}%$/);
+  assert.equal(cells[4], `${(r.chance * 100).toFixed(2)}%`);
+  assert.equal(cells[5], fmtNum(r.expectedMeso));
+  assert.equal(cells[6], `+${r.avgGain.toFixed(3)}%`);
+  // 안내 문구
+  for (const note of ["방어율은 잠재능력 방무 계산에만 쓰임", "좋아지는 결과만 채택", "천장은 무시한 근사", "% 미적용 고정치"]) {
+    assert.ok(html.includes(note), note);
+  }
+  assert.doesNotMatch(html, /잠재능력과 HEXA는 계산하지 않습니다/);
+  // P=0 행은 기대 메소·평균을 "-" 로
+  const flat = innerPot(character({ item: [potItem({ potential_option_1: BOSS40, potential_option_2: BOSS40, potential_option_3: BOSS40 })] }));
+  const fc = cellsOf(potSection(flat));
+  assert.deepEqual(fc.slice(4), ["0.00%", "-", "-"]);
+  assert.match(fc[3], /^\+0\.000%$/);
+});
+
+test("카드: 잠재능력 상위 10개 + 더 보기, 순위 연속", () => {
+  const slots = ["모자", "상의", "하의", "신발", "망토", "벨트", "장갑", "어깨장식", "귀고리", "눈장식", "얼굴장식", "펜던트"];
+  const items = slots.map((slot, i) => potItem({ item_equipment_slot: slot, item_equipment_part: slot, item_name: `장비${i}` }));
+  const html = innerPot(character({ item: items }));
+  const all = [...html.slice(html.indexOf("잠재능력 재설정")).matchAll(/<tr><td class="n">(\d+)<\/td>/g)].map((m) => Number(m[1]));
+  assert.deepEqual(all, Array.from({ length: 12 }, (_, i) => i + 1));
+  const moreAt = html.indexOf("더 보기 (2개)");
+  assert.ok(moreAt > 0);
+  const rank = (h) => [...h.matchAll(/<tr><td class="n">(\d+)<\/td>/g)].map((m) => Number(m[1]));
+  assert.equal(rank(html.slice(html.indexOf("잠재능력 재설정"), moreAt)).length, 10);
+  assert.deepEqual(rank(html.slice(moreAt)), [11, 12]);
+  assert.match(html, /data-fold="char:테스트:upgrade:potmore"/);
+  assert.doesNotMatch(innerPot(character({ item: items.slice(0, 10) })), /더 보기/);
+});
+
+test("카드: 잠재능력 — 추천 없음·이유·수치표 없음, 미확인 목록 표기", () => {
+  assert.match(innerPot(character({ item: [] })), /<h4>잠재능력 재설정<\/h4><p class="muted">추천할 수 있는 장비가 없습니다/);
+  const blocked = innerPot(character({ stat: { ...STAT, "방어율 무시": "0" }, item: [potItem()] }));
+  assert.match(blocked, /<h4>잠재능력 재설정<\/h4><p class="muted">보스 방어율 300%를 현재 방어율 무시 0%로 뚫지 못해/);
+  assert.equal(potSection(blocked).includes("<table"), false);
+  assert.match(innerPot(character({ item: [potItem()] }), null, RULES), /잠재능력 수치표가 없음/);
+  const html = innerPot(character({ item: [potItem({ item_name: "표없는템", item_level: 170 }), potItem({ item_name: "에디만", potential_option_grade: null,
+    additional_potential_option_grade: "에픽" })] }));
+  assert.match(html, /<span class="chip">미확인<\/span> 모자 · 표없는템 윗잠<br><span class="sub">윗잠 레전드리 확률표가 없음 \(착용 레벨 170\)/);
+  assert.match(html, /<span class="chip">미확인<\/span> 모자 · 에디만 에디<br><span class="sub">에디 에픽 확률표가 없음/);
+});
+
+test("카드: 잠재능력 XSS — 이름·부위·알 수 없는 등급을 이스케이프", () => {
+  const evil = "<img src=x onerror=alert(1)>";
+  const items = [
+    potItem({ item_name: evil, item_equipment_slot: "신발" }),
+    potItem({ item_name: "b", item_equipment_slot: "<i>슬롯</i>", item_equipment_part: "신발" }),
+    potItem({ item_name: "c", potential_option_grade: "<script>alert(2)</script>" }),
+  ];
+  const html = innerPot(character({ item: items }));
+  assert.doesNotMatch(html, /<img|<script|<i>/);
+  assert.match(html, /&lt;img src=x onerror=alert\(1\)&gt;/);
+  assert.match(html, /알 수 없는 잠재능력 등급 \(&lt;script&gt;alert\(2\)&lt;\/script&gt;\)/);
+  assert.match(html, /&lt;i&gt;슬롯&lt;\/i&gt;/);
+});
+
+test("카드: 방어율 옵션을 바꾸면 잠재 표가 달라진다 (방무 줄 기준)", () => {
+  const ied = synth({ "main|legendary|6|200": [[["몬스터 방어율 무시 +40%", 1]], [[HP, 1]], [[HP, 1]]] });
+  const c = character({ item: [potItem({ potential_option_1: "몬스터 방어율 무시 +30%" })] });
+  const at = (d) => cellsOf(potSection(innerPot(c, { defense: d }, { ...SYN, potential: ied })))[3];
+  assert.notEqual(at(300), at(100));
+  assert.equal(at(300), at(300));
+});
+
+// ---- 쿨감·드롭·메소 줄 표시, 잠재 결과 재사용 ----
+
+test("잠재 재설정: 쿨감·드롭·메소 줄이 현재 줄에 있으면 lostLines 로 알리고 화면에 ⚠ 를 붙인다", () => {
+  const cd = "스킬 재사용 대기시간 -2초";
+  const c = character({ item: [
+    potItem({ item_name: "쿨감모자", potential_option_1: cd, potential_option_2: "아이템 드롭률 +20%", potential_option_3: "메소 획득량 +20%" }),
+    potItem({ item_name: "깨끗한모자", item_equipment_slot: "신발", item_equipment_part: "신발", potential_option_1: "INT +9%", potential_option_2: BOSS40 }),
+  ] });
+  const a = potOf(c);
+  const byName = Object.fromEntries(a.potential.map((r) => [r.name, r]));
+  assert.deepEqual(byName["쿨감모자"].lostLines, [cd, "아이템 드롭률 +20%", "메소 획득량 +20%"]);
+  assert.deepEqual(byName["깨끗한모자"].lostLines, []);
+  // 계산은 그대로: 쿨감 줄은 효과 0
+  const html = innerPot(c);
+  const rows = html.slice(html.indexOf("잠재능력 재설정")).split("<tr>").slice(1).map((r) => r.split("</tr>")[0]);
+  const lostRow = rows.find((r) => r.includes("쿨감모자")), cleanRow = rows.find((r) => r.includes("깨끗한모자"));
+  assert.match(lostRow, /<span class="sub" title="재설정하면 이 줄을 잃을 수 있음\(효과 0으로 계산\)">⚠ 스킬 재사용 대기시간 -2초, 아이템 드롭률 \+20%, 메소 획득량 \+20% 포함<\/span>/);
+  assert.doesNotMatch(cleanRow, /⚠/);
+  for (const note of ["쿨감·드롭·메소 등 보스 데미지와 무관한 줄은 효과 0으로 계산", "3줄이 지금보다 나쁘면 채택하지 않는", "스타포스와 비교할 때 감안"]) {
+    assert.ok(html.includes(note), note);
+  }
+  // 에디 줄도 같은 방식, API 의 "옵션 : 수치" 표기, 모르는 값은 무시
+  const add = potOf(character({ item: [potItem({ potential_option_grade: null, additional_potential_option_grade: "레전드리",
+    additional_potential_option_1: "스킬 재사용 대기시간 : -1초", additional_potential_option_2: null, additional_potential_option_3: HP })] }));
+  assert.deepEqual(add.potential[0].lostLines, ["스킬 재사용 대기시간 : -1초"]);
+  // XSS
+  const evil = potOf(character({ item: [potItem({ potential_option_1: "<b>x</b> 재사용 대기시간 -2초" })] }));
+  assert.deepEqual(evil.potential[0].lostLines, ["<b>x</b> 재사용 대기시간 -2초"]);
+  const evilHtml = innerPot(character({ item: [potItem({ potential_option_1: "<b>x</b> 재사용 대기시간 -2초" })] }));
+  assert.doesNotMatch(evilHtml, /<b>x<\/b>/);
+  assert.match(evilHtml, /&lt;b&gt;x&lt;\/b&gt; 재사용 대기시간 -2초 포함/);
+});
+
+test("잠재 재설정: 같은 데이터·수치표·방어율이면 결과를 재사용하고, 스타포스 옵션만 바뀐 경우에도 마찬가지", () => {
+  const c = character({ item: [...SF_ITEMS, potItem()] });
+  const a = analyzeUpgrades(c, SYN, { defense: 300 }, null);
+  const b = analyzeUpgrades(c, SYN, { defense: 300, mvp: 0.1, pcroom: true, safeguard: [15], includeZero: true }, null);
+  assert.equal(b.potential, a.potential, "같은 객체(다시 순회하지 않음)");
+  assert.equal(b.potential[0], a.potential[0]);
+  assert.notEqual(b.starforce[0].meso, a.starforce[0].meso, "스타포스는 옵션을 반영해 다시 계산");
+  // 방어율·수치표·캐릭터 데이터가 다르면 새로 계산
+  const at200 = analyzeUpgrades(c, SYN, { defense: 200 }, null).potential;
+  assert.notEqual(at200, a.potential);
+  // 방어율을 바꿨다가 300 으로 돌아와도 처음 결과를 다시 쓴다 (방어율별로 보관)
+  assert.equal(analyzeUpgrades(c, SYN, { defense: 300 }, null).potential, a.potential);
+  assert.equal(analyzeUpgrades(c, SYN, {}, null).potential, a.potential, "기본 방어율 300");
+  assert.equal(analyzeUpgrades(c, SYN, { defense: 200 }, null).potential, at200);
+  assert.notEqual(analyzeUpgrades(c, { ...SYN, potentialMeta: { ...POT_META } }, { defense: 300 }, null).potential, a.potential);
+  assert.notEqual(analyzeUpgrades({ ...c }, SYN, { defense: 300 }, null).potential, a.potential);
+  // 사유가 있는 결과도 같다
+  const blocked = character({ stat: { ...STAT, "방어율 무시": "0" }, item: [potItem()] });
+  assert.equal(potOf(blocked).potentialReason, potOf(blocked).potentialReason);
 });

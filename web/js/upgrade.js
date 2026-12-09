@@ -4,23 +4,26 @@ import { esc, fmtNum, fmtInt, fmtSmall } from "./format.js";
 import { fold, foldCard, foldState } from "./fold.js";
 import { load, save } from "./store.js";
 import { detectStarforceEvents } from "./sfgoal.js";
-import { analyzeUpgrades } from "./calc/upgrade.js";
+import { analyzeUpgrades, DEFAULT_DEFENSE } from "./calc/upgrade.js";
 
 export const OPTS_KEY = "upgrade:opts";
 const SAFEGUARD_STARS = [15, 16, 17];
 const MVP_OPTIONS = [[0, "없음"], [0.03, "실버 3%"], [0.05, "골드 5%"], [0.1, "다이아/레드 10%"]];
 const TOP = 10;
+const MAX_DEFENSE = 1000;
 
-/** 저장값·입력값 → { safeguard, mvp, pcroom, includeZero }. 알 수 없는 값은 기본값, 예전 defense 키 등 모르는 키는 버린다 */
+/** 저장값·입력값 → { safeguard, mvp, pcroom, includeZero, defense }. 알 수 없는 값은 기본값, 모르는 키는 버린다. 방어율은 숫자면 0~1000으로 자르고 숫자가 아니면 300 */
 export function normalizeOpts(raw) {
   const o = raw && typeof raw === "object" ? raw : {};
   const mvp = Number(o.mvp);
+  const d = typeof o.defense === "number" || (typeof o.defense === "string" && o.defense.trim() !== "") ? Number(o.defense) : NaN;
   return {
     safeguard: Array.isArray(o.safeguard)
       ? SAFEGUARD_STARS.filter((s) => o.safeguard.some((v) => Number(v) === s)) : [],
     mvp: MVP_OPTIONS.some(([v]) => v === mvp) ? mvp : 0,
     pcroom: typeof o.pcroom === "boolean" ? o.pcroom : false,
     includeZero: typeof o.includeZero === "boolean" ? o.includeZero : false,
+    defense: Number.isFinite(d) ? Math.min(MAX_DEFENSE, Math.max(0, d)) : DEFAULT_DEFENSE,
   };
 }
 
@@ -39,6 +42,7 @@ function optsHtml(o) {
     `<label>MVP 할인 <select data-upgrade-opt="mvp">${mvp}</select></label>` +
     `<label><input type="checkbox" data-upgrade-opt="pcroom"${o.pcroom ? " checked" : ""}> PC방</label>` +
     `<label><input type="checkbox" data-upgrade-opt="includeZero"${o.includeZero ? " checked" : ""}> 0성 장비 포함</label>` +
+    `<label>보스 방어율 <input type="number" min="0" max="${MAX_DEFENSE}" step="10" value="${esc(o.defense)}" data-upgrade-opt="defense"> %</label>` +
     "</div>";
 }
 
@@ -79,11 +83,47 @@ function symbolHtml(rows) {
     `<tbody>${rows.map(symbolRow).join("")}</tbody></table></div>`;
 }
 
+const POT_KIND = { main: "윗잠", additional: "에디" };
+const plainPct = (v) => (Number.isFinite(v) ? `${(v * 100).toFixed(2)}%` : "-");
+
+const LOST_TITLE = "재설정하면 이 줄을 잃을 수 있음(효과 0으로 계산)";
+
+function lostHtml(lines) {
+  if (!Array.isArray(lines) || !lines.length) return "";
+  return `<br><span class="sub" title="${esc(LOST_TITLE)}">⚠ ${esc(lines.join(", "))} 포함</span>`;
+}
+
+function potentialRow(r) {
+  const meso = r.expectedMeso == null ? "-" : fmtNum(r.expectedMeso);
+  const avg = r.avgGain == null ? "-" : signedPct(r.avgGain);
+  return `<tr><td class="n">${esc(r.rank)}</td>` +
+    `<td>${esc(r.slot)}<br><span class="sub">${esc(r.name)} · Lv.${esc(r.level)}</span>${lostHtml(r.lostLines)}</td>` +
+    `<td class="nw">${esc(POT_KIND[r.potKind] ?? r.potKind)} ${esc(r.gradeName)}</td><td class="n">${effText(r)}</td>` +
+    `<td class="n">${plainPct(r.chance)}</td><td class="n">${meso}</td><td class="n">${avg}</td></tr>`;
+}
+
+const potentialTable = (rows) => '<div class="setup-table"><table><thead><tr><th class="n">순위</th><th>부위·이름</th>' +
+  '<th>종류·등급</th><th class="n">1억당 증가율</th><th class="n">좋아질 확률</th>' +
+  '<th class="n">기대 메소(좋아질 때까지)</th><th class="n">평균 증가율</th>' +
+  `</tr></thead><tbody>${rows.map(potentialRow).join("")}</tbody></table></div>`;
+
+function potentialHtml(a, foldId) {
+  const title = "<h4>잠재능력 재설정</h4>";
+  if (a.potentialReason) return `${title}<p class="muted">${esc(a.potentialReason)}</p>`;
+  const rows = a.potential ?? [];
+  if (!rows.length) return `${title}<p class="muted">추천할 수 있는 장비가 없습니다. 아래 미확인·제외 목록을 확인하세요.</p>`;
+  const rest = rows.slice(TOP);
+  const more = rest.length
+    ? fold({ id: `${foldId}:potmore`, title: `더 보기 (${rest.length}개)`, cls: "more", body: potentialTable(rest) }) : "";
+  return `${title}${potentialTable(rows.slice(0, TOP))}${more}`;
+}
+
 function excludedHtml(list, foldId) {
   if (!list.length) return "";
   const sorted = [...list.filter((x) => x.status === "unknown"), ...list.filter((x) => x.status !== "unknown")];
   const items = sorted.map((x) => {
-    const label = x.kind === "starforce" ? `${x.slot} · ${x.name} ★${x.star}` : x.name;
+    const label = x.kind === "starforce" ? `${x.slot} · ${x.name} ★${x.star}`
+      : x.kind === "potential" ? `${x.slot} · ${x.name} ${POT_KIND[x.potKind] ?? ""}` : x.name;
     const chip = x.status === "unknown" ? "미확인" : "제외";
     return `<li><span><span class="chip">${chip}</span> ${esc(label)}<br><span class="sub">${esc(x.reason)}</span></span></li>`;
   }).join("");
@@ -94,8 +134,14 @@ const NOTE = '<p class="muted">근사값입니다. 상태창 값에 소비 버�
   "심볼 스탯은 % 없이 주스탯에 그대로 더하며 아케인·어센틱 포스 효과는 반영하지 않습니다. " +
   "파괴됐을 때 장비 값(대체 비용)은 비용에 포함하지 않았고, 파괴 기대는 횟수만 표시합니다. " +
   "스타포스 표는 실측으로 확인된 (착용 레벨 구간, 성급)만 쓰며, 확인되지 않은 곳은 추천에서 빼고 아래 목록에 이유를 적었습니다. " +
-  "스타포스·심볼은 방어율 무시를 바꾸지 않아 보스 방어율과 무관한 증가율입니다. 슈페리얼 장비는 수치가 달라 제외합니다. " +
-  "잠재능력과 HEXA는 계산하지 않습니다.</p>";
+  "스타포스·심볼은 방어율 무시를 바꾸지 않아 보스 방어율과 무관한 증가율입니다(방어율은 잠재능력 방무 계산에만 쓰임). 슈페리얼 장비는 수치가 달라 제외합니다. " +
+  "잠재능력 재설정은 장비마다 윗잠·에디를 따로, 한 번 돌렸을 때 지금 3줄보다 좋아지는 결과만 채택한다고 보고 계산합니다. " +
+  "좋아질 확률은 보스 데미지 지표가 오를 확률이고, 기대 메소는 1회 비용 ÷ 그 확률, 1억당 증가율은 (좋아지는 경우의 증가율 기대값) ÷ 1회 비용 × 1억입니다. " +
+  "레전드리 미만은 1회에 등급이 오를 확률을 섞었고 천장은 무시한 근사입니다(등급이 올라도 3줄이 지금보다 나쁘면 채택하지 않는 것으로 봅니다). " +
+  "쿨감·드롭·메소 등 보스 데미지와 무관한 줄은 효과 0으로 계산하므로, 그런 줄이 있는 장비는 ⚠로 표시했고 재설정하면 그 줄을 잃을 수 있습니다. " +
+  "주스탯 %는 잠재·에디 %만 쓰므로 잠재 % 줄의 가치는 실제보다 높게, 스타포스 고정치의 가치는 낮게 나올 수 있어 스타포스와 비교할 때 감안하세요. " +
+  "최종 스탯은 상태창 값에서 % 미적용 고정치(심볼·하이퍼스탯)를 빼 역산한 근사이고, 유니온·어빌리티 등 다른 %는 보지 않습니다. " +
+  "잠재능력 확률표가 없는 등급(지금은 레어·에픽)은 미확인으로 둡니다. HEXA는 계산하지 않습니다.</p>";
 
 /**
  * 카드 본문(옵션 + 표 + 안내). 순수 함수.
@@ -113,7 +159,7 @@ export function upgradeInnerHtml(c, rules, rawOpts, sfEvents, foldId) {
   const titles = sfEvents?.titles ?? [];
   const eventNote = titles.length ? `진행 중 스타포스 이벤트 반영: ${titles.join(", ")}` : "진행 중인 스타포스 이벤트가 없어 이벤트 없이 계산했습니다.";
   return head + `<p class="muted">${esc(eventNote)}</p>` + starforceHtml(a.starforce, foldId) + symbolHtml(a.symbol) +
-    excludedHtml(a.excluded, foldId) + NOTE;
+    potentialHtml(a, foldId) + excludedHtml(a.excluded, foldId) + NOTE;
 }
 
 /** 캐릭터 탭의 접이식 카드. 기본은 접힘이고, 열려 있을 때만 내용을 미리 그린다(닫혀 있으면 열 때 채움). rules 가 없으면 "" */
@@ -121,7 +167,7 @@ export function upgradeCardHtml({ id, charKey, c, rules, events = null, now = Da
   if (!hasRules(rules)) return "";
   const inner = foldState(id, false) ? upgradeInnerHtml(c, rules, loadOpts(), detectStarforceEvents(events, now), id) : "";
   return foldCard({
-    id, title: "강화 효율", meta: "스타포스·심볼 다음 단계",
+    id, title: "강화 효율", meta: "스타포스·심볼·잠재능력 재설정",
     body: `<div class="upgrade-box" data-upgrade-char="${esc(charKey)}" data-upgrade-fold="${esc(id)}">${inner}</div>`,
   });
 }
