@@ -5,6 +5,7 @@ import { availablePresets, pickPreset, diffItems } from "./presets.js";
 import { addOptionCoefficients, addOptionScore, addOptionText } from "./calc/addoption.js";
 import { guessMainStat } from "./potgoal.js";
 import { pointsLineHtml, analysisFoldHtml, analysisCtx } from "./hyperstat.js";
+import { upgradeCardHtml } from "./upgrade.js";
 
 const GRADE = { 레전드리: "L", 유니크: "U", 에픽: "E", 레어: "R" };
 const STAT_ROWS = ["보스 몬스터 데미지", "방어율 무시", "최종 데미지", "크리티컬 데미지", "데미지",
@@ -239,13 +240,14 @@ export function accountCard(account) {
   return rows.length || details ? `<div class="card"><h2>계정 공통 내실</h2>${summaryRows(rows)}${details}</div>` : "";
 }
 
-export function characterPane(c, guide, eventsById, now, group = JSON.stringify([c.basic.world_name, c.basic.character_name]), addOptionRules = null, hyperRules = null) {
+export function characterPane(c, guide, eventsById, now, group = JSON.stringify([c.basic.world_name, c.basic.character_name]), addOptionRules = null, hyperRules = null, rules = null, events = null) {
   const a = guide?.analysis || { hexa_avg: 0, starforce_avg: 0, exp_per_day: null };
   const prefix = `char:${c.basic.character_name}`;
   const errors = c.errors?.length ? `<p class="muted">일부 정보 조회 실패: ${esc(c.errors.join("; ").slice(0, 300))}</p>` : "";
   return heroCard(c, a) + guideCard(guide, eventsById, now, prefix) + statCard(c.stat || {}, `${prefix}:stat`) +
     hexaCard(c.hexamatrix, a, `${prefix}:hexa`) + symbolCard(c.symbol, `${prefix}:symbol`) + itemCard(c, a, `${group}:item`, `${prefix}:item`, addOptionRules) +
     abilityCard(c.ability, `${group}:ability`, `${prefix}:ability`) + hyperStatCard(c.hyper_stat, `${group}:hyper`, `${prefix}:hyper`, { c, rules: hyperRules, charKey: group }) +
+    upgradeCardHtml({ id: `${prefix}:upgrade`, charKey: group, c, rules, events, now }) +
     innerGrowthCard(c, `${prefix}:inner`) + errors;
 }
 

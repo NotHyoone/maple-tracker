@@ -9,6 +9,8 @@
     "c": 11
    },
    "growth_verified": "2026-11-27 넥슨 Open API symbol_require_growth_count 대조 (Lv.3=20, Lv.19=372, Lv.20=411)",
+   "stat": { "base": 300, "per_level": 100 },
+   "stat_verified": "2026-12-09 넥슨 Open API symbol_stat 실측 (Lv.3=500, Lv.19=2100, Lv.20=2200). base는 Lv.1 값, 스탯(Lv) = base + per_level × (Lv − 1) = 100 × Lv + 200. 주스탯에 % 미적용으로 더해지며 아케인 포스 효과는 포함하지 않음",
    "cost_meso": {
     "소멸의 여로": [
      679000,
@@ -156,6 +158,8 @@
     "c": 0
    },
    "growth_verified": "2026-11-27 넥슨 Open API symbol_require_growth_count 대조 (Lv.5=325, Lv.6=444, Lv.8=736)",
+   "stat": { "base": 500, "per_level": 200 },
+   "stat_verified": "2026-12-09 넥슨 Open API symbol_stat 실측 (Lv.5=1300, Lv.6=1500, Lv.7=1700, Lv.8=1900). base는 Lv.1 값, 스탯(Lv) = base + per_level × (Lv − 1) = 200 × Lv + 300. 주스탯에 % 미적용으로 더해지며 어센틱 포스 효과는 포함하지 않음",
    "cost_meso": {
     "세르니움": [
      36500000,
@@ -245,6 +249,8 @@
    "max_level": 11,
    "growth": {"a": 9, "b": 20, "c": 0},
    "growth_verified": "2026-11-30 정리표(메서포터·나무위키 인용)의 레벨별 필요 성장치 29~1,100(누적 4,565)이 어센틱심볼 식(API 실측 검증)과 일치. 같은 표의 탈라하트·기어드락 강화 메소도 기존 cost_meso와 모두 일치. 그랜드 어센틱 심볼 API 실측은 아직 없음",
+   "stat": null,
+   "stat_verified": "레벨별 심볼 스탯 증가량 미확인 (API 실측 없음). 강화 효율 추천에서 제외",
    "cost_meso": {
     "탈라하트": [
      113600000,
