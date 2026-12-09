@@ -55,8 +55,9 @@ class SlimTest(unittest.TestCase):
         original = copy.deepcopy(raw)
         result = characters.slim(raw)
         expected = [
-            {**{k: item.get(k) for k in characters.ITEM_KEYS}, "item_level": level, "add_option": None}
-            for item, level in zip(items, [200, None, None])
+            {**{k: item.get(k) for k in characters.ITEM_KEYS}, "item_level": level, "add_option": None,
+             "starforce_option": None, "base_attack": base, "etc_attack": None}
+            for item, level, base in zip(items, [200, None, None], [{}, None, None])
         ]
         self.assertEqual(result["item"], expected)
         self.assertEqual(result["item_presets"], [[item] for item in expected])
@@ -78,6 +79,37 @@ class SlimTest(unittest.TestCase):
         expected = [option for _, option in cases]
         self.assertEqual([it["add_option"] for it in result["item"]], expected)
         self.assertEqual([it["add_option"] for it in result["item_presets"][0]], expected)
+
+    def test_starforce_option_and_base_attack_keep_only_nonzero_numbers(self):
+        items = [
+            {"item_name": "무기",
+             "item_starforce_option": {"str": "150", "dex": "150", "int": "150", "luk": "150", "max_hp": "255",
+                                       "attack_power": "200", "magic_power": "0", "speed": "0"},
+             "item_base_option": {"base_equipment_level": 200, "attack_power": "0", "magic_power": "264",
+                                  "int": "100"},
+             "item_etc_option": {"str": "0", "attack_power": "0", "magic_power": "72"}},
+            {"item_name": "0성 장비", "item_starforce_option": {"str": "0", "attack_power": "0"},
+             "item_base_option": {"base_equipment_level": 0}},
+            {"item_name": "정보 없음", "item_starforce_option": None},
+        ]
+        result = characters.slim({"item": {"item_equipment": items, "item_equipment_preset_1": items}})
+        sf = [{"str": 150, "dex": 150, "int": 150, "luk": 150, "attack_power": 200}, {}, None]
+        base = [{"magic_power": 264}, {}, None]
+        etc = [{"magic_power": 72}, None, None]
+        for got in (result["item"], result["item_presets"][0]):
+            self.assertEqual([it["starforce_option"] for it in got], sf)
+            self.assertEqual([it["base_attack"] for it in got], base)
+            self.assertEqual([it["etc_attack"] for it in got], etc)
+
+    def test_symbol_stat_is_the_largest_stat_or_none(self):
+        raw = {"symbol": {"symbol": [
+            {"symbol_name": "아케인심볼 : 모라스", "symbol_level": 20, "symbol_str": "0", "symbol_dex": "0",
+             "symbol_int": "2200", "symbol_luk": "0"},
+            {"symbol_name": "어센틱심볼 : 세르니움", "symbol_level": 8, "symbol_int": "1,900"},
+            {"symbol_name": "응답에 스탯 없음", "symbol_level": 1},
+            {"symbol_name": "빈 값", "symbol_str": None, "symbol_int": ""},
+        ]}}
+        self.assertEqual([s["symbol_stat"] for s in characters.slim(raw)["symbol"]], [2200, 1900, None, None])
 
     def test_ability_presets_keep_current_grade_and_lines(self):
         raw = {"ability": {
