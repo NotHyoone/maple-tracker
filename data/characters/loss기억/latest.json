@@ -7,66 +7,66 @@
   "character_class": "레테",
   "character_class_level": "6",
   "character_level": 287,
-  "character_exp": 45430261202771,
-  "character_exp_rate": "37.730",
+  "character_exp": 47252425238629,
+  "character_exp_rate": "39.243",
   "character_guild_name": "역고드름",
-  "character_image": "https://open.api.nexon.com/static/maplestory/character/look/FPJEAJNKOOKBMOLKAADENDOOKEHJCGAHNFDODJHPBOKAHAPLNAPOJPGKOMEIGJIDJGHAGOMHINBPFABGEJKMLGPEGKMILODCJLHADNPFGIKGLLLGLBDMMCFLOPENFMKHLDAMGJBGKIOGLCEPFGOKCEGJHEOBMNIJMHDMJIPBMMJMIKAOGMLNGJLLDODAPJOOHBDGFHEFMMNNJAMFGFJBCPOLOBOOLCPALLCFENPOIHNBOGBAKGNCMNNEFENJIGFEAEIEDFJPLOAIMMJFHJLKLKBGKPKAJJFKFDCDIOCJLFLACJNMIHKEHJCLCICFICMGMNHGLIFEKAGHOIOOHHAFJBDOHLOGGMOKMCKLLLHFJBELBOGKFJJAKPPFHFGELIHMOGCJNNJJBDPPCFNLLCFOJHCOAGCKIOPJMAHKOFMIAKFEOLAABBGGPMIGGPJHNELOLJLGLJPGLIAGKKAGDKLCFDHMFDEGGHMACOFBADLMNMLNKBKGGDMIDHMPPIIILGFLHNNPEANIKMOLOMNDBGFGIPFCBGOOBIOLHIBIJDKBFPPIMIJDAKGAJGHDENKMLCFKEBDEMKEHLHJLFPMPGFNADMGOODBIGJPFOOEPJDKFNHIODHJMDDKNCMKFDEOFDNKPBEHJAFPALMBNJFKGIBAKNJPHOKODKMPLIIMMKFDMOMPMNDHMNDFMCHHMEKGEDNIJICCDNFPNPMDCHAGHHOHAGOHACPGBOEECLMPIHNDKIOPFAKJKDELDFGEBJEBJJLLLNBFLHLEHKJCDIGLDHAHOLIAPFCALMIDADFANMDINOOBJJFLGKGOFJBPMDBONJDHCOLCFFMHKPIGCDPFJIEPKHPKBDEKNPMPAFBCEJEDNGKPODHDBAHFNANENKFKOBCHNKECEIKMIMNHLGDJDNFMDEPHEEIFOONDBMOGEEBKEGHADEJNBDEJEHOPPCDGIDBCABMCGPODELHHPNBBPMADNGIFEBHJDHNAIBHJKJIJDOHDLHLMGKLIPIGNGEDMDEOBI?wmotion=W00",
+  "character_image": "https://open.api.nexon.com/static/maplestory/character/look/FPJEAJNKOOKBMOLKAADENDOOKEHJCGAHNFDODJHPBOKAHAPLNAPOJPGKOMEIGJIDJGHAGOMHINBPFABGEJKMLGPEGKMILODCGJHPDHDOOAJAFLNLEJFAGIKFOOBFLHJCLNBCOEPPMMKCLJDEOBDKBEGMOHKNCOKHKLFLMCOKJDFMMAGKLLAPGFPEHEGLBJODKICDEEJCBHKEOBMADOBKPCDJPMKJONLHOKOCOKJGABEMIBNPGNJBGKMFGMAINOICNKMOPBCEPJLLOEHGMNOOIKFLKFJHDJGLMDOOFDBDFMEECLFNDEFLDLBMJALOEKHNOKNDACPKHKJPLALIALNHLJNJCAOBBFLOIMFICGBLCDFEAONKKBJDIKFEHJAKGIMGEFHBDNGNOIHMBFCBGCKIGKHBEIGBLMLBJBMCLJABOKCCEEDBPABBDGIFNLBIABJOLCEJIBLLKNLCEAHBGGCLBCKEJPHPGLBDPIPIDAGANALEICLPFGDAFBLACHDKJJDKBIJGCNAOLIFEIAFJCEGFIOEMDGDMODKMDNBJMJGMBJJNHKPOHIGENJCKKMLLBOFKJLDDAGCBIFBCBILJMEJAECDOPDGBCPEBBBDPAFPANPEONCKDFCIDMFCOABAENJBPAOOKMFHGHAACBGLAHHKDHNILGPGPCNONNENCHKMFBCJNHCAIDNHMBAICDMJAIKGNGLDCIKNMKIBAFHOJJFIMPDDNBFAPKLPIPOGPAJFJEOKPDFLHJMPNCBOAGNGBLCJCHDPKJFJGALAHFDGPENDDDEMNOJPKFMJIDNNJNBLDHCHIFOGACOHOHHDGEPLNBCOBCPPACKPCNEBMILOBDALDIJFBGJKCJHBIFPHIMNLPIBNDHIBOHCBHICOPGGBPPLCPNIJOCEHKDGLKPPPBNKONOLJFMMCEHACNCFNCPPNPBFAHGCLGBAEDPHDGKKOGBFKMGIACOOCOIBCJLNCNHOKBPGHBIFBNFFHJIGIGGKDKGBLNHEFBFLKCOJMBMAFAHAKP?wmotion=W00",
   "character_date_create": "2026-08-30T00:00+09:00",
   "access_flag": "true",
   "liberation_quest_clear": "1"
  },
  "stat": {
-  "최소 스탯공격력": "37501930",
-  "최대 스탯공격력": "41668808",
-  "데미지": "97.00",
-  "보스 몬스터 데미지": "390.00",
-  "최종 데미지": "186.70",
-  "방어율 무시": "96.33",
-  "크리티컬 확률": "97",
-  "크리티컬 데미지": "66.25",
-  "상태이상 내성": "50",
+  "최소 스탯공격력": "41753731",
+  "최대 스탯공격력": "45883217",
+  "데미지": "128.00",
+  "보스 몬스터 데미지": "269.00",
+  "최종 데미지": "188.93",
+  "방어율 무시": "91.90",
+  "크리티컬 확률": "96",
+  "크리티컬 데미지": "67.25",
+  "상태이상 내성": "65",
   "스탠스": "100",
-  "방어력": "19205",
+  "방어력": "17922",
   "이동속도": "168",
   "점프력": "123",
-  "스타포스": "242",
+  "스타포스": "216",
   "아케인포스": "1410",
   "어센틱포스": "430",
-  "STR": "3371",
-  "DEX": "3211",
-  "INT": "44359",
-  "LUK": "5213",
-  "HP": "61151",
-  "MP": "76560",
+  "STR": "2967",
+  "DEX": "2628",
+  "INT": "41572",
+  "LUK": "4528",
+  "HP": "74660",
+  "MP": "92018",
   "AP 배분 STR": "4",
   "AP 배분 DEX": "4",
   "AP 배분 INT": "1453",
   "AP 배분 LUK": "4",
   "AP 배분 HP": "0",
   "AP 배분 MP": "0",
-  "아이템 드롭률": "0",
-  "메소 획득량": "14",
-  "버프 지속시간": "30",
+  "아이템 드롭률": "44",
+  "메소 획득량": "49",
+  "버프 지속시간": "60",
   "공격 속도": "8",
-  "일반 몬스터 데미지": "32.00",
+  "일반 몬스터 데미지": "119.00",
   "재사용 대기시간 감소 (초)": "2",
   "재사용 대기시간 감소 (%)": "6",
-  "재사용 대기시간 미적용": "24",
+  "재사용 대기시간 미적용": "7",
   "속성 내성 무시": "5.00",
-  "상태이상 추가 데미지": "11.00",
-  "무기 숙련도": "90",
-  "추가 경험치 획득": "34.00",
-  "공격력": "1378",
-  "마력": "3366",
-  "전투력": "52692871",
+  "상태이상 추가 데미지": "0.00",
+  "무기 숙련도": "91",
+  "추가 경험치 획득": "134.00",
+  "공격력": "1407",
+  "마력": "3398",
+  "전투력": "36818432",
   "소환수 지속시간 증가": "10"
  },
  "ability": {
   "grade": "레전드리",
   "lines": [
-   "스킬 사용 시 17% 확률로 재사용 대기시간이 미적용",
-   "보스 몬스터 공격 시 데미지 10% 증가",
-   "상태 이상에 걸린 대상 공격 시 데미지 5% 증가"
+   "아이템 드롭률 20% 증가",
+   "메소 획득량 15% 증가",
+   "STR 20 증가, LUK 10 증가"
   ],
   "presets": [
    {
@@ -94,7 +94,7 @@
     ]
    }
   ],
-  "preset_no": 2
+  "preset_no": 1
  },
  "hexamatrix": [
   {
@@ -130,7 +130,7 @@
   {
    "hexa_core_name": "임펠 VI/팩트 매니페스트",
    "hexa_core_type": "마스터리 코어",
-   "hexa_core_level": 13
+   "hexa_core_level": 14
   },
   {
    "hexa_core_name": "오버로드 : 템플러 온슬로트",
@@ -334,7 +334,7 @@
    "symbol_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEIDIHOB",
    "symbol_level": 8,
    "symbol_force": "80",
-   "symbol_growth_count": 2186,
+   "symbol_growth_count": 2220,
    "symbol_require_growth_count": 736,
    "symbol_stat": 1900
   },
@@ -343,7 +343,7 @@
    "symbol_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEIDIHOA",
    "symbol_level": 7,
    "symbol_force": "70",
-   "symbol_growth_count": 1152,
+   "symbol_growth_count": 1171,
    "symbol_require_growth_count": 581,
    "symbol_stat": 1700
   },
@@ -352,7 +352,7 @@
    "symbol_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEIDIHOD",
    "symbol_level": 7,
    "symbol_force": "70",
-   "symbol_growth_count": 1098,
+   "symbol_growth_count": 1117,
    "symbol_require_growth_count": 581,
    "symbol_stat": 1700
   },
@@ -361,7 +361,7 @@
    "symbol_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEIDIHOC",
    "symbol_level": 6,
    "symbol_force": "60",
-   "symbol_growth_count": 1468,
+   "symbol_growth_count": 1487,
    "symbol_require_growth_count": 444,
    "symbol_stat": 1500
   },
@@ -370,7 +370,7 @@
    "symbol_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEIDIHOF",
    "symbol_level": 6,
    "symbol_force": "60",
-   "symbol_growth_count": 1416,
+   "symbol_growth_count": 1435,
    "symbol_require_growth_count": 444,
    "symbol_stat": 1500
   },
@@ -379,7 +379,7 @@
    "symbol_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEIDIHOE",
    "symbol_level": 6,
    "symbol_force": "60",
-   "symbol_growth_count": 592,
+   "symbol_growth_count": 612,
    "symbol_require_growth_count": 444,
    "symbol_stat": 1500
   }
@@ -772,36 +772,29 @@
   {
    "item_equipment_part": "반지",
    "item_equipment_slot": "반지1",
-   "item_name": "여명의 가디언 엔젤 링",
-   "item_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEODIEPH",
-   "starforce": "17",
-   "potential_option_grade": "유니크",
-   "potential_option_1": "올스탯 +6%",
-   "potential_option_2": "INT +9%",
-   "potential_option_3": "올스탯 +6%",
-   "additional_potential_option_grade": "에픽",
-   "additional_potential_option_1": "INT +14",
-   "additional_potential_option_2": "INT +10",
-   "additional_potential_option_3": "마력 +10",
+   "item_name": "테네브리스 원정대 반지",
+   "item_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEODPEOG",
+   "starforce": "0",
+   "potential_option_grade": "에픽",
+   "potential_option_1": "INT +6%",
+   "potential_option_2": "LUK +3%",
+   "potential_option_3": "INT +3%",
+   "additional_potential_option_grade": "레어",
+   "additional_potential_option_1": "마력 +10",
+   "additional_potential_option_2": "STR +6",
+   "additional_potential_option_3": "마력 +3",
    "scroll_upgrade": "3",
    "starforce_scroll_flag": "미사용",
-   "item_level": 160,
+   "item_level": 120,
    "add_option": {},
-   "starforce_option": {
-    "str": 66,
-    "dex": 66,
-    "int": 66,
-    "luk": 66,
-    "attack_power": 21,
-    "magic_power": 21
-   },
+   "starforce_option": {},
    "base_attack": {
-    "attack_power": 2,
-    "magic_power": 2
+    "attack_power": 10,
+    "magic_power": 10
    },
    "etc_attack": {
-    "attack_power": 2,
-    "magic_power": 6
+    "attack_power": 15,
+    "magic_power": 15
    }
   },
   {
@@ -815,9 +808,9 @@
    "potential_option_2": "INT +9%",
    "potential_option_3": "STR +9%",
    "additional_potential_option_grade": "에픽",
-   "additional_potential_option_1": "최대 HP +5%",
-   "additional_potential_option_2": "최대 MP +2%",
-   "additional_potential_option_3": "최대 HP +100",
+   "additional_potential_option_1": "INT +14",
+   "additional_potential_option_2": "최대 HP +2%",
+   "additional_potential_option_3": "INT +10",
    "scroll_upgrade": "0",
    "starforce_scroll_flag": "미사용",
    "item_level": 120,
@@ -857,8 +850,40 @@
   {
    "item_equipment_part": "반지",
    "item_equipment_slot": "반지4",
-   "item_name": "컨티뉴어스 링",
-   "item_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEODIEMI",
+   "item_name": "어센던트 펄스 링",
+   "item_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEODPENE",
+   "starforce": "18",
+   "potential_option_grade": "레전드리",
+   "potential_option_1": "메소 획득량 +20%",
+   "potential_option_2": "INT +12%",
+   "potential_option_3": "STR +9%",
+   "additional_potential_option_grade": "에픽",
+   "additional_potential_option_1": "INT +14",
+   "additional_potential_option_2": "마력 +10",
+   "additional_potential_option_3": "최대 HP +100",
+   "scroll_upgrade": "0",
+   "starforce_scroll_flag": "미사용",
+   "item_level": 130,
+   "add_option": {},
+   "starforce_option": {
+    "str": 61,
+    "dex": 61,
+    "int": 61,
+    "luk": 61,
+    "attack_power": 24,
+    "magic_power": 24
+   },
+   "base_attack": {
+    "attack_power": 1,
+    "magic_power": 1
+   },
+   "etc_attack": {}
+  },
+  {
+   "item_equipment_part": "펜던트",
+   "item_equipment_slot": "펜던트",
+   "item_name": "정령의 펜던트",
+   "item_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEOAJENF",
    "starforce": "0",
    "potential_option_grade": null,
    "potential_option_1": null,
@@ -870,58 +895,17 @@
    "additional_potential_option_3": null,
    "scroll_upgrade": "0",
    "starforce_scroll_flag": "미사용",
-   "item_level": 110,
+   "item_level": 0,
    "add_option": {},
    "starforce_option": {},
-   "base_attack": {
-    "attack_power": 4,
-    "magic_power": 4
-   },
-   "etc_attack": {}
-  },
-  {
-   "item_equipment_part": "펜던트",
-   "item_equipment_slot": "펜던트",
-   "item_name": "데이브레이크 펜던트",
-   "item_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEOAJDKC",
-   "starforce": "17",
-   "potential_option_grade": "유니크",
-   "potential_option_1": "INT +9%",
-   "potential_option_2": "올스탯 +3%",
-   "potential_option_3": "최대 MP +6%",
-   "additional_potential_option_grade": "레어",
-   "additional_potential_option_1": "마력 +10",
-   "additional_potential_option_2": "점프력 +4",
-   "additional_potential_option_3": "마력 +3",
-   "scroll_upgrade": "2",
-   "starforce_scroll_flag": "미사용",
-   "item_level": 140,
-   "add_option": {
-    "dex": 16,
-    "int": 16,
-    "attack_power": 5,
-    "magic_power": 5,
-    "all_stat": 5
-   },
-   "starforce_option": {
-    "str": 58,
-    "dex": 58,
-    "int": 58,
-    "luk": 58,
-    "attack_power": 17,
-    "magic_power": 17
-   },
-   "base_attack": {
-    "attack_power": 2,
-    "magic_power": 2
-   },
+   "base_attack": {},
    "etc_attack": {}
   },
   {
    "item_equipment_part": "훈장",
    "item_equipment_slot": "훈장",
-   "item_name": "카오스 벨룸 킬러",
-   "item_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEOGJOOE",
+   "item_name": "Blue Archive",
+   "item_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEOGIBNI",
    "starforce": "0",
    "potential_option_grade": null,
    "potential_option_1": null,
@@ -1116,68 +1100,35 @@
   {
    "item_equipment_part": "펜던트",
    "item_equipment_slot": "펜던트2",
-   "item_name": "도미네이터 펜던트",
-   "item_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEOAJEJF",
-   "starforce": "15",
-   "potential_option_grade": "유니크",
-   "potential_option_1": "INT +9%",
-   "potential_option_2": "INT +6%",
-   "potential_option_3": "크리티컬 확률 +6%",
-   "additional_potential_option_grade": null,
-   "additional_potential_option_1": null,
-   "additional_potential_option_2": null,
-   "additional_potential_option_3": null,
-   "scroll_upgrade": "5",
-   "starforce_scroll_flag": "미사용",
-   "item_level": 140,
-   "add_option": {
-    "int": 32,
-    "magic_power": 4,
-    "jump": 5,
-    "all_stat": 6
-   },
-   "starforce_option": {
-    "str": 40,
-    "dex": 40,
-    "int": 40,
-    "luk": 40
-   },
-   "base_attack": {
-    "attack_power": 3,
-    "magic_power": 3
-   },
-   "etc_attack": {}
-  },
-  {
-   "item_equipment_part": "반지",
-   "item_equipment_slot": "예비 특수 반지",
-   "item_name": "리스트레인트 링",
-   "item_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEODIHHJ",
-   "starforce": "0",
-   "potential_option_grade": null,
-   "potential_option_1": null,
-   "potential_option_2": null,
-   "potential_option_3": null,
+   "item_name": "그리드 펜던트",
+   "item_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEOAJFPI",
+   "starforce": "5",
+   "potential_option_grade": "에픽",
+   "potential_option_1": "최대 HP +6%",
+   "potential_option_2": "DEX +10",
+   "potential_option_3": "STR +10",
    "additional_potential_option_grade": null,
    "additional_potential_option_1": null,
    "additional_potential_option_2": null,
    "additional_potential_option_3": null,
    "scroll_upgrade": "0",
    "starforce_scroll_flag": "미사용",
-   "item_level": 110,
+   "item_level": 75,
    "add_option": {},
-   "starforce_option": {},
-   "base_attack": {
-    "attack_power": 4,
-    "magic_power": 4
+   "starforce_option": {
+    "str": 10,
+    "dex": 10,
+    "int": 10,
+    "luk": 10
    },
+   "base_attack": {},
    "etc_attack": {}
   }
  ],
  "set_effect": [
   {
    "name": "여명의 보스 세트",
-   "count": 4
+   "count": 2
   },
   {
    "name": "에테르넬 세트(마법사)",
@@ -1193,7 +1144,7 @@
   },
   {
    "name": "보스 장신구 세트",
-   "count": 5
+   "count": 4
   },
   {
    "name": "아케인셰이드 세트(마법사)",
@@ -1209,7 +1160,7 @@
   "dojang_best_time": 529
  },
  "hyper_stat": {
-  "preset_no": 2,
+  "preset_no": 1,
   "presets": [
    [
     {
@@ -1311,19 +1262,19 @@
  "link_skill": {
   "skills": [
    {
-    "name": "데몬스 퓨리",
+    "name": "룬 퍼시스턴스",
     "level": 2,
-    "icon": "https://open.api.nexon.com/static/maplestory/skill/icon/KFHCLHOBMB"
+    "icon": "https://open.api.nexon.com/static/maplestory/skill/icon/KFHCLHOCKJ"
    },
    {
-    "name": "소울 컨트랙트",
-    "level": 3,
-    "icon": "https://open.api.nexon.com/static/maplestory/skill/icon/KFHCLHPAJF"
+    "name": "시그너스 블레스",
+    "level": 10,
+    "icon": "https://open.api.nexon.com/static/maplestory/skill/icon/KFHCLHOBJF"
    },
    {
-    "name": "시프 커닝",
-    "level": 6,
-    "icon": "https://open.api.nexon.com/static/maplestory/skill/icon/KFHCLHMGLA"
+    "name": "엘프의 축복",
+    "level": 2,
+    "icon": "https://open.api.nexon.com/static/maplestory/skill/icon/KFHCLHPBIA"
    },
    {
     "name": "와일드 레이지",
@@ -1331,24 +1282,19 @@
     "icon": "https://open.api.nexon.com/static/maplestory/skill/icon/KFHCLHOBJA"
    },
    {
+    "name": "전투의 흐름",
+    "level": 2,
+    "icon": "https://open.api.nexon.com/static/maplestory/skill/icon/KFHCLHODKI"
+   },
+   {
     "name": "판단",
     "level": 2,
     "icon": "https://open.api.nexon.com/static/maplestory/skill/icon/KFHCLHOAEI"
    },
    {
-    "name": "인텐시브 인썰트",
+    "name": "이네이트 기프트",
     "level": 2,
-    "icon": "https://open.api.nexon.com/static/maplestory/skill/icon/KFHCLHODKB"
-   },
-   {
-    "name": "임피리컬 널리지",
-    "level": 6,
-    "icon": "https://open.api.nexon.com/static/maplestory/skill/icon/KFHCLHMGKC"
-   },
-   {
-    "name": "전투의 흐름",
-    "level": 2,
-    "icon": "https://open.api.nexon.com/static/maplestory/skill/icon/KFHCLHODKI"
+    "icon": "https://open.api.nexon.com/static/maplestory/skill/icon/KFHCLHNDOE"
    },
    {
     "name": "하이브리드 로직",
@@ -1356,19 +1302,24 @@
     "icon": "https://open.api.nexon.com/static/maplestory/skill/icon/KFHCLHOBIH"
    },
    {
+    "name": "자연의 벗",
+    "level": 2,
+    "icon": "https://open.api.nexon.com/static/maplestory/skill/icon/KFHCLHNBJI"
+   },
+   {
     "name": "무아",
     "level": 2,
     "icon": "https://open.api.nexon.com/static/maplestory/skill/icon/KFHCLHOENE"
    },
    {
-    "name": "프라이어 프리퍼레이션",
+    "name": "자신감",
     "level": 2,
-    "icon": "https://open.api.nexon.com/static/maplestory/skill/icon/KFHCLHNBNF"
+    "icon": "https://open.api.nexon.com/static/maplestory/skill/icon/KFHCLHOHMJ"
    },
    {
-    "name": "데들리 인스팅트",
+    "name": "콤보킬 어드밴티지",
     "level": 2,
-    "icon": "https://open.api.nexon.com/static/maplestory/skill/icon/KFHCLHOBMC"
+    "icon": "https://open.api.nexon.com/static/maplestory/skill/icon/KFHCLHOCLA"
    }
   ],
   "own": {
@@ -1537,7 +1488,7 @@
     "type": "공용 코어"
    },
    {
-    "name": "일격필살 I",
+    "name": "룬의 경험 I",
     "level": 1,
     "type": "특수 코어"
    }
@@ -1933,41 +1884,6 @@
    },
    {
     "item_equipment_part": "반지",
-    "item_equipment_slot": "반지1",
-    "item_name": "여명의 가디언 엔젤 링",
-    "item_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEODIEPH",
-    "starforce": "17",
-    "potential_option_grade": "유니크",
-    "potential_option_1": "올스탯 +6%",
-    "potential_option_2": "INT +9%",
-    "potential_option_3": "올스탯 +6%",
-    "additional_potential_option_grade": "에픽",
-    "additional_potential_option_1": "INT +14",
-    "additional_potential_option_2": "INT +10",
-    "additional_potential_option_3": "마력 +10",
-    "scroll_upgrade": "3",
-    "starforce_scroll_flag": "미사용",
-    "item_level": 160,
-    "add_option": {},
-    "starforce_option": {
-     "str": 66,
-     "dex": 66,
-     "int": 66,
-     "luk": 66,
-     "attack_power": 21,
-     "magic_power": 21
-    },
-    "base_attack": {
-     "attack_power": 2,
-     "magic_power": 2
-    },
-    "etc_attack": {
-     "attack_power": 2,
-     "magic_power": 6
-    }
-   },
-   {
-    "item_equipment_part": "반지",
     "item_equipment_slot": "반지2",
     "item_name": "이터널 플레임 링",
     "item_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEODPEMF",
@@ -1977,9 +1893,9 @@
     "potential_option_2": "INT +9%",
     "potential_option_3": "STR +9%",
     "additional_potential_option_grade": "에픽",
-    "additional_potential_option_1": "최대 HP +5%",
-    "additional_potential_option_2": "최대 MP +2%",
-    "additional_potential_option_3": "최대 HP +100",
+    "additional_potential_option_1": "INT +14",
+    "additional_potential_option_2": "최대 HP +2%",
+    "additional_potential_option_3": "INT +10",
     "scroll_upgrade": "0",
     "starforce_scroll_flag": "미사용",
     "item_level": 120,
@@ -2014,91 +1930,6 @@
      "attack_power": 25,
      "magic_power": 25
     },
-    "etc_attack": {}
-   },
-   {
-    "item_equipment_part": "반지",
-    "item_equipment_slot": "반지4",
-    "item_name": "컨티뉴어스 링",
-    "item_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEODIEMI",
-    "starforce": "0",
-    "potential_option_grade": null,
-    "potential_option_1": null,
-    "potential_option_2": null,
-    "potential_option_3": null,
-    "additional_potential_option_grade": null,
-    "additional_potential_option_1": null,
-    "additional_potential_option_2": null,
-    "additional_potential_option_3": null,
-    "scroll_upgrade": "0",
-    "starforce_scroll_flag": "미사용",
-    "item_level": 110,
-    "add_option": {},
-    "starforce_option": {},
-    "base_attack": {
-     "attack_power": 4,
-     "magic_power": 4
-    },
-    "etc_attack": {}
-   },
-   {
-    "item_equipment_part": "펜던트",
-    "item_equipment_slot": "펜던트",
-    "item_name": "데이브레이크 펜던트",
-    "item_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEOAJDKC",
-    "starforce": "17",
-    "potential_option_grade": "유니크",
-    "potential_option_1": "INT +9%",
-    "potential_option_2": "올스탯 +3%",
-    "potential_option_3": "최대 MP +6%",
-    "additional_potential_option_grade": "레어",
-    "additional_potential_option_1": "마력 +10",
-    "additional_potential_option_2": "점프력 +4",
-    "additional_potential_option_3": "마력 +3",
-    "scroll_upgrade": "2",
-    "starforce_scroll_flag": "미사용",
-    "item_level": 140,
-    "add_option": {
-     "dex": 16,
-     "int": 16,
-     "attack_power": 5,
-     "magic_power": 5,
-     "all_stat": 5
-    },
-    "starforce_option": {
-     "str": 58,
-     "dex": 58,
-     "int": 58,
-     "luk": 58,
-     "attack_power": 17,
-     "magic_power": 17
-    },
-    "base_attack": {
-     "attack_power": 2,
-     "magic_power": 2
-    },
-    "etc_attack": {}
-   },
-   {
-    "item_equipment_part": "훈장",
-    "item_equipment_slot": "훈장",
-    "item_name": "카오스 벨룸 킬러",
-    "item_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEOGJOOE",
-    "starforce": "0",
-    "potential_option_grade": null,
-    "potential_option_1": null,
-    "potential_option_2": null,
-    "potential_option_3": null,
-    "additional_potential_option_grade": null,
-    "additional_potential_option_1": null,
-    "additional_potential_option_2": null,
-    "additional_potential_option_3": null,
-    "scroll_upgrade": "0",
-    "starforce_scroll_flag": "미사용",
-    "item_level": 0,
-    "add_option": {},
-    "starforce_option": {},
-    "base_attack": {},
     "etc_attack": {}
    },
    {
@@ -2276,6 +2107,126 @@
     "etc_attack": {}
    },
    {
+    "item_equipment_part": "반지",
+    "item_equipment_slot": "반지1",
+    "item_name": "여명의 가디언 엔젤 링",
+    "item_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEODIEPH",
+    "starforce": "17",
+    "potential_option_grade": "유니크",
+    "potential_option_1": "올스탯 +6%",
+    "potential_option_2": "INT +9%",
+    "potential_option_3": "올스탯 +6%",
+    "additional_potential_option_grade": "에픽",
+    "additional_potential_option_1": "INT +14",
+    "additional_potential_option_2": "INT +10",
+    "additional_potential_option_3": "마력 +10",
+    "scroll_upgrade": "3",
+    "starforce_scroll_flag": "미사용",
+    "item_level": 160,
+    "add_option": {},
+    "starforce_option": {
+     "str": 66,
+     "dex": 66,
+     "int": 66,
+     "luk": 66,
+     "attack_power": 21,
+     "magic_power": 21
+    },
+    "base_attack": {
+     "attack_power": 2,
+     "magic_power": 2
+    },
+    "etc_attack": {
+     "attack_power": 2,
+     "magic_power": 6
+    }
+   },
+   {
+    "item_equipment_part": "반지",
+    "item_equipment_slot": "반지4",
+    "item_name": "컨티뉴어스 링",
+    "item_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEODIEMI",
+    "starforce": "0",
+    "potential_option_grade": null,
+    "potential_option_1": null,
+    "potential_option_2": null,
+    "potential_option_3": null,
+    "additional_potential_option_grade": null,
+    "additional_potential_option_1": null,
+    "additional_potential_option_2": null,
+    "additional_potential_option_3": null,
+    "scroll_upgrade": "0",
+    "starforce_scroll_flag": "미사용",
+    "item_level": 110,
+    "add_option": {},
+    "starforce_option": {},
+    "base_attack": {
+     "attack_power": 4,
+     "magic_power": 4
+    },
+    "etc_attack": {}
+   },
+   {
+    "item_equipment_part": "펜던트",
+    "item_equipment_slot": "펜던트",
+    "item_name": "데이브레이크 펜던트",
+    "item_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEOAJDKC",
+    "starforce": "17",
+    "potential_option_grade": "유니크",
+    "potential_option_1": "INT +9%",
+    "potential_option_2": "올스탯 +3%",
+    "potential_option_3": "최대 MP +6%",
+    "additional_potential_option_grade": "레어",
+    "additional_potential_option_1": "마력 +10",
+    "additional_potential_option_2": "점프력 +4",
+    "additional_potential_option_3": "마력 +3",
+    "scroll_upgrade": "2",
+    "starforce_scroll_flag": "미사용",
+    "item_level": 140,
+    "add_option": {
+     "dex": 16,
+     "int": 16,
+     "attack_power": 5,
+     "magic_power": 5,
+     "all_stat": 5
+    },
+    "starforce_option": {
+     "str": 58,
+     "dex": 58,
+     "int": 58,
+     "luk": 58,
+     "attack_power": 17,
+     "magic_power": 17
+    },
+    "base_attack": {
+     "attack_power": 2,
+     "magic_power": 2
+    },
+    "etc_attack": {}
+   },
+   {
+    "item_equipment_part": "훈장",
+    "item_equipment_slot": "훈장",
+    "item_name": "카오스 벨룸 킬러",
+    "item_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEOGJOOE",
+    "starforce": "0",
+    "potential_option_grade": null,
+    "potential_option_1": null,
+    "potential_option_2": null,
+    "potential_option_3": null,
+    "additional_potential_option_grade": null,
+    "additional_potential_option_1": null,
+    "additional_potential_option_2": null,
+    "additional_potential_option_3": null,
+    "scroll_upgrade": "0",
+    "starforce_scroll_flag": "미사용",
+    "item_level": 0,
+    "add_option": {},
+    "starforce_option": {},
+    "base_attack": {},
+    "etc_attack": {}
+   },
+   {
     "item_equipment_part": "펜던트",
     "item_equipment_slot": "펜던트2",
     "item_name": "도미네이터 펜던트",
@@ -2349,8 +2300,8 @@
     "potential_option_3": "INT +3%",
     "additional_potential_option_grade": "레어",
     "additional_potential_option_1": "마력 +10",
-    "additional_potential_option_2": "최대 HP +60",
-    "additional_potential_option_3": "방어력 +60",
+    "additional_potential_option_2": "STR +6",
+    "additional_potential_option_3": "마력 +3",
     "scroll_upgrade": "3",
     "starforce_scroll_flag": "미사용",
     "item_level": 120,
@@ -2863,9 +2814,9 @@
     "potential_option_2": "INT +9%",
     "potential_option_3": "STR +9%",
     "additional_potential_option_grade": "에픽",
-    "additional_potential_option_1": "최대 HP +5%",
-    "additional_potential_option_2": "최대 MP +2%",
-    "additional_potential_option_3": "최대 HP +100",
+    "additional_potential_option_1": "INT +14",
+    "additional_potential_option_2": "최대 HP +2%",
+    "additional_potential_option_3": "INT +10",
     "scroll_upgrade": "0",
     "starforce_scroll_flag": "미사용",
     "item_level": 120,
@@ -3073,31 +3024,6 @@
     "base_attack": {
      "attack_power": 2,
      "magic_power": 2
-    },
-    "etc_attack": {}
-   },
-   {
-    "item_equipment_part": "반지",
-    "item_equipment_slot": "예비 특수 반지",
-    "item_name": "리스트레인트 링",
-    "item_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEODIHHJ",
-    "starforce": "0",
-    "potential_option_grade": null,
-    "potential_option_1": null,
-    "potential_option_2": null,
-    "potential_option_3": null,
-    "additional_potential_option_grade": null,
-    "additional_potential_option_1": null,
-    "additional_potential_option_2": null,
-    "additional_potential_option_3": null,
-    "scroll_upgrade": "0",
-    "starforce_scroll_flag": "미사용",
-    "item_level": 110,
-    "add_option": {},
-    "starforce_option": {},
-    "base_attack": {
-     "attack_power": 4,
-     "magic_power": 4
     },
     "etc_attack": {}
    }
@@ -3489,41 +3415,6 @@
    },
    {
     "item_equipment_part": "반지",
-    "item_equipment_slot": "반지1",
-    "item_name": "여명의 가디언 엔젤 링",
-    "item_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEODIEPH",
-    "starforce": "17",
-    "potential_option_grade": "유니크",
-    "potential_option_1": "올스탯 +6%",
-    "potential_option_2": "INT +9%",
-    "potential_option_3": "올스탯 +6%",
-    "additional_potential_option_grade": "에픽",
-    "additional_potential_option_1": "INT +14",
-    "additional_potential_option_2": "INT +10",
-    "additional_potential_option_3": "마력 +10",
-    "scroll_upgrade": "3",
-    "starforce_scroll_flag": "미사용",
-    "item_level": 160,
-    "add_option": {},
-    "starforce_option": {
-     "str": 66,
-     "dex": 66,
-     "int": 66,
-     "luk": 66,
-     "attack_power": 21,
-     "magic_power": 21
-    },
-    "base_attack": {
-     "attack_power": 2,
-     "magic_power": 2
-    },
-    "etc_attack": {
-     "attack_power": 2,
-     "magic_power": 6
-    }
-   },
-   {
-    "item_equipment_part": "반지",
     "item_equipment_slot": "반지2",
     "item_name": "이터널 플레임 링",
     "item_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEODPEMF",
@@ -3533,9 +3424,9 @@
     "potential_option_2": "INT +9%",
     "potential_option_3": "STR +9%",
     "additional_potential_option_grade": "에픽",
-    "additional_potential_option_1": "최대 HP +5%",
-    "additional_potential_option_2": "최대 MP +2%",
-    "additional_potential_option_3": "최대 HP +100",
+    "additional_potential_option_1": "INT +14",
+    "additional_potential_option_2": "최대 HP +2%",
+    "additional_potential_option_3": "INT +10",
     "scroll_upgrade": "0",
     "starforce_scroll_flag": "미사용",
     "item_level": 120,
@@ -3570,91 +3461,6 @@
      "attack_power": 25,
      "magic_power": 25
     },
-    "etc_attack": {}
-   },
-   {
-    "item_equipment_part": "반지",
-    "item_equipment_slot": "반지4",
-    "item_name": "컨티뉴어스 링",
-    "item_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEODIEMI",
-    "starforce": "0",
-    "potential_option_grade": null,
-    "potential_option_1": null,
-    "potential_option_2": null,
-    "potential_option_3": null,
-    "additional_potential_option_grade": null,
-    "additional_potential_option_1": null,
-    "additional_potential_option_2": null,
-    "additional_potential_option_3": null,
-    "scroll_upgrade": "0",
-    "starforce_scroll_flag": "미사용",
-    "item_level": 110,
-    "add_option": {},
-    "starforce_option": {},
-    "base_attack": {
-     "attack_power": 4,
-     "magic_power": 4
-    },
-    "etc_attack": {}
-   },
-   {
-    "item_equipment_part": "펜던트",
-    "item_equipment_slot": "펜던트",
-    "item_name": "데이브레이크 펜던트",
-    "item_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEOAJDKC",
-    "starforce": "17",
-    "potential_option_grade": "유니크",
-    "potential_option_1": "INT +9%",
-    "potential_option_2": "올스탯 +3%",
-    "potential_option_3": "최대 MP +6%",
-    "additional_potential_option_grade": "레어",
-    "additional_potential_option_1": "마력 +10",
-    "additional_potential_option_2": "점프력 +4",
-    "additional_potential_option_3": "마력 +3",
-    "scroll_upgrade": "2",
-    "starforce_scroll_flag": "미사용",
-    "item_level": 140,
-    "add_option": {
-     "dex": 16,
-     "int": 16,
-     "attack_power": 5,
-     "magic_power": 5,
-     "all_stat": 5
-    },
-    "starforce_option": {
-     "str": 58,
-     "dex": 58,
-     "int": 58,
-     "luk": 58,
-     "attack_power": 17,
-     "magic_power": 17
-    },
-    "base_attack": {
-     "attack_power": 2,
-     "magic_power": 2
-    },
-    "etc_attack": {}
-   },
-   {
-    "item_equipment_part": "훈장",
-    "item_equipment_slot": "훈장",
-    "item_name": "카오스 벨룸 킬러",
-    "item_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEOGJOOE",
-    "starforce": "0",
-    "potential_option_grade": null,
-    "potential_option_1": null,
-    "potential_option_2": null,
-    "potential_option_3": null,
-    "additional_potential_option_grade": null,
-    "additional_potential_option_1": null,
-    "additional_potential_option_2": null,
-    "additional_potential_option_3": null,
-    "scroll_upgrade": "0",
-    "starforce_scroll_flag": "미사용",
-    "item_level": 0,
-    "add_option": {},
-    "starforce_option": {},
-    "base_attack": {},
     "etc_attack": {}
    },
    {
@@ -3832,6 +3638,126 @@
     "etc_attack": {}
    },
    {
+    "item_equipment_part": "반지",
+    "item_equipment_slot": "반지1",
+    "item_name": "여명의 가디언 엔젤 링",
+    "item_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEODIEPH",
+    "starforce": "17",
+    "potential_option_grade": "유니크",
+    "potential_option_1": "올스탯 +6%",
+    "potential_option_2": "INT +9%",
+    "potential_option_3": "올스탯 +6%",
+    "additional_potential_option_grade": "에픽",
+    "additional_potential_option_1": "INT +14",
+    "additional_potential_option_2": "INT +10",
+    "additional_potential_option_3": "마력 +10",
+    "scroll_upgrade": "3",
+    "starforce_scroll_flag": "미사용",
+    "item_level": 160,
+    "add_option": {},
+    "starforce_option": {
+     "str": 66,
+     "dex": 66,
+     "int": 66,
+     "luk": 66,
+     "attack_power": 21,
+     "magic_power": 21
+    },
+    "base_attack": {
+     "attack_power": 2,
+     "magic_power": 2
+    },
+    "etc_attack": {
+     "attack_power": 2,
+     "magic_power": 6
+    }
+   },
+   {
+    "item_equipment_part": "반지",
+    "item_equipment_slot": "반지4",
+    "item_name": "컨티뉴어스 링",
+    "item_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEODIEMI",
+    "starforce": "0",
+    "potential_option_grade": null,
+    "potential_option_1": null,
+    "potential_option_2": null,
+    "potential_option_3": null,
+    "additional_potential_option_grade": null,
+    "additional_potential_option_1": null,
+    "additional_potential_option_2": null,
+    "additional_potential_option_3": null,
+    "scroll_upgrade": "0",
+    "starforce_scroll_flag": "미사용",
+    "item_level": 110,
+    "add_option": {},
+    "starforce_option": {},
+    "base_attack": {
+     "attack_power": 4,
+     "magic_power": 4
+    },
+    "etc_attack": {}
+   },
+   {
+    "item_equipment_part": "펜던트",
+    "item_equipment_slot": "펜던트",
+    "item_name": "데이브레이크 펜던트",
+    "item_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEOAJDKC",
+    "starforce": "17",
+    "potential_option_grade": "유니크",
+    "potential_option_1": "INT +9%",
+    "potential_option_2": "올스탯 +3%",
+    "potential_option_3": "최대 MP +6%",
+    "additional_potential_option_grade": "레어",
+    "additional_potential_option_1": "마력 +10",
+    "additional_potential_option_2": "점프력 +4",
+    "additional_potential_option_3": "마력 +3",
+    "scroll_upgrade": "2",
+    "starforce_scroll_flag": "미사용",
+    "item_level": 140,
+    "add_option": {
+     "dex": 16,
+     "int": 16,
+     "attack_power": 5,
+     "magic_power": 5,
+     "all_stat": 5
+    },
+    "starforce_option": {
+     "str": 58,
+     "dex": 58,
+     "int": 58,
+     "luk": 58,
+     "attack_power": 17,
+     "magic_power": 17
+    },
+    "base_attack": {
+     "attack_power": 2,
+     "magic_power": 2
+    },
+    "etc_attack": {}
+   },
+   {
+    "item_equipment_part": "훈장",
+    "item_equipment_slot": "훈장",
+    "item_name": "카오스 벨룸 킬러",
+    "item_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEOGJOOE",
+    "starforce": "0",
+    "potential_option_grade": null,
+    "potential_option_1": null,
+    "potential_option_2": null,
+    "potential_option_3": null,
+    "additional_potential_option_grade": null,
+    "additional_potential_option_1": null,
+    "additional_potential_option_2": null,
+    "additional_potential_option_3": null,
+    "scroll_upgrade": "0",
+    "starforce_scroll_flag": "미사용",
+    "item_level": 0,
+    "add_option": {},
+    "starforce_option": {},
+    "base_attack": {},
+    "etc_attack": {}
+   },
+   {
     "item_equipment_part": "펜던트",
     "item_equipment_slot": "펜던트2",
     "item_name": "도미네이터 펜던트",
@@ -3893,13 +3819,13 @@
    }
   ]
  ],
- "item_preset_no": 1,
+ "item_preset_no": 2,
  "union": {
-  "union_level": 8560,
+  "union_level": 8603,
   "union_grade": "그랜드 마스터 유니온 2",
   "union_artifact_level": 38
  },
- "collected_at": "2026-12-10T08:42:05.675161+09:00",
- "daily_collected_at": "2026-12-10T08:42:05.675161+09:00",
+ "collected_at": "2026-12-11T03:55:30.171137+09:00",
+ "daily_collected_at": "2026-12-11T03:55:30.171137+09:00",
  "errors": []
 }
