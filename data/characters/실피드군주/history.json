@@ -309,7 +309,8 @@
   "authentic_force": 90,
   "union_level": 8551,
   "dojang_floor": 0,
-  "boss_combat_power": null
+  "boss_combat_power": null,
+  "boss_power_estimate": 3324477
  },
  {
   "date": "2026-11-30",
@@ -360,7 +361,8 @@
   "authentic_force": 90,
   "union_level": 8552,
   "dojang_floor": 0,
-  "boss_combat_power": null
+  "boss_combat_power": null,
+  "boss_power_estimate": 3324477
  },
  {
   "date": "2026-12-04",
@@ -372,7 +374,8 @@
   "authentic_force": 90,
   "union_level": 8560,
   "dojang_floor": 0,
-  "boss_combat_power": null
+  "boss_combat_power": null,
+  "boss_power_estimate": 3324477
  },
  {
   "date": "2026-12-05",

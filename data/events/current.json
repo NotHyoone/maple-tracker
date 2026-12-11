@@ -1,6 +1,16 @@
 {
- "collected_at": "2026-12-11T03:55:29.234153+09:00",
+ "collected_at": "2026-12-11T20:47:50.980274+09:00",
  "events": [
+  {
+   "notice_id": 1425,
+   "title": "썬데이 메이플",
+   "url": "https://maplestory.nexon.com/News/Event/1425",
+   "thumbnail_url": "https://file.nexon.com/NxFile/download/FileDownloader.aspx?oidFile=4909016081659594240",
+   "date": "2026-12-11T10:00+09:00",
+   "date_event_start": "2026-12-13T00:00+09:00",
+   "date_event_end": "2026-12-13T23:59+09:00",
+   "text": "썬데이 메이플 SELECTION\n이벤트 기간"
+  },
   {
    "notice_id": 1423,
    "title": "손자국메달",
