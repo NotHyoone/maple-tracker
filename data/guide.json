@@ -2,13 +2,13 @@
  "loss기억": {
   "analysis": {
    "level": 287,
-   "exp_rate": 40.707,
-   "exp_per_day": 3.2912857142857144,
-   "days_to_next": 18.01514822691957,
+   "exp_rate": 41.796,
+   "exp_per_day": 2.8531428571428568,
+   "days_to_next": 20.399959943921495,
    "symbol_todo": [
     {
      "name": "어센틱심볼 : 세르니움",
-     "level": 8,
+     "level": 9,
      "max": 11
     },
     {
@@ -37,7 +37,7 @@
      "max": 11
     }
    ],
-   "hexa_avg": 6.857142857142857,
+   "hexa_avg": 7.0,
    "hexa_count": 14,
    "low_cores": [
     {
@@ -56,8 +56,8 @@
      "hexa_core_level": 1
     }
    ],
-   "starforce_avg": 13.4,
-   "union_level": 8603,
+   "starforce_avg": 14.3125,
+   "union_level": 8604,
    "artifact_ap": 0,
    "artifact_crystals_low": 1,
    "champions_low": [
@@ -83,14 +83,14 @@
     "url": "https://maplestory.nexon.com/News/Event/1416",
     "score": 5,
     "category": "헥사/6차 전직",
-    "reason": "HEXA 코어 평균 Lv.6.9/30. 낮은 코어: 오버로드 : 템플러 온슬로트 Lv.1, 오버로드 : 바르가르 트라이던트 Lv.1, 인보크/오버로드 : 아즈라스 Lv.1",
+    "reason": "HEXA 코어 평균 Lv.7.0/30. 낮은 코어: 오버로드 : 템플러 온슬로트 Lv.1, 오버로드 : 바르가르 트라이던트 Lv.1, 인보크/오버로드 : 아즈라스 Lv.1",
     "rewards": [
      "상급 EXP 교환권",
      "VIP 사우나 이용권",
      "경험치 4배 쿠폰 (30분)",
      "솔 에르다 / 솔 에르다 조각 선택권"
     ],
-    "days_left": 5.1,
+    "days_left": 4.3,
     "upcoming": false
    },
    {
@@ -99,14 +99,14 @@
     "url": "https://maplestory.nexon.com/News/Event/1414",
     "score": 5,
     "category": "헥사/6차 전직",
-    "reason": "HEXA 코어 평균 Lv.6.9/30. 낮은 코어: 오버로드 : 템플러 온슬로트 Lv.1, 오버로드 : 바르가르 트라이던트 Lv.1, 인보크/오버로드 : 아즈라스 Lv.1",
+    "reason": "HEXA 코어 평균 Lv.7.0/30. 낮은 코어: 오버로드 : 템플러 온슬로트 Lv.1, 오버로드 : 바르가르 트라이던트 Lv.1, 인보크/오버로드 : 아즈라스 Lv.1",
     "rewards": [
      "경험치 4배 쿠폰 (30분)",
      "상급 EXP 교환권",
      "솔 에르다 / 솔 에르다 조각",
      "솔 에르다 / 솔 에르다 조각 선택권"
     ],
-    "days_left": 5.1,
+    "days_left": 4.3,
     "upcoming": false
    },
    {
@@ -115,9 +115,9 @@
     "url": "https://maplestory.nexon.com/News/Event/1334",
     "score": 5,
     "category": "경험치/레벨업",
-    "reason": "Lv.287 (40.7%) — 지금 속도면 다음 레벨까지 약 18일. 경험치 이벤트를 챙기면 레벨업이 빨라집니다.",
+    "reason": "Lv.287 (41.8%) — 지금 속도면 다음 레벨까지 약 20일. 경험치 이벤트를 챙기면 레벨업이 빨라집니다.",
     "rewards": [],
-    "days_left": 5.1,
+    "days_left": 4.3,
     "upcoming": false
    },
    {
@@ -126,14 +126,14 @@
     "url": "https://maplestory.nexon.com/News/Event/1410",
     "score": 5,
     "category": "헥사/6차 전직",
-    "reason": "HEXA 코어 평균 Lv.6.9/30. 낮은 코어: 오버로드 : 템플러 온슬로트 Lv.1, 오버로드 : 바르가르 트라이던트 Lv.1, 인보크/오버로드 : 아즈라스 Lv.1",
+    "reason": "HEXA 코어 평균 Lv.7.0/30. 낮은 코어: 오버로드 : 템플러 온슬로트 Lv.1, 오버로드 : 바르가르 트라이던트 Lv.1, 인보크/오버로드 : 아즈라스 Lv.1",
     "rewards": [
      "프리미엄 PC방 접속 보상 이벤트",
      "일일 누적 접속 시간 보상",
      "주말 누적 접속 시간 보상",
      "총 누적 접속 시간 보상"
     ],
-    "days_left": 6.1,
+    "days_left": 5.3,
     "upcoming": false
    },
    {
@@ -142,14 +142,14 @@
     "url": "https://maplestory.nexon.com/News/Event/1411",
     "score": 5,
     "category": "헥사/6차 전직",
-    "reason": "HEXA 코어 평균 Lv.6.9/30. 낮은 코어: 오버로드 : 템플러 온슬로트 Lv.1, 오버로드 : 바르가르 트라이던트 Lv.1, 인보크/오버로드 : 아즈라스 Lv.1",
+    "reason": "HEXA 코어 평균 Lv.7.0/30. 낮은 코어: 오버로드 : 템플러 온슬로트 Lv.1, 오버로드 : 바르가르 트라이던트 Lv.1, 인보크/오버로드 : 아즈라스 Lv.1",
     "rewards": [
      "경험치 4배 쿠폰 (30분)",
      "VIP 사우나 이용권",
      "상급 EXP 교환권",
      "솔 에르다/솔 에르다 조각 선택권"
     ],
-    "days_left": 19.1,
+    "days_left": 18.3,
     "upcoming": false
    },
    {
@@ -158,14 +158,14 @@
     "url": "https://maplestory.nexon.com/News/Event/1413",
     "score": 3,
     "category": "장비 강화",
-    "reason": "장착 장비 평균 스타포스 13.4성. 강화 할인·확률 이벤트 때 몰아서 강화하세요.",
+    "reason": "장착 장비 평균 스타포스 14.3성. 강화 할인·확률 이벤트 때 몰아서 강화하세요.",
     "rewards": [
      "크레딧 획득 방법",
      "소라의 메소샵 판매 물품",
      "카르마 놀라운 긍정의 혼돈 주문서 100%",
      "펫장비 능력치 이전 주문서"
     ],
-    "days_left": 5.1,
+    "days_left": 4.3,
     "upcoming": false
    },
    {
@@ -176,7 +176,7 @@
     "category": "버닝/신규 육성",
     "reason": "본캐는 해당 없지만, 260 미만 부캐 52명을 키울 때 쓰기 좋습니다(유니온·링크 스킬).",
     "rewards": [],
-    "days_left": 5.1,
+    "days_left": 4.3,
     "upcoming": false
    }
   ]
@@ -203,7 +203,7 @@
    "hexa_count": 0,
    "low_cores": [],
    "starforce_avg": 15.0,
-   "union_level": 8603,
+   "union_level": 8604,
    "artifact_ap": 0,
    "artifact_crystals_low": 1,
    "champions_low": [
@@ -262,7 +262,7 @@
      "경험치 4배 쿠폰 (30분)",
      "솔 에르다 / 솔 에르다 조각 선택권"
     ],
-    "days_left": 5.1,
+    "days_left": 4.3,
     "upcoming": false
    },
    {
@@ -278,7 +278,7 @@
      "솔 에르다 / 솔 에르다 조각",
      "솔 에르다 / 솔 에르다 조각 선택권"
     ],
-    "days_left": 5.1,
+    "days_left": 4.3,
     "upcoming": false
    },
    {
@@ -289,7 +289,7 @@
     "category": "경험치/레벨업",
     "reason": "Lv.260 (7.3%). 경험치 이벤트를 챙기면 레벨업이 빨라집니다.",
     "rewards": [],
-    "days_left": 5.1,
+    "days_left": 4.3,
     "upcoming": false
    },
    {
@@ -305,7 +305,7 @@
      "주말 누적 접속 시간 보상",
      "총 누적 접속 시간 보상"
     ],
-    "days_left": 6.1,
+    "days_left": 5.3,
     "upcoming": false
    },
    {
@@ -321,7 +321,7 @@
      "상급 EXP 교환권",
      "솔 에르다/솔 에르다 조각 선택권"
     ],
-    "days_left": 19.1,
+    "days_left": 18.3,
     "upcoming": false
    },
    {
@@ -337,7 +337,7 @@
      "카르마 놀라운 긍정의 혼돈 주문서 100%",
      "펫장비 능력치 이전 주문서"
     ],
-    "days_left": 5.1,
+    "days_left": 4.3,
     "upcoming": false
    },
    {
@@ -348,17 +348,17 @@
     "category": "버닝/신규 육성",
     "reason": "본캐는 해당 없지만, 260 미만 부캐 52명을 키울 때 쓰기 좋습니다(유니온·링크 스킬).",
     "rewards": [],
-    "days_left": 5.1,
+    "days_left": 4.3,
     "upcoming": false
    }
   ]
  },
  "SecCharacter": {
   "analysis": {
-   "level": 246,
-   "exp_rate": 81.908,
-   "exp_per_day": 621.9922857142857,
-   "days_to_next": 0.02908717747073574,
+   "level": 247,
+   "exp_rate": 62.24,
+   "exp_per_day": 633.4682857142858,
+   "days_to_next": 0.05960835112277578,
    "symbol_todo": [
     {
      "name": "아케인심볼 : 소멸의 여로",
@@ -395,7 +395,7 @@
    "hexa_count": 0,
    "low_cores": [],
    "starforce_avg": 11.384615384615385,
-   "union_level": 8603,
+   "union_level": 8604,
    "artifact_ap": 0,
    "artifact_crystals_low": 1,
    "champions_low": [
@@ -411,11 +411,11 @@
    "propensity_low": [
     {
      "name": "카리스마",
-     "level": 22
+     "level": 23
     },
     {
      "name": "감성",
-     "level": 14
+     "level": 15
     },
     {
      "name": "통찰력",
@@ -437,7 +437,7 @@
    "inner_todo": [
     "아티팩트 크리스탈 1개가 5레벨 미만",
     "챔피언 SSS 미만: loss기억 S, 실피드군주 C",
-    "성향 미완성: 카리스마 22/100, 감성 14/100, 통찰력 11/100, 의지 14/100, 손재주 36/100, 매력 15/100"
+    "성향 미완성: 카리스마 23/100, 감성 15/100, 통찰력 11/100, 의지 14/100, 손재주 36/100, 매력 15/100"
    ]
   },
   "recommendations": [
@@ -447,9 +447,9 @@
     "url": "https://maplestory.nexon.com/News/Event/1384",
     "score": 5,
     "category": "버닝/신규 육성",
-    "reason": "Lv.246로 버닝 혜택을 받을 수 있는 구간입니다.",
+    "reason": "Lv.247로 버닝 혜택을 받을 수 있는 구간입니다.",
     "rewards": [],
-    "days_left": 5.1,
+    "days_left": 4.3,
     "upcoming": false
    },
    {
@@ -458,14 +458,14 @@
     "url": "https://maplestory.nexon.com/News/Event/1416",
     "score": 4,
     "category": "경험치/레벨업",
-    "reason": "Lv.246 (81.9%) — 지금 속도면 다음 레벨까지 약 0일. 경험치 이벤트를 챙기면 레벨업이 빨라집니다.",
+    "reason": "Lv.247 (62.2%) — 지금 속도면 다음 레벨까지 약 0일. 경험치 이벤트를 챙기면 레벨업이 빨라집니다.",
     "rewards": [
      "상급 EXP 교환권",
      "VIP 사우나 이용권",
      "경험치 4배 쿠폰 (30분)",
      "솔 에르다 / 솔 에르다 조각 선택권"
     ],
-    "days_left": 5.1,
+    "days_left": 4.3,
     "upcoming": false
    },
    {
@@ -474,14 +474,14 @@
     "url": "https://maplestory.nexon.com/News/Event/1414",
     "score": 4,
     "category": "경험치/레벨업",
-    "reason": "Lv.246 (81.9%) — 지금 속도면 다음 레벨까지 약 0일. 경험치 이벤트를 챙기면 레벨업이 빨라집니다.",
+    "reason": "Lv.247 (62.2%) — 지금 속도면 다음 레벨까지 약 0일. 경험치 이벤트를 챙기면 레벨업이 빨라집니다.",
     "rewards": [
      "경험치 4배 쿠폰 (30분)",
      "상급 EXP 교환권",
      "솔 에르다 / 솔 에르다 조각",
      "솔 에르다 / 솔 에르다 조각 선택권"
     ],
-    "days_left": 5.1,
+    "days_left": 4.3,
     "upcoming": false
    },
    {
@@ -490,9 +490,9 @@
     "url": "https://maplestory.nexon.com/News/Event/1334",
     "score": 4,
     "category": "경험치/레벨업",
-    "reason": "Lv.246 (81.9%) — 지금 속도면 다음 레벨까지 약 0일. 경험치 이벤트를 챙기면 레벨업이 빨라집니다.",
+    "reason": "Lv.247 (62.2%) — 지금 속도면 다음 레벨까지 약 0일. 경험치 이벤트를 챙기면 레벨업이 빨라집니다.",
     "rewards": [],
-    "days_left": 5.1,
+    "days_left": 4.3,
     "upcoming": false
    },
    {
@@ -501,14 +501,14 @@
     "url": "https://maplestory.nexon.com/News/Event/1411",
     "score": 4,
     "category": "경험치/레벨업",
-    "reason": "Lv.246 (81.9%) — 지금 속도면 다음 레벨까지 약 0일. 경험치 이벤트를 챙기면 레벨업이 빨라집니다.",
+    "reason": "Lv.247 (62.2%) — 지금 속도면 다음 레벨까지 약 0일. 경험치 이벤트를 챙기면 레벨업이 빨라집니다.",
     "rewards": [
      "경험치 4배 쿠폰 (30분)",
      "VIP 사우나 이용권",
      "상급 EXP 교환권",
      "솔 에르다/솔 에르다 조각 선택권"
     ],
-    "days_left": 19.1,
+    "days_left": 18.3,
     "upcoming": false
    },
    {
@@ -524,7 +524,7 @@
      "카르마 놀라운 긍정의 혼돈 주문서 100%",
      "펫장비 능력치 이전 주문서"
     ],
-    "days_left": 5.1,
+    "days_left": 4.3,
     "upcoming": false
    },
    {
@@ -533,14 +533,14 @@
     "url": "https://maplestory.nexon.com/News/Event/1410",
     "score": 2,
     "category": "출석/접속 보상",
-    "reason": "접속·출석만으로 받는 보상 — 손이 적게 가니 놓치지 마세요. 성향 미완성: 카리스마 22/100, 감성 14/100, 통찰력 11/100",
+    "reason": "접속·출석만으로 받는 보상 — 손이 적게 가니 놓치지 마세요. 성향 미완성: 카리스마 23/100, 감성 15/100, 통찰력 11/100",
     "rewards": [
      "프리미엄 PC방 접속 보상 이벤트",
      "일일 누적 접속 시간 보상",
      "탐험 코인 100개교환권 1개",
      "탐험 코인 500개교환권 1개"
     ],
-    "days_left": 6.1,
+    "days_left": 5.3,
     "upcoming": false
    }
   ]

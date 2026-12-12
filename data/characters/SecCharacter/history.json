@@ -416,5 +416,16 @@
   "authentic_force": 0,
   "union_level": 8603,
   "dojang_floor": 0
+ },
+ {
+  "date": "2026-12-12",
+  "level": 247,
+  "exp": 91217819434,
+  "exp_rate": 62.24,
+  "combat_power": 1628334,
+  "arcane_force": 730,
+  "authentic_force": 0,
+  "union_level": 8604,
+  "dojang_floor": 0
  }
 ]

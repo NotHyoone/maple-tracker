@@ -1,6 +1,6 @@
 {
  "union": {
-  "level": 8603,
+  "level": 8604,
   "grade": "그랜드 마스터 유니온 2",
   "artifact_level": 38
  },
@@ -144,8 +144,8 @@
   ]
  },
  "achievement": {
-  "count": 376
+  "count": 377
  },
- "collected_at": "2026-12-11T03:55:30.171137+09:00",
+ "collected_at": "2026-12-12T15:45:58.610461+09:00",
  "errors": []
 }
