@@ -4,7 +4,7 @@
 //   rules = { starforce, starforceStats (web/rules/starforce_stats.json), symbol,
 //             potential, potentialMeta, hyperStat (없으면 잠재능력 표만 빠진다) }
 import { pickJob, damageFactor, parseLevels, effectAt, combineIed } from "./hyperstat.js";
-import { KINDS, GRADES, GRADE_KO, tableFor, partCode, resetCost, enumerateLines } from "./potential.js";
+import { KINDS, GRADES, GRADE_KO, tableFor, partCode, resetCost, enumerateLines, tierAttempts } from "./potential.js";
 import { expected, maxStar, nextStar } from "./starforce.js";
 import { parseSymbolName, mesoCost, growthReq, daysFor } from "./symbol.js";
 
@@ -338,33 +338,53 @@ function makeEvaluator({ A, B }, base, scale, cur, dmgOpts, f0) {
   };
 }
 
-/** 줄별 표 한 장 → { chance: Pr[g > 0], gain: E[max(0, g)] } (g = 1회 재설정 결과의 증가율 %) */
-function tableOutcome(lines, exclusive, vecOf, evaluate) {
-  let chance = 0, gain = 0;
+/**
+ * 줄별 표 한 장을 한 번 순회해 { chance: Pr[g > 0], gain: E[max(0, g)], mean: E[g] } 를 돌려준다.
+ * g = 1회 재설정 결과의 증가율 %. mean 은 나빠지는 결과도 부호 그대로 더한 평균이다.
+ */
+export function tableOutcome(lines, exclusive, vecOf, evaluate) {
+  let chance = 0, gain = 0, mean = 0;
   enumerateLines(lines, exclusive, (names, prob) => {
     const g = evaluate(vecOf(names[0]), vecOf(names[1]), vecOf(names[2]));
+    mean += prob * g;
     if (g > EPS_GAIN) { chance += prob; gain += prob * g; }
   });
-  return { chance, gain };
+  return { chance, gain, mean };
+}
+
+/** 등급 상승 한 단계의 1회 유효 확률 = 1 / 천장 반영 평균 시도 수. rate 가 0 이하이거나 숫자가 아니면 0 */
+export function tierUpRate(tier) {
+  const rate = tier?.rate;
+  if (!(rate > 0)) return 0; // rate 0 은 0 으로 둔다: potential_meta 에 없는 값이고 tierAttempts(0, N) 은 NaN 이 된다
+  const r = 1 / tierAttempts(rate, tier.ceiling);
+  return Number.isFinite(r) && r > 0 ? Math.min(1, r) : 0;
 }
 
 /**
- * 장비 하나·종류(윗잠/에디) 하나의 재설정 효율. 좋아질 때만 채택한다고 보고,
- * 1회 비용 cost 에 대해 P = Pr[g > 0], E = E[max(0, g)] 로
- *   gainPct = E (1회 기대 증가율), chance = P, expectedMeso = cost / P, avgGain = E / P 를 돌려준다.
- * 레전드리 미만이면 1회에 등급이 오를 확률 tierRate 를 섞는다: (1 − r) × 현재 등급 + r × 다음 등급 (천장은 무시).
- * nextLines 가 없으면(레전드리) 등급 상승은 섞지 않는다. 표는 [[[이름, 확률] ...] x3] 형식.
+ * 장비 하나·종류(윗잠/에디) 하나의 재설정 효율. 현재 등급에서는 좋아질 때만 채택하고,
+ * 등급이 오르면 3줄이 나빠도 항상 채택한다고 본다. 1회 비용 cost, 1회 등급 상승 확률 r(= tierRate) 에 대해
+ *   gain   = (1 − r) × E_현재[max(0, g)] + r × E_다음[g]   (다음 등급 쪽은 부호 있는 평균이라 음수일 수 있음)
+ *   chance = (1 − r) × Pr_현재[g > 0] + r × Pr_다음[g > 0]
+ * 로 gainPct = gain, chance, expectedMeso = cost / chance, avgGain = ((1 − r) × E_현재[max(0, g)] + r × E_다음[max(0, g)]) / chance
+ * (좋아졌을 때의 평균이라 음수가 되지 않음) 를 돌려준다. gain 이 음수(평균 손해)이면 loss = true 이고 expectedMeso 는 null 이다:
+ * 등급이 오르면 나빠도 채택되어 "좋아질 때까지" 반복한다는 가정이 맞지 않기 때문이다.
+ * r 은 천장을 반영한 1 / tierAttempts 를 넘겨야 한다(tierUpRate). nextLines 가 없으면(레전드리) 등급 상승은 섞지 않는다.
+ * 표는 [[[이름, 확률] ...] x3] 형식.
  */
 export function rerollOutcome({ cost, currentLines, nextLines, tierRate, exclusive, vecOf, evaluate }) {
   const now = tableOutcome(currentLines, exclusive, vecOf, evaluate);
   const r = nextLines ? tierRate : 0;
-  const up = r > 0 ? tableOutcome(nextLines, exclusive, vecOf, evaluate) : { chance: 0, gain: 0 };
+  const up = r > 0 ? tableOutcome(nextLines, exclusive, vecOf, evaluate) : { chance: 0, gain: 0, mean: 0 };
   const chance = (1 - r) * now.chance + r * up.chance;
-  const gain = (1 - r) * now.gain + r * up.gain;
+  const raw = (1 - r) * now.gain + r * up.mean;
+  const gain = Math.abs(raw) < EPS_GAIN ? 0 : raw; // 부동소수점 잡음은 0으로 ("-0.000%" 방지)
+  const loss = gain < -EPS_GAIN;
   return {
     meso: cost, gainPct: gain, chance,
-    expectedMeso: chance > 0 ? cost / chance : null,
-    avgGain: chance > 0 ? gain / chance : null,
+    expectedMeso: chance > 0 && !loss ? cost / chance : null,
+    // 좋아졌을 때의 평균. 평균 손해 행은 "손해"와 "+%"가 함께 보여 혼동되므로 표시하지 않는다.
+    avgGain: chance > 0 && !loss ? ((1 - r) * now.gain + r * up.gain) / chance : null,
+    loss,
     tierRate: r,
   };
 }
@@ -379,7 +399,9 @@ export function rerollOutcome({ cost, currentLines, nextLines, tierRate, exclusi
  *        excluded: [{ kind, status: "unknown"|"excluded", name, reason, ... }] }
  * 또는 계산할 수 없으면 { reason }.
  * potential 행: { kind: "potential", potKind: "main"|"additional", slot, name, level, grade, gradeName,
- *   meso: 1회 재설정 비용, gainPct: E[max(0,g)], chance: 좋아질 확률, expectedMeso, avgGain, tierRate,
+ *   meso: 1회 재설정 비용, gainPct: 1회 기대 증가율(등급이 오르면 부호 있는 평균이라 음수 가능), chance: 좋아질 확률,
+ *   expectedMeso(gainPct 가 음수이면 null), avgGain: 좋아졌을 때의 평균 증가율, loss: gainPct 가 음수(평균 손해),
+ *   tierRate: 천장을 반영한 1회 등급 상승 확률,
  *   lostLines: 현재 줄 중 쿨감·드롭·메소 문구(효과 0으로 계산되어 재설정하면 잃을 수 있는 줄), efficiency, rank }
  * 잠재 결과는 (캐릭터 객체, 수치표, 방어율)이 같으면 재사용한다. 스타포스 옵션(MVP·PC방·파괴 방지·0성)과는 무관하다.
  */
@@ -519,8 +541,9 @@ function potentialRows(c, items, job, base, scale, rules, defense) {
       if (cost == null) { skip("재설정 비용표가 없음"); continue; }
       let nextLines = null, tierRate = 0;
       if (grade !== "legendary") {
-        tierRate = meta.tier?.[kind]?.[grade]?.rate;
-        if (!(tierRate >= 0)) { skip("등급 상승 확률이 없음"); continue; }
+        const tier = meta.tier?.[kind]?.[grade];
+        if (!(tier?.rate >= 0)) { skip("등급 상승 확률이 없음"); continue; }
+        tierRate = tierUpRate(tier);
         const next = GRADES[GRADES.indexOf(grade) + 1];
         nextLines = tableFor(pot, kind, next, code, level);
         if (!nextLines) { skip(`다음 등급(${meta.grade_names?.[next] ?? next}) 확률표가 없음`); continue; }

@@ -7,6 +7,7 @@ import { detectStarforceEvents } from "./sfgoal.js";
 import { analyzeUpgrades, DEFAULT_DEFENSE } from "./calc/upgrade.js";
 
 export const OPTS_KEY = "upgrade:opts";
+export const DEFENSE_KEY = "upgrade:defense"; // 캐릭터별 보스 방어율은 `${DEFENSE_KEY}:<캐릭터 이름>`
 const SAFEGUARD_STARS = [15, 16, 17];
 const MVP_OPTIONS = [[0, "없음"], [0.03, "실버 3%"], [0.05, "골드 5%"], [0.1, "다이아/레드 10%"]];
 const TOP = 10;
@@ -27,8 +28,45 @@ export function normalizeOpts(raw) {
   };
 }
 
-export const loadOpts = (storage) => normalizeOpts(load(OPTS_KEY, null, storage));
-export const saveOpts = (opts, storage) => save(OPTS_KEY, normalizeOpts(opts), storage);
+/** 캐릭터 이름 → 그 캐릭터의 방어율 저장 키. 이름이 없으면(빈 값·문자열 아님) null = 공통 키를 쓴다 */
+const defenseKey = (name) => (typeof name === "string" && name.trim() !== "" ? `${DEFENSE_KEY}:${name}` : null);
+const isNumeric = (v) => (typeof v === "number" || (typeof v === "string" && v.trim() !== "")) && Number.isFinite(Number(v));
+const nameOf = (c) => c?.basic?.character_name;
+
+/**
+ * 저장된 옵션. 방어율만 캐릭터별이라 name 이 있으면 읽는 순서는 그 캐릭터의 저장값 → 공통 `upgrade:opts` 의 defense(예전 값) → 300.
+ * name 이 없으면 공통 키만 읽는다. 나머지 옵션(MVP·PC방 등)은 계정 단위라 항상 공통 키에서 읽는다.
+ */
+export function loadOpts(storage, name) {
+  const common = load(OPTS_KEY, null, storage);
+  const key = defenseKey(name);
+  const own = key ? load(key, null, storage) : null;
+  if (!isNumeric(own)) return normalizeOpts(common); // 저장값이 없거나 숫자가 아니면(깨진 JSON 포함) 예전 공통 값 → 300
+  return normalizeOpts({ ...(common && typeof common === "object" ? common : {}), defense: own });
+}
+
+/**
+ * 옵션 저장. name 이 있으면 defense 는 그 캐릭터 키로, 나머지는 공통 키로 나눠 저장한다
+ * (공통 키에 이미 있는 defense 는 다른 캐릭터의 기본값으로 쓰이므로 그대로 둔다). name 이 없으면 전부 공통 키.
+ */
+export function saveOpts(opts, storage, name) {
+  const o = normalizeOpts(opts);
+  const key = defenseKey(name);
+  if (!key) return save(OPTS_KEY, o, storage);
+  const { defense, ...rest } = o;
+  const legacy = load(OPTS_KEY, null, storage)?.defense;
+  const ok = save(key, defense, storage);
+  return save(OPTS_KEY, legacy === undefined ? rest : { ...rest, defense: legacy }, storage) && ok;
+}
+
+/** 방어율만 저장한다 (다른 옵션은 건드리지 않음). name 이 있으면 그 캐릭터 키, 없으면 공통 키 */
+export function saveDefense(defense, storage, name) {
+  const value = normalizeOpts({ defense }).defense;
+  const key = defenseKey(name);
+  if (key) return save(key, value, storage);
+  const common = load(OPTS_KEY, null, storage);
+  return save(OPTS_KEY, normalizeOpts({ ...(common && typeof common === "object" ? common : {}), defense: value }), storage);
+}
 
 const hasRules = (rules) => !!(rules?.starforce && rules?.starforceStats && rules?.symbol);
 const signedPct = (v) => (Number.isFinite(v) ? `${v >= 0 ? "+" : ""}${v.toFixed(3)}%` : "-");
@@ -42,7 +80,7 @@ function optsHtml(o) {
     `<label>MVP 할인 <select data-upgrade-opt="mvp">${mvp}</select></label>` +
     `<label><input type="checkbox" data-upgrade-opt="pcroom"${o.pcroom ? " checked" : ""}> PC방</label>` +
     `<label><input type="checkbox" data-upgrade-opt="includeZero"${o.includeZero ? " checked" : ""}> 0성 장비 포함</label>` +
-    `<label>보스 방어율 <input type="number" min="0" max="${MAX_DEFENSE}" step="10" value="${esc(o.defense)}" data-upgrade-opt="defense"> %</label>` +
+    `<label>보스 방어율 <input type="number" min="0" max="${MAX_DEFENSE}" step="10" value="${esc(o.defense)}" data-upgrade-opt="defense"> % <span class="sub">이 캐릭터만 적용</span></label>` +
     "</div>";
 }
 
@@ -86,6 +124,7 @@ function symbolHtml(rows) {
 const POT_KIND = { main: "윗잠", additional: "에디" };
 const plainPct = (v) => (Number.isFinite(v) ? `${(v * 100).toFixed(2)}%` : "-");
 
+const LOSS_TITLE = "등급이 오르면 나빠도 채택되어 재설정 1회의 기대 증가율이 음수(평균 손해)";
 const LOST_TITLE = "재설정하면 이 줄을 잃을 수 있음(효과 0으로 계산)";
 
 function lostHtml(lines) {
@@ -93,11 +132,15 @@ function lostHtml(lines) {
   return `<br><span class="sub" title="${esc(LOST_TITLE)}">⚠ ${esc(lines.join(", "))} 포함</span>`;
 }
 
+function lossHtml(r) {
+  return r.loss ? `<br><span class="sub" title="${esc(LOSS_TITLE)}">⚠ 재설정 시 평균 손해</span>` : "";
+}
+
 function potentialRow(r) {
   const meso = r.expectedMeso == null ? "-" : fmtNum(r.expectedMeso);
   const avg = r.avgGain == null ? "-" : signedPct(r.avgGain);
   return `<tr><td class="n">${esc(r.rank)}</td>` +
-    `<td>${esc(r.slot)}<br><span class="sub">${esc(r.name)} · Lv.${esc(r.level)}</span>${lostHtml(r.lostLines)}</td>` +
+    `<td>${esc(r.slot)}<br><span class="sub">${esc(r.name)} · Lv.${esc(r.level)}</span>${lostHtml(r.lostLines)}${lossHtml(r)}</td>` +
     `<td class="nw">${esc(POT_KIND[r.potKind] ?? r.potKind)} ${esc(r.gradeName)}</td><td class="n">${effText(r)}</td>` +
     `<td class="n">${plainPct(r.chance)}</td><td class="n">${meso}</td><td class="n">${avg}</td></tr>`;
 }
@@ -135,9 +178,12 @@ const NOTE = '<p class="muted">근사값입니다. 상태창 값에 소비 버�
   "파괴됐을 때 장비 값(대체 비용)은 비용에 포함하지 않았고, 파괴 기대는 횟수만 표시합니다. " +
   "스타포스 표는 실측으로 확인된 (착용 레벨 구간, 성급)만 쓰며, 확인되지 않은 곳은 추천에서 빼고 아래 목록에 이유를 적었습니다. " +
   "스타포스·심볼은 방어율 무시를 바꾸지 않아 보스 방어율과 무관한 증가율입니다(방어율은 잠재능력 방무 계산에만 쓰임). 슈페리얼 장비는 수치가 달라 제외합니다. " +
-  "잠재능력 재설정은 장비마다 윗잠·에디를 따로, 한 번 돌렸을 때 지금 3줄보다 좋아지는 결과만 채택한다고 보고 계산합니다. " +
-  "좋아질 확률은 보스 데미지 지표가 오를 확률이고, 기대 메소는 1회 비용 ÷ 그 확률, 1억당 증가율은 (좋아지는 경우의 증가율 기대값) ÷ 1회 비용 × 1억입니다. " +
-  "레전드리 미만은 1회에 등급이 오를 확률을 섞었고 천장은 무시한 근사입니다(등급이 올라도 3줄이 지금보다 나쁘면 채택하지 않는 것으로 봅니다). " +
+  "잠재능력 재설정은 장비마다 윗잠·에디를 따로 계산하며, 현재 등급에서는 한 번 돌렸을 때 지금 3줄보다 좋아지는 결과만 채택한다고 봅니다. " +
+  "좋아질 확률은 보스 데미지 지표가 오를 확률이고, 기대 메소는 1회 비용 ÷ 그 확률, 평균 증가율은 좋아졌을 때의 평균입니다(평균 손해 행은 기대 메소·평균 증가율을 \"-\"로 둡니다). " +
+  "1억당 증가율은 1회 재설정의 기대 증가율(현재 등급은 좋아질 때만 채택, 등급 상승 시엔 결과와 관계없이 채택) ÷ 1회 비용 × 1억입니다. " +
+  "레전드리 미만의 기대 메소는 1회 비용 ÷ 1회 좋아질 확률이며, 등급 상승 시 강제 채택은 반영하지 않은 근사입니다. " +
+  "레전드리 미만은 1회 등급 상승 확률(천장 반영 평균 시도 수의 역수)로 섞고, 등급이 오르면 옵션과 관계없이 채택한다고 봅니다. " +
+  "그래서 등급이 오르는 결과가 지금 3줄보다 나쁘면 1회 기대 증가율과 1억당 증가율이 음수가 될 수 있고, 이런 행은 기대 메소를 -로 두고 ⚠ 재설정 시 평균 손해로 표시하며 순위 아래로 갑니다. " +
   "쿨감·드롭·메소 등 보스 데미지와 무관한 줄은 효과 0으로 계산하므로, 그런 줄이 있는 장비는 ⚠로 표시했고 재설정하면 그 줄을 잃을 수 있습니다. " +
   "주스탯 %는 잠재·에디 %만 쓰므로 잠재 % 줄의 가치는 실제보다 높게, 스타포스 고정치의 가치는 낮게 나올 수 있어 스타포스와 비교할 때 감안하세요. " +
   "최종 스탯은 상태창 값에서 % 미적용 고정치(심볼·하이퍼스탯)를 빼 역산한 근사이고, 유니온·어빌리티 등 다른 %는 보지 않습니다. " +
@@ -165,7 +211,7 @@ export function upgradeInnerHtml(c, rules, rawOpts, sfEvents, foldId) {
 /** 캐릭터 탭의 접이식 카드. 기본은 접힘이고, 열려 있을 때만 내용을 미리 그린다(닫혀 있으면 열 때 채움). rules 가 없으면 "" */
 export function upgradeCardHtml({ id, charKey, c, rules, events = null, now = Date.now() }) {
   if (!hasRules(rules)) return "";
-  const inner = foldState(id, false) ? upgradeInnerHtml(c, rules, loadOpts(), detectStarforceEvents(events, now), id) : "";
+  const inner = foldState(id, false) ? upgradeInnerHtml(c, rules, loadOpts(undefined, nameOf(c)), detectStarforceEvents(events, now), id) : "";
   return foldCard({
     id, title: "강화 효율", meta: "스타포스·심볼·잠재능력 재설정",
     body: `<div class="upgrade-box" data-upgrade-char="${esc(charKey)}" data-upgrade-fold="${esc(id)}">${inner}</div>`,
@@ -183,7 +229,7 @@ export function bindUpgrade(root, charsByGroup, rules, events = null) {
   bound.get(root)?.forEach(([type, fn, capture]) => root.removeEventListener(type, fn, capture));
   const redraw = (box) => {
     const c = charsByGroup.get(box.dataset.upgradeChar);
-    if (c) box.innerHTML = upgradeInnerHtml(c, rules, loadOpts(), detectStarforceEvents(events), box.dataset.upgradeFold);
+    if (c) box.innerHTML = upgradeInnerHtml(c, rules, loadOpts(undefined, nameOf(c)), detectStarforceEvents(events), box.dataset.upgradeFold);
   };
 
   const onChange = (event) => {
@@ -191,13 +237,22 @@ export function bindUpgrade(root, charsByGroup, rules, events = null) {
     const box = input?.closest(".upgrade-box");
     if (!box || !root.contains(box)) return;
     const name = input.dataset.upgradeOpt;
-    const opts = loadOpts();
-    if (name === "safeguard") {
-      opts.safeguard = [...box.querySelectorAll('[data-upgrade-opt="safeguard"]')].filter((x) => x.checked).map((x) => Number(x.value));
-    } else opts[name] = input.type === "checkbox" ? input.checked : input.value;
-    saveOpts(opts);
+    let only = null; // 이름 있는 캐릭터의 방어율은 그 캐릭터의 열린 카드만 다시 그린다
+    if (name === "defense") {
+      const owner = nameOf(charsByGroup.get(box.dataset.upgradeChar));
+      saveDefense(input.value, undefined, owner);
+      only = defenseKey(owner); // 이름이 없으면 null: 공통 키가 바뀌어 모든 카드의 대체값이 달라지므로 전부 다시 그린다
+    } else {
+      const opts = loadOpts(); // 공통 키 옵션만 (방어율은 공통 값 그대로 다시 저장되어 바뀌지 않는다)
+      if (name === "safeguard") {
+        opts.safeguard = [...box.querySelectorAll('[data-upgrade-opt="safeguard"]')].filter((x) => x.checked).map((x) => Number(x.value));
+      } else opts[name] = input.type === "checkbox" ? input.checked : input.value;
+      saveOpts(opts);
+    }
     root.querySelectorAll(".upgrade-box").forEach((b) => {
-      if (b.closest("details")?.open) redraw(b);
+      if (!b.closest("details")?.open) return;
+      if (only != null && defenseKey(nameOf(charsByGroup.get(b.dataset.upgradeChar))) !== only) return;
+      redraw(b);
     });
   };
 
