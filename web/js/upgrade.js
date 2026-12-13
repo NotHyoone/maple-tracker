@@ -13,7 +13,7 @@ const MVP_OPTIONS = [[0, "없음"], [0.03, "실버 3%"], [0.05, "골드 5%"], [0
 const TOP = 10;
 const MAX_DEFENSE = 1000;
 
-/** 저장값·입력값 → { safeguard, mvp, pcroom, includeZero, defense }. 알 수 없는 값은 기본값, 모르는 키는 버린다. 방어율은 숫자면 0~1000으로 자르고 숫자가 아니면 300 */
+/** 저장값·입력값 → { safeguard, mvp, pcroom, includeZero, defense, keepLines }. 알 수 없는 값은 기본값, 모르는 키는 버린다. 방어율은 숫자면 0~1000으로 자르고 숫자가 아니면 300 */
 export function normalizeOpts(raw) {
   const o = raw && typeof raw === "object" ? raw : {};
   const mvp = Number(o.mvp);
@@ -25,6 +25,7 @@ export function normalizeOpts(raw) {
     pcroom: typeof o.pcroom === "boolean" ? o.pcroom : false,
     includeZero: typeof o.includeZero === "boolean" ? o.includeZero : false,
     defense: Number.isFinite(d) ? Math.min(MAX_DEFENSE, Math.max(0, d)) : DEFAULT_DEFENSE,
+    keepLines: typeof o.keepLines === "boolean" ? o.keepLines : false,
   };
 }
 
@@ -80,6 +81,7 @@ function optsHtml(o) {
     `<label>MVP 할인 <select data-upgrade-opt="mvp">${mvp}</select></label>` +
     `<label><input type="checkbox" data-upgrade-opt="pcroom"${o.pcroom ? " checked" : ""}> PC방</label>` +
     `<label><input type="checkbox" data-upgrade-opt="includeZero"${o.includeZero ? " checked" : ""}> 0성 장비 포함</label>` +
+    `<label title="${esc(KEEP_OPT_TITLE)}"><input type="checkbox" data-upgrade-opt="keepLines"${o.keepLines ? " checked" : ""}> 쿨감·드롭·메소 줄 유지</label>` +
     `<label>보스 방어율 <input type="number" min="0" max="${MAX_DEFENSE}" step="10" value="${esc(o.defense)}" data-upgrade-opt="defense"> % <span class="sub">이 캐릭터만 적용</span></label>` +
     "</div>";
 }
@@ -127,7 +129,16 @@ const plainPct = (v) => (Number.isFinite(v) ? `${(v * 100).toFixed(2)}%` : "-");
 const LOSS_TITLE = "등급이 오르면 나빠도 채택되어 재설정 1회의 기대 증가율이 음수(평균 손해)";
 const LOST_TITLE = "재설정하면 이 줄을 잃을 수 있음(효과 0으로 계산)";
 
-function lostHtml(lines) {
+const KEEP_OPT_TITLE = "켜면 현재 등급에서는 현재 줄의 쿨감·드롭·메소 합계를 지키는 결과만 좋아진 것으로 셉니다. 등급 상승 결과는 이 옵션과 관계없이 채택";
+const KEEP_TITLE = "결과 3줄에 현재 줄의 이 합계 이상이 있어야 좋아진 것으로 셈(등급 상승 결과는 이 옵션과 관계없이 채택)";
+const KEEP_LABEL = { cooldown: (v) => `쿨감 -${v}초`, drop: (v) => `드롭 +${v}%`, meso: (v) => `메소 +${v}%` };
+
+/** 현재 줄 문구. 유지 옵션이 적용된 행(keepLines 가 있음)은 무엇을 지키는지, 아니면 잃을 수 있는 줄을 보여 준다 */
+function lostHtml(lines, keep) {
+  if (Array.isArray(keep) && keep.length) {
+    const text = keep.map((k) => KEEP_LABEL[k.kind]?.(k.min) ?? k.kind).join(", ");
+    return `<br><span class="sub" title="${esc(KEEP_TITLE)}">⚠ ${esc(text)} 유지 조건 적용</span>`;
+  }
   if (!Array.isArray(lines) || !lines.length) return "";
   return `<br><span class="sub" title="${esc(LOST_TITLE)}">⚠ ${esc(lines.join(", "))} 포함</span>`;
 }
@@ -140,7 +151,7 @@ function potentialRow(r) {
   const meso = r.expectedMeso == null ? "-" : fmtNum(r.expectedMeso);
   const avg = r.avgGain == null ? "-" : signedPct(r.avgGain);
   return `<tr><td class="n">${esc(r.rank)}</td>` +
-    `<td>${esc(r.slot)}<br><span class="sub">${esc(r.name)} · Lv.${esc(r.level)}</span>${lostHtml(r.lostLines)}${lossHtml(r)}</td>` +
+    `<td>${esc(r.slot)}<br><span class="sub">${esc(r.name)} · Lv.${esc(r.level)}</span>${lostHtml(r.lostLines, r.keepLines)}${lossHtml(r)}</td>` +
     `<td class="nw">${esc(POT_KIND[r.potKind] ?? r.potKind)} ${esc(r.gradeName)}</td><td class="n">${effText(r)}</td>` +
     `<td class="n">${plainPct(r.chance)}</td><td class="n">${meso}</td><td class="n">${avg}</td></tr>`;
 }
@@ -185,6 +196,7 @@ const NOTE = '<p class="muted">근사값입니다. 상태창 값에 소비 버�
   "레전드리 미만은 1회 등급 상승 확률(천장 반영 평균 시도 수의 역수)로 섞고, 등급이 오르면 옵션과 관계없이 채택한다고 봅니다. " +
   "그래서 등급이 오르는 결과가 지금 3줄보다 나쁘면 1회 기대 증가율과 1억당 증가율이 음수가 될 수 있고, 이런 행은 기대 메소를 -로 두고 ⚠ 재설정 시 평균 손해로 표시하며 순위 아래로 갑니다. " +
   "쿨감·드롭·메소 등 보스 데미지와 무관한 줄은 효과 0으로 계산하므로, 그런 줄이 있는 장비는 ⚠로 표시했고 재설정하면 그 줄을 잃을 수 있습니다. " +
+  "\"쿨감·드롭·메소 줄 유지\"를 켜면 현재 등급에서는 결과에 그 종류의 합계가 현재 이상으로 남을 때만 좋아진 것으로 셉니다(등급 상승 결과는 이 옵션과 관계없이 채택). " +
   "주스탯 %는 잠재·에디 %만 쓰므로 잠재 % 줄의 가치는 실제보다 높게, 스타포스 고정치의 가치는 낮게 나올 수 있어 스타포스와 비교할 때 감안하세요. " +
   "최종 스탯은 상태창 값에서 % 미적용 고정치(심볼·하이퍼스탯)를 빼 역산한 근사이고, 유니온·어빌리티 등 다른 %는 보지 않습니다. " +
   "잠재능력 확률표를 받지 않은 부위·레벨의 장비는 미확인으로 둡니다. HEXA는 계산하지 않습니다.</p>";
