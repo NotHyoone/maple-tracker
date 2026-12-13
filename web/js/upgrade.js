@@ -208,17 +208,25 @@ export function upgradeInnerHtml(c, rules, rawOpts, sfEvents, foldId) {
     potentialHtml(a, foldId) + excludedHtml(a.excluded, foldId) + NOTE;
 }
 
-/** 캐릭터 탭의 접이식 카드. 기본은 접힘이고, 열려 있을 때만 내용을 미리 그린다(닫혀 있으면 열 때 채움). rules 가 없으면 "" */
-export function upgradeCardHtml({ id, charKey, c, rules, events = null, now = Date.now() }) {
+export const PENDING_HTML = '<p class="muted">계산 중…</p>';
+
+/**
+ * 캐릭터 탭의 접이식 카드. 기본은 접힘이다. 열린 채 저장된 카드도 페이지를 그릴 때는 계산하지 않고 "계산 중…"만 넣는다
+ * (잠재 계산이 캐릭터당 수백 ms라 첫 화면이 멈추지 않게). 내용은 bindUpgrade 가 화면을 그린 뒤 채운다. rules 가 없으면 ""
+ * (예전 호출의 c·events·now 인자는 받아도 무시한다. 캐릭터와 이벤트는 bindUpgrade 가 반영한다)
+ */
+export function upgradeCardHtml({ id, charKey, rules }) {
   if (!hasRules(rules)) return "";
-  const inner = foldState(id, false) ? upgradeInnerHtml(c, rules, loadOpts(undefined, nameOf(c)), detectStarforceEvents(events, now), id) : "";
+  const open = foldState(id, false);
   return foldCard({
     id, title: "강화 효율", meta: "스타포스·심볼·잠재능력 재설정",
-    body: `<div class="upgrade-box" data-upgrade-char="${esc(charKey)}" data-upgrade-fold="${esc(id)}">${inner}</div>`,
+    body: `<div class="upgrade-box" data-upgrade-char="${esc(charKey)}" data-upgrade-fold="${esc(id)}"${open ? " data-upgrade-pending" : ""}>` +
+      `${open ? PENDING_HTML : ""}</div>`,
   });
 }
 
 const bound = new WeakMap();
+const generations = new WeakMap(); // root → bind 회차. 다시 bind 하면 이전 회차가 예약한 채우기는 아무것도 하지 않는다
 
 /**
  * 카드 이벤트를 root 에 한 번만 건다 (다시 부르면 이전 리스너를 떼고 새로 건다).
@@ -227,10 +235,18 @@ const bound = new WeakMap();
 export function bindUpgrade(root, charsByGroup, rules, events = null) {
   if (!root || !hasRules(rules)) return;
   bound.get(root)?.forEach(([type, fn, capture]) => root.removeEventListener(type, fn, capture));
+  const gen = (generations.get(root) ?? 0) + 1;
+  generations.set(root, gen);
+  const alive = () => generations.get(root) === gen;
   const redraw = (box) => {
     const c = charsByGroup.get(box.dataset.upgradeChar);
-    if (c) box.innerHTML = upgradeInnerHtml(c, rules, loadOpts(undefined, nameOf(c)), detectStarforceEvents(events), box.dataset.upgradeFold);
+    box.removeAttribute?.("data-upgrade-pending");
+    box.innerHTML = c ? upgradeInnerHtml(c, rules, loadOpts(undefined, nameOf(c)), detectStarforceEvents(events), box.dataset.upgradeFold)
+      : '<p class="muted">이 캐릭터의 데이터를 찾지 못했습니다.</p>';
   };
+  // 열린 채 그려진 카드("계산 중…")는 화면이 먼저 그려진 뒤 이 순서(보이는 캐릭터의 카드 먼저)대로 하나씩 채우고, 카드 사이마다 브라우저에 양보한다.
+  const pending = [...(root.querySelectorAll?.(".upgrade-box[data-upgrade-pending]") ?? [])]
+    .sort((a, b) => Number(b.offsetParent != null) - Number(a.offsetParent != null));
 
   const onChange = (event) => {
     const input = event.target.closest?.("[data-upgrade-opt]");
@@ -261,10 +277,24 @@ export function bindUpgrade(root, charsByGroup, rules, events = null) {
     if (!details.matches?.("details[data-fold]") || !details.open) return;
     // 이 카드의 본문 직계 영역만 찾는다 (fold.js 마크업: details > .fold-b > 본문)
     const box = details.querySelector(":scope > .fold-b > .upgrade-box");
-    if (box) redraw(box);
+    if (!box) return;
+    if (!box.hasAttribute?.("data-upgrade-pending")) { redraw(box); return; }
+    // 계산 중인 카드: 아직 순서 목록에 있으면 그 순서를 따른다(페이지를 그릴 때 열린 details 마다 나는 toggle).
+    // 목록에서 이미 지나갔으면(그때 닫혀 있었음) 따로 미뤄 채운다.
+    if (pending.includes(box)) return;
+    setTimeout(() => { if (alive() && box.hasAttribute("data-upgrade-pending") && details.open) redraw(box); }, 0);
   };
 
   const handlers = [["change", onChange, false], ["toggle", onToggle, true]];
   handlers.forEach(([type, fn, capture]) => root.addEventListener(type, fn, capture));
+  // (옵션 변경 등으로 먼저 채워진 카드는 data-upgrade-pending 이 없어 건너뛴다)
+  const fillNext = () => {
+    if (!alive()) return;
+    const box = pending.shift();
+    if (!box) return;
+    if (box.hasAttribute?.("data-upgrade-pending") && box.closest?.("details")?.open) redraw(box);
+    setTimeout(fillNext, 0);
+  };
+  if (pending.length) setTimeout(fillNext, 0);
   bound.set(root, handlers);
 }
