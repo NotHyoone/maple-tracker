@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import {
   bracketOf, statPerStar, starStep, starforceGain, symbolStat, symbolGain, statScale, baseState, increasePct,
   efficiencyOf, rankUpgrades, analyzeUpgrades, optionEffect, potentialModel, rerollOutcome, tableOutcome, tierUpRate,
+  keepRequirements, makeKeepAccept,
 } from "../web/js/calc/upgrade.js";
 import { pickJob, damageFactor, combineIed } from "../web/js/calc/hyperstat.js";
 import { enumerateLines, conditionProbability, makePredicate, tableFor, resetCost, tierAttempts } from "../web/js/calc/potential.js";
@@ -406,9 +407,9 @@ test("지원하지 않는 직업·상태창 문제는 이유만 돌려준다", (
 // ---------- 화면 ----------
 
 test("normalizeOpts·loadOpts·saveOpts: 기본값, 범위, 저장 키 upgrade:opts", (t) => {
-  assert.deepEqual(normalizeOpts(undefined), { safeguard: [], mvp: 0, pcroom: false, includeZero: false, defense: 300 });
+  assert.deepEqual(normalizeOpts(undefined), { safeguard: [], mvp: 0, pcroom: false, includeZero: false, defense: 300, keepLines: false });
   assert.deepEqual(normalizeOpts({ safeguard: [17, "15", 99, 15], mvp: "0.05", pcroom: true, includeZero: true, defense: "250" }),
-    { safeguard: [15, 17], mvp: 0.05, pcroom: true, includeZero: true, defense: 250 });
+    { safeguard: [15, 17], mvp: 0.05, pcroom: true, includeZero: true, defense: 250, keepLines: false });
   // 보스 방어율: 숫자면 0~1000 으로 자르고, 숫자가 아니면 기본 300. 모르는 키는 버린다
   assert.equal(normalizeOpts({ defense: 150 }).defense, 150);
   assert.deepEqual([0, 1000, "0", 0.5].map((d) => normalizeOpts({ defense: d }).defense), [0, 1000, 0, 0.5]);
@@ -420,15 +421,24 @@ test("normalizeOpts·loadOpts·saveOpts: 기본값, 범위, 저장 키 upgrade:o
   assert.equal(normalizeOpts({ mvp: "x" }).mvp, 0);
   assert.deepEqual(normalizeOpts({ safeguard: "15" }).safeguard, []);
   assert.equal(normalizeOpts({ pcroom: "yes", includeZero: 1 }).pcroom, false);
+  // keepLines: 불리언만 받고, 없거나 다른 타입이면 false (예전 저장값 호환)
+  assert.equal(normalizeOpts({ keepLines: true }).keepLines, true);
+  assert.deepEqual([undefined, null, 1, "true", "yes", [], {}].map((v) => normalizeOpts({ keepLines: v }).keepLines), Array(7).fill(false));
 
   const storage = mockStorage(t);
   assert.deepEqual(loadOpts(), normalizeOpts(null));
   saveOpts({ defense: 150, safeguard: [16], mvp: 0.03, pcroom: true, includeZero: false });
-  assert.deepEqual(loadOpts(), { safeguard: [16], mvp: 0.03, pcroom: true, includeZero: false, defense: 150 });
+  assert.equal(loadOpts().keepLines, false);
+  saveOpts({ ...loadOpts(), keepLines: true });
+  assert.equal(JSON.parse(storage.getItem("maple-tracker:upgrade:opts")).keepLines, true);
+  assert.equal(loadOpts().keepLines, true);
+  assert.equal(loadOpts(undefined, "누구든").keepLines, true, "계정 단위 공통 옵션");
+  saveOpts({ ...loadOpts(), keepLines: false });
+  assert.deepEqual(loadOpts(), { safeguard: [16], mvp: 0.03, pcroom: true, includeZero: false, defense: 150, keepLines: false });
   assert.ok(storage.getItem("maple-tracker:upgrade:opts"));
   // 1단계 버전이 defense 없이 저장해 둔 값은 기본 300, 범위를 벗어난 값도 기본값
   storage.setItem("maple-tracker:upgrade:opts", JSON.stringify({ safeguard: [15], mvp: 0.05, pcroom: false, includeZero: true }));
-  assert.deepEqual(loadOpts(), { safeguard: [15], mvp: 0.05, pcroom: false, includeZero: true, defense: 300 });
+  assert.deepEqual(loadOpts(), { safeguard: [15], mvp: 0.05, pcroom: false, includeZero: true, defense: 300, keepLines: false });
   storage.setItem("maple-tracker:upgrade:opts", JSON.stringify({ defense: 5000 }));
   assert.equal(loadOpts().defense, 1000);
   assert.equal(storage.getItem("maple-tracker:upgrade:opts").includes("5000"), true, "읽기만 하고 다시 쓰지는 않는다");
@@ -456,12 +466,12 @@ test("loadOpts·saveOpts: 방어율은 캐릭터 이름별, 나머지 옵션은 
   saveDefense("250", undefined, "A");
   assert.equal(loadOpts(undefined, "A").defense, 250);
   assert.equal(key("upgrade:opts"), commonBefore);
-  assert.deepEqual(loadOpts(undefined, "A"), { safeguard: [16], mvp: 0.1, pcroom: true, includeZero: false, defense: 250 });
-  assert.deepEqual(loadOpts(undefined, "B"), { safeguard: [16], mvp: 0.1, pcroom: true, includeZero: false, defense: 500 });
+  assert.deepEqual(loadOpts(undefined, "A"), { safeguard: [16], mvp: 0.1, pcroom: true, includeZero: false, defense: 250, keepLines: false });
+  assert.deepEqual(loadOpts(undefined, "B"), { safeguard: [16], mvp: 0.1, pcroom: true, includeZero: false, defense: 500, keepLines: false });
   // saveOpts(opts, storage, name) 는 defense 만 캐릭터 키로, 나머지는 공통 키로 나눠 저장 (공통 키에는 defense 가 새로 쓰이지 않는다)
   storage.setItem("maple-tracker:upgrade:opts", "{}");
   saveOpts({ safeguard: [15], mvp: 0.03, pcroom: false, includeZero: true, defense: 120 }, undefined, "D");
-  assert.deepEqual(JSON.parse(key("upgrade:opts")), { safeguard: [15], mvp: 0.03, pcroom: false, includeZero: true });
+  assert.deepEqual(JSON.parse(key("upgrade:opts")), { safeguard: [15], mvp: 0.03, pcroom: false, includeZero: true, keepLines: false });
   assert.equal(key("upgrade:defense:D"), "120");
   assert.equal(loadOpts(undefined, "E").defense, 300);
   assert.equal(loadOpts(undefined, "E").includeZero, true);
@@ -769,7 +779,7 @@ test("bindUpgrade: 옵션 변경은 저장하고 열린 카드만 다시 그리�
   assert.match(openBox.innerHTML, /value="250" data-upgrade-opt="defense"/);
   on("change")(input("defense", { type: "number", value: "abc" }));
   assert.equal(loadOpts(undefined, "테스트").defense, 300);
-  assert.deepEqual(loadOpts(), { safeguard: [15, 17], mvp: 0.1, pcroom: true, includeZero: true, defense: 300 });
+  assert.deepEqual(loadOpts(), { safeguard: [15, 17], mvp: 0.1, pcroom: true, includeZero: true, defense: 300, keepLines: false });
   // 관계없는 입력은 무시
   const before = JSON.stringify(load("upgrade:opts"));
   on("change")({ target: { closest: () => null } });
@@ -1749,4 +1759,269 @@ test("잠재 재설정: 같은 데이터·수치표·방어율이면 결과를 �
   // 사유가 있는 결과도 같다
   const blocked = character({ stat: { ...STAT, "방어율 무시": "0" }, item: [potItem()] });
   assert.equal(potOf(blocked).potentialReason, potOf(blocked).potentialReason);
+});
+
+// ---- 쿨감·드롭·메소 줄 유지 옵션 (keepLines) ----
+
+const CD2 = "스킬 재사용 대기시간 -2초";
+const CD1 = "스킬 재사용 대기시간 -1초";
+const DROP20 = "아이템 드롭률 +20%";
+const MESO20 = "메소 획득량 +20%";
+
+test("keepRequirements·makeKeepAccept: 종류별 합계가 현재 이상이면 통과, 현재에 없는 종류는 조건이 없다", () => {
+  // 쿨감 합계: 현재 -2초 → 결과에 합계 2초 이상 (-1초 두 줄도 2초)
+  const req = keepRequirements([CD2, "LUK +9%", "LUK +9%"]);
+  assert.deepEqual(req, [{ kind: "cooldown", min: 2 }]);
+  const ok = makeKeepAccept(req);
+  assert.equal(ok([CD2, HP, HP]), true);
+  assert.equal(ok([CD1, CD1, HP]), true, "합이 같으면 통과");
+  assert.equal(ok([CD1, HP, HP]), false, "합이 모자라면 탈락");
+  assert.equal(ok([BOSS40, BOSS40, BOSS40]), false);
+  assert.equal(ok([CD2, CD2, CD2]), true, "더 많아도 통과");
+  // 현재 쿨감 합 3 (-2초 + -1초)
+  assert.deepEqual(keepRequirements([CD2, CD1, HP]), [{ kind: "cooldown", min: 3 }]);
+  assert.equal(makeKeepAccept(keepRequirements([CD2, CD1, HP]))([CD2, HP, HP]), false);
+  // 메소·드롭은 각각, 여러 종류가 있으면 모두 만족해야 한다
+  const both = keepRequirements([DROP20, MESO20, HP]);
+  assert.deepEqual(both, [{ kind: "drop", min: 20 }, { kind: "meso", min: 20 }]);
+  const acc = makeKeepAccept(both);
+  assert.equal(acc([DROP20, MESO20, BOSS40]), true);
+  assert.equal(acc([DROP20, DROP20, BOSS40]), false, "메소가 없다");
+  assert.equal(acc([MESO20, MESO20, DROP20]), true);
+  assert.equal(makeKeepAccept(keepRequirements([MESO20, HP, HP]))([MESO20, HP, HP]), true);
+  assert.equal(makeKeepAccept(keepRequirements([MESO20, HP, HP]))([DROP20, HP, HP]), false, "다른 종류로는 대체 안 됨");
+  // API 의 "옵션 : 수치" 콜론 표기도 같은 값 (결과 쪽 표기가 달라도 같은 종류)
+  assert.deepEqual(keepRequirements(["스킬 재사용 대기시간 : -2초", "메소 획득량 : +20%", null]),
+    [{ kind: "cooldown", min: 2 }, { kind: "meso", min: 20 }]);
+  assert.equal(makeKeepAccept(keepRequirements(["스킬 재사용 대기시간 : -2초", HP, HP]))([CD2, HP, HP]), true);
+  // 현재에 없는 종류·모르는 값·문자열이 아닌 줄이면 조건이 없다 (null = 무조건 통과)
+  assert.deepEqual(keepRequirements([HP, "INT +9%", BOSS40]), []);
+  assert.equal(makeKeepAccept([]), null);
+  assert.deepEqual(keepRequirements([null, undefined, 3]), []);
+});
+
+test("tableOutcome: accept 는 chance·gain 에만 적용되고 mean 은 그대로 — 손계산", () => {
+  // 세 줄이 A/B 반반, g = k − 1 (k = A 줄 수): k=2 → 1, k=3 → 2
+  const L = same3(["A", 0.5], ["B", 0.5]);
+  const vec = (name) => ({ n: name === "A" ? 1 : 0 });
+  const ev = (x, y, z) => x.n + y.n + z.n - 1;
+  const off = tableOutcome(L, undefined, vec, ev);
+  close(off.chance, 0.5, 1e-15); // 3/8 + 1/8
+  close(off.gain, 0.375 * 1 + 0.125 * 2, 1e-15);
+  close(off.mean, 0.5, 1e-15);
+  // 첫 줄이 A 인 조합만 채택: k=2 에서 0.5 × (2 × 0.25) = 0.25, k=3 에서 0.125
+  const first = (names) => names[0] === "A";
+  const on = tableOutcome(L, undefined, vec, ev, first);
+  close(on.chance, 0.25 + 0.125, 1e-15);
+  close(on.gain, 0.25 * 1 + 0.125 * 2, 1e-15);
+  close(on.mean, off.mean, 1e-15);
+  // accept 는 g > 0 인 조합에서만 부른다 (g ≤ 0 은 어차피 탈락)
+  const seen = [];
+  tableOutcome(L, undefined, vec, ev, (names) => { seen.push(names.join("")); return true; });
+  assert.equal(seen.length, 4, "k ≥ 2 인 조합 3 + 1");
+  // 전부 거절하면 chance·gain 0, mean 은 그대로. null/생략은 조건 없음
+  const none = tableOutcome(L, undefined, vec, ev, () => false);
+  assert.deepEqual([none.chance, none.gain], [0, 0]);
+  close(none.mean, 0.5, 1e-15);
+  assert.deepEqual(tableOutcome(L, undefined, vec, ev, null), off);
+});
+
+test("rerollOutcome: accept 는 현재 등급 쪽 chance·gain 에만, 등급 상승 쪽은 그대로 — 손계산", () => {
+  const vec = (name) => ({ n: name === "A" ? 1 : 0 });
+  const ev = (x, y, z) => x.n + y.n + z.n - 2; // g = k − 2
+  const NOW = same3(["A", 0.5], ["B", 0.5]); // Pr[g>0] = .125, E[max(0,g)] = .125
+  const NEXT = same3(["A", 0.25], ["B", 0.75]); // 평균 g = −1.25, Pr[g>0] = 1/64
+  const run = (accept) => rerollOutcome({ cost: 100, currentLines: NOW, nextLines: NEXT, tierRate: 0.05, exclusive: undefined, vecOf: vec, evaluate: ev, accept });
+  const off = run(null);
+  close(off.gainPct, 0.95 * 0.125 + 0.05 * -1.25, 1e-15);
+  close(off.chance, 0.95 * 0.125 + 0.05 / 64, 1e-15);
+  // 현재 결과를 전부 거절: now 몫만 빠지고 up 몫(mean, chance)은 같다. NEXT 의 어떤 결과도 accept 를 거치지 않는다
+  const asked = [];
+  const rejectAll = run((names) => { asked.push(names); return false; });
+  close(rejectAll.gainPct, 0.05 * -1.25, 1e-15);
+  close(rejectAll.chance, 0.05 / 64, 1e-15);
+  assert.ok(asked.every((n) => n.every((x) => x === "A")), "accept 는 현재 표의 g>0 조합(AAA)에서만 불린다");
+  assert.equal(asked.length, 1);
+  // 현재 표만 달라지고 up 몫은 그대로: 차이 = (1 − r) × now 몫
+  close(off.gainPct - rejectAll.gainPct, 0.95 * 0.125, 1e-15);
+  close(off.chance - rejectAll.chance, 0.95 * 0.125, 1e-15);
+  // 모두 통과시키면 옵션을 끈 것과 같다
+  assert.deepEqual(run(() => true), off);
+  // 등급 상승이 있는 합성 표(AAA 이외는 나쁜 결과)에서도 up 은 now 의 조건과 무관하게 항상 채택된다
+  const goodNext = same3(["A", 1]); // g = +1 항상
+  const up = rerollOutcome({ cost: 100, currentLines: NOW, nextLines: goodNext, tierRate: 0.2, exclusive: undefined, vecOf: vec, evaluate: ev, accept: () => false });
+  close(up.chance, 0.2, 1e-15);
+  close(up.gainPct, 0.2 * 1, 1e-15);
+});
+
+// 쿨감 줄 합성 표: 줄마다 보스 25% · 쿨감(-2초) 25% · HP(효과 0) 50%
+const KEEP_NOW = same3([BOSS40, 0.25], [CD2, 0.25], [HP, 0.5]);
+// nowGrade 가 유니크면 다음 등급(레전드리) 표는 쿨감이 없는 보스 25% · HP 75%
+const KEEP_RULES = (nowKind, nowGrade) => ({
+  ...SYN,
+  potential: synth(nowGrade === "legendary" ? { "main|legendary|6|200": KEEP_NOW } : {
+    [`main|${nowGrade}|6|200`]: KEEP_NOW,
+    "main|legendary|6|200": same3([BOSS40, 0.25], [HP, 0.75]),
+  }),
+});
+const KEEP_CHAR = (over = {}) => character({ item: [potItem({ potential_option_grade: "레전드리", potential_option_1: CD2, ...over })] });
+
+test("잠재 재설정 keepLines: 옵션을 켜면 현재 등급의 chance·gain 이 유지 조건을 통과한 결과만 센다 (레전드리 손계산)", () => {
+  const rules = KEEP_RULES("main", "legendary");
+  const c = KEEP_CHAR();
+  const off = potOf(c, rules, { ...OPTS, keepLines: false }).potential[0];
+  const on = potOf(c, rules, { ...OPTS, keepLines: true }).potential[0];
+  // 현재 쿨감 줄은 효과 0이므로 g = 40n / BOSS_BASE (n = 보스 줄 수)
+  close(off.chance, 1 - 0.75 ** 3, 1e-12);
+  close(off.gainPct, gBoss(0.75), 1e-12);
+  // 켜면: 쿨감 줄 c ≥ 1, 보스 줄 n ≥ 1 인 조합만.
+  //   Pr = 1 − P(n=0) − P(c=0) + P(n=0,c=0) = 1 − .75³ − .75³ + .5³,  E[n; c≥1] = .75 − 3 × .25 × .75²
+  close(on.chance, 1 - 2 * 0.75 ** 3 + 0.5 ** 3, 1e-12);
+  close(on.gainPct, gBoss(1) * (0.75 - 3 * 0.25 * 0.75 ** 2), 1e-12);
+  assert.ok(on.chance < off.chance && on.gainPct < off.gainPct);
+  close(on.expectedMeso, on.meso / on.chance, 1e-3);
+  close(on.avgGain, on.gainPct / on.chance, 1e-9);
+  close(on.efficiency, (on.gainPct / on.meso) * 1e8, 1e-3);
+  assert.deepEqual(off.keepLines, []);
+  assert.deepEqual(on.keepLines, [{ kind: "cooldown", min: 2 }]);
+  assert.deepEqual(on.lostLines, off.lostLines, "lostLines 는 옵션과 무관");
+});
+
+test("잠재 재설정 keepLines: 등급 상승 결과(mean·chance)는 옵션과 관계없이 그대로 — 유니크 손계산", () => {
+  const rules = KEEP_RULES("main", "unique");
+  const c = KEEP_CHAR({ potential_option_grade: "유니크" });
+  const r = tierUpRate(POT_META.tier.main.unique);
+  assert.ok(r > 0 && r < 0.05);
+  const off = potOf(c, rules, { ...OPTS, keepLines: false }).potential[0];
+  const on = potOf(c, rules, { ...OPTS, keepLines: true }).potential[0];
+  // 다음 등급(레전드리) 표는 쿨감이 없지만 항상 채택: mean = gBoss(0.75), Pr[g>0] = 1 − .75³
+  const upMean = gBoss(0.75), upChance = 1 - 0.75 ** 3;
+  close(off.gainPct, (1 - r) * gBoss(0.75) + r * upMean, 1e-12);
+  close(off.chance, (1 - r) * (1 - 0.75 ** 3) + r * upChance, 1e-12);
+  close(on.gainPct, (1 - r) * gBoss(1) * (0.75 - 3 * 0.25 * 0.75 ** 2) + r * upMean, 1e-12);
+  close(on.chance, (1 - r) * (1 - 2 * 0.75 ** 3 + 0.5 ** 3) + r * upChance, 1e-12);
+  // 차이는 (1 − r) × 현재 등급 몫뿐
+  close(off.gainPct - on.gainPct, (1 - r) * (gBoss(0.75) - gBoss(1) * (0.75 - 3 * 0.25 * 0.75 ** 2)), 1e-12);
+  assert.equal(on.tierRate, off.tierRate);
+});
+
+test("잠재 재설정 keepLines: 콜론 표기·메소·드롭, 현재에 없는 종류는 옵션을 끈 것과 같다", () => {
+  const rules = KEEP_RULES("main", "legendary");
+  const colon = potOf(KEEP_CHAR({ potential_option_1: "스킬 재사용 대기시간 : -2초" }), rules, { ...OPTS, keepLines: true }).potential[0];
+  const plain = potOf(KEEP_CHAR(), rules, { ...OPTS, keepLines: true }).potential[0];
+  assert.deepEqual(colon.keepLines, [{ kind: "cooldown", min: 2 }]);
+  close(colon.chance, plain.chance, 1e-15);
+  close(colon.gainPct, plain.gainPct, 1e-15);
+  // 메소·드롭: 표에 그 줄이 없으면 아무 결과도 통과하지 못해 chance 0
+  const noMeso = potOf(KEEP_CHAR({ potential_option_1: "메소 획득량 : +20%" }), rules, { ...OPTS, keepLines: true }).potential[0];
+  assert.deepEqual(noMeso.keepLines, [{ kind: "meso", min: 20 }]);
+  assert.equal(noMeso.chance, 0);
+  assert.equal(noMeso.gainPct, 0);
+  assert.equal(noMeso.expectedMeso, null);
+  const withMesoRules = { ...SYN, potential: synth({ "main|legendary|6|200": same3([BOSS40, 0.25], [MESO20, 0.25], [HP, 0.5]) }) };
+  const meso = potOf(KEEP_CHAR({ potential_option_1: MESO20, potential_option_2: DROP20 }), withMesoRules, { ...OPTS, keepLines: true }).potential[0];
+  assert.deepEqual(meso.keepLines, [{ kind: "drop", min: 20 }, { kind: "meso", min: 20 }]);
+  assert.equal(meso.chance, 0, "드롭 줄이 표에 없어 어느 결과도 통과하지 못함");
+  // 현재에 해당 종류가 없으면 조건이 없다: on/off 결과가 같고 keepLines 도 비어 있다
+  const clean = character({ item: [potItem({ potential_option_1: "INT +9%", potential_option_2: HP })] });
+  const a = potOf(clean, rules, { ...OPTS, keepLines: false }).potential[0];
+  const b = potOf(clean, rules, { ...OPTS, keepLines: true }).potential[0];
+  assert.deepEqual(b.keepLines, []);
+  assert.deepEqual({ ...b, keepLines: undefined }, { ...a, keepLines: undefined });
+  // 에디도 같은 방식
+  const addRules = { ...SYN, potential: synth({ "additional|legendary|6|200": KEEP_NOW }) };
+  const add = potOf(character({ item: [potItem({ potential_option_grade: null, additional_potential_option_grade: "레전드리",
+    additional_potential_option_1: CD2, additional_potential_option_2: HP, additional_potential_option_3: HP })] }), addRules, { ...OPTS, keepLines: true }).potential[0];
+  assert.equal(add.potKind, "additional");
+  close(add.chance, 1 - 2 * 0.75 ** 3 + 0.5 ** 3, 1e-12);
+});
+
+test("잠재 재설정 keepLines: 캐시 키에 들어가 옵션을 바꾸면 다시 계산하고, MVP 등만 바꾸면 재사용한다", () => {
+  const c = character({ item: [...SF_ITEMS, potItem({ potential_option_1: CD2 })] });
+  const rules = KEEP_RULES("main", "legendary");
+  const off = analyzeUpgrades(c, rules, { defense: 300 }, null);
+  const on = analyzeUpgrades(c, rules, { defense: 300, keepLines: true }, null);
+  assert.notEqual(on.potential, off.potential, "keepLines 가 다르면 새로 계산");
+  assert.notEqual(on.potential[0].chance, off.potential[0].chance);
+  // 같은 keepLines 는 각각 재사용 (끄고 켜기를 반복해도 다시 순회하지 않는다)
+  assert.equal(analyzeUpgrades(c, rules, { defense: 300, keepLines: true, mvp: 0.1, pcroom: true }, null).potential, on.potential, "MVP·PC방만 바뀌면 재사용");
+  assert.equal(analyzeUpgrades(c, rules, { defense: 300, keepLines: false, mvp: 0.05, safeguard: [15], includeZero: true }, null).potential, off.potential);
+  assert.equal(analyzeUpgrades(c, rules, {}, null).potential, off.potential, "keepLines 없으면 꺼짐");
+  assert.equal(analyzeUpgrades(c, rules, { keepLines: true }, null).potential, on.potential);
+  // 방어율과 keepLines 는 독립된 키
+  const on200 = analyzeUpgrades(c, rules, { defense: 200, keepLines: true }, null).potential;
+  assert.notEqual(on200, on.potential);
+  assert.notEqual(on200, analyzeUpgrades(c, rules, { defense: 200 }, null).potential);
+  assert.equal(analyzeUpgrades(c, rules, { defense: 200, keepLines: true }, null).potential, on200);
+  // 불리언이 아닌 값(true 가 아님)은 꺼짐으로 취급
+  assert.equal(analyzeUpgrades(c, rules, { defense: 300, keepLines: "false" }, null).potential, off.potential);
+});
+
+test("카드: 쿨감·드롭·메소 줄 유지 체크박스, 켜면 ⚠ 문구가 바뀌고 끄면 기존 문구", () => {
+  const rules = KEEP_RULES("main", "legendary");
+  const c = character({ item: [
+    potItem({ item_name: "쿨감모자", potential_option_1: CD2, potential_option_2: MESO20 }),
+    potItem({ item_name: "깨끗한신발", item_equipment_slot: "신발", item_equipment_part: "신발", potential_option_1: "INT +9%" }),
+  ] });
+  const rowsOf = (html) => html.slice(html.indexOf("잠재능력 재설정")).split("<tr>").slice(1).map((r) => r.split("</tr>")[0]);
+  const find = (html, name) => rowsOf(html).find((r) => r.includes(name));
+  const off = innerPot(c, null, rules);
+  assert.match(off, /<input type="checkbox" data-upgrade-opt="keepLines"> 쿨감·드롭·메소 줄 유지<\/label>/);
+  assert.doesNotMatch(off, /data-upgrade-opt="keepLines" checked/);
+  assert.match(find(off, "쿨감모자"), /⚠ 스킬 재사용 대기시간 -2초, 메소 획득량 \+20% 포함<\/span>/);
+  assert.doesNotMatch(off, /유지 조건 적용/);
+  const on = innerPot(c, { keepLines: true }, rules);
+  assert.match(on, /data-upgrade-opt="keepLines" checked> 쿨감·드롭·메소 줄 유지/);
+  assert.match(find(on, "쿨감모자"), /<span class="sub" title="[^"]+">⚠ 쿨감 -2초, 메소 \+20% 유지 조건 적용<\/span>/);
+  assert.doesNotMatch(find(on, "쿨감모자"), /포함/);
+  assert.doesNotMatch(find(on, "깨끗한신발"), /⚠/, "유지 대상이 없는 행에는 표시가 없다");
+  // 안내문
+  for (const note of ["쿨감·드롭·메소 줄 유지", "등급 상승 결과는 이 옵션과 관계없이 채택"]) assert.ok(on.includes(note), note);
+  // 드롭만 있는 행
+  const drop = innerPot(character({ item: [potItem({ potential_option_1: DROP20 })] }), { keepLines: true }, rules);
+  assert.match(drop, /⚠ 드롭 \+20% 유지 조건 적용/);
+  // 저장된 옵션(normalizeOpts)을 거쳐도 같다
+  assert.match(innerPot(c, normalizeOpts({ keepLines: true }), rules), /유지 조건 적용/);
+  // 계산이 실제로 바뀐 값이 화면 셀에 반영
+  const cell = (h) => cellsOf(potSection(h))[4];
+  assert.notEqual(cell(innerPot(character({ item: [potItem({ potential_option_1: CD2 })] }), { keepLines: true }, rules)),
+    cell(innerPot(character({ item: [potItem({ potential_option_1: CD2 })] }), { keepLines: false }, rules)));
+});
+
+test("카드: 쿨감 유지 문구·체크박스는 XSS 이스케이프 (줄 이름이 그대로 나오는 ⚠ 포함 문구)", () => {
+  const evil = "<b>x</b> 재사용 대기시간 -2초";
+  const c = character({ item: [potItem({ potential_option_1: evil })] });
+  const off = innerPot(c, { keepLines: false });
+  assert.doesNotMatch(off, /<b>x<\/b>/);
+  assert.match(off, /&lt;b&gt;x&lt;\/b&gt; 재사용 대기시간 -2초 포함/);
+  // 켜면 유지 문구는 종류·수치만 보여 주므로 이름이 새어 나오지 않고, 마크업도 깨지지 않는다
+  const on = innerPot(c, { keepLines: true });
+  assert.doesNotMatch(on, /<b>x|x<\/b>/);
+  assert.match(on, /⚠ 쿨감 -2초 유지 조건 적용/);
+  // 저장소에 문자열 등 이상한 값이 들어 있어도 체크되지 않는다
+  assert.doesNotMatch(innerPot(c, { keepLines: "<script>" }), /keepLines" checked/);
+});
+
+test("카드 이벤트: 체크박스를 바꾸면 keepLines 를 공통 키에 저장하고 열린 카드를 다시 그린다", (t) => {
+  mockStorage(t);
+  const rules = KEEP_RULES("main", "legendary");
+  const c = KEEP_CHAR();
+  const openBox = { dataset: { upgradeChar: "c0", upgradeFold: ID }, innerHTML: "처음", removeAttribute() {},
+    closest: (sel) => (sel === "details" ? { open: true } : null), querySelectorAll: () => [] };
+  const listeners = [];
+  const root = {
+    addEventListener: (type, fn, capture) => listeners.push({ type, fn, capture }), removeEventListener() {},
+    contains: () => true, querySelectorAll: (sel) => (sel === ".upgrade-box" ? [openBox] : []),
+  };
+  bindUpgrade(root, new Map([["c0", c]]), rules, []);
+  const change = listeners.find((l) => l.type === "change").fn;
+  const el = { dataset: { upgradeOpt: "keepLines" }, type: "checkbox", checked: true, closest: (sel) => (sel === ".upgrade-box" ? openBox : null) };
+  change({ target: { closest: (sel) => (sel === "[data-upgrade-opt]" ? el : null) } });
+  assert.equal(loadOpts().keepLines, true);
+  assert.match(openBox.innerHTML, /data-upgrade-opt="keepLines" checked/);
+  assert.match(openBox.innerHTML, /유지 조건 적용/);
+  el.checked = false;
+  change({ target: { closest: (sel) => (sel === "[data-upgrade-opt]" ? el : null) } });
+  assert.equal(loadOpts().keepLines, false);
+  assert.doesNotMatch(openBox.innerHTML, /유지 조건 적용/);
 });

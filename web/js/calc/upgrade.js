@@ -9,7 +9,7 @@ import { expected, maxStar, nextStar } from "./starforce.js";
 import { parseSymbolName, mesoCost, growthReq, daysFor } from "./symbol.js";
 
 export const DEFAULT_DEFENSE = 300;
-export const DEFAULT_OPTS = { safeguard: [], mvp: 0, pcroom: false, includeZero: false, defense: DEFAULT_DEFENSE };
+export const DEFAULT_OPTS = { safeguard: [], mvp: 0, pcroom: false, includeZero: false, defense: DEFAULT_DEFENSE, keepLines: false };
 
 // 스타포스·심볼은 방어율 무시를 바꾸지 않아 방어율 항이 증가율 비율에서 약분된다.
 // 방무가 낮은 캐릭터도 지표가 0이 되지 않도록 방어율 0(항 = 1)으로 계산한다.
@@ -341,13 +341,14 @@ function makeEvaluator({ A, B }, base, scale, cur, dmgOpts, f0) {
 /**
  * 줄별 표 한 장을 한 번 순회해 { chance: Pr[g > 0], gain: E[max(0, g)], mean: E[g] } 를 돌려준다.
  * g = 1회 재설정 결과의 증가율 %. mean 은 나빠지는 결과도 부호 그대로 더한 평균이다.
+ * accept(옵션 이름 3개) 가 있으면 g > 0 이어도 accept 가 false 인 조합은 chance·gain 에 넣지 않는다 (mean 은 그대로).
  */
-export function tableOutcome(lines, exclusive, vecOf, evaluate) {
+export function tableOutcome(lines, exclusive, vecOf, evaluate, accept = null) {
   let chance = 0, gain = 0, mean = 0;
   enumerateLines(lines, exclusive, (names, prob) => {
     const g = evaluate(vecOf(names[0]), vecOf(names[1]), vecOf(names[2]));
     mean += prob * g;
-    if (g > EPS_GAIN) { chance += prob; gain += prob * g; }
+    if (g > EPS_GAIN && (!accept || accept(names))) { chance += prob; gain += prob * g; }
   });
   return { chance, gain, mean };
 }
@@ -369,10 +370,11 @@ export function tierUpRate(tier) {
  * (좋아졌을 때의 평균이라 음수가 되지 않음) 를 돌려준다. gain 이 음수(평균 손해)이면 loss = true 이고 expectedMeso 는 null 이다:
  * 등급이 오르면 나빠도 채택되어 "좋아질 때까지" 반복한다는 가정이 맞지 않기 때문이다.
  * r 은 천장을 반영한 1 / tierAttempts 를 넘겨야 한다(tierUpRate). nextLines 가 없으면(레전드리) 등급 상승은 섞지 않는다.
+ * accept(옵션 이름 3개)가 있으면 현재 등급 쪽 채택 조건에만 더해진다(등급 상승 결과는 그대로 항상 채택).
  * 표는 [[[이름, 확률] ...] x3] 형식.
  */
-export function rerollOutcome({ cost, currentLines, nextLines, tierRate, exclusive, vecOf, evaluate }) {
-  const now = tableOutcome(currentLines, exclusive, vecOf, evaluate);
+export function rerollOutcome({ cost, currentLines, nextLines, tierRate, exclusive, vecOf, evaluate, accept = null }) {
+  const now = tableOutcome(currentLines, exclusive, vecOf, evaluate, accept);
   const r = nextLines ? tierRate : 0;
   const up = r > 0 ? tableOutcome(nextLines, exclusive, vecOf, evaluate) : { chance: 0, gain: 0, mean: 0 };
   const chance = (1 - r) * now.chance + r * up.chance;
@@ -393,7 +395,7 @@ export function rerollOutcome({ cost, currentLines, nextLines, tierRate, exclusi
 
 /**
  * 한 캐릭터의 강화 효율.
- * opts = { safeguard[], mvp, pcroom, includeZero, defense } (없는 값은 DEFAULT_OPTS), sfEvents = detectStarforceEvents 결과 { events }.
+ * opts = { safeguard[], mvp, pcroom, includeZero, defense, keepLines } (없는 값은 DEFAULT_OPTS), sfEvents = detectStarforceEvents 결과 { events }.
  * defense(보스 방어율 %)는 잠재능력의 방어율 무시 계산에만 쓰고, 스타포스·심볼 증가율은 방어율 항을 1로 둔다.
  * 반환 { job, base, scale, starforce: 순위표, symbol: 순위표, potential: 순위표, potentialReason: string|null,
  *        excluded: [{ kind, status: "unknown"|"excluded", name, reason, ... }] }
@@ -402,8 +404,10 @@ export function rerollOutcome({ cost, currentLines, nextLines, tierRate, exclusi
  *   meso: 1회 재설정 비용, gainPct: 1회 기대 증가율(등급이 오르면 부호 있는 평균이라 음수 가능), chance: 좋아질 확률,
  *   expectedMeso(gainPct 가 음수이면 null), avgGain: 좋아졌을 때의 평균 증가율, loss: gainPct 가 음수(평균 손해),
  *   tierRate: 천장을 반영한 1회 등급 상승 확률,
- *   lostLines: 현재 줄 중 쿨감·드롭·메소 문구(효과 0으로 계산되어 재설정하면 잃을 수 있는 줄), efficiency, rank }
- * 잠재 결과는 (캐릭터 객체, 수치표, 방어율)이 같으면 재사용한다. 스타포스 옵션(MVP·PC방·파괴 방지·0성)과는 무관하다.
+ *   lostLines: 현재 줄 중 쿨감·드롭·메소 문구(효과 0으로 계산되어 재설정하면 잃을 수 있는 줄),
+ *   keepLines: opts.keepLines 가 켜졌을 때 현재 줄에서 지켜야 하는 [{ kind: "cooldown"|"drop"|"meso", min }] (꺼져 있으면 []), efficiency, rank }
+ * keepLines 옵션: 현재 등급 결과는 g > 0 이고 위 종류별 합계가 현재 이상일 때만 채택한다. 등급 상승 결과는 이 옵션과 관계없이 항상 채택.
+ * 잠재 결과는 (캐릭터 객체, 수치표, 방어율, keepLines)가 같으면 재사용한다. 스타포스 옵션(MVP·PC방·파괴 방지·0성)과는 무관하다.
  */
 export function analyzeUpgrades(c, rules, rawOpts = null, sfEvents = null) {
   const sfRules = rules?.starforce, table = rules?.starforceStats, symRules = rules?.symbol;
@@ -466,8 +470,9 @@ export function analyzeUpgrades(c, rules, rawOpts = null, sfEvents = null) {
     });
   }
 
-  const pot = cachedPotential(c, rules, defense, () => {
-    const r = potentialRows(c, items, job, base, scale, rules, defense);
+  const keep = opts.keepLines === true;
+  const pot = cachedPotential(c, rules, defense, keep, () => {
+    const r = potentialRows(c, items, job, base, scale, rules, defense, keep);
     return { ...r, rows: rankUpgrades(r.rows) };
   });
   excluded.push(...pot.excluded);
@@ -477,30 +482,65 @@ export function analyzeUpgrades(c, rules, rawOpts = null, sfEvents = null) {
   };
 }
 
-// 잠재 결과는 캐릭터 데이터·수치표·방어율에만 의존하므로 옵션(MVP·PC방 등)이 바뀌어도 다시 순회하지 않는다.
+// 잠재 결과는 캐릭터 데이터·수치표·방어율·keepLines 에만 의존하므로 옵션(MVP·PC방 등)이 바뀌어도 다시 순회하지 않는다.
 // 캐릭터 객체는 불변으로 가정한다(제자리 수정 시 이전 결과가 나옴). 반환한 순위표 배열·행도 캐시와 공유되므로 호출부에서 고치지 않는다.
-const potentialCache = new WeakMap(); // 캐릭터 객체 → Map(방어율 → { refs, value })
+const potentialCache = new WeakMap(); // 캐릭터 객체 → Map(방어율·keepLines → { refs, value })
 
-function cachedPotential(c, rules, defense, compute) {
+function cachedPotential(c, rules, defense, keep, compute) {
   const refs = [rules?.potential, rules?.potentialMeta, rules?.hyperStat];
   let byDefense = potentialCache.get(c);
   if (!byDefense) { byDefense = new Map(); potentialCache.set(c, byDefense); }
-  const hit = byDefense.get(defense);
+  const key = `${defense}|${keep ? 1 : 0}`;
+  const hit = byDefense.get(key);
   if (hit && hit.refs.every((r, i) => r === refs[i])) return hit.value;
   const value = compute();
-  byDefense.set(defense, { refs, value });
+  byDefense.set(key, { refs, value });
   return value;
 }
 
+const KEEP_KINDS = ["cooldown", "drop", "meso"]; // 효과 0으로 계산하지만 실제로는 가치가 있는 종류
+
+/** API 의 "옵션 : 수치" 표기를 확률표 표기("옵션 수치")로 맞춘다. 문자열이 아니면 "" */
+const lineKey = (name) => (typeof name === "string" ? name.replace(/\s*:\s*/g, " ").trim() : "");
+
 /** 효과 0으로 계산하지만 실제로는 가치가 있는 줄(쿨감·드롭·메소). 재설정하면 잃을 수 있어 표시한다 */
 function isIgnoredLine(name) {
-  if (typeof name !== "string") return false;
-  const s = name.replace(/\s*:\s*/g, " ").trim();
-  return ["cooldown", "drop", "meso"].some((k) => KINDS[k].value(s) > 0);
+  const s = lineKey(name);
+  return KEEP_KINDS.some((k) => KINDS[k].value(s) > 0);
+}
+
+/** 옵션 이름 → [쿨감 초, 드롭 %, 메소 %] (해당 없으면 0). sumsOf 를 만들 때마다 새 캐시를 가진다 */
+function makeKeepSums() {
+  const cache = new Map();
+  return (name) => {
+    let v = cache.get(name);
+    if (!v) { const s = lineKey(name); v = KEEP_KINDS.map((k) => KINDS[k].value(s)); cache.set(name, v); }
+    return v;
+  };
+}
+
+/** 현재 줄 3개에서 합계가 0보다 큰 종류 → [{ kind, min }] (없으면 []) */
+export function keepRequirements(curNames, sumsOf = makeKeepSums()) {
+  const total = [0, 0, 0];
+  for (const n of curNames) sumsOf(n).forEach((v, i) => { total[i] += v; });
+  return KEEP_KINDS.map((kind, i) => ({ kind, min: total[i] })).filter((r) => r.min > 0);
+}
+
+/**
+ * 유지 조건 판정 함수: (결과 3줄 이름) → 요구한 종류마다 합계가 min 이상이면 true. 요구가 없으면 null(조건 없음).
+ * 종류별 합계는 sumsOf(옵션 이름별 캐시)로 구한다.
+ */
+export function makeKeepAccept(requirements, sumsOf = makeKeepSums()) {
+  if (!requirements.length) return null;
+  const idx = requirements.map((r) => KEEP_KINDS.indexOf(r.kind));
+  return (names) => {
+    const a = sumsOf(names[0]), b = sumsOf(names[1]), c = sumsOf(names[2]);
+    return requirements.every((r, j) => a[idx[j]] + b[idx[j]] + c[idx[j]] >= r.min);
+  };
 }
 
 /** 장착 장비 전체의 잠재·에디 재설정 효율. 반환 { rows, excluded, reason } (reason = 표 전체를 못 만든 이유) */
-function potentialRows(c, items, job, base, scale, rules, defense) {
+function potentialRows(c, items, job, base, scale, rules, defense, keep) {
   const pot = rules?.potential, meta = rules?.potentialMeta;
   if (!pot || !meta) return { rows: [], excluded: [], reason: "잠재능력 수치표가 없음" };
   const dmgOpts = { defense };
@@ -516,6 +556,7 @@ function potentialRows(c, items, job, base, scale, rules, defense) {
     if (!v) { v = optionEffect(name, job, charLevel); cache.set(name, v); }
     return v;
   };
+  const sumsOf = makeKeepSums(); // 유지 조건용 종류별 합계 캐시 (장비 전체가 공유)
   const rows = [], excluded = [];
   for (const it of items) {
     if (!it) continue;
@@ -552,10 +593,12 @@ function potentialRows(c, items, job, base, scale, rules, defense) {
       const cur = addEffects(curNames.map(vecOf));
       const lostLines = curNames.filter(isIgnoredLine);
       const evaluate = makeEvaluator(model, base, scale, cur, dmgOpts, f0);
+      const keepLines = keep ? keepRequirements(curNames, sumsOf) : [];
+      const accept = makeKeepAccept(keepLines, sumsOf);
       rows.push({
         ...id,
-        ...rerollOutcome({ cost, currentLines, nextLines, tierRate, exclusive: meta.exclusive, vecOf, evaluate }),
-        lostLines,
+        ...rerollOutcome({ cost, currentLines, nextLines, tierRate, exclusive: meta.exclusive, vecOf, evaluate, accept }),
+        lostLines, keepLines,
       });
     }
   }
