@@ -14,6 +14,17 @@ export function matchSetup(text, setups) {
   return best;
 }
 
+/**
+ * fromGrade 에서 toGrade 로 올린 뒤 조건 확률 optionProb 로 돌릴 때의 기대 메소. 등급 상승 메타·비용을 모르면 Infinity.
+ * optionProb 가 null 이면 등급 상승 비용만(하한) 돌려준다.
+ */
+function costTo(meta, kind, level, fromGrade, toGrade, optionProb) {
+  const steps = GRADES.slice(GRADES.indexOf(fromGrade), GRADES.indexOf(toGrade));
+  const known = steps.every((g) => meta.tier?.[kind]?.[g]) && [...steps, toGrade].every((g) => resetCost(meta, kind, level, g) != null);
+  const meso = known ? expectedPotential(meta, { kind, level, fromGrade, toGrade, optionProb }).meso : Infinity;
+  return Number.isFinite(meso) ? meso : Infinity;
+}
+
 export function setupPlan({ items = [], tables, meta, setup, minLines = 1, kind = "main", mainStat = "STR" }) {
   if (!["main", "additional"].includes(kind) || !Number.isInteger(minLines) || minLines < 1 || minLines > 3
       || !setup?.kinds?.length || setup.kinds.some((k) => !KINDS[k])) throw new Error("세팅 조건을 확인하세요.");
@@ -34,7 +45,10 @@ export function setupPlan({ items = [], tables, meta, setup, minLines = 1, kind 
     const finish = (status, note) => { row.status = status; row.note = note; plan[status].push(row); };
     if (predicate(current)) { row.attempts = 0; row.meso = 0; finish("done", "충족"); continue; }
     const code = partCode(tables, item), level = Number(item.item_level);
-    let hasTable = false, hasOption = false, target = null;
+    let hasTable = false, hasOption = false, currentPossible = false;
+    // 조건 확률이 0보다 큰 등급 중 기대 메소가 가장 적은 등급을 목표로 한다(하위 등급 확률이 낮으면 올린 뒤 돌리는 편이 쌀 수 있음).
+    // 비용을 모르는 후보는 아는 후보보다 뒤, 모두 모르면 가장 낮은 등급. 같은 메소면 낮은 등급.
+    let target = null, bestMeso = Infinity;
     for (const g of GRADES) {
       const lines = tableFor(tables, kind, g, code, level);
       if (!lines) continue;
@@ -43,10 +57,17 @@ export function setupPlan({ items = [], tables, meta, setup, minLines = 1, kind 
       if (!availableKinds.length) continue;
       hasOption = true;
       if (grade && GRADES.indexOf(g) < GRADES.indexOf(grade)) continue;
+      // 등급이 없으면 비용을 표시하지 않으므로 가장 낮은 후보에서 멈춘다.
+      if (target && !grade) break;
+      // 등급 상승 비용만으로 이미 최선보다 비싸면 이 등급과 그 위는 볼 필요가 없다(상위일수록 상승 비용이 큼).
+      if (grade && g !== grade && Number.isFinite(bestMeso) && costTo(meta, kind, level, grade, g, null) >= bestMeso) break;
       const key = `${g}|${code}|${level}`;
       if (!probabilities.has(key)) probabilities.set(key, conditionProbability(lines, predicate, meta.exclusive));
       const probability = probabilities.get(key);
-      if (probability > 0) { target = { g, probability, availableKinds }; break; }
+      if (!(probability > 0)) continue;
+      if (g === grade) currentPossible = true;
+      const meso = grade ? costTo(meta, kind, level, grade, g, probability) : Infinity;
+      if (!target || meso < bestMeso) { target = { g, probability, availableKinds }; if (meso < bestMeso) bestMeso = meso; }
     }
     if (!hasTable) { finish("impossible", "잠재능력 확률표가 없는 부위"); continue; }
     if (!hasOption) { finish("impossible", "확률표의 어느 등급에서도 해당 옵션이 나오지 않음"); continue; }
@@ -64,7 +85,7 @@ export function setupPlan({ items = [], tables, meta, setup, minLines = 1, kind 
     row.attempts = Number.isFinite(expected.attempts) ? expected.attempts : null;
     const costsKnown = [...steps, target.g].every((g) => resetCost(meta, kind, level, g) != null);
     row.meso = costsKnown && Number.isFinite(expected.meso) ? expected.meso : null;
-    finish("todo", row.higherGrade ? "현재 등급 불가 · 상위 등급에서 가능" : "작업 필요");
+    finish("todo", !row.higherGrade ? "작업 필요" : currentPossible ? "상위 등급에서 하는 편이 기대 메소가 적음" : "현재 등급 불가 · 상위 등급에서 가능");
   }
   plan.todo.sort((a, b) => (b.probability ?? -1) - (a.probability ?? -1) || (a.meso ?? Infinity) - (b.meso ?? Infinity));
   plan.nextSteps = plan.todo.map((row) => ({ slot: row.slot, text: row.probability == null ? row.note

@@ -6,6 +6,8 @@
   python -m collector.fetch_potential
 
 장비를 바꿨을 때만 다시 실행하면 됩니다. 요청 사이에 1초씩 쉽니다.
+이미 받은 (종류, 등급, 부위, 레벨) 표는 다시 받지 않으므로, 출력의 fetched 는 마지막 실행 날짜일 뿐
+모든 표를 그날 받았다는 뜻은 아닙니다. 공식 확률이 바뀌면 potential.json 을 지우고 다시 받으세요.
 """
 from __future__ import annotations
 
@@ -23,7 +25,7 @@ from .util import DATA, ROOT, now_kst, read_json
 URL = "https://maplestory.nexon.com/Guide/OtherProbability/cube/GetSearchProbList"
 REFERER = "https://maplestory.nexon.com/Guide/OtherProbability/cube/black"
 CUBES = {"main": "5062010", "additional": "5062500"}  # 잠재능력 재설정/블랙 큐브, 에디셔널 잠재능력 재설정
-GRADES = {"unique": 3, "legendary": 4}
+GRADES = {"rare": 1, "epic": 2, "unique": 3, "legendary": 4}  # 공식 확률 검색의 등급 코드
 # 공식 확률 검색의 부위 코드
 PARTS = {"무기": 1, "엠블렘": 2, "보조무기": 3, "방패": 5, "모자": 6, "상의": 7, "한벌옷": 8, "하의": 9,
          "신발": 10, "장갑": 11, "망토": 12, "벨트": 13, "어깨장식": 14, "얼굴장식": 15, "눈장식": 16,
