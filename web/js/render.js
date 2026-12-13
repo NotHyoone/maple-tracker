@@ -1,6 +1,9 @@
 // 화면 조각을 HTML 문자열로 만드는 함수들. 모든 데이터 값은 esc()로 이스케이프합니다.
-import { esc, fmtNum, fmtDate, leftBadge, isEndingSoon, sparkPoints, powerTrend } from "./format.js";
-import { fold, foldCard } from "./fold.js";
+import { esc, fmtNum, fmtDate, leftBadge, isEndingSoon, sparkPoints } from "./format.js";
+import { fold, foldCard, foldState } from "./fold.js";
+import {
+  PRESET_KEYS, PRESET_LABEL, MODES, powerDays, appliedPresets, loadView, loadSelection, normalizeSelection,
+} from "./power.js";
 import { availablePresets, pickPreset, diffItems } from "./presets.js";
 import { addOptionCoefficients, addOptionScore, addOptionText } from "./calc/addoption.js";
 import { guessMainStat } from "./potgoal.js";
@@ -37,43 +40,96 @@ export function sparkline(values, emptyText = "기록이 쌓이면(2일 이상) 
     `<polyline class="sp-l" points="${pts.map(([a, b]) => `${a.toFixed(1)},${b.toFixed(1)}`).join(" ")}"/>${dots}</svg>`;
 }
 
-// 전투력 추이 영역: 보스 세팅 기록(측정값, 없는 날은 계산값)이 있으면 그 값만, 없으면 전체 기록을 그린다.
-function powerTrendSection(hist) {
-  const trend = powerTrend(hist);
-  if (trend.mode === "boss") {
-    const last = trend.days.at(-1);
-    const date = String(last.date ?? "");
-    const hasEstimate = trend.days.some((d) => d.estimated);
-    return '<h3>전투력 추이 <span class="sub">보스 세팅 기준</span></h3>' +
-      sparkline(trend.days.map((d) => d.value), "보스 세팅 기록이 2일 이상 쌓이면 그래프가 표시됩니다.",
-        trend.days.map((d) => d.estimated)) +
-      (hasEstimate ? '<p class="muted">빈 점은 계산값(추정)입니다. 사냥 세팅으로 끝난 날의 보스 전투력을 계산했습니다.</p>' : "") +
-      `<p class="muted">최근 ${last.estimated ? "계산" : "측정"} ${esc(date.slice(5, 7))}.${esc(date.slice(8, 10))} · ${esc(fmtNum(last.value))}</p>`;
-  }
-  return "<h3>전투력 추이</h3>" + sparkline(hist.map((h) => h.combat_power)) +
-    (trend.mode === "fallback" ? '<p class="muted">보스 세팅으로 측정된 기록이 없어 전체 기록을 표시합니다.</p>' : "");
+const MODE_LABEL = { boss: "보스", hunt: "사냥" };
+const POWER_NOTE = "수집한 날의 프리셋 번호로 날을 나눕니다. 번호가 없는 예전 기록은 수집 때 config 기준으로 구분한 값을 쓰고, " +
+  "보스의 기본 선택은 config.toml의 보스 프리셋입니다(없으면 모두 확인 안 함). 계산값은 보스 선택이 기본값과 같을 때만 보입니다.";
+
+const monthDay = (date) => `${esc(String(date ?? "").slice(5, 7))}.${esc(String(date ?? "").slice(8, 10))}`;
+
+// 전투력 헤드라인: 선택한 모드의 가장 최근 값과 날짜·종류. 값이 하나도 없으면 현재 상태창 전투력을 "(세팅 미확인)"으로 표시
+function powerHeadline(st, days) {
+  const last = days.at(-1);
+  const note = last ? `${monthDay(last.date)} ${last.estimated ? "계산" : "측정"}` : "세팅 미확인";
+  return `<div><span>전투력</span><b>${fmtNum(last ? last.value : st["전투력"])} <span class="pw-note">(${note})</span></b></div>`;
 }
 
-function heroCard(c, a) {
+function powerViewToggle(view) {
+  return '<div class="power-seg" role="group" aria-label="전투력 세팅 기준">' + MODES.map((mode) =>
+    `<button type="button" data-power-view="${mode}" class="${mode === view ? "on" : ""}" aria-pressed="${mode === view}">` +
+    `${MODE_LABEL[mode]}</button>`).join("") + "</div>";
+}
+
+// 전투력 추이 영역: 선택한 모드의 날(측정값, 보스는 계산값 포함)만 그리고, 하나도 없으면 전체 기록을 그린다.
+function powerTrendSection(hist, days, view) {
+  const label = MODE_LABEL[view];
+  if (days.length) {
+    return `<h3>전투력 추이 <span class="sub">${label} 세팅 기준</span></h3>` +
+      sparkline(days.map((d) => d.value), `${label} 세팅 기록이 2일 이상 쌓이면 그래프가 표시됩니다.`, days.map((d) => d.estimated)) +
+      (days.some((d) => d.estimated)
+        ? '<p class="muted">빈 점은 계산값(추정)입니다. 사냥 세팅으로 끝난 날의 보스 전투력을 계산했습니다.</p>' : "");
+  }
+  const classified = hist.some((h) => h && typeof h === "object" && ("presets" in h || "boss_combat_power" in h));
+  return "<h3>전투력 추이</h3>" + sparkline(hist.map((h) => h.combat_power)) +
+    (classified ? `<p class="muted">${label} 세팅으로 구분된 기록이 없어 전체 기록을 표시합니다.</p>` : "");
+}
+
+// "프리셋 설정" 접기 영역: 보스·사냥 각각 장비·어빌리티·하이퍼스탯 번호(확인 안 함, 1~3)와 지금 적용 중인 번호
+function powerPresetsHtml(c, state) {
+  const id = `char:${c.basic?.character_name}:power`;
+  const open = typeof state.open === "boolean" ? state.open : foldState(id, false);
+  const selection = normalizeSelection(state.selection, c.boss_presets);
+  const applied = appliedPresets(c);
+  const appliedText = PRESET_KEYS.filter((k) => applied[k] != null).map((k) => `${PRESET_LABEL[k]} ${applied[k]}`).join(" · ");
+  const select = (mode, key) => {
+    const options = [["", "확인 안 함"], ...[1, 2, 3].map((n) => [n, n])].map(([value, text]) =>
+      `<option value="${value}"${value === (selection[mode][key] ?? "") ? " selected" : ""}>${text}</option>`).join("");
+    return `<label>${PRESET_LABEL[key]} <select data-power-mode="${mode}" data-power-key="${key}" ` +
+      `aria-label="${MODE_LABEL[mode]} ${PRESET_LABEL[key]} 프리셋">${options}</select></label>`;
+  };
+  const rows = MODES.map((mode) =>
+    `<div class="power-row"><b>${MODE_LABEL[mode]}</b>${PRESET_KEYS.map((key) => select(mode, key)).join("")}</div>`).join("");
+  return `<details class="fold power-presets" data-fold="${esc(id)}" data-power-presets${open ? " open" : ""}>` +
+    '<summary><span class="fold-t">프리셋 설정</span></summary><div class="fold-b">' +
+    `<p class="muted">지금 적용 중: ${appliedText ? esc(appliedText) : "알 수 없음"}</p>${rows}` +
+    '<div class="row"><button type="button" class="btn small" data-power-reset>기본값으로</button></div>' +
+    `<p class="muted">${esc(POWER_NOTE)}</p></div></details>`;
+}
+
+const DEFAULT_ANALYSIS = { hexa_avg: 0, starforce_avg: 0, exp_per_day: null };
+
+/**
+ * 첫 카드(.card[data-power-card]) 안쪽 HTML. state = { view, selection, open }을 주지 않으면 저장소에서 읽는다
+ * (bindPower가 카드를 다시 그릴 때는 메모리 상태를 넘긴다)
+ */
+export function heroInnerHtml(c, guide, state = null) {
+  const a = guide?.analysis || DEFAULT_ANALYSIS;
   const b = c.basic, st = c.stat || {};
   const rate = Number(b.character_exp_rate) || 0;
   const hist = c.history || [];
-  return `<div class="card"><div class="hero">
+  const s = state ?? { view: loadView(), selection: loadSelection(c) };
+  const view = s.view === "hunt" ? "hunt" : "boss";
+  const { days } = powerDays(hist, s.selection, c.boss_presets, view);
+  return `<div class="hero">
 <img src="${esc(b.character_image)}" alt="">
 <div><div class="name">${esc(b.character_name)}</div>
 <div class="sub">${esc(b.world_name)} · ${esc(b.character_class)} · ${esc(b.character_guild_name || "길드 없음")}</div>
 <div><b>Lv.${esc(b.character_level)}</b> <span class="sub">${rate.toFixed(3)}%</span></div>
 <div class="bar"><i style="width:${Math.min(rate, 100).toFixed(1)}%"></i></div></div></div>
+${powerViewToggle(view)}
 <div class="kv">
-<div><span>전투력</span><b>${fmtNum(st["전투력"])}</b></div>
+${powerHeadline(st, days)}
 <div><span>유니온</span><b>${esc(a.union_level || "-")}</b></div>
 <div><span>하루 평균 경험치</span><b>${a.exp_per_day != null ? a.exp_per_day.toFixed(2) + "%" : "기록 중"}</b></div>
 <div><span>다음 레벨까지</span><b>${a.days_to_next ? `약 ${Math.round(a.days_to_next)}일` : "-"}</b></div>
 <div><span>아케인 / 어센틱 포스</span><b>${esc(st["아케인포스"] ?? "-")} / ${esc(st["어센틱포스"] ?? "-")}</b></div>
 <div><span>무릉도장</span><b>${esc(c.dojang?.dojang_best_floor || "-")}층</b></div>
 </div>
-${powerTrendSection(hist)}
-</div>`;
+${powerTrendSection(hist, days, view)}
+${powerPresetsHtml(c, s)}`;
+}
+
+function heroCard(c, guide, group) {
+  return `<div class="card" data-power-card="${esc(group)}">${heroInnerHtml(c, guide)}</div>`;
 }
 
 function guideCard(guide, eventsById, now, prefix) {
@@ -241,10 +297,10 @@ export function accountCard(account) {
 }
 
 export function characterPane(c, guide, eventsById, now, group = JSON.stringify([c.basic.world_name, c.basic.character_name]), addOptionRules = null, hyperRules = null, rules = null, events = null) {
-  const a = guide?.analysis || { hexa_avg: 0, starforce_avg: 0, exp_per_day: null };
+  const a = guide?.analysis || DEFAULT_ANALYSIS;
   const prefix = `char:${c.basic.character_name}`;
   const errors = c.errors?.length ? `<p class="muted">일부 정보 조회 실패: ${esc(c.errors.join("; ").slice(0, 300))}</p>` : "";
-  return heroCard(c, a) + guideCard(guide, eventsById, now, prefix) + statCard(c.stat || {}, `${prefix}:stat`) +
+  return heroCard(c, guide, group) + guideCard(guide, eventsById, now, prefix) + statCard(c.stat || {}, `${prefix}:stat`) +
     hexaCard(c.hexamatrix, a, `${prefix}:hexa`) + symbolCard(c.symbol, `${prefix}:symbol`) + itemCard(c, a, `${group}:item`, `${prefix}:item`, addOptionRules) +
     abilityCard(c.ability, `${group}:ability`, `${prefix}:ability`) + hyperStatCard(c.hyper_stat, `${group}:hyper`, `${prefix}:hyper`, { c, rules: hyperRules, charKey: group }) +
     upgradeCardHtml({ id: `${prefix}:upgrade`, charKey: group, c, rules, events, now }) +

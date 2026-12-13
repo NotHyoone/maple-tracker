@@ -48,12 +48,17 @@ class BossPowerBase(unittest.TestCase):
         self.past = {}        # 날짜 -> {항목: 번호 또는 응답 dict}
         self.past_power = {}  # 날짜 -> 전투력 또는 stat 응답
         self.failures = {}    # (경로, 날짜 또는 None) -> 예외
+        self.scripted = {}    # (경로, ocid) -> 날짜 없는 호출 순서대로 낼 예외 목록 (None이면 정상 응답)
         self.log = ""
 
     def response(self, path, **params):
         date = params.get("date")
         if (path, date) in self.failures:
             raise self.failures[(path, date)]
+        if date is None and self.scripted.get((path, params.get("ocid"))):
+            error = self.scripted[(path, params.get("ocid"))].pop(0)
+            if error is not None:
+                raise error
         if path == "character/list":
             return {"account_list": [{"character_list": self.targets}]}
         if date is None:
@@ -93,6 +98,16 @@ class BossPowerBase(unittest.TestCase):
     def folder(self, index=0):
         return characters.CHAR_DIR / util.safe_name(self.targets[index]["character_name"])
 
+    def script(self, path, *errors, ocid="secret-0"):
+        """그 캐릭터의 날짜 없는 path 호출을 순서대로 errors(None이면 정상)만큼 실패시킴. 프리셋 3종은 매 실행 받으므로
+        첫 호출(실행마다 받는 조회)을 실패시켜야 보스 세팅 확인의 추가 조회가 생김"""
+        self.scripted[(path, ocid)] = list(errors)
+
+    def fail_regular_presets(self, ocid="secret-0"):
+        """실행마다 받는 프리셋 3종을 한 번씩 실패시킴 (이후 추가 조회는 정상 응답)"""
+        for path in PRESET_PATHS:
+            self.script(path, NexonError("failed"), ocid=ocid)
+
     def seed_today_cached(self):
         """오늘 이미 하루 1회 항목을 받은 상태 (이후 실행은 프리셋을 다시 받지 않음). 캐시된 프리셋은 보스 세팅"""
         for target in self.targets:
@@ -124,7 +139,8 @@ class BossPowerBase(unittest.TestCase):
         return result
 
     def boss_calls(self):
-        return len(self.calls(*PRESET_PATHS)) + len(self.calls("character/stat", dated=True))
+        """보스 세팅 확인이 쓴 호출 수: 프리셋 조회와 날짜 지정 stat에서 실행마다 받는 프리셋(캐릭터당 3회)은 뺀다"""
+        return len(self.calls(*PRESET_PATHS)) - 3 * len(self.targets) + len(self.calls("character/stat", dated=True))
 
 
 class TodayMeasureTest(BossPowerBase):
@@ -134,7 +150,7 @@ class TodayMeasureTest(BossPowerBase):
         self.assertEqual(today["boss_combat_power"], 45_410_000)
         self.assertEqual(today["combat_power"], 45_410_000)
         for path in PRESET_PATHS:
-            self.assertEqual(len(self.calls(path, ocid="secret-0")), 1)  # 하루 1회 수집분뿐
+            self.assertEqual(len(self.calls(path, ocid="secret-0")), 1)  # 실행마다 받는 조회뿐 (추가 조회 없음)
         self.assertEqual(result["characters"][0]["history"], util.read_json(self.folder() / "history.json"))
         self.assertEqual(result["characters"][0]["history"][-1]["boss_combat_power"], 45_410_000)
 
@@ -170,14 +186,25 @@ class TodayMeasureTest(BossPowerBase):
                 self.collect()
                 self.assertNotIn("boss_combat_power", self.saved()[TODAY])
 
-    def test_cached_presets_are_never_paired_with_todays_stat(self):
-        self.seed_today_cached()  # 캐시에는 보스 프리셋(2/2/1)이 들어 있다
+    def test_every_run_presets_are_fresh_so_mismatch_needs_no_extra_calls(self):
+        self.seed_today_cached()  # 캐시에는 보스 프리셋(2/2/1)이 들어 있지만 쓰지 않는다
         self.live.update({"hyper_stat": "1"})  # 지금은 사냥 세팅
         self.collect()
         self.assertNotIn("boss_combat_power", self.saved()[TODAY])
-        self.assertEqual(len(self.calls(*PRESET_PATHS, ocid="secret-0")), 1)  # 하이퍼스탯만 조회하고 멈춤
+        self.assertEqual(len(self.calls(*PRESET_PATHS, ocid="secret-0")), 3)  # 실행마다 받는 3회뿐
+        self.assertEqual(self.boss_calls(), 0)
+
+    def test_failed_preset_is_not_replaced_by_cached_value_for_pairing(self):
+        self.seed_today_cached()  # 캐시된 하이퍼스탯은 보스 번호(2)
+        self.live.update({"hyper_stat": "1"})
+        self.script("character/hyper-stat", NexonError("failed"))  # 이번 실행의 조회 실패
+        self.collect()
+        self.assertNotIn("boss_combat_power", self.saved()[TODAY])  # 캐시(2)와 짝짓지 않고 지금 값(1)을 다시 조회함
+        self.assertEqual([c.args[0] for c in self.calls("character/hyper-stat", ocid="secret-0")],
+                         ["character/hyper-stat"] * 2)
 
     def test_stops_early_to_save_calls(self):
+        # 실행마다 받는 조회가 실패한 항목만 추가로 조회하며 hyper_stat -> ability -> item 순서로 하나라도 다르면 멈춘다
         for live, expected in (({"hyper_stat": "1"}, ["character/hyper-stat"]),
                                ({"ability": 1}, ["character/hyper-stat", "character/ability"]),
                                ({"item": 2}, list(PRESET_PATHS)), ({}, list(PRESET_PATHS))):
@@ -185,14 +212,17 @@ class TodayMeasureTest(BossPowerBase):
                 self.setUp()
                 self.seed_today_cached()
                 self.live.update(live)
+                self.fail_regular_presets()
                 self.collect()
                 made = self.calls(*PRESET_PATHS, ocid="secret-0")
-                self.assertEqual([c.args[0] for c in made], expected)
+                self.assertEqual(len(made), 3 + len(expected))
+                self.assertEqual([c.args[0] for c in made[3:]], expected)
                 self.assertTrue(all("date" not in c.kwargs for c in made))
                 self.assertEqual(("boss_combat_power" in self.saved()[TODAY]), live == {})
 
     def test_extra_lookup_is_after_today_data_is_saved(self):
         self.seed_today_cached()
+        self.script("character/hyper-stat", NexonError("failed"))  # 실행마다 받는 조회가 실패해야 추가 조회가 생김
         order = []
         real_write = characters.write_json
 
@@ -201,49 +231,45 @@ class TodayMeasureTest(BossPowerBase):
             return real_write(path, value)
 
         def get(path, **params):
-            if path in PRESET_PATHS:
+            if path == "character/hyper-stat" and params.get("ocid") == "secret-0":
                 order.append(("get", path))
             return self.response(path, **params)
 
         self.client.get.side_effect = get
         with mock.patch.object(characters, "write_json", side_effect=write):
             self.collect()
-        first_get = order.index(("get", "character/hyper-stat"))
+        first_get = order.index(("get", "character/hyper-stat"), order.index(("get", "character/hyper-stat")) + 1)  # 추가 조회(두 번째)
         for name in ("latest.json", "history.json", "roster.json", "observed.json"):
             self.assertIn(("write", name), order[:first_get])
 
     def test_fresh_items_are_compared_first_and_only_missing_are_fetched(self):
-        # hyper_stat만 다시 받는 실행(이전 오류 재시도): 받은 값이 보스 세팅이면 ability/item만 조회
+        # hyper_stat만 이번 실행에서 못 받은 경우: 받은 값이 보스 세팅이면 hyper_stat만 추가 조회
         self.seed_today_cached()
-        util.write_json(self.folder() / "latest.json", {
-            "collected_at": self.now.isoformat(), "errors": ["hyper_stat: failed"],
-            "daily_collected_at": self.now.isoformat()})
+        self.script("character/hyper-stat", NexonError("failed"))
         self.collect()
         self.assertEqual([c.args[0] for c in self.calls(*PRESET_PATHS, ocid="secret-0")],
-                         ["character/hyper-stat", "character/ability", "character/item-equipment"])
+                         ["character/item-equipment", "character/ability", "character/hyper-stat", "character/hyper-stat"])
         self.assertEqual(self.saved()[TODAY]["boss_combat_power"], 45_410_000)
-        # 받은 값이 다르면 나머지는 조회하지 않음
+        # 받은 값이 이미 다르면 못 받은 것도 조회하지 않음
         self.setUp()
-        self.live["hyper_stat"] = "1"
-        util.write_json(self.folder() / "latest.json", {
-            "collected_at": self.now.isoformat(), "errors": ["hyper_stat: failed"],
-            "daily_collected_at": self.now.isoformat()})
+        self.live["item"] = 2
+        self.script("character/hyper-stat", NexonError("failed"))
         self.collect()
-        self.assertEqual([c.args[0] for c in self.calls(*PRESET_PATHS, ocid="secret-0")], ["character/hyper-stat"])
+        self.assertEqual(len(self.calls("character/hyper-stat", ocid="secret-0")), 1)
         self.assertNotIn("boss_combat_power", self.saved()[TODAY])
 
     def test_stat_not_received_means_no_measurement(self):
         self.seed_today_cached()
         self.failures[("character/stat", None)] = NexonError("failed")
         self.collect()
-        self.assertEqual(self.calls(*PRESET_PATHS, ocid="secret-0"), [])
+        self.assertEqual(self.boss_calls(), 0)
         self.assertNotIn("boss_combat_power", self.saved()[TODAY])
 
     def test_zero_combat_power_is_not_saved(self):
         self.seed_today_cached()
         self.live_power = 0
         self.collect()
-        self.assertEqual(self.calls(*PRESET_PATHS, ocid="secret-0"), [])
+        self.assertEqual(self.boss_calls(), 0)
         self.assertNotIn("boss_combat_power", self.saved()[TODAY])
 
     def test_earlier_value_of_the_day_is_kept_and_updated(self):
@@ -282,7 +308,7 @@ class TodayMeasureTest(BossPowerBase):
     def test_unconfigured_character_has_no_calls_and_no_field(self):
         self.seed_today_cached()
         self.collect()
-        self.assertEqual(self.calls(*PRESET_PATHS, ocid="secret-1"), [])
+        self.assertEqual(len(self.calls(*PRESET_PATHS, ocid="secret-1")), 3)  # 실행마다 받는 조회뿐
         self.assertNotIn("boss_combat_power", self.saved(1)[TODAY])
         self.assertEqual(self.calls(ocid="secret-1", dated=True), [])
 
@@ -291,13 +317,14 @@ class TodayMeasureTest(BossPowerBase):
         self.seed_today_cached()
         self.collect()
         self.assertEqual(self.boss_calls(), 0)
+        self.assertEqual(len(self.calls(*PRESET_PATHS)), 6)  # 설정이 없어도 프리셋 3종은 캐릭터마다 받는다
         self.client.remaining.assert_not_called()
         for index in (0, 1):
             self.assertNotIn("boss_combat_power", self.saved(index)[TODAY])
 
     def test_quota_during_extra_lookup_does_not_raise_and_keeps_today(self):
         self.seed_today_cached()
-        self.failures[("character/hyper-stat", None)] = NexonQuotaError("limit")
+        self.script("character/hyper-stat", NexonError("failed"), NexonQuotaError("limit"))
         result = self.collect()
         self.assertEqual(len(result["characters"]), 2)
         for index in (0, 1):
@@ -307,13 +334,26 @@ class TodayMeasureTest(BossPowerBase):
         self.assertIn("호출 한도 초과로 보스 세팅 확인 중단", self.log)
         self.assertTrue((characters.CHAR_DIR / "roster.json").exists())
 
+    def test_quota_during_every_run_presets_stops_everything_and_writes_nothing(self):
+        for path in PRESET_PATHS:
+            with self.subTest(path=path):
+                self.setUp()
+                self.seed_today_cached()
+                util.write_json(characters.CHAR_DIR / "account.json", {"union": {"level": 8000}})
+                before = {p: p.read_bytes() for p in self.root.rglob("*.json")}
+                self.failures[(path, None)] = NexonQuotaError("limit")
+                with self.assertRaises(NexonQuotaError):
+                    self.collect()
+                self.assertEqual({p: p.read_bytes() for p in self.root.rglob("*.json")}, before)
+
     def test_quota_stops_all_characters(self):
         self.cfg = {"boss_presets": {"캐릭터0": BOSS, "캐릭터1": BOSS}}
         self.seed_today_cached()
-        self.failures[("character/hyper-stat", None)] = NexonQuotaError("limit")
+        self.script("character/hyper-stat", NexonError("failed"), NexonQuotaError("limit"))
+        self.script("character/hyper-stat", NexonError("failed"), ocid="secret-1")
         self.collect()
-        self.assertEqual(self.calls("character/hyper-stat"), self.calls("character/hyper-stat", ocid="secret-0"))
-        self.assertEqual(len(self.calls("character/hyper-stat")), 1)
+        self.assertEqual(len(self.calls("character/hyper-stat", ocid="secret-0")), 2)
+        self.assertEqual(len(self.calls("character/hyper-stat", ocid="secret-1")), 1)  # 첫 캐릭터에서 멈춰 추가 조회 없음
 
     def test_error_stops_only_that_character(self):
         self.cfg = {"boss_presets": {"캐릭터0": BOSS, "캐릭터1": BOSS}}
@@ -338,10 +378,7 @@ class TodayMeasureTest(BossPowerBase):
                 self.setUp()
                 self.cfg = {"boss_presets": {"캐릭터0": BOSS, "캐릭터1": BOSS}}
                 self.seed_today_cached()
-                real = self.response
-                self.client.get.side_effect = lambda path, error=error, **p: (
-                    (_ for _ in ()).throw(error) if path == "character/hyper-stat" and p["ocid"] == "secret-0"
-                    else real(path, **p))
+                self.script("character/hyper-stat", NexonError("failed"), error)  # 추가 조회에서 연결 오류·해석 오류
                 self.collect()
                 self.assertNotIn("boss_combat_power", self.saved(0)[TODAY])
                 self.assertEqual(self.saved(1)[TODAY]["boss_combat_power"], 45_410_000)
@@ -352,14 +389,16 @@ class TodayMeasureTest(BossPowerBase):
             with self.subTest(extra=extra):
                 self.setUp()
                 self.seed_today_cached()
+                self.fail_regular_presets()  # 실행마다 받는 3종이 모두 실패해야 보스 세팅 확인이 3회를 조회함
                 self.client.remaining.side_effect = lambda extra=extra: 100 + extra - self.boss_calls()
                 self.collect(reserve=100)
-                self.assertEqual(len(self.calls(*PRESET_PATHS, ocid="secret-0")), expected_calls)
+                self.assertEqual(len(self.calls(*PRESET_PATHS, ocid="secret-0")), 3 + expected_calls)
                 self.assertEqual("boss_combat_power" in self.saved()[TODAY], saved)
                 self.assertIn(TODAY, self.saved(1))
 
     def test_budget_shortage_is_not_an_exception_and_keeps_today(self):
         self.seed_today_cached()
+        self.fail_regular_presets()  # 실행마다 받는 조회가 실패해야 추가 조회(예산 확인)가 생김
         self.client.remaining.return_value = 0
         result = self.collect(reserve=10)
         self.assertEqual(len(result["characters"]), 2)
@@ -385,8 +424,9 @@ class TodayMeasureTest(BossPowerBase):
 
     def test_saved_files_and_log_do_not_contain_ocid(self):
         self.seed_today_cached()
-        self.failures[("character/ability", None)] = NexonError("bad secret-0")
+        self.script("character/ability", NexonError("HTTP 500"), NexonError("bad secret-0"))  # 추가 조회의 오류 문구에 ocid가 섞임
         self.collect()
+        self.assertIn("캐릭터0 보스 세팅 확인 실패", self.log)
         texts = [p.read_text(encoding="utf-8") for p in self.root.rglob("*.json")]
         for text in texts + [self.log]:
             self.assertNotIn("secret-", text)
@@ -570,7 +610,8 @@ class PastCheckTest(BossPowerBase):
     def test_unconfigured_character_is_untouched_by_boss_checks(self):
         before = self.saved(1)
         self.collect()
-        self.assertEqual(self.calls(*PRESET_PATHS, ocid="secret-1"), [])
+        self.assertEqual(len(self.calls(*PRESET_PATHS, ocid="secret-1")), 3)  # 실행마다 받는 조회뿐
+        self.assertEqual(self.calls(ocid="secret-1", dated=True), [])
         self.assertEqual({d: h for d, h in self.saved(1).items() if d != TODAY},
                          {d: h for d, h in before.items() if d != TODAY})
         self.assertNotIn("boss_combat_power", self.saved(1)[TODAY])
@@ -681,7 +722,7 @@ class BossConfigTest(BossPowerBase):
         self.seed_today_cached()
         self.live.update({"ability": 1, "item": 2})
         self.collect()
-        self.assertEqual([c.args[0] for c in self.calls(*PRESET_PATHS, ocid="secret-0")], ["character/hyper-stat"])
+        self.assertEqual(len(self.calls(*PRESET_PATHS, ocid="secret-0")), 3)  # 실행마다 받는 조회뿐, 확인용 추가 조회 없음
         self.assertEqual(self.saved()[TODAY]["boss_combat_power"], 45_410_000)
 
     def test_non_table_config_disables_everything_without_crashing(self):
@@ -697,7 +738,8 @@ class BossConfigTest(BossPowerBase):
         self.collect()
         self.assertIn("캐릭터0 보스 프리셋 설정 오류", self.log)
         self.assertNotIn("boss_combat_power", self.saved(0)[TODAY])
-        self.assertEqual(self.calls(*PRESET_PATHS, ocid="secret-0"), [])
+        self.assertEqual(len(self.calls(*PRESET_PATHS, ocid="secret-0")), 3)  # 구분은 꺼도 프리셋 3종은 받는다
+        self.assertEqual(self.boss_calls(), 0)
         self.assertEqual(self.saved(1)[TODAY]["boss_combat_power"], 45_410_000)
 
     def test_only_listed_items_are_checked(self):
@@ -705,7 +747,7 @@ class BossConfigTest(BossPowerBase):
         self.seed_today_cached()
         self.live.update({"ability": 1, "item": 2})  # 적지 않은 항목은 다르더라도 무시
         self.collect()
-        self.assertEqual([c.args[0] for c in self.calls(*PRESET_PATHS, ocid="secret-0")], ["character/hyper-stat"])
+        self.assertEqual(len(self.calls(*PRESET_PATHS, ocid="secret-0")), 3)  # 실행마다 받는 조회뿐, 확인용 추가 조회 없음
         self.assertEqual(self.saved()[TODAY]["boss_combat_power"], 45_410_000)
 
     def test_quoted_korean_toml_tables_reach_the_parser(self):

@@ -404,7 +404,8 @@ def main(argv: list[str]) -> int:
     guides = growth.build_guide(ev, chars, roster, account)
     write_json(DATA / "guide.json", {safe_name(k): v for k, v in guides.items()})
     collected_at = read_json(DATA / "events" / "current.json", {}).get("collected_at")
-    site.build(cfg.get("site", {}).get("title", "메이플 트래커"), ev, upd, chars, roster, guides, collected_at, account)
+    site.build(cfg.get("site", {}).get("title", "메이플 트래커"), ev, upd, chars, roster, guides, collected_at, account,
+               characters.boss_default_presets(cfg.get("characters", {}).get("boss_presets")))
     if "--notify-test" in argv:
         notify.send_test(ev, guides, cfg.get("site", {}).get("url"))
     elif "--site-only" not in argv:

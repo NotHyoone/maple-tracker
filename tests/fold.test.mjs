@@ -93,7 +93,7 @@ test("영웅 카드는 항상 펼쳐 표시하고, 캐릭터별 접기와 내실
   const html = characterPane({ basic: { character_name: "테스트" }, hexamatrix: [{ hexa_core_name: "코어" }],
     item: [{ item_name: "아이템" }] }, { analysis: { hexa_avg: 18.3, starforce_avg: 17.2, inner_todo: ["할 일"] }, recommendations },
   new Map(), 0, "c5");
-  assert.match(html, /^<div class="card"><div class="hero">\s*<img [^>]*>\s*<div><div class="name">테스트<\/div>/);
+  assert.match(html, /^<div class="card" data-power-card="c5"><div class="hero">\s*<img [^>]*>\s*<div><div class="name">테스트<\/div>/);
   assert.doesNotMatch(html, /data-fold="char:테스트:hero"/);
   assert.match(html, /<details class="card fold" data-fold="char:테스트:guide" open>/);
   assert.match(html, /<details class="card fold" data-fold="char:테스트:hexa"><summary><h2>HEXA 코어<\/h2> <span class="fold-m">평균 Lv\.18\.3 · 1개/);

@@ -200,10 +200,16 @@ class SlimTest(unittest.TestCase):
         ])
 
     def test_endpoint_groups(self):
-        self.assertEqual(set(characters.EVERY_RUN), {"basic", "stat"})
-        self.assertEqual(len(characters.DAILY), 12)
+        self.assertEqual(set(characters.EVERY_RUN), {"basic", "stat", "item", "ability", "hyper_stat"})
+        self.assertEqual(len(characters.DAILY), 9)
         self.assertEqual(len(characters.ACCOUNT), 5)
         self.assertNotIn("union", characters.DAILY)
+        # 프리셋 3종은 매 실행 받으므로 하루 1회 목록에는 없고, 경로는 ENDPOINTS로 찾는다
+        self.assertEqual(characters.PRESET_KEYS, ("item", "ability", "hyper_stat"))
+        for key in characters.PRESET_KEYS:
+            self.assertNotIn(key, characters.DAILY)
+            self.assertEqual(characters.ENDPOINTS[key], characters.EVERY_RUN[key])
+        self.assertEqual(set(characters.ENDPOINTS), set(characters.EVERY_RUN) | set(characters.DAILY))
 
 
 class CollectionTest(unittest.TestCase):
@@ -326,10 +332,28 @@ class CollectionTest(unittest.TestCase):
         for path in characters.DAILY.values():
             self.assertEqual(self.calls(path), [])
         for c in result["characters"]:
-            for key in ("propensity", "item", "item_presets", "item_preset_no", "daily_collected_at"):
+            for key in ("propensity", "daily_collected_at"):
                 self.assertEqual(c[key], self.previous[key])
-        self.assertEqual(len(self.calls("character/basic")), 2)
-        self.assertEqual(len(self.calls("character/stat")), 2)
+        # 장비·어빌리티·하이퍼스탯은 하루 1회 수집이 끝났어도 매 실행 새로 받는다
+        for path in characters.EVERY_RUN.values():
+            self.assertEqual(len(self.calls(path)), 2)
+        for c in result["characters"]:
+            self.assertEqual(c["item"], [])
+            self.assertEqual(c["item_presets"], [[], [], []])
+
+    def test_every_run_presets_failure_reuses_previous_values(self):
+        self.seed(self.now.isoformat(), ability={"preset_no": 2, "presets": []},
+                  hyper_stat={"preset_no": 3, "presets": []})
+        self.targets = self.targets[:1]
+        self.failed = {"character/item-equipment", "character/hyper-stat"}
+        result = characters.collect(self.client, {})
+        c = result["characters"][0]
+        self.assertEqual(c["item"], self.previous["item"])
+        self.assertEqual(c["item_presets"], self.previous["item_presets"])
+        self.assertEqual(c["item_preset_no"], 1)
+        self.assertEqual(c["hyper_stat"], {"preset_no": 3, "presets": []})
+        self.assertEqual(c["ability"]["preset_no"], None)  # 받은 값(번호 없는 응답)이 우선
+        self.assertEqual(c["errors"], ["item: failed", "hyper_stat: failed"])
 
     def test_old_missing_or_invalid_daily_is_refreshed(self):
         for timestamp, errors in (((self.now - timedelta(days=1)).isoformat(), []),
@@ -355,7 +379,8 @@ class CollectionTest(unittest.TestCase):
                 self.client.reset_mock()
                 result = characters.collect(self.client, {})
                 self.assertEqual([call.args[0] for call in self.client.get.call_args_list],
-                                 ["character/list", "character/basic", "character/stat", "character/vmatrix"])
+                                 ["character/list", "character/basic", "character/stat", "character/item-equipment",
+                                  "character/ability", "character/hyper-stat", "character/vmatrix"])
                 c = result["characters"][0]
                 self.assertEqual(c["daily_collected_at"], timestamp)
                 self.assertEqual(c["propensity"], self.previous["propensity"])
@@ -439,6 +464,125 @@ class CollectionTest(unittest.TestCase):
         self.assertEqual(result["characters"], [])
         for path in characters.ACCOUNT.values():
             self.assertEqual(self.calls(path), [])
+
+    def test_connection_and_parse_errors_are_recorded_and_previous_values_reused(self):
+        from http.client import RemoteDisconnected
+        self.seed(self.now.isoformat())
+        self.targets = self.targets[:1]
+        for error in (OSError("reset secret-0"), ConnectionResetError("reset secret-0"), ValueError("not json secret-0"),
+                      RemoteDisconnected("closed secret-0"), NexonError("HTTP 500 secret-0")):
+            with self.subTest(error=type(error).__name__):
+                real = self.response
+
+                def get(path, error=error, real=real, **params):
+                    if path == "character/item-equipment":
+                        raise error
+                    return real(path, **params)
+
+                self.client.get.side_effect = get
+                with mock.patch("sys.stdout", new_callable=io.StringIO):
+                    result = characters.collect(self.client, {})
+                c = result["characters"][0]
+                self.assertEqual(c["item"], self.previous["item"])  # 이전 값을 재사용
+                self.assertEqual(len(c["errors"]), 1)
+                self.assertTrue(c["errors"][0].startswith("item: "))
+                self.assertNotIn("secret-0", c["errors"][0])
+                self.assertIn("***", c["errors"][0])
+                self.assertNotIn("presets", self.history_of()[-1])  # 못 받았으므로 presets에서도 빠짐
+                for path in self.root.rglob("*.json"):
+                    self.assertNotIn("secret-", path.read_text(encoding="utf-8"))
+
+    def test_quota_is_still_raised_and_other_characters_survive_a_parse_error(self):
+        real = self.response
+
+        def get(path, **params):
+            if path == "character/stat" and params.get("ocid") == "secret-0":
+                raise ValueError("not json")
+            return real(path, **params)
+
+        self.client.get.side_effect = get
+        result = characters.collect(self.client, {})
+        self.assertEqual(len(result["characters"]), 2)  # stat 해석 오류는 그 항목의 오류일 뿐 수집은 계속
+        self.assertEqual(result["characters"][0]["errors"], ["stat: not json"])
+        self.quota = "character/hyper-stat"
+        self.client.get.side_effect = real
+        with self.assertRaises(NexonQuotaError):
+            characters.collect(self.client, {})
+
+    def preset_responses(self, **overrides):
+        """프리셋 3종에 번호가 있는 응답 (item 3, ability 2, hyper_stat "1")"""
+        responses = {"character/item-equipment": {"preset_no": 3}, "character/ability": {"preset_no": 2},
+                     "character/hyper-stat": {"use_preset_no": "1"}, **overrides}
+
+        def response(path, **params):
+            if path in responses and path not in self.failed:
+                return responses[path]
+            return self.response(path, **params)
+
+        self.client.get.side_effect = response
+
+    def history_of(self, index=0):
+        return util.read_json(characters.CHAR_DIR / util.safe_name(self.targets[index]["character_name"]) / "history.json")
+
+    def test_history_presets_hold_numbers_received_this_run(self):
+        self.preset_responses()
+        result = characters.collect(self.client, {})
+        for index, c in enumerate(result["characters"]):
+            today = self.history_of(index)[-1]
+            self.assertEqual(today["presets"], {"item": 3, "ability": 2, "hyper_stat": 1})
+            self.assertEqual(c["history"][-1], today)
+
+    def test_history_presets_omit_failed_missing_and_reused_items(self):
+        self.seed((self.now - timedelta(hours=1)).isoformat(), ability={"preset_no": 1, "presets": []})
+        self.preset_responses(**{"character/hyper-stat": {"use_preset_no": None}})  # 번호 없는 응답
+        self.failed = {"character/ability"}  # 실패해서 이전 값(ability.preset_no 1)을 재사용
+        result = characters.collect(self.client, {})
+        self.assertEqual(result["characters"][0]["ability"]["preset_no"], 1)
+        for index in range(2):
+            self.assertEqual(self.history_of(index)[-1]["presets"], {"item": 3})
+
+    def test_history_presets_key_is_absent_when_nothing_was_received(self):
+        self.failed = set(characters.EVERY_RUN[key] for key in characters.PRESET_KEYS)
+        characters.collect(self.client, {})
+        self.assertNotIn("presets", self.history_of()[-1])
+        self.failed = set()
+        self.preset_responses(**{"character/item-equipment": {}, "character/ability": {"preset_no": True},
+                                 "character/hyper-stat": {"use_preset_no": "x"}})
+        characters.collect(self.client, {})
+        self.assertNotIn("presets", self.history_of()[-1])
+
+    def test_history_presets_are_rewritten_every_run_not_inherited(self):
+        self.preset_responses()
+        characters.collect(self.client, {})
+        util.write_json(characters.CHAR_DIR / util.safe_name(self.targets[0]["character_name"]) / "history.json",
+                        [{**self.history_of()[-1], "boss_combat_power": 99}])
+        self.preset_responses(**{"character/item-equipment": {"preset_no": 1}, "character/hyper-stat": {"use_preset_no": 2}})
+        self.failed = {"character/ability"}
+        characters.collect(self.client, {})
+        today = self.history_of()[-1]
+        self.assertEqual(today["boss_combat_power"], 99)  # 보스 전투력은 기존대로 이어받음
+        self.assertEqual(today["presets"], {"item": 1, "hyper_stat": 2})  # 앞선 실행의 ability는 이어받지 않음
+
+    def test_snapshot_presets_are_numbers_only_in_fixed_order(self):
+        c = {"basic": {"character_level": 280}, "stat": {"전투력": "1,000"}}
+        raw = {"hyper_stat": {"use_preset_no": "2"}, "ability": {"preset_no": 1}, "item": {"preset_no": 3, "name": "비공개"}}
+        self.assertEqual(list(characters.snapshot(c, "2026-11-29", raw)["presets"].items()),
+                         [("item", 3), ("ability", 1), ("hyper_stat", 2)])
+        self.assertNotIn("presets", characters.snapshot(c, "2026-11-29"))  # 날짜 지정 채우기 등 raw가 없을 때
+        self.assertNotIn("presets", characters.snapshot(c, "2026-11-29", {"stat": {}, "ability": None}))
+        self.assertEqual(characters.snapshot(c, "2026-11-29", {"ability": {"preset_no": "2"}})["presets"], {"ability": 2})
+        self.assertNotIn("presets", json.dumps(characters.history_day_snapshot(
+            {"character_level": 1, "character_exp": 1}, {"final_stat": [{"stat_name": "전투력", "stat_value": "5"}]}, "2026-11-28")))
+
+    def test_site_boss_defaults_use_first_config_number_of_each_item(self):
+        cfg = {"A": {"hyper_stat": [2, 3], "ability": [2], "item": [1, 3], "union": [1]},
+               "B": {"hyper_stat": [2]}, "C": {"hyper_stat": 2}, "D": {"union": [1]}}
+        with mock.patch("sys.stdout", new_callable=io.StringIO) as out:
+            defaults = characters.boss_default_presets(cfg)
+        self.assertEqual(defaults, {"A": {"item": 1, "ability": 2, "hyper_stat": 2}, "B": {"hyper_stat": 2}})
+        self.assertIn("C 보스 프리셋 설정 오류", out.getvalue())
+        self.assertEqual(characters.boss_default_presets(None), {})
+        self.assertEqual(characters.boss_default_presets([1]), {})
 
     def test_probe_quota_still_saves_collected_characters_and_account(self):
         self.targets.extend([
