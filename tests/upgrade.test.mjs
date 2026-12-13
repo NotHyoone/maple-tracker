@@ -9,7 +9,7 @@ import { pickJob, damageFactor, combineIed } from "../web/js/calc/hyperstat.js";
 import { enumerateLines, conditionProbability, makePredicate, tableFor, resetCost, tierAttempts } from "../web/js/calc/potential.js";
 import { expected } from "../web/js/calc/starforce.js";
 import {
-  normalizeOpts, loadOpts, saveOpts, saveDefense, upgradeInnerHtml, upgradeCardHtml, bindUpgrade,
+  normalizeOpts, loadOpts, saveOpts, saveDefense, upgradeInnerHtml, upgradeCardHtml, bindUpgrade, PENDING_HTML,
 } from "../web/js/upgrade.js";
 import { characterPane } from "../web/js/render.js";
 import { load, save } from "../web/js/store.js";
@@ -557,8 +557,11 @@ test("카드: 기본은 접힘이고 열려 있을 때만 내용을 그린다, r
   save(`fold:${ID}`, true);
   const open = upgradeCardHtml({ id: ID, charKey: "c0", c, rules: RULES });
   assert.match(open, /<details[^>]* open/);
-  assert.match(open, /<table/);
-  assert.match(open, /스타포스 다음 단계/);
+  // 열린 카드도 페이지를 그릴 때는 계산하지 않고 "계산 중…"만 둔다 (bindUpgrade 가 나중에 채움)
+  assert.match(open, /data-upgrade-pending/);
+  assert.ok(open.includes(PENDING_HTML));
+  assert.doesNotMatch(open, /<table/);
+  assert.doesNotMatch(closed, /data-upgrade-pending/);
   assert.equal(upgradeCardHtml({ id: ID, charKey: "c0", c, rules: null }), "");
   assert.equal(upgradeCardHtml({ id: ID, charKey: "c0", c, rules: { ...RULES, starforceStats: undefined } }), "");
   assert.equal(upgradeInnerHtml(c, null, null, null, ID), "");
@@ -699,13 +702,9 @@ test("characterPane: 기존 호출은 그대로 동작하고, 규칙·이벤트�
   const c2 = { ...c, hyper_stat: { preset_no: 1, presets: [[{ stat_type: "INT", stat_level: 1, stat_increase: "" }], [], []] }, propensity: { charisma: 1 } };
   const full = characterPane(c2, null, new Map(), 0, "c0", null, null, RULES, null);
   assert.ok(full.indexOf("하이퍼스탯") < full.indexOf("강화 효율") && full.indexOf("강화 효율") < full.indexOf("내실"));
-  // 진행 중 이벤트는 열 때 자동 반영된다
+  // 열린 채 저장된 카드는 "계산 중…"으로 그려진다 (이벤트 반영은 bindUpgrade 테스트에서)
   save(`fold:char:테스트:upgrade`, true);
-  const ev = [{ title: "썬데이 메이플", text: "스타포스 강화 비용 30% 할인", date_event_start: "2026-12-01T00:00+09:00", date_event_end: "2026-12-31T00:00+09:00" }];
-  const open = characterPane(c, null, new Map(), Date.parse("2026-12-09T12:00:00+09:00"), "c0", null, null, RULES, ev);
-  assert.match(open, /진행 중 스타포스 이벤트 반영: 썬데이 메이플/);
-  const out = characterPane(c, null, new Map(), Date.parse("2027-02-01T12:00:00+09:00"), "c0", null, null, RULES, ev);
-  assert.match(out, /진행 중인 스타포스 이벤트가 없어/);
+  assert.ok(characterPane(c, null, new Map(), 0, "c0", null, null, RULES, []).includes(PENDING_HTML));
 });
 
 function fakeRoot() {
@@ -869,13 +868,87 @@ test("bindUpgrade: 이름이 없는 캐릭터의 방어율은 공통 키에 저�
   assert.equal(n.innerHTML, "처음");
 });
 
-test("upgradeCardHtml: 열린 카드는 그 캐릭터의 방어율로 그린다", (t) => {
+test("bindUpgrade: 열린 채 그려진 카드는 화면을 그린 뒤 보이는 것부터 채우고, 그 캐릭터의 방어율·진행 중 이벤트로 그린다", (t) => {
   mockStorage(t);
-  save(`fold:${ID}`, true);
+  t.mock.timers.enable({ apis: ["setTimeout", "Date"], now: Date.parse("2026-12-09T12:00:00+09:00") });
   saveDefense(125, undefined, "테스트");
-  const html = (name) => upgradeCardHtml({ id: ID, charKey: "c0", c: character({ basic: { ...character().basic, character_name: name }, item: manyItems(1) }), rules: RULES });
-  assert.match(html("테스트"), /value="125" data-upgrade-opt="defense"/);
-  assert.match(html("다른"), /value="300" data-upgrade-opt="defense"/);
+  const order = [];
+  const box = (label, key, open, visible) => {
+    const attrs = new Set(["data-upgrade-pending"]);
+    let html = PENDING_HTML;
+    return { dataset: { upgradeChar: key, upgradeFold: ID }, offsetParent: visible ? {} : null,
+      get innerHTML() { return html; }, set innerHTML(v) { order.push(label); html = v; },
+      hasAttribute: (a) => attrs.has(a), removeAttribute: (a) => attrs.delete(a), closest: (sel) => (sel === "details" ? { open } : null) };
+  };
+  const hidden = box("hidden", "c0", true, false), shown = box("shown", "c1", true, true);
+  const closed = box("closed", "c0", false, false), filled = box("filled", "c1", true, false);
+  filled.removeAttribute("data-upgrade-pending"); // toggle 이벤트가 먼저 채운 카드
+  const root = fakeRoot();
+  root.querySelectorAll = (sel) => (sel === ".upgrade-box[data-upgrade-pending]" ? [hidden, closed, shown, filled] : []);
+  const chars = new Map([["c0", character({ item: manyItems(1) })],
+    ["c1", character({ basic: { ...character().basic, character_name: "다른" }, item: manyItems(1) })]]);
+  const ev = [{ title: "썬데이 메이플", text: "스타포스 강화 비용 30% 할인", date_event_start: "2026-12-01T00:00+09:00", date_event_end: "2026-12-31T00:00+09:00" }];
+  bindUpgrade(root, chars, RULES, ev);
+  assert.equal(shown.innerHTML, PENDING_HTML, "bind 하는 순간에는 계산하지 않는다");
+  t.mock.timers.tick(0);
+  assert.match(shown.innerHTML, /value="300" data-upgrade-opt="defense"/, "보이는 카드 먼저, 다른 캐릭터는 기본 방어율");
+  assert.match(shown.innerHTML, /진행 중 스타포스 이벤트 반영: 썬데이 메이플/);
+  assert.equal(shown.hasAttribute("data-upgrade-pending"), false);
+  t.mock.timers.runAll();
+  assert.match(hidden.innerHTML, /value="125" data-upgrade-opt="defense"/, "그 캐릭터의 방어율");
+  assert.deepEqual(order, ["shown", "hidden"], "보이는 카드부터, 닫힌 카드·이미 채운 카드는 건너뜀");
+  assert.equal(closed.innerHTML, PENDING_HTML, "닫힌 카드는 채우지 않는다");
+  assert.equal(filled.innerHTML, PENDING_HTML, "이미 채워진 카드(pending 없음)는 다시 계산하지 않는다");
+});
+
+test("bindUpgrade: 계산 중인 카드의 toggle 은 바로 계산하지 않고 미뤘다가, 그때도 열려 있으면 채운다", (t) => {
+  mockStorage(t);
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const attrs = new Set(["data-upgrade-pending"]);
+  const box = { dataset: { upgradeChar: "c0", upgradeFold: ID }, innerHTML: PENDING_HTML, offsetParent: null,
+    hasAttribute: (a) => attrs.has(a), removeAttribute: (a) => attrs.delete(a), closest: () => ({ open: false }) };
+  const root = fakeRoot(); // pending 목록은 비어 있음: 페이지를 그린 뒤 닫았다가 다시 연 경우
+  bindUpgrade(root, new Map([["c0", character({ item: manyItems(1) })]]), RULES, []);
+  const details = { open: true, matches: () => true, querySelector: () => box };
+  root.listeners.find((l) => l.type === "toggle").fn({ target: details });
+  assert.equal(box.innerHTML, PENDING_HTML, "toggle 순간에는 계산하지 않는다");
+  t.mock.timers.runAll();
+  assert.match(box.innerHTML, /<table/);
+  assert.equal(attrs.has("data-upgrade-pending"), false);
+  // 미룬 사이 다시 닫혔으면 채우지 않는다
+  attrs.add("data-upgrade-pending"); box.innerHTML = PENDING_HTML;
+  root.listeners.find((l) => l.type === "toggle").fn({ target: details });
+  details.open = false;
+  t.mock.timers.runAll();
+  assert.equal(box.innerHTML, PENDING_HTML);
+});
+
+test("bindUpgrade: 다시 bind 하면 이전 예약은 그리지 않고, 순서 목록의 카드는 toggle 이 와도 순서대로, 캐릭터가 없으면 안내", (t) => {
+  mockStorage(t);
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const order = [];
+  const box = (label, key, visible) => {
+    const attrs = new Set(["data-upgrade-pending"]);
+    let html = PENDING_HTML;
+    return { label, dataset: { upgradeChar: key, upgradeFold: ID }, offsetParent: visible ? {} : null,
+      get innerHTML() { return html; }, set innerHTML(v) { order.push(label); html = v; },
+      hasAttribute: (a) => attrs.has(a), removeAttribute: (a) => attrs.delete(a), closest: () => ({ open: true }) };
+  };
+  const first = box("first", "c0", false), second = box("second", "c0", true), ghost = box("ghost", "없는키", false);
+  const root = fakeRoot();
+  root.querySelectorAll = (sel) => (sel === ".upgrade-box[data-upgrade-pending]" ? [first, second, ghost] : []);
+  const oldChars = { get: () => assert.fail("이전 bind 의 데이터로 그리면 안 됨") };
+  bindUpgrade(root, oldChars, RULES, []);
+  const chars = new Map([["c0", character({ item: manyItems(1) })]]);
+  bindUpgrade(root, chars, RULES, []);
+  // 페이지를 그릴 때 열린 details 마다 toggle 이 와도, 순서 목록에 있는 카드는 바로·따로 계산하지 않는다
+  const toggle = root.listeners.find((l) => l.type === "toggle").fn;
+  toggle({ target: { open: true, matches: () => true, querySelector: () => first } });
+  assert.deepEqual(order, []);
+  t.mock.timers.runAll();
+  assert.deepEqual(order, ["second", "first", "ghost"], "보이는 카드 먼저, 각 카드는 한 번만");
+  assert.match(first.innerHTML, /<table/);
+  assert.match(ghost.innerHTML, /데이터를 찾지 못했습니다/, "계산 중…으로 남지 않는다");
 });
 
 // ---------- 슈페리얼·1+1 ----------
