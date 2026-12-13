@@ -5,7 +5,7 @@
   "world_name": "스카니아",
   "character_gender": "여",
   "character_class": "메르세데스",
-  "character_class_level": "5",
+  "character_class_level": "6",
   "character_level": 260,
   "character_exp": 609263918898,
   "character_exp_rate": "35.179",
@@ -16,24 +16,24 @@
   "liberation_quest_clear": "0"
  },
  "stat": {
-  "최소 스탯공격력": "4087890",
-  "최대 스탯공격력": "4809280",
-  "데미지": "117.00",
-  "보스 몬스터 데미지": "155.00",
+  "최소 스탯공격력": "4701718",
+  "최대 스탯공격력": "5531431",
+  "데미지": "141.00",
+  "보스 몬스터 데미지": "198.00",
   "최종 데미지": "74.26",
-  "방어율 무시": "89.41",
-  "크리티컬 확률": "98",
-  "크리티컬 데미지": "59.00",
+  "방어율 무시": "92.59",
+  "크리티컬 확률": "114",
+  "크리티컬 데미지": "66.50",
   "상태이상 내성": "45",
   "스탠스": "100",
-  "방어력": "15154",
+  "방어력": "15349",
   "이동속도": "170",
   "점프력": "123",
   "스타포스": "75",
   "아케인포스": "1420",
   "어센틱포스": "50",
-  "STR": "2104",
-  "DEX": "20148",
+  "STR": "2194",
+  "DEX": "20298",
   "INT": "1552",
   "LUK": "1652",
   "HP": "45682",
@@ -46,138 +46,21 @@
   "AP 배분 MP": "0",
   "아이템 드롭률": "0",
   "메소 획득량": "14",
-  "버프 지속시간": "50",
+  "버프 지속시간": "51",
   "공격 속도": "8",
-  "일반 몬스터 데미지": "101.00",
+  "일반 몬스터 데미지": "50.00",
   "재사용 대기시간 감소 (초)": "0",
   "재사용 대기시간 감소 (%)": "6",
   "재사용 대기시간 미적용": "7",
   "속성 내성 무시": "0.00",
   "상태이상 추가 데미지": "0.00",
   "무기 숙련도": "85",
-  "추가 경험치 획득": "65.00",
-  "공격력": "1183",
-  "마력": "299",
-  "전투력": "2388526",
+  "추가 경험치 획득": "55.00",
+  "공격력": "1215",
+  "마력": "323",
+  "전투력": "3276286",
   "소환수 지속시간 증가": "10"
  },
- "ability": {
-  "grade": "유니크",
-  "lines": [
-   "DEX 29 증가, LUK 15 증가",
-   "최대 HP 105 증가",
-   "LUK 7 증가, INT 4 증가"
-  ],
-  "presets": [
-   {
-    "grade": "유니크",
-    "lines": [
-     "DEX 29 증가, LUK 15 증가",
-     "최대 HP 105 증가",
-     "LUK 7 증가, INT 4 증가"
-    ]
-   },
-   {
-    "grade": "에픽",
-    "lines": [
-     "모든 능력치 15 증가",
-     "모든 능력치 5 증가",
-     "모든 능력치 5 증가"
-    ]
-   },
-   {
-    "grade": "에픽",
-    "lines": [
-     "모든 능력치 15 증가",
-     "모든 능력치 5 증가",
-     "모든 능력치 5 증가"
-    ]
-   }
-  ],
-  "preset_no": 1
- },
- "hexamatrix": [
-  {
-   "hexa_core_name": "언페이딩 글로리",
-   "hexa_core_type": "스킬 코어",
-   "hexa_core_level": 1
-  }
- ],
- "hexamatrix_stat": {
-  "date": null,
-  "character_class": "메르세데스",
-  "character_hexa_stat_core": [],
-  "character_hexa_stat_core_2": null,
-  "character_hexa_stat_core_3": null,
-  "preset_hexa_stat_core": [],
-  "preset_hexa_stat_core_2": null,
-  "preset_hexa_stat_core_3": null
- },
- "symbol": [
-  {
-   "symbol_name": "아케인심볼 : 소멸의 여로",
-   "symbol_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEIDJHOA",
-   "symbol_level": 20,
-   "symbol_force": "220",
-   "symbol_growth_count": 0,
-   "symbol_require_growth_count": 411,
-   "symbol_stat": 2200
-  },
-  {
-   "symbol_name": "아케인심볼 : 츄츄 아일랜드",
-   "symbol_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEIDJHOD",
-   "symbol_level": 20,
-   "symbol_force": "220",
-   "symbol_growth_count": 0,
-   "symbol_require_growth_count": 411,
-   "symbol_stat": 2200
-  },
-  {
-   "symbol_name": "아케인심볼 : 레헬른",
-   "symbol_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEIDJHOC",
-   "symbol_level": 20,
-   "symbol_force": "220",
-   "symbol_growth_count": 0,
-   "symbol_require_growth_count": 411,
-   "symbol_stat": 2200
-  },
-  {
-   "symbol_name": "아케인심볼 : 아르카나",
-   "symbol_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEIDJHOF",
-   "symbol_level": 20,
-   "symbol_force": "220",
-   "symbol_growth_count": 0,
-   "symbol_require_growth_count": 411,
-   "symbol_stat": 2200
-  },
-  {
-   "symbol_name": "아케인심볼 : 모라스",
-   "symbol_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEIDJHOE",
-   "symbol_level": 20,
-   "symbol_force": "220",
-   "symbol_growth_count": 0,
-   "symbol_require_growth_count": 411,
-   "symbol_stat": 2200
-  },
-  {
-   "symbol_name": "아케인심볼 : 에스페라",
-   "symbol_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEIDJHOH",
-   "symbol_level": 20,
-   "symbol_force": "220",
-   "symbol_growth_count": 0,
-   "symbol_require_growth_count": 411,
-   "symbol_stat": 2200
-  },
-  {
-   "symbol_name": "어센틱심볼 : 세르니움",
-   "symbol_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEIDIHOB",
-   "symbol_level": 5,
-   "symbol_force": "50",
-   "symbol_growth_count": 267,
-   "symbol_require_growth_count": 325,
-   "symbol_stat": 1300
-  }
- ],
  "item": [
   {
    "item_equipment_part": "모자",
@@ -820,38 +703,43 @@
    "etc_attack": {}
   }
  ],
- "set_effect": [
-  {
-   "name": "루타비스 세트(궁수)",
-   "count": 4
-  },
-  {
-   "name": "앱솔랩스 세트(궁수)",
-   "count": 4
-  },
-  {
-   "name": "블랙 세트",
-   "count": 1
-  },
-  {
-   "name": "삼앵삼색 세트",
-   "count": 1
-  },
-  {
-   "name": "보스 장신구 세트",
-   "count": 9
-  }
- ],
- "dojang": {
-  "date": null,
-  "character_class": "메르세데스",
-  "world_name": "스카니아",
-  "dojang_best_floor": 0,
-  "date_dojang_record": null,
-  "dojang_best_time": 0
+ "ability": {
+  "grade": "유니크",
+  "lines": [
+   "DEX 29 증가, LUK 15 증가",
+   "최대 HP 105 증가",
+   "LUK 7 증가, INT 4 증가"
+  ],
+  "presets": [
+   {
+    "grade": "유니크",
+    "lines": [
+     "DEX 29 증가, LUK 15 증가",
+     "최대 HP 105 증가",
+     "LUK 7 증가, INT 4 증가"
+    ]
+   },
+   {
+    "grade": "에픽",
+    "lines": [
+     "모든 능력치 15 증가",
+     "모든 능력치 5 증가",
+     "모든 능력치 5 증가"
+    ]
+   },
+   {
+    "grade": "에픽",
+    "lines": [
+     "모든 능력치 15 증가",
+     "모든 능력치 5 증가",
+     "모든 능력치 5 증가"
+    ]
+   }
+  ],
+  "preset_no": 1
  },
  "hyper_stat": {
-  "preset_no": 1,
+  "preset_no": 2,
   "presets": [
    [
     {
@@ -924,6 +812,114 @@
    3,
    1035
   ]
+ },
+ "hexamatrix": [
+  {
+   "hexa_core_name": "언페이딩 글로리",
+   "hexa_core_type": "스킬 코어",
+   "hexa_core_level": 1
+  }
+ ],
+ "hexamatrix_stat": {
+  "date": null,
+  "character_class": "메르세데스",
+  "character_hexa_stat_core": [],
+  "character_hexa_stat_core_2": null,
+  "character_hexa_stat_core_3": null,
+  "preset_hexa_stat_core": [],
+  "preset_hexa_stat_core_2": null,
+  "preset_hexa_stat_core_3": null
+ },
+ "symbol": [
+  {
+   "symbol_name": "아케인심볼 : 소멸의 여로",
+   "symbol_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEIDJHOA",
+   "symbol_level": 20,
+   "symbol_force": "220",
+   "symbol_growth_count": 0,
+   "symbol_require_growth_count": 411,
+   "symbol_stat": 2200
+  },
+  {
+   "symbol_name": "아케인심볼 : 츄츄 아일랜드",
+   "symbol_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEIDJHOD",
+   "symbol_level": 20,
+   "symbol_force": "220",
+   "symbol_growth_count": 0,
+   "symbol_require_growth_count": 411,
+   "symbol_stat": 2200
+  },
+  {
+   "symbol_name": "아케인심볼 : 레헬른",
+   "symbol_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEIDJHOC",
+   "symbol_level": 20,
+   "symbol_force": "220",
+   "symbol_growth_count": 0,
+   "symbol_require_growth_count": 411,
+   "symbol_stat": 2200
+  },
+  {
+   "symbol_name": "아케인심볼 : 아르카나",
+   "symbol_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEIDJHOF",
+   "symbol_level": 20,
+   "symbol_force": "220",
+   "symbol_growth_count": 0,
+   "symbol_require_growth_count": 411,
+   "symbol_stat": 2200
+  },
+  {
+   "symbol_name": "아케인심볼 : 모라스",
+   "symbol_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEIDJHOE",
+   "symbol_level": 20,
+   "symbol_force": "220",
+   "symbol_growth_count": 0,
+   "symbol_require_growth_count": 411,
+   "symbol_stat": 2200
+  },
+  {
+   "symbol_name": "아케인심볼 : 에스페라",
+   "symbol_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEIDJHOH",
+   "symbol_level": 20,
+   "symbol_force": "220",
+   "symbol_growth_count": 0,
+   "symbol_require_growth_count": 411,
+   "symbol_stat": 2200
+  },
+  {
+   "symbol_name": "어센틱심볼 : 세르니움",
+   "symbol_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEIDIHOB",
+   "symbol_level": 5,
+   "symbol_force": "50",
+   "symbol_growth_count": 267,
+   "symbol_require_growth_count": 325,
+   "symbol_stat": 1300
+  }
+ ],
+ "set_effect": [
+  {
+   "name": "루타비스 세트(궁수)",
+   "count": 4
+  },
+  {
+   "name": "앱솔랩스 세트(궁수)",
+   "count": 4
+  },
+  {
+   "name": "블랙 세트",
+   "count": 1
+  },
+  {
+   "name": "보스 장신구 세트",
+   "count": 9
+  }
+ ],
+ "dojang": {
+  "date": null,
+  "character_class": "메르세데스",
+  "world_name": "스카니아",
+  "dojang_best_floor": 0,
+  "date_dojang_record": null,
+  "dojang_best_time": 0
  },
  "link_skill": {
   "skills": [
@@ -3092,11 +3088,11 @@
  ],
  "item_preset_no": 1,
  "union": {
-  "union_level": 8606,
+  "union_level": 8607,
   "union_grade": "그랜드 마스터 유니온 2",
-  "union_artifact_level": 38
+  "union_artifact_level": 39
  },
- "collected_at": "2026-12-13T09:32:28.629016+09:00",
- "daily_collected_at": "2026-12-13T09:32:28.629016+09:00",
+ "collected_at": "2026-12-14T03:27:14.208175+09:00",
+ "daily_collected_at": "2026-12-14T03:27:14.208175+09:00",
  "errors": []
 }

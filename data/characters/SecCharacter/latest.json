@@ -61,108 +61,6 @@
   "전투력": "1434217",
   "소환수 지속시간 증가": "15"
  },
- "ability": {
-  "grade": "유니크",
-  "lines": [
-   "보스 몬스터 공격 시 데미지 10% 증가",
-   "LUK 9 증가, DEX 5 증가",
-   "AP를 직접 투자한 INT의 2% 만큼 LUK 증가"
-  ],
-  "presets": [
-   {
-    "grade": "유니크",
-    "lines": [
-     "보스 몬스터 공격 시 데미지 10% 증가",
-     "LUK 9 증가, DEX 5 증가",
-     "AP를 직접 투자한 INT의 2% 만큼 LUK 증가"
-    ]
-   },
-   {
-    "grade": "에픽",
-    "lines": [
-     "모든 능력치 15 증가",
-     "모든 능력치 5 증가",
-     "모든 능력치 5 증가"
-    ]
-   },
-   {
-    "grade": "에픽",
-    "lines": [
-     "모든 능력치 15 증가",
-     "모든 능력치 5 증가",
-     "모든 능력치 5 증가"
-    ]
-   }
-  ],
-  "preset_no": 1
- },
- "hexamatrix": [],
- "hexamatrix_stat": {
-  "date": null,
-  "character_class": null,
-  "character_hexa_stat_core": [],
-  "character_hexa_stat_core_2": null,
-  "character_hexa_stat_core_3": null,
-  "preset_hexa_stat_core": [],
-  "preset_hexa_stat_core_2": null,
-  "preset_hexa_stat_core_3": null
- },
- "symbol": [
-  {
-   "symbol_name": "아케인심볼 : 소멸의 여로",
-   "symbol_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEIDJHOA",
-   "symbol_level": 10,
-   "symbol_force": "120",
-   "symbol_growth_count": 110,
-   "symbol_require_growth_count": 111,
-   "symbol_stat": 1200
-  },
-  {
-   "symbol_name": "아케인심볼 : 츄츄 아일랜드",
-   "symbol_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEIDJHOD",
-   "symbol_level": 10,
-   "symbol_force": "120",
-   "symbol_growth_count": 57,
-   "symbol_require_growth_count": 111,
-   "symbol_stat": 1200
-  },
-  {
-   "symbol_name": "아케인심볼 : 레헬른",
-   "symbol_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEIDJHOC",
-   "symbol_level": 10,
-   "symbol_force": "120",
-   "symbol_growth_count": 57,
-   "symbol_require_growth_count": 111,
-   "symbol_stat": 1200
-  },
-  {
-   "symbol_name": "아케인심볼 : 아르카나",
-   "symbol_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEIDJHOF",
-   "symbol_level": 10,
-   "symbol_force": "120",
-   "symbol_growth_count": 57,
-   "symbol_require_growth_count": 111,
-   "symbol_stat": 1200
-  },
-  {
-   "symbol_name": "아케인심볼 : 모라스",
-   "symbol_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEIDJHOE",
-   "symbol_level": 10,
-   "symbol_force": "120",
-   "symbol_growth_count": 57,
-   "symbol_require_growth_count": 111,
-   "symbol_stat": 1200
-  },
-  {
-   "symbol_name": "아케인심볼 : 에스페라",
-   "symbol_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEIDJHOH",
-   "symbol_level": 10,
-   "symbol_force": "120",
-   "symbol_growth_count": 79,
-   "symbol_require_growth_count": 111,
-   "symbol_stat": 1200
-  }
- ],
  "item": [
   {
    "item_equipment_part": "모자",
@@ -792,31 +690,40 @@
    "etc_attack": {}
   }
  ],
- "set_effect": [
-  {
-   "name": "아케인셰이드 세트(해적)",
-   "count": 1
-  },
-  {
-   "name": "루타비스 세트(해적)",
-   "count": 3
-  },
-  {
-   "name": "앱솔랩스 세트(해적)",
-   "count": 4
-  },
-  {
-   "name": "보스 장신구 세트",
-   "count": 7
-  }
- ],
- "dojang": {
-  "date": null,
-  "character_class": "은월",
-  "world_name": "스카니아",
-  "dojang_best_floor": 0,
-  "date_dojang_record": null,
-  "dojang_best_time": 0
+ "ability": {
+  "grade": "유니크",
+  "lines": [
+   "보스 몬스터 공격 시 데미지 10% 증가",
+   "LUK 9 증가, DEX 5 증가",
+   "AP를 직접 투자한 INT의 2% 만큼 LUK 증가"
+  ],
+  "presets": [
+   {
+    "grade": "유니크",
+    "lines": [
+     "보스 몬스터 공격 시 데미지 10% 증가",
+     "LUK 9 증가, DEX 5 증가",
+     "AP를 직접 투자한 INT의 2% 만큼 LUK 증가"
+    ]
+   },
+   {
+    "grade": "에픽",
+    "lines": [
+     "모든 능력치 15 증가",
+     "모든 능력치 5 증가",
+     "모든 능력치 5 증가"
+    ]
+   },
+   {
+    "grade": "에픽",
+    "lines": [
+     "모든 능력치 15 증가",
+     "모든 능력치 5 증가",
+     "모든 능력치 5 증가"
+    ]
+   }
+  ],
+  "preset_no": 1
  },
  "hyper_stat": {
   "preset_no": 2,
@@ -862,6 +769,99 @@
    194,
    894
   ]
+ },
+ "hexamatrix": [],
+ "hexamatrix_stat": {
+  "date": null,
+  "character_class": null,
+  "character_hexa_stat_core": [],
+  "character_hexa_stat_core_2": null,
+  "character_hexa_stat_core_3": null,
+  "preset_hexa_stat_core": [],
+  "preset_hexa_stat_core_2": null,
+  "preset_hexa_stat_core_3": null
+ },
+ "symbol": [
+  {
+   "symbol_name": "아케인심볼 : 소멸의 여로",
+   "symbol_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEIDJHOA",
+   "symbol_level": 10,
+   "symbol_force": "120",
+   "symbol_growth_count": 110,
+   "symbol_require_growth_count": 111,
+   "symbol_stat": 1200
+  },
+  {
+   "symbol_name": "아케인심볼 : 츄츄 아일랜드",
+   "symbol_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEIDJHOD",
+   "symbol_level": 10,
+   "symbol_force": "120",
+   "symbol_growth_count": 57,
+   "symbol_require_growth_count": 111,
+   "symbol_stat": 1200
+  },
+  {
+   "symbol_name": "아케인심볼 : 레헬른",
+   "symbol_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEIDJHOC",
+   "symbol_level": 10,
+   "symbol_force": "120",
+   "symbol_growth_count": 57,
+   "symbol_require_growth_count": 111,
+   "symbol_stat": 1200
+  },
+  {
+   "symbol_name": "아케인심볼 : 아르카나",
+   "symbol_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEIDJHOF",
+   "symbol_level": 10,
+   "symbol_force": "120",
+   "symbol_growth_count": 57,
+   "symbol_require_growth_count": 111,
+   "symbol_stat": 1200
+  },
+  {
+   "symbol_name": "아케인심볼 : 모라스",
+   "symbol_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEIDJHOE",
+   "symbol_level": 10,
+   "symbol_force": "120",
+   "symbol_growth_count": 57,
+   "symbol_require_growth_count": 111,
+   "symbol_stat": 1200
+  },
+  {
+   "symbol_name": "아케인심볼 : 에스페라",
+   "symbol_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEIDJHOH",
+   "symbol_level": 10,
+   "symbol_force": "120",
+   "symbol_growth_count": 79,
+   "symbol_require_growth_count": 111,
+   "symbol_stat": 1200
+  }
+ ],
+ "set_effect": [
+  {
+   "name": "아케인셰이드 세트(해적)",
+   "count": 1
+  },
+  {
+   "name": "루타비스 세트(해적)",
+   "count": 3
+  },
+  {
+   "name": "앱솔랩스 세트(해적)",
+   "count": 4
+  },
+  {
+   "name": "보스 장신구 세트",
+   "count": 7
+  }
+ ],
+ "dojang": {
+  "date": null,
+  "character_class": "은월",
+  "world_name": "스카니아",
+  "dojang_best_floor": 0,
+  "date_dojang_record": null,
+  "dojang_best_time": 0
  },
  "link_skill": {
   "skills": [
@@ -2991,11 +2991,11 @@
  ],
  "item_preset_no": 1,
  "union": {
-  "union_level": 8606,
+  "union_level": 8607,
   "union_grade": "그랜드 마스터 유니온 2",
-  "union_artifact_level": 38
+  "union_artifact_level": 39
  },
- "collected_at": "2026-12-13T09:32:28.629016+09:00",
- "daily_collected_at": "2026-12-13T09:32:28.629016+09:00",
+ "collected_at": "2026-12-14T03:27:14.208175+09:00",
+ "daily_collected_at": "2026-12-14T03:27:14.208175+09:00",
  "errors": []
 }

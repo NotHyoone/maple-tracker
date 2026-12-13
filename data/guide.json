@@ -2,9 +2,9 @@
  "loss기억": {
   "analysis": {
    "level": 287,
-   "exp_rate": 44.541,
-   "exp_per_day": 2.544714285714285,
-   "days_to_next": 21.793802279234274,
+   "exp_rate": 48.578,
+   "exp_per_day": 2.652142857142857,
+   "days_to_next": 19.3888499865338,
    "symbol_todo": [
     {
      "name": "어센틱심볼 : 세르니움",
@@ -37,7 +37,7 @@
      "max": 11
     }
    ],
-   "hexa_avg": 7.0,
+   "hexa_avg": 7.071428571428571,
    "hexa_count": 14,
    "low_cores": [
     {
@@ -56,9 +56,9 @@
      "hexa_core_level": 1
     }
    ],
-   "starforce_avg": 13.533333333333333,
-   "union_level": 8606,
-   "artifact_ap": 0,
+   "starforce_avg": 13.8,
+   "union_level": 8607,
+   "artifact_ap": 1,
    "artifact_crystals_low": 1,
    "champions_low": [
     {
@@ -72,6 +72,7 @@
    ],
    "propensity_low": [],
    "inner_todo": [
+    "유니온 아티팩트 남은 AP 1 — 효과에 배분하세요",
     "아티팩트 크리스탈 1개가 5레벨 미만",
     "챔피언 SSS 미만: loss기억 S, 실피드군주 C"
    ]
@@ -81,43 +82,43 @@
     "notice_id": 1416,
     "title": "메이플스토리X 블루 아카이브",
     "url": "https://maplestory.nexon.com/News/Event/1416",
-    "score": 5,
+    "score": 6,
     "category": "헥사/6차 전직",
-    "reason": "HEXA 코어 평균 Lv.7.0/30. 낮은 코어: 오버로드 : 템플러 온슬로트 Lv.1, 오버로드 : 바르가르 트라이던트 Lv.1, 인보크/오버로드 : 아즈라스 Lv.1",
+    "reason": "HEXA 코어 평균 Lv.7.1/30. 낮은 코어: 오버로드 : 템플러 온슬로트 Lv.1, 오버로드 : 바르가르 트라이던트 Lv.1, 인보크/오버로드 : 아즈라스 Lv.1",
     "rewards": [
      "상급 EXP 교환권",
      "VIP 사우나 이용권",
      "경험치 4배 쿠폰 (30분)",
      "솔 에르다 / 솔 에르다 조각 선택권"
     ],
-    "days_left": 3.1,
+    "days_left": 2.9,
     "upcoming": false
    },
    {
     "notice_id": 1414,
     "title": "총력전",
     "url": "https://maplestory.nexon.com/News/Event/1414",
-    "score": 5,
+    "score": 6,
     "category": "헥사/6차 전직",
-    "reason": "HEXA 코어 평균 Lv.7.0/30. 낮은 코어: 오버로드 : 템플러 온슬로트 Lv.1, 오버로드 : 바르가르 트라이던트 Lv.1, 인보크/오버로드 : 아즈라스 Lv.1",
+    "reason": "HEXA 코어 평균 Lv.7.1/30. 낮은 코어: 오버로드 : 템플러 온슬로트 Lv.1, 오버로드 : 바르가르 트라이던트 Lv.1, 인보크/오버로드 : 아즈라스 Lv.1",
     "rewards": [
      "경험치 4배 쿠폰 (30분)",
      "상급 EXP 교환권",
      "솔 에르다 / 솔 에르다 조각",
      "솔 에르다 / 솔 에르다 조각 선택권"
     ],
-    "days_left": 3.1,
+    "days_left": 2.9,
     "upcoming": false
    },
    {
     "notice_id": 1334,
     "title": "VIP 사우나",
     "url": "https://maplestory.nexon.com/News/Event/1334",
-    "score": 5,
+    "score": 6,
     "category": "경험치/레벨업",
-    "reason": "Lv.287 (44.5%) — 지금 속도면 다음 레벨까지 약 22일. 경험치 이벤트를 챙기면 레벨업이 빨라집니다.",
+    "reason": "Lv.287 (48.6%) — 지금 속도면 다음 레벨까지 약 19일. 경험치 이벤트를 챙기면 레벨업이 빨라집니다.",
     "rewards": [],
-    "days_left": 3.1,
+    "days_left": 2.9,
     "upcoming": false
    },
    {
@@ -126,14 +127,14 @@
     "url": "https://maplestory.nexon.com/News/Event/1410",
     "score": 5,
     "category": "헥사/6차 전직",
-    "reason": "HEXA 코어 평균 Lv.7.0/30. 낮은 코어: 오버로드 : 템플러 온슬로트 Lv.1, 오버로드 : 바르가르 트라이던트 Lv.1, 인보크/오버로드 : 아즈라스 Lv.1",
+    "reason": "HEXA 코어 평균 Lv.7.1/30. 낮은 코어: 오버로드 : 템플러 온슬로트 Lv.1, 오버로드 : 바르가르 트라이던트 Lv.1, 인보크/오버로드 : 아즈라스 Lv.1",
     "rewards": [
      "프리미엄 PC방 접속 보상 이벤트",
      "일일 누적 접속 시간 보상",
      "주말 누적 접속 시간 보상",
      "총 누적 접속 시간 보상"
     ],
-    "days_left": 4.1,
+    "days_left": 3.9,
     "upcoming": false
    },
    {
@@ -142,41 +143,41 @@
     "url": "https://maplestory.nexon.com/News/Event/1411",
     "score": 5,
     "category": "헥사/6차 전직",
-    "reason": "HEXA 코어 평균 Lv.7.0/30. 낮은 코어: 오버로드 : 템플러 온슬로트 Lv.1, 오버로드 : 바르가르 트라이던트 Lv.1, 인보크/오버로드 : 아즈라스 Lv.1",
+    "reason": "HEXA 코어 평균 Lv.7.1/30. 낮은 코어: 오버로드 : 템플러 온슬로트 Lv.1, 오버로드 : 바르가르 트라이던트 Lv.1, 인보크/오버로드 : 아즈라스 Lv.1",
     "rewards": [
      "경험치 4배 쿠폰 (30분)",
      "VIP 사우나 이용권",
      "상급 EXP 교환권",
      "솔 에르다/솔 에르다 조각 선택권"
     ],
-    "days_left": 17.1,
+    "days_left": 16.9,
     "upcoming": false
    },
    {
     "notice_id": 1413,
     "title": "소라의 24시간 편의점",
     "url": "https://maplestory.nexon.com/News/Event/1413",
-    "score": 3,
+    "score": 4,
     "category": "장비 강화",
-    "reason": "장착 장비 평균 스타포스 13.5성. 강화 할인·확률 이벤트 때 몰아서 강화하세요.",
+    "reason": "장착 장비 평균 스타포스 13.8성. 강화 할인·확률 이벤트 때 몰아서 강화하세요.",
     "rewards": [
      "크레딧 획득 방법",
      "소라의 메소샵 판매 물품",
      "카르마 놀라운 긍정의 혼돈 주문서 100%",
      "펫장비 능력치 이전 주문서"
     ],
-    "days_left": 3.1,
+    "days_left": 2.9,
     "upcoming": false
    },
    {
     "notice_id": 1384,
     "title": "하이퍼 버닝 부스터를 드려요!",
     "url": "https://maplestory.nexon.com/News/Event/1384",
-    "score": 2,
+    "score": 3,
     "category": "버닝/신규 육성",
     "reason": "본캐는 해당 없지만, 260 미만 부캐 52명을 키울 때 쓰기 좋습니다(유니온·링크 스킬).",
     "rewards": [],
-    "days_left": 3.1,
+    "days_left": 2.9,
     "upcoming": false
    }
   ]
@@ -204,8 +205,8 @@
     }
    ],
    "starforce_avg": 15.0,
-   "union_level": 8606,
-   "artifact_ap": 0,
+   "union_level": 8607,
+   "artifact_ap": 1,
    "artifact_crystals_low": 1,
    "champions_low": [
     {
@@ -244,6 +245,7 @@
     }
    ],
    "inner_todo": [
+    "유니온 아티팩트 남은 AP 1 — 효과에 배분하세요",
     "아티팩트 크리스탈 1개가 5레벨 미만",
     "챔피언 SSS 미만: loss기억 S, 실피드군주 C",
     "성향 미완성: 카리스마 12/100, 감성 4/100, 통찰력 2/100, 의지 5/100, 손재주 0/100, 매력 32/100"
@@ -254,7 +256,7 @@
     "notice_id": 1416,
     "title": "메이플스토리X 블루 아카이브",
     "url": "https://maplestory.nexon.com/News/Event/1416",
-    "score": 5,
+    "score": 6,
     "category": "헥사/6차 전직",
     "reason": "HEXA 코어 평균 Lv.1.0/30. 낮은 코어: 언페이딩 글로리 Lv.1",
     "rewards": [
@@ -263,14 +265,14 @@
      "경험치 4배 쿠폰 (30분)",
      "솔 에르다 / 솔 에르다 조각 선택권"
     ],
-    "days_left": 3.1,
+    "days_left": 2.9,
     "upcoming": false
    },
    {
     "notice_id": 1414,
     "title": "총력전",
     "url": "https://maplestory.nexon.com/News/Event/1414",
-    "score": 5,
+    "score": 6,
     "category": "헥사/6차 전직",
     "reason": "HEXA 코어 평균 Lv.1.0/30. 낮은 코어: 언페이딩 글로리 Lv.1",
     "rewards": [
@@ -279,18 +281,18 @@
      "솔 에르다 / 솔 에르다 조각",
      "솔 에르다 / 솔 에르다 조각 선택권"
     ],
-    "days_left": 3.1,
+    "days_left": 2.9,
     "upcoming": false
    },
    {
     "notice_id": 1334,
     "title": "VIP 사우나",
     "url": "https://maplestory.nexon.com/News/Event/1334",
-    "score": 5,
+    "score": 6,
     "category": "경험치/레벨업",
     "reason": "Lv.260 (35.2%) — 지금 속도면 다음 레벨까지 약 16일. 경험치 이벤트를 챙기면 레벨업이 빨라집니다.",
     "rewards": [],
-    "days_left": 3.1,
+    "days_left": 2.9,
     "upcoming": false
    },
    {
@@ -306,7 +308,7 @@
      "주말 누적 접속 시간 보상",
      "총 누적 접속 시간 보상"
     ],
-    "days_left": 4.1,
+    "days_left": 3.9,
     "upcoming": false
    },
    {
@@ -322,14 +324,14 @@
      "상급 EXP 교환권",
      "솔 에르다/솔 에르다 조각 선택권"
     ],
-    "days_left": 17.1,
+    "days_left": 16.9,
     "upcoming": false
    },
    {
     "notice_id": 1413,
     "title": "소라의 24시간 편의점",
     "url": "https://maplestory.nexon.com/News/Event/1413",
-    "score": 3,
+    "score": 4,
     "category": "장비 강화",
     "reason": "장착 장비 평균 스타포스 15.0성. 강화 할인·확률 이벤트 때 몰아서 강화하세요.",
     "rewards": [
@@ -338,18 +340,18 @@
      "카르마 놀라운 긍정의 혼돈 주문서 100%",
      "펫장비 능력치 이전 주문서"
     ],
-    "days_left": 3.1,
+    "days_left": 2.9,
     "upcoming": false
    },
    {
     "notice_id": 1384,
     "title": "하이퍼 버닝 부스터를 드려요!",
     "url": "https://maplestory.nexon.com/News/Event/1384",
-    "score": 2,
+    "score": 3,
     "category": "버닝/신규 육성",
     "reason": "본캐는 해당 없지만, 260 미만 부캐 52명을 키울 때 쓰기 좋습니다(유니온·링크 스킬).",
     "rewards": [],
-    "days_left": 3.1,
+    "days_left": 2.9,
     "upcoming": false
    }
   ]
@@ -396,8 +398,8 @@
    "hexa_count": 0,
    "low_cores": [],
    "starforce_avg": 11.384615384615385,
-   "union_level": 8606,
-   "artifact_ap": 0,
+   "union_level": 8607,
+   "artifact_ap": 1,
    "artifact_crystals_low": 1,
    "champions_low": [
     {
@@ -436,6 +438,7 @@
     }
    ],
    "inner_todo": [
+    "유니온 아티팩트 남은 AP 1 — 효과에 배분하세요",
     "아티팩트 크리스탈 1개가 5레벨 미만",
     "챔피언 SSS 미만: loss기억 S, 실피드군주 C",
     "성향 미완성: 카리스마 23/100, 감성 15/100, 통찰력 11/100, 의지 14/100, 손재주 40/100, 매력 15/100"
@@ -446,18 +449,18 @@
     "notice_id": 1384,
     "title": "하이퍼 버닝 부스터를 드려요!",
     "url": "https://maplestory.nexon.com/News/Event/1384",
-    "score": 5,
+    "score": 6,
     "category": "버닝/신규 육성",
     "reason": "Lv.250로 버닝 혜택을 받을 수 있는 구간입니다.",
     "rewards": [],
-    "days_left": 3.1,
+    "days_left": 2.9,
     "upcoming": false
    },
    {
     "notice_id": 1416,
     "title": "메이플스토리X 블루 아카이브",
     "url": "https://maplestory.nexon.com/News/Event/1416",
-    "score": 4,
+    "score": 5,
     "category": "경험치/레벨업",
     "reason": "Lv.250 (7.2%) — 지금 속도면 다음 레벨까지 약 0일. 경험치 이벤트를 챙기면 레벨업이 빨라집니다.",
     "rewards": [
@@ -466,14 +469,14 @@
      "경험치 4배 쿠폰 (30분)",
      "솔 에르다 / 솔 에르다 조각 선택권"
     ],
-    "days_left": 3.1,
+    "days_left": 2.9,
     "upcoming": false
    },
    {
     "notice_id": 1414,
     "title": "총력전",
     "url": "https://maplestory.nexon.com/News/Event/1414",
-    "score": 4,
+    "score": 5,
     "category": "경험치/레벨업",
     "reason": "Lv.250 (7.2%) — 지금 속도면 다음 레벨까지 약 0일. 경험치 이벤트를 챙기면 레벨업이 빨라집니다.",
     "rewards": [
@@ -482,18 +485,34 @@
      "솔 에르다 / 솔 에르다 조각",
      "솔 에르다 / 솔 에르다 조각 선택권"
     ],
-    "days_left": 3.1,
+    "days_left": 2.9,
     "upcoming": false
    },
    {
     "notice_id": 1334,
     "title": "VIP 사우나",
     "url": "https://maplestory.nexon.com/News/Event/1334",
-    "score": 4,
+    "score": 5,
     "category": "경험치/레벨업",
     "reason": "Lv.250 (7.2%) — 지금 속도면 다음 레벨까지 약 0일. 경험치 이벤트를 챙기면 레벨업이 빨라집니다.",
     "rewards": [],
-    "days_left": 3.1,
+    "days_left": 2.9,
+    "upcoming": false
+   },
+   {
+    "notice_id": 1413,
+    "title": "소라의 24시간 편의점",
+    "url": "https://maplestory.nexon.com/News/Event/1413",
+    "score": 4,
+    "category": "장비 강화",
+    "reason": "장착 장비 평균 스타포스 11.4성. 강화 할인·확률 이벤트 때 몰아서 강화하세요.",
+    "rewards": [
+     "크레딧 획득 방법",
+     "소라의 메소샵 판매 물품",
+     "카르마 놀라운 긍정의 혼돈 주문서 100%",
+     "펫장비 능력치 이전 주문서"
+    ],
+    "days_left": 2.9,
     "upcoming": false
    },
    {
@@ -509,23 +528,7 @@
      "상급 EXP 교환권",
      "솔 에르다/솔 에르다 조각 선택권"
     ],
-    "days_left": 17.1,
-    "upcoming": false
-   },
-   {
-    "notice_id": 1413,
-    "title": "소라의 24시간 편의점",
-    "url": "https://maplestory.nexon.com/News/Event/1413",
-    "score": 3,
-    "category": "장비 강화",
-    "reason": "장착 장비 평균 스타포스 11.4성. 강화 할인·확률 이벤트 때 몰아서 강화하세요.",
-    "rewards": [
-     "크레딧 획득 방법",
-     "소라의 메소샵 판매 물품",
-     "카르마 놀라운 긍정의 혼돈 주문서 100%",
-     "펫장비 능력치 이전 주문서"
-    ],
-    "days_left": 3.1,
+    "days_left": 16.9,
     "upcoming": false
    },
    {
@@ -541,7 +544,7 @@
      "탐험 코인 100개교환권 1개",
      "탐험 코인 500개교환권 1개"
     ],
-    "days_left": 4.1,
+    "days_left": 3.9,
     "upcoming": false
    }
   ]
