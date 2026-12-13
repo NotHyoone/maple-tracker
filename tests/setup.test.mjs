@@ -55,6 +55,49 @@ test("유니크 반지는 레전드리 안내 및 승급 비용 포함", () => {
   assert.equal(row.attempts, e.attempts);
 });
 
+test("현재 등급에서도 가능하지만 상위 등급이 더 싸면 기대 메소가 적은 등급을 목표로 고름", () => {
+  const boss = rules.setups.find((s) => s.id === "boss");
+  const epicWeapon = { item_equipment_slot: "무기", item_equipment_part: "무기", item_name: "무기", item_level: 150, potential_option_grade: "에픽" };
+  const at = (minLines) => setupPlan({ items: [epicWeapon], tables, meta, setup: boss, minLines, kind: "main", mainStat: "STR" }).todo[0];
+  const cost = (toGrade, minLines) => {
+    const prob = conditionProbability(tableFor(tables, "main", toGrade, partCode(tables, epicWeapon), 150),
+      makePredicate({ mode: "lines", kinds: boss.kinds, min: minLines, stat: "STR", atk: "공격력" }), meta.exclusive);
+    return prob > 0 ? expectedPotential(meta, { kind: "main", level: 150, fromGrade: "epic", toGrade, optionProb: prob }).meso : Infinity;
+  };
+  // 1줄: 에픽에서 바로 돌리는 편이 가장 쌈
+  const one = at(1);
+  assert.equal(one.targetGrade, "epic");
+  assert.equal(one.note, "작업 필요");
+  // 2줄: 에픽에서도 가능하지만 유니크로 올려 돌리는 편이 쌈
+  assert.ok(cost("epic", 2) < Infinity && cost("unique", 2) < cost("epic", 2));
+  const two = at(2);
+  const cheapest = ["epic", "unique", "legendary"].reduce((a, g) => (cost(g, 2) < cost(a, 2) ? g : a));
+  assert.equal(two.targetGrade, cheapest);
+  assert.notEqual(two.targetGrade, "epic");
+  assert.equal(two.meso, cost(two.targetGrade, 2));
+  assert.equal(two.higherGrade, true);
+  assert.equal(two.note, "상위 등급에서 하는 편이 기대 메소가 적음");
+});
+
+test("비용을 모르면 가장 낮은 후보 등급, 등급 없는 장비도 가장 낮은 후보 등급을 목표로 함", () => {
+  const boss = rules.setups.find((s) => s.id === "boss");
+  const weapon150 = { item_equipment_slot: "무기", item_equipment_part: "무기", item_name: "무기", item_level: 150 };
+  const run = (item, m = meta) => setupPlan({ items: [item], tables, meta: m, setup: boss, minLines: 2, kind: "main", mainStat: "STR" }).todo[0];
+  // 에픽 재설정 비용이 없으면 모든 후보의 비용을 모름 → 가장 낮은 후보(에픽), 메소는 추측하지 않음
+  const noEpicCost = structuredClone(meta);
+  for (const bracket of Object.values(noEpicCost.cost.main)) delete bracket.epic;
+  const unknown = run({ ...weapon150, potential_option_grade: "에픽" }, noEpicCost);
+  assert.equal(unknown.targetGrade, "epic");
+  assert.equal(unknown.meso, null);
+  // 등급 없음: 비용 비교 없이 가장 낮은 후보 등급(확률이 0보다 큰 첫 등급)
+  const none = run(weapon150);
+  const first = ["rare", "epic", "unique", "legendary"].find((g) => conditionProbability(tableFor(tables, "main", g, partCode(tables, weapon150), 150),
+    makePredicate({ mode: "lines", kinds: boss.kinds, min: 2, stat: "STR", atk: "공격력" }), meta.exclusive) > 0);
+  assert.equal(none.targetGrade, first);
+  assert.equal(none.meso, null);
+  assert.match(none.note, /먼저 부여/);
+});
+
 test("누락 필드·미수집 확률표·빈 장비: 예외 없고 비용을 추측하지 않음", () => {
   assert.doesNotThrow(() => plan([{}, { ...ring, potential_option_grade: undefined }]));
   assert.equal(plan([{}]).impossible[0].meso, null);
