@@ -7,37 +7,37 @@
   "character_class": "메르세데스",
   "character_class_level": "5",
   "character_level": 260,
-  "character_exp": 126417784779,
-  "character_exp_rate": "7.299",
+  "character_exp": 609263918898,
+  "character_exp_rate": "35.179",
   "character_guild_name": null,
   "character_image": "https://open.api.nexon.com/static/maplestory/character/look/KCDFJHEEHNJDOPKADOCOHKDMLJKIMMEPEKFMFENECDNCAMFDADHLEHILGPMLLOINONDDDLIHAPJDOCEMCGDHKHEMNMDGPCCACBIDHBCPKGPPBAEJOHMKADMDBAEPGHFDINPIMNCDLMBJLFNGEPLJHNNBEJDEANNDMIPPDFABAIMPGAJACPEGFIOKCECIEDOGPGPMFFNJEJHMMLIMDHAJEKCLCCINJEDFIHAJOOLMEFAFBMFBDOPDEAIDLFCBMBGMGHOPCANOMDEEGBALNOILBJEMFMLPBHKCOPJPMOKGOMDNCLFHLIGBMNCEDJEAENKJKPOMLKCNKFAEPDNFOFMGKFGFMHFMOMEEJFFECJPFCCMNBIEEADEICNANFEDJMHMCMICMICJCBMPBLNOLPFLHHOGNLJKMGJEINHHJMHCMOENALNPOJAIEEPJJOEGNPPHFHPPCHCKNBDPJDPKMCJBGGAGHGAGFMFDJFKAFMKPLKKEBBHIECCNGLMGABMPCJGAAALMDJDLIKAKBEFCJALPGKMFGNHHAIBFOOPKOLLIGABOEADFEAMNLAONKGAJBFDCGBFKOEDIMOPLCNPGJJDFPCLDBIAEFEIGKAKNMINLIEEBHGOHNJAOHOHOPNFKNBPIHIDEMHGJMAJAJBBGNEMKFLEJBHBHGHMINCJOKCBMIJPPIPCELKBDKNKAKPMMIBAIAHEICBPEGHFLCJDNMCJNCDEJMGJOMMNHCGDDCBHLCEOADEHOANDOAFBPGEGCCONNPIDBANNENMHCCLANKCPADJPPAOGAKFEIOGACEACEALPOELOABDCKMOOCGEBCOGCKEKGHFNOPPPIBNNBLLHBKDAJIGPGEHBHPMOMHBCPHPGGPBOKBCDEHFDIBFPJFCKBIELIFMGAGHMPMDBFHAHGOCOOJNPDPLMPHJEAFIDCGJILJDHFCAGMAKLIHACPPKFJLIDPJIPBDIFGDHFJAFCNPGAGCPAANJAMJNAGLIPDGCHMJMODGCOHNBMEKHLNELAKII?wmotion=W00",
   "character_date_create": "2026-09-06T00:00+09:00",
-  "access_flag": "false",
+  "access_flag": "true",
   "liberation_quest_clear": "0"
  },
  "stat": {
-  "최소 스탯공격력": "3843795",
-  "최대 스탯공격력": "4522110",
-  "데미지": "107.00",
-  "보스 몬스터 데미지": "205.00",
+  "최소 스탯공격력": "4087890",
+  "최대 스탯공격력": "4809280",
+  "데미지": "117.00",
+  "보스 몬스터 데미지": "155.00",
   "최종 데미지": "74.26",
-  "방어율 무시": "90.00",
-  "크리티컬 확률": "130",
-  "크리티컬 데미지": "58.00",
-  "상태이상 내성": "30",
+  "방어율 무시": "89.41",
+  "크리티컬 확률": "98",
+  "크리티컬 데미지": "59.00",
+  "상태이상 내성": "45",
   "스탠스": "100",
-  "방어력": "14222",
+  "방어력": "15154",
   "이동속도": "170",
   "점프력": "123",
   "스타포스": "75",
-  "아케인포스": "1430",
-  "어센틱포스": "90",
-  "STR": "1604",
-  "DEX": "19773",
-  "INT": "1474",
-  "LUK": "1572",
-  "HP": "43955",
-  "MP": "26513",
+  "아케인포스": "1420",
+  "어센틱포스": "50",
+  "STR": "2104",
+  "DEX": "20148",
+  "INT": "1552",
+  "LUK": "1652",
+  "HP": "45682",
+  "MP": "28204",
   "AP 배분 STR": "4",
   "AP 배분 DEX": "1318",
   "AP 배분 INT": "4",
@@ -45,21 +45,21 @@
   "AP 배분 HP": "0",
   "AP 배분 MP": "0",
   "아이템 드롭률": "0",
-  "메소 획득량": "13",
-  "버프 지속시간": "46",
+  "메소 획득량": "14",
+  "버프 지속시간": "50",
   "공격 속도": "8",
   "일반 몬스터 데미지": "101.00",
   "재사용 대기시간 감소 (초)": "0",
   "재사용 대기시간 감소 (%)": "6",
   "재사용 대기시간 미적용": "7",
   "속성 내성 무시": "0.00",
-  "상태이상 추가 데미지": "6.00",
+  "상태이상 추가 데미지": "0.00",
   "무기 숙련도": "85",
-  "추가 경험치 획득": "80.00",
-  "공격력": "1195",
-  "마력": "294",
-  "전투력": "2680711",
-  "소환수 지속시간 증가": "0"
+  "추가 경험치 획득": "65.00",
+  "공격력": "1183",
+  "마력": "299",
+  "전투력": "2388526",
+  "소환수 지속시간 증가": "10"
  },
  "ability": {
   "grade": "유니크",
@@ -96,10 +96,16 @@
   ],
   "preset_no": 1
  },
- "hexamatrix": [],
+ "hexamatrix": [
+  {
+   "hexa_core_name": "언페이딩 글로리",
+   "hexa_core_type": "스킬 코어",
+   "hexa_core_level": 1
+  }
+ ],
  "hexamatrix_stat": {
   "date": null,
-  "character_class": null,
+  "character_class": "메르세데스",
   "character_hexa_stat_core": [],
   "character_hexa_stat_core_2": null,
   "character_hexa_stat_core_3": null,
@@ -120,11 +126,11 @@
   {
    "symbol_name": "아케인심볼 : 츄츄 아일랜드",
    "symbol_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEIDJHOD",
-   "symbol_level": 19,
-   "symbol_force": "210",
-   "symbol_growth_count": 318,
-   "symbol_require_growth_count": 372,
-   "symbol_stat": 2100
+   "symbol_level": 20,
+   "symbol_force": "220",
+   "symbol_growth_count": 0,
+   "symbol_require_growth_count": 411,
+   "symbol_stat": 2200
   },
   {
    "symbol_name": "아케인심볼 : 레헬른",
@@ -167,7 +173,7 @@
    "symbol_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEIDIHOB",
    "symbol_level": 5,
    "symbol_force": "50",
-   "symbol_growth_count": 237,
+   "symbol_growth_count": 267,
    "symbol_require_growth_count": 325,
    "symbol_stat": 1300
   }
@@ -828,6 +834,10 @@
    "count": 1
   },
   {
+   "name": "삼앵삼색 세트",
+   "count": 1
+  },
+  {
    "name": "보스 장신구 세트",
    "count": 9
   }
@@ -873,59 +883,64 @@
     },
     {
      "stat_type": "DEX",
-     "stat_level": 6,
-     "stat_increase": "민첩성 180 증가"
+     "stat_level": 7,
+     "stat_increase": "민첩성 210 증가"
     },
     {
      "stat_type": "크리티컬 확률",
-     "stat_level": 4,
-     "stat_increase": "크리티컬 확률 4% 증가"
+     "stat_level": 8,
+     "stat_increase": "크리티컬 확률 11% 증가"
     },
     {
      "stat_type": "크리티컬 데미지",
-     "stat_level": 9,
-     "stat_increase": "크리티컬 데미지 9% 증가"
+     "stat_level": 10,
+     "stat_increase": "크리티컬 데미지 10% 증가"
     },
     {
      "stat_type": "방어율 무시",
-     "stat_level": 9,
-     "stat_increase": "방어율 무시 27% 증가"
+     "stat_level": 10,
+     "stat_increase": "방어율 무시 30% 증가"
     },
     {
      "stat_type": "데미지",
-     "stat_level": 10,
-     "stat_increase": "데미지 30% 증가"
+     "stat_level": 11,
+     "stat_increase": "데미지 33% 증가"
     },
     {
      "stat_type": "보스 몬스터 공격 시 데미지 증가",
-     "stat_level": 11,
-     "stat_increase": "보스 몬스터 공격 시 데미지 39% 증가"
+     "stat_level": 12,
+     "stat_increase": "보스 몬스터 공격 시 데미지 43% 증가"
     },
     {
      "stat_type": "공격력/마력",
-     "stat_level": 7,
-     "stat_increase": "공격력과 마력 21 증가"
+     "stat_level": 9,
+     "stat_increase": "공격력과 마력 27 증가"
     }
    ],
    []
   ],
   "remain_points": [
    35,
-   333,
+   3,
    1035
   ]
  },
  "link_skill": {
   "skills": [
    {
-    "name": "데들리 인스팅트",
+    "name": "룬 퍼시스턴스",
     "level": 2,
-    "icon": "https://open.api.nexon.com/static/maplestory/skill/icon/KFHCLHOBMC"
+    "icon": "https://open.api.nexon.com/static/maplestory/skill/icon/KFHCLHOCKJ"
    },
    {
-    "name": "데몬스 퓨리",
+    "name": "무아",
     "level": 2,
-    "icon": "https://open.api.nexon.com/static/maplestory/skill/icon/KFHCLHOBMB"
+    "icon": "https://open.api.nexon.com/static/maplestory/skill/icon/KFHCLHOENE"
+   },
+   {
+    "name": "시그너스 블레스",
+    "level": 10,
+    "icon": "https://open.api.nexon.com/static/maplestory/skill/icon/KFHCLHOBJF"
    },
    {
     "name": "와일드 레이지",
@@ -933,9 +948,19 @@
     "icon": "https://open.api.nexon.com/static/maplestory/skill/icon/KFHCLHOBJA"
    },
    {
-    "name": "임피리컬 널리지",
-    "level": 6,
-    "icon": "https://open.api.nexon.com/static/maplestory/skill/icon/KFHCLHMGKC"
+    "name": "이네이트 기프트",
+    "level": 2,
+    "icon": "https://open.api.nexon.com/static/maplestory/skill/icon/KFHCLHNDOE"
+   },
+   {
+    "name": "자신감",
+    "level": 2,
+    "icon": "https://open.api.nexon.com/static/maplestory/skill/icon/KFHCLHOHMJ"
+   },
+   {
+    "name": "자연의 벗",
+    "level": 2,
+    "icon": "https://open.api.nexon.com/static/maplestory/skill/icon/KFHCLHNBJI"
    },
    {
     "name": "전투의 흐름",
@@ -943,39 +968,24 @@
     "icon": "https://open.api.nexon.com/static/maplestory/skill/icon/KFHCLHODKI"
    },
    {
+    "name": "콤보킬 어드밴티지",
+    "level": 2,
+    "icon": "https://open.api.nexon.com/static/maplestory/skill/icon/KFHCLHOCLA"
+   },
+   {
+    "name": "파이렛 블레스",
+    "level": 6,
+    "icon": "https://open.api.nexon.com/static/maplestory/skill/icon/KFHCLHMGLE"
+   },
+   {
     "name": "판단",
     "level": 2,
     "icon": "https://open.api.nexon.com/static/maplestory/skill/icon/KFHCLHOAEI"
    },
    {
-    "name": "프라이어 프리퍼레이션",
-    "level": 2,
-    "icon": "https://open.api.nexon.com/static/maplestory/skill/icon/KFHCLHNBNF"
-   },
-   {
     "name": "하이브리드 로직",
     "level": 2,
     "icon": "https://open.api.nexon.com/static/maplestory/skill/icon/KFHCLHOBIH"
-   },
-   {
-    "name": "어드벤쳐러 큐리어스",
-    "level": 4,
-    "icon": "https://open.api.nexon.com/static/maplestory/skill/icon/KFHCLHMGKG"
-   },
-   {
-    "name": "룬 퍼시스턴스",
-    "level": 2,
-    "icon": "https://open.api.nexon.com/static/maplestory/skill/icon/KFHCLHOCKJ"
-   },
-   {
-    "name": "인텐시브 인썰트",
-    "level": 2,
-    "icon": "https://open.api.nexon.com/static/maplestory/skill/icon/KFHCLHODKB"
-   },
-   {
-    "name": "소울 컨트랙트",
-    "level": 3,
-    "icon": "https://open.api.nexon.com/static/maplestory/skill/icon/KFHCLHPAJF"
    }
   ],
   "own": {
@@ -984,7 +994,7 @@
   }
  },
  "propensity": {
-  "charisma": 10,
+  "charisma": 12,
   "sensibility": 4,
   "insight": 2,
   "willingness": 5,
@@ -1045,7 +1055,7 @@
    },
    {
     "name": "메이플월드 여신의 축복",
-    "level": 0,
+    "level": 1,
     "type": "공용 코어"
    },
    {
@@ -1060,7 +1070,7 @@
    },
    {
     "name": "크리티컬 리인포스",
-    "level": 0,
+    "level": 1,
     "type": "공용 코어"
    },
    {
@@ -3082,11 +3092,11 @@
  ],
  "item_preset_no": 1,
  "union": {
-  "union_level": 8604,
+  "union_level": 8606,
   "union_grade": "그랜드 마스터 유니온 2",
   "union_artifact_level": 38
  },
- "collected_at": "2026-12-12T15:45:58.610461+09:00",
- "daily_collected_at": "2026-12-12T15:45:58.610461+09:00",
+ "collected_at": "2026-12-13T09:32:28.629016+09:00",
+ "daily_collected_at": "2026-12-13T09:32:28.629016+09:00",
  "errors": []
 }

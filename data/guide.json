@@ -2,9 +2,9 @@
  "loss기억": {
   "analysis": {
    "level": 287,
-   "exp_rate": 41.796,
-   "exp_per_day": 2.8531428571428568,
-   "days_to_next": 20.399959943921495,
+   "exp_rate": 44.541,
+   "exp_per_day": 2.544714285714285,
+   "days_to_next": 21.793802279234274,
    "symbol_todo": [
     {
      "name": "어센틱심볼 : 세르니움",
@@ -56,8 +56,8 @@
      "hexa_core_level": 1
     }
    ],
-   "starforce_avg": 14.3125,
-   "union_level": 8604,
+   "starforce_avg": 13.533333333333333,
+   "union_level": 8606,
    "artifact_ap": 0,
    "artifact_crystals_low": 1,
    "champions_low": [
@@ -90,7 +90,7 @@
      "경험치 4배 쿠폰 (30분)",
      "솔 에르다 / 솔 에르다 조각 선택권"
     ],
-    "days_left": 4.3,
+    "days_left": 3.6,
     "upcoming": false
    },
    {
@@ -106,7 +106,7 @@
      "솔 에르다 / 솔 에르다 조각",
      "솔 에르다 / 솔 에르다 조각 선택권"
     ],
-    "days_left": 4.3,
+    "days_left": 3.6,
     "upcoming": false
    },
    {
@@ -115,9 +115,9 @@
     "url": "https://maplestory.nexon.com/News/Event/1334",
     "score": 5,
     "category": "경험치/레벨업",
-    "reason": "Lv.287 (41.8%) — 지금 속도면 다음 레벨까지 약 20일. 경험치 이벤트를 챙기면 레벨업이 빨라집니다.",
+    "reason": "Lv.287 (44.5%) — 지금 속도면 다음 레벨까지 약 22일. 경험치 이벤트를 챙기면 레벨업이 빨라집니다.",
     "rewards": [],
-    "days_left": 4.3,
+    "days_left": 3.6,
     "upcoming": false
    },
    {
@@ -133,7 +133,7 @@
      "주말 누적 접속 시간 보상",
      "총 누적 접속 시간 보상"
     ],
-    "days_left": 5.3,
+    "days_left": 4.6,
     "upcoming": false
    },
    {
@@ -149,7 +149,7 @@
      "상급 EXP 교환권",
      "솔 에르다/솔 에르다 조각 선택권"
     ],
-    "days_left": 18.3,
+    "days_left": 17.6,
     "upcoming": false
    },
    {
@@ -158,14 +158,14 @@
     "url": "https://maplestory.nexon.com/News/Event/1413",
     "score": 3,
     "category": "장비 강화",
-    "reason": "장착 장비 평균 스타포스 14.3성. 강화 할인·확률 이벤트 때 몰아서 강화하세요.",
+    "reason": "장착 장비 평균 스타포스 13.5성. 강화 할인·확률 이벤트 때 몰아서 강화하세요.",
     "rewards": [
      "크레딧 획득 방법",
      "소라의 메소샵 판매 물품",
      "카르마 놀라운 긍정의 혼돈 주문서 100%",
      "펫장비 능력치 이전 주문서"
     ],
-    "days_left": 4.3,
+    "days_left": 3.6,
     "upcoming": false
    },
    {
@@ -176,7 +176,7 @@
     "category": "버닝/신규 육성",
     "reason": "본캐는 해당 없지만, 260 미만 부캐 52명을 키울 때 쓰기 좋습니다(유니온·링크 스킬).",
     "rewards": [],
-    "days_left": 4.3,
+    "days_left": 3.6,
     "upcoming": false
    }
   ]
@@ -184,26 +184,27 @@
  "실피드군주": {
   "analysis": {
    "level": 260,
-   "exp_rate": 7.299,
-   "exp_per_day": 0.0,
-   "days_to_next": null,
+   "exp_rate": 35.179,
+   "exp_per_day": 3.982857142857143,
+   "days_to_next": 16.275,
    "symbol_todo": [
-    {
-     "name": "아케인심볼 : 츄츄 아일랜드",
-     "level": 19,
-     "max": 20
-    },
     {
      "name": "어센틱심볼 : 세르니움",
      "level": 5,
      "max": 11
     }
    ],
-   "hexa_avg": 0,
-   "hexa_count": 0,
-   "low_cores": [],
+   "hexa_avg": 1.0,
+   "hexa_count": 1,
+   "low_cores": [
+    {
+     "hexa_core_name": "언페이딩 글로리",
+     "hexa_core_type": "스킬 코어",
+     "hexa_core_level": 1
+    }
+   ],
    "starforce_avg": 15.0,
-   "union_level": 8604,
+   "union_level": 8606,
    "artifact_ap": 0,
    "artifact_crystals_low": 1,
    "champions_low": [
@@ -219,7 +220,7 @@
    "propensity_low": [
     {
      "name": "카리스마",
-     "level": 10
+     "level": 12
     },
     {
      "name": "감성",
@@ -245,7 +246,7 @@
    "inner_todo": [
     "아티팩트 크리스탈 1개가 5레벨 미만",
     "챔피언 SSS 미만: loss기억 S, 실피드군주 C",
-    "성향 미완성: 카리스마 10/100, 감성 4/100, 통찰력 2/100, 의지 5/100, 손재주 0/100, 매력 32/100"
+    "성향 미완성: 카리스마 12/100, 감성 4/100, 통찰력 2/100, 의지 5/100, 손재주 0/100, 매력 32/100"
    ]
   },
   "recommendations": [
@@ -255,14 +256,14 @@
     "url": "https://maplestory.nexon.com/News/Event/1416",
     "score": 5,
     "category": "헥사/6차 전직",
-    "reason": "아직 HEXA 코어가 없습니다. 6차 전직 후 솔 에르다를 모으면 성장 폭이 큽니다.",
+    "reason": "HEXA 코어 평균 Lv.1.0/30. 낮은 코어: 언페이딩 글로리 Lv.1",
     "rewards": [
      "상급 EXP 교환권",
      "VIP 사우나 이용권",
      "경험치 4배 쿠폰 (30분)",
      "솔 에르다 / 솔 에르다 조각 선택권"
     ],
-    "days_left": 4.3,
+    "days_left": 3.6,
     "upcoming": false
    },
    {
@@ -271,14 +272,14 @@
     "url": "https://maplestory.nexon.com/News/Event/1414",
     "score": 5,
     "category": "헥사/6차 전직",
-    "reason": "아직 HEXA 코어가 없습니다. 6차 전직 후 솔 에르다를 모으면 성장 폭이 큽니다.",
+    "reason": "HEXA 코어 평균 Lv.1.0/30. 낮은 코어: 언페이딩 글로리 Lv.1",
     "rewards": [
      "경험치 4배 쿠폰 (30분)",
      "상급 EXP 교환권",
      "솔 에르다 / 솔 에르다 조각",
      "솔 에르다 / 솔 에르다 조각 선택권"
     ],
-    "days_left": 4.3,
+    "days_left": 3.6,
     "upcoming": false
    },
    {
@@ -287,9 +288,9 @@
     "url": "https://maplestory.nexon.com/News/Event/1334",
     "score": 5,
     "category": "경험치/레벨업",
-    "reason": "Lv.260 (7.3%). 경험치 이벤트를 챙기면 레벨업이 빨라집니다.",
+    "reason": "Lv.260 (35.2%) — 지금 속도면 다음 레벨까지 약 16일. 경험치 이벤트를 챙기면 레벨업이 빨라집니다.",
     "rewards": [],
-    "days_left": 4.3,
+    "days_left": 3.6,
     "upcoming": false
    },
    {
@@ -298,14 +299,14 @@
     "url": "https://maplestory.nexon.com/News/Event/1410",
     "score": 5,
     "category": "헥사/6차 전직",
-    "reason": "아직 HEXA 코어가 없습니다. 6차 전직 후 솔 에르다를 모으면 성장 폭이 큽니다.",
+    "reason": "HEXA 코어 평균 Lv.1.0/30. 낮은 코어: 언페이딩 글로리 Lv.1",
     "rewards": [
      "프리미엄 PC방 접속 보상 이벤트",
      "일일 누적 접속 시간 보상",
      "주말 누적 접속 시간 보상",
      "총 누적 접속 시간 보상"
     ],
-    "days_left": 5.3,
+    "days_left": 4.6,
     "upcoming": false
    },
    {
@@ -314,14 +315,14 @@
     "url": "https://maplestory.nexon.com/News/Event/1411",
     "score": 5,
     "category": "헥사/6차 전직",
-    "reason": "아직 HEXA 코어가 없습니다. 6차 전직 후 솔 에르다를 모으면 성장 폭이 큽니다.",
+    "reason": "HEXA 코어 평균 Lv.1.0/30. 낮은 코어: 언페이딩 글로리 Lv.1",
     "rewards": [
      "경험치 4배 쿠폰 (30분)",
      "VIP 사우나 이용권",
      "상급 EXP 교환권",
      "솔 에르다/솔 에르다 조각 선택권"
     ],
-    "days_left": 18.3,
+    "days_left": 17.6,
     "upcoming": false
    },
    {
@@ -337,7 +338,7 @@
      "카르마 놀라운 긍정의 혼돈 주문서 100%",
      "펫장비 능력치 이전 주문서"
     ],
-    "days_left": 4.3,
+    "days_left": 3.6,
     "upcoming": false
    },
    {
@@ -348,17 +349,17 @@
     "category": "버닝/신규 육성",
     "reason": "본캐는 해당 없지만, 260 미만 부캐 52명을 키울 때 쓰기 좋습니다(유니온·링크 스킬).",
     "rewards": [],
-    "days_left": 4.3,
+    "days_left": 3.6,
     "upcoming": false
    }
   ]
  },
  "SecCharacter": {
   "analysis": {
-   "level": 247,
-   "exp_rate": 62.24,
-   "exp_per_day": 633.4682857142858,
-   "days_to_next": 0.05960835112277578,
+   "level": 250,
+   "exp_rate": 7.194,
+   "exp_per_day": 668.4617142857143,
+   "days_to_next": 0.13883517637082324,
    "symbol_todo": [
     {
      "name": "아케인심볼 : 소멸의 여로",
@@ -367,27 +368,27 @@
     },
     {
      "name": "아케인심볼 : 츄츄 아일랜드",
-     "level": 9,
+     "level": 10,
      "max": 20
     },
     {
      "name": "아케인심볼 : 레헬른",
-     "level": 9,
+     "level": 10,
      "max": 20
     },
     {
      "name": "아케인심볼 : 아르카나",
-     "level": 9,
+     "level": 10,
      "max": 20
     },
     {
      "name": "아케인심볼 : 모라스",
-     "level": 9,
+     "level": 10,
      "max": 20
     },
     {
      "name": "아케인심볼 : 에스페라",
-     "level": 9,
+     "level": 10,
      "max": 20
     }
    ],
@@ -395,7 +396,7 @@
    "hexa_count": 0,
    "low_cores": [],
    "starforce_avg": 11.384615384615385,
-   "union_level": 8604,
+   "union_level": 8606,
    "artifact_ap": 0,
    "artifact_crystals_low": 1,
    "champions_low": [
@@ -427,7 +428,7 @@
     },
     {
      "name": "손재주",
-     "level": 36
+     "level": 40
     },
     {
      "name": "매력",
@@ -437,7 +438,7 @@
    "inner_todo": [
     "아티팩트 크리스탈 1개가 5레벨 미만",
     "챔피언 SSS 미만: loss기억 S, 실피드군주 C",
-    "성향 미완성: 카리스마 23/100, 감성 15/100, 통찰력 11/100, 의지 14/100, 손재주 36/100, 매력 15/100"
+    "성향 미완성: 카리스마 23/100, 감성 15/100, 통찰력 11/100, 의지 14/100, 손재주 40/100, 매력 15/100"
    ]
   },
   "recommendations": [
@@ -447,9 +448,9 @@
     "url": "https://maplestory.nexon.com/News/Event/1384",
     "score": 5,
     "category": "버닝/신규 육성",
-    "reason": "Lv.247로 버닝 혜택을 받을 수 있는 구간입니다.",
+    "reason": "Lv.250로 버닝 혜택을 받을 수 있는 구간입니다.",
     "rewards": [],
-    "days_left": 4.3,
+    "days_left": 3.6,
     "upcoming": false
    },
    {
@@ -458,14 +459,14 @@
     "url": "https://maplestory.nexon.com/News/Event/1416",
     "score": 4,
     "category": "경험치/레벨업",
-    "reason": "Lv.247 (62.2%) — 지금 속도면 다음 레벨까지 약 0일. 경험치 이벤트를 챙기면 레벨업이 빨라집니다.",
+    "reason": "Lv.250 (7.2%) — 지금 속도면 다음 레벨까지 약 0일. 경험치 이벤트를 챙기면 레벨업이 빨라집니다.",
     "rewards": [
      "상급 EXP 교환권",
      "VIP 사우나 이용권",
      "경험치 4배 쿠폰 (30분)",
      "솔 에르다 / 솔 에르다 조각 선택권"
     ],
-    "days_left": 4.3,
+    "days_left": 3.6,
     "upcoming": false
    },
    {
@@ -474,14 +475,14 @@
     "url": "https://maplestory.nexon.com/News/Event/1414",
     "score": 4,
     "category": "경험치/레벨업",
-    "reason": "Lv.247 (62.2%) — 지금 속도면 다음 레벨까지 약 0일. 경험치 이벤트를 챙기면 레벨업이 빨라집니다.",
+    "reason": "Lv.250 (7.2%) — 지금 속도면 다음 레벨까지 약 0일. 경험치 이벤트를 챙기면 레벨업이 빨라집니다.",
     "rewards": [
      "경험치 4배 쿠폰 (30분)",
      "상급 EXP 교환권",
      "솔 에르다 / 솔 에르다 조각",
      "솔 에르다 / 솔 에르다 조각 선택권"
     ],
-    "days_left": 4.3,
+    "days_left": 3.6,
     "upcoming": false
    },
    {
@@ -490,9 +491,9 @@
     "url": "https://maplestory.nexon.com/News/Event/1334",
     "score": 4,
     "category": "경험치/레벨업",
-    "reason": "Lv.247 (62.2%) — 지금 속도면 다음 레벨까지 약 0일. 경험치 이벤트를 챙기면 레벨업이 빨라집니다.",
+    "reason": "Lv.250 (7.2%) — 지금 속도면 다음 레벨까지 약 0일. 경험치 이벤트를 챙기면 레벨업이 빨라집니다.",
     "rewards": [],
-    "days_left": 4.3,
+    "days_left": 3.6,
     "upcoming": false
    },
    {
@@ -501,14 +502,14 @@
     "url": "https://maplestory.nexon.com/News/Event/1411",
     "score": 4,
     "category": "경험치/레벨업",
-    "reason": "Lv.247 (62.2%) — 지금 속도면 다음 레벨까지 약 0일. 경험치 이벤트를 챙기면 레벨업이 빨라집니다.",
+    "reason": "Lv.250 (7.2%) — 지금 속도면 다음 레벨까지 약 0일. 경험치 이벤트를 챙기면 레벨업이 빨라집니다.",
     "rewards": [
      "경험치 4배 쿠폰 (30분)",
      "VIP 사우나 이용권",
      "상급 EXP 교환권",
      "솔 에르다/솔 에르다 조각 선택권"
     ],
-    "days_left": 18.3,
+    "days_left": 17.6,
     "upcoming": false
    },
    {
@@ -524,7 +525,7 @@
      "카르마 놀라운 긍정의 혼돈 주문서 100%",
      "펫장비 능력치 이전 주문서"
     ],
-    "days_left": 4.3,
+    "days_left": 3.6,
     "upcoming": false
    },
    {
@@ -540,7 +541,7 @@
      "탐험 코인 100개교환권 1개",
      "탐험 코인 500개교환권 1개"
     ],
-    "days_left": 5.3,
+    "days_left": 4.6,
     "upcoming": false
    }
   ]
