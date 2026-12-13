@@ -31,7 +31,9 @@ test("powerTrend: 숫자가 아닌 값은 보스 기록으로 세지 않음", ()
   assert.deepEqual(powerTrend([null, day("2026-12-02", 2)]), { mode: "all" });
 });
 
-test("보스 세팅 기록이 있으면 그 값만으로 그래프를 그리고 제목·최근 측정을 표시", () => {
+const headline = (html) => html.match(/<div><span>전투력<\/span><b>([^<]*) <span class="pw-note">\(([^)]*)\)<\/span><\/b><\/div>/)?.slice(1);
+
+test("보스 세팅 기록이 있으면 그 값만으로 그래프를 그리고 헤드라인에 최근 측정을 표시", () => {
   const html = render([
     day("2026-11-26", 30_000_000, 34_210_000), day("2026-11-30", 20_000_000, null), day("2026-12-01", 25_000_000),
     day("2026-12-03", 31_230_000, 45_410_000), day("2026-12-04", 31_000_000),
@@ -39,10 +41,8 @@ test("보스 세팅 기록이 있으면 그 값만으로 그래프를 그리고 
   assert.match(html, /<h3>전투력 추이 <span class="sub">보스 세팅 기준<\/span><\/h3>/);
   assert.match(html, sparkSvg);
   assert.equal(polylinePoints(html).length, 2); // 보스 기록 2일만 사용 (사냥 세팅 값 제외)
-  assert.match(html, /최근 측정 12\.03 · 4,540만/);
-  assert.doesNotMatch(html, /전체 기록을 표시/);
-  // 카드 위쪽의 현재 전투력은 그대로
-  assert.match(html, /<span>전투력<\/span><b>4,540만<\/b>/);
+  assert.deepEqual(headline(html), ["4,540만", "12.03 측정"]);
+  assert.doesNotMatch(html, /전체 기록을 표시|세팅 미확인/);
 });
 
 test("보스 세팅 기록이 1일뿐이면 그래프 대신 2일 이상 필요하다고 안내", () => {
@@ -51,22 +51,23 @@ test("보스 세팅 기록이 1일뿐이면 그래프 대신 2일 이상 필요�
   assert.doesNotMatch(html, sparkSvg);
   assert.match(html, /보스 세팅 기록이 2일 이상 쌓이면 그래프가 표시됩니다/);
   assert.doesNotMatch(html, /기록이 쌓이면\(2일 이상\)/);
-  assert.match(html, /최근 측정 12\.03 · 4,540만/);
+  assert.deepEqual(headline(html), ["4,540만", "12.03 측정"]);
 });
 
-test("필드는 있는데 숫자가 하루도 없으면 전체 기록 그래프와 안내", () => {
+test("필드는 있는데 숫자가 하루도 없으면 전체 기록 그래프와 안내, 헤드라인은 세팅 미확인", () => {
   const html = render([day("2026-12-02", 30_000_000, null), day("2026-12-03", 31_000_000, null), day("2026-12-04", 32_000_000)]);
   assert.match(html, /<h3>전투력 추이<\/h3>/);
-  assert.doesNotMatch(html, /보스 세팅 기준|최근 측정/);
+  assert.doesNotMatch(html, /<span class="sub">[^<]* 세팅 기준/);
   assert.equal(polylinePoints(html).length, 3);
-  assert.match(html, /보스 세팅으로 측정된 기록이 없어 전체 기록을 표시합니다/);
+  assert.match(html, /보스 세팅으로 구분된 기록이 없어 전체 기록을 표시합니다/);
+  assert.deepEqual(headline(html), ["4,540만", "세팅 미확인"]); // 현재 상태창 전투력(45,410,000)
 });
 
 test("필드가 전혀 없으면 기존과 똑같이 표시", () => {
   const html = render([day("2026-12-02", 30_000_000), day("2026-12-03", 31_000_000)]);
   assert.match(html, /<h3>전투력 추이<\/h3><svg class="spark"/);
   assert.equal(polylinePoints(html).length, 2);
-  assert.doesNotMatch(html, /보스 세팅/);
+  assert.doesNotMatch(html, /<span class="sub">[^<]* 세팅 기준|구분된 기록이 없어/);
   const single = render([day("2026-12-03", 31_000_000)]);
   assert.match(single, /<h3>전투력 추이<\/h3><p class="muted">기록이 쌓이면\(2일 이상\) 그래프가 표시됩니다\.<\/p>/);
   assert.doesNotThrow(() => render(undefined));
@@ -75,7 +76,7 @@ test("필드가 전혀 없으면 기존과 똑같이 표시", () => {
 test("측정 날짜 값은 이스케이프", () => {
   const html = render([day("2026-12-02", 1, 100), { date: '<b>"12-03"</b>', combat_power: 2, boss_combat_power: 200 }]);
   assert.doesNotMatch(html, /<b>"/);
-  assert.match(html, /최근 측정 2-\.3&quot; · 200/);
+  assert.match(html, /\(2-\.3&quot; 측정\)/);
 });
 
 test("powerTrend: 측정값이 있으면 측정값, 없으면 계산값을 쓰고 계산값에 estimated 표시", () => {
@@ -98,24 +99,23 @@ test("powerTrend: 계산값만 있어도 boss 모드, 계산값이 숫자가 아
   assert.deepEqual(powerTrend([day("2026-12-01", 1, null, NaN)]), { mode: "fallback" });
 });
 
-test("측정과 계산이 섞이면 점마다 채운 원/빈 원, 안내, 최근 값 라벨(계산)", () => {
+test("측정과 계산이 섞이면 점마다 채운 원/빈 원, 안내, 헤드라인 종류(계산)", () => {
   const html = render([
     day("2026-12-01", 1, 40_000_000), day("2026-12-02", 2, null, 41_000_000), day("2026-12-03", 3, null, 42_000_000),
   ]);
   assert.deepEqual(circles(html), ["sp-d", "sp-e", "sp-e"]);
   assert.equal(polylinePoints(html).length, 3);
   assert.match(html, /빈 점은 계산값\(추정\)/);
-  assert.match(html, /최근 계산 12\.03 · 4,200만/);
-  assert.doesNotMatch(html, /최근 측정/);
+  assert.deepEqual(headline(html), ["4,200만", "12.03 계산"]);
 });
 
-test("마지막이 측정값이면 최근 측정 라벨, 계산값이 없으면 안내 없음", () => {
+test("마지막이 측정값이면 측정 라벨, 계산값이 없으면 안내 없음", () => {
   const mixed = render([day("2026-12-01", 1, null, 41_000_000), day("2026-12-02", 2, 42_000_000)]);
   assert.deepEqual(circles(mixed), ["sp-e", "sp-d"]);
-  assert.match(mixed, /최근 측정 12\.02 · 4,200만/);
+  assert.deepEqual(headline(mixed), ["4,200만", "12.02 측정"]);
   const measuredOnly = render([day("2026-12-01", 1, 40_000_000), day("2026-12-02", 2, 42_000_000)]);
   assert.deepEqual(circles(measuredOnly), ["sp-d", "sp-d"]);
-  assert.doesNotMatch(measuredOnly, /빈 점|계산/);
+  assert.doesNotMatch(measuredOnly, /빈 점|\(\d\d\.\d\d 계산\)/);
 });
 
 test("계산값만 있는 캐릭터도 보스 세팅 기준 그래프, 1일뿐이면 안내만", () => {
@@ -125,13 +125,13 @@ test("계산값만 있는 캐릭터도 보스 세팅 기준 그래프, 1일뿐�
   const one = render([day("2026-12-01", 1, null, 41_000_000), day("2026-12-02", 2, null)]);
   assert.doesNotMatch(one, sparkSvg);
   assert.match(one, /보스 세팅 기록이 2일 이상 쌓이면/);
-  assert.match(one, /최근 계산 12\.01 · 4,100만/);
+  assert.deepEqual(headline(one), ["4,100만", "12.01 계산"]);
 });
 
 test("계산값 날짜도 이스케이프", () => {
   const html = render([day("2026-12-02", 1, null, 100), { date: '<b>"12-03"</b>', combat_power: 2, boss_combat_power: null, boss_power_estimate: 200 }]);
   assert.doesNotMatch(html, /<b>"/);
-  assert.match(html, /최근 계산 2-\.3&quot; · 200/);
+  assert.match(html, /\(2-\.3&quot; 계산\)/);
 });
 
 test("sparkline: 표시 배열을 주지 않으면 기존처럼 마지막 점만, 숫자가 아닌 값은 표시도 함께 건너뜀", async () => {

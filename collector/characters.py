@@ -12,25 +12,28 @@ from .util import DATA, now_kst, read_json, safe_name, write_json
 CHAR_DIR = DATA / "characters"
 SHAPE_LOG_KEYS = ()
 
-# 키 이름 -> API 경로. 3명 기준 매번 7회(목록 포함), 하루 1회 추가 36+5회.
+# 키 이름 -> API 경로. 3명 기준 매번 16회(목록 포함), 하루 1회 추가 27+5회.
+# item·ability·hyper_stat은 전투력을 잰 그 시점의 프리셋 번호를 history에 짝지어 남기려고 매 실행 받습니다.
 EVERY_RUN = {
     "basic": "character/basic",
     "stat": "character/stat",
-}
-DAILY = {
+    "item": "character/item-equipment",
     "ability": "character/ability",
+    "hyper_stat": "character/hyper-stat",
+}
+PRESET_KEYS = ("item", "ability", "hyper_stat")  # history의 presets 필드 순서이자 EVERY_RUN 중 프리셋 번호가 있는 항목
+DAILY = {
     "hexamatrix": "character/hexamatrix",
     "hexamatrix_stat": "character/hexamatrix-stat",
     "symbol": "character/symbol-equipment",
-    "item": "character/item-equipment",
     "set_effect": "character/set-effect",
     "dojang": "character/dojang",
-    "hyper_stat": "character/hyper-stat",
     "link_skill": "character/link-skill",
     "propensity": "character/propensity",
     "vmatrix": "character/vmatrix",
     "other_stat": "character/other-stat",
 }
+ENDPOINTS = {**EVERY_RUN, **DAILY}  # 캐릭터 단위 조회 전체 (날짜 지정 조회에서 경로를 찾을 때 씀)
 ACCOUNT = {
     "union": "user/union",
     "union_raider": "user/union-raider",
@@ -263,9 +266,11 @@ def to_int(v, default=0):
         return default
 
 
-def snapshot(c: dict, today: str) -> dict:
+def snapshot(c: dict, today: str, raw: dict | None = None) -> dict:
+    """history 한 줄. raw는 이번 실행에서 받은 원본 응답이며, 그 안에 있는 프리셋 번호만 presets에 넣습니다
+    (실패·이전 값 재사용·번호 없음은 뺌, 셋 다 없으면 키 자체를 만들지 않음). 날짜 지정 채우기는 raw를 주지 않습니다."""
     b, st = c.get("basic", {}), c.get("stat", {})
-    return {
+    snap = {
         "date": today,
         "level": b.get("character_level"),
         "exp": b.get("character_exp"),
@@ -276,6 +281,10 @@ def snapshot(c: dict, today: str) -> dict:
         "union_level": (c.get("union") or {}).get("union_level"),
         "dojang_floor": (c.get("dojang") or {}).get("dojang_best_floor"),
     }
+    presets = {key: no for key in PRESET_KEYS if key in (raw or {}) and (no := preset_no(key, raw[key])) is not None}
+    if presets:
+        snap["presets"] = presets
+    return snap
 
 
 OBSERVED_EXP = DATA / "observed_exp.json"
@@ -396,6 +405,13 @@ def parse_boss_presets(value) -> dict[str, dict[str, list[int]]]:
     return out
 
 
+def boss_default_presets(value) -> dict[str, dict[str, int]]:
+    """config의 보스 프리셋을 사이트의 캐릭터별 기본 선택 {캐릭터: {item|ability|hyper_stat: 번호}}으로 바꿉니다.
+    각 항목은 config 목록의 첫 번호이고, 없는 항목은 뺍니다(union은 화면에서 쓰지 않음). 잘못된 설정은 parse_boss_presets와 같이 그 캐릭터를 뺍니다."""
+    return {name: {key: nums[0] for key in PRESET_KEYS if (nums := setting.get(key))}
+            for name, setting in parse_boss_presets(value).items()}
+
+
 def preset_no(key: str, response) -> int | None:
     """character/hyper-stat(use_preset_no, 문자열일 수 있음)·ability·item-equipment 응답의 적용 중 프리셋 번호"""
     value = response.get(BOSS_PRESET_FIELD[key]) if isinstance(response, dict) else None
@@ -447,8 +463,8 @@ def boss_setting_matches(client: Client, reserve: int, ocid: str, wanted: dict, 
         return False
     for key in BOSS_KEYS:
         if key in wanted and key not in known:
-            response = (_dated_get(client, reserve, key, DAILY[key], ocid, date, cache) if date
-                        else _boss_get(client, reserve, DAILY[key], ocid=ocid))
+            response = (_dated_get(client, reserve, key, ENDPOINTS[key], ocid, date, cache) if date
+                        else _boss_get(client, reserve, ENDPOINTS[key], ocid=ocid))
             no = preset_no(key, response)
             if no is None:
                 raise ValueError(f"{key} 응답에 프리셋 번호가 없음")
@@ -571,18 +587,23 @@ def collect(client: Client, cfg: dict, roster_enabled: bool = True, full: bool =
         for key, path in (EVERY_RUN | daily).items():
             try:
                 raw[key] = client.get(path, ocid=t["ocid"])
-                if index == 0 and key in SHAPE_LOG_KEYS:
+                # 프리셋 3종은 매 실행 받지만 모양 로그는 예전처럼 하루 1회 수집 때만 남깁니다
+                if index == 0 and key in SHAPE_LOG_KEYS and (key not in PRESET_KEYS or fetch_daily):
                     print(f"[shape] {key} {json.dumps(shape(raw[key]), ensure_ascii=False)}")
             except NexonQuotaError:
                 raise  # 한도 초과면 불완전한 데이터로 덮어쓰지 않도록 전체 중단
             except NexonError as err:
-                errors.append(f"{key}: {err}")
+                errors.append(f"{key}: {str(err).replace(t['ocid'], '***')}")
+            except (OSError, HTTPException, ValueError) as err:
+                # Client.get()은 HTTPError·URLError·TimeoutError만 NexonError로 바꾸므로 연결 끊김과 빈 본문·HTML 같은
+                # JSON 해석 오류도 그 항목의 오류로 받아 이전 값을 재사용합니다(수집 전체가 멈추지 않게)
+                errors.append(f"{key}: {str(err).replace(t['ocid'], '***')}")
         if "basic" not in raw:
             print(f"[characters] {name} 기본 정보 조회 실패, 건너뜀: {errors}")
             continue
         c = slim(raw)
         # 재사용 값은 이미 slim 형식이므로 다시 slim()을 거치지 않습니다.
-        for key in (*DAILY, "item_presets", "item_preset_no"):
+        for key in (*DAILY, *PRESET_KEYS, "item_presets", "item_preset_no"):
             if key not in c and key in previous:
                 c[key] = previous[key]
         if account.get("union"):
@@ -595,7 +616,7 @@ def collect(client: Client, cfg: dict, roster_enabled: bool = True, full: bool =
         writes.append((folder / "latest.json", dict(c)))
 
         history = read_json(folder / "history.json", [])
-        snap = snapshot(c, today)
+        snap = snapshot(c, today, raw)
         # 오늘 기록은 매 실행 새로 만들므로, 같은 날 앞선 실행에서 저장한 보스 세팅 전투력은 이어받습니다.
         earlier = next((h for h in history if h["date"] == today and "boss_combat_power" in h), None)
         if earlier:
@@ -606,7 +627,7 @@ def collect(client: Client, cfg: dict, roster_enabled: bool = True, full: bool =
         c["history"] = history
         fill_entries.append((t["ocid"], name, history, folder / "history.json"))
         if wanted := boss_presets.get(name):
-            # 프리셋 정보는 하루 1회만 받으므로, 이번 실행에서 받은(raw에 있는) 것만 오늘 stat과 짝지을 수 있습니다.
+            # 프리셋은 매 실행 받지만 실패하면 이전 값을 재사용하므로, 이번 실행에서 받은(raw에 있는) 것만 오늘 stat과 짝지을 수 있습니다.
             boss_entries.append({
                 "ocid": t["ocid"], "name": name, "wanted": wanted, "history": history,
                 "path": folder / "history.json", "today": snap, "day_cache": {},

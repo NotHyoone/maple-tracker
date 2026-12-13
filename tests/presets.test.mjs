@@ -12,7 +12,8 @@ const character = (fields = {}) => ({
   basic: { character_name: "테스트", world_name: "스카니아", character_level: 280 },
   item: [item("무기")], ...fields,
 });
-const render = (c) => characterPane(c, null, new Map(), 0);
+// 전투력 카드의 "프리셋 설정" 접기 영역(보스·사냥 선택)은 장비·어빌리티 카드와 별개라 이 파일의 검사에서는 뺀다
+const render = (c) => characterPane(c, null, new Map(), 0).replace(/<details class="fold power-presets"[\s\S]*?<\/details>/, "");
 
 test("내용 있는 장비·어빌리티 프리셋 번호만 반환", () => {
   assert.deepEqual(availablePresets(undefined), []);

@@ -132,3 +132,13 @@ nav button{padding:8px 6px;font-size:14px}
 .hyper-analysis input[type=number],.upgrade-box input[type=number]{width:72px;font:inherit}
 .hyper-analysis label,.upgrade-box label{font-size:13px}
 .btn:disabled{opacity:.4;cursor:default}
+.power-seg{display:flex;gap:4px;margin-top:10px}
+.power-seg button{border:1px solid var(--line);border-radius:8px;padding:4px 14px;background:var(--chip);color:var(--fg);font:inherit;font-size:13px;cursor:pointer}
+.power-seg button.on{border-color:var(--acc);color:var(--acc);font-weight:600}
+.power-seg button:focus-visible{outline:2px solid var(--acc2);outline-offset:2px}
+.kv .pw-note{font-weight:400}
+.power-presets{margin-top:8px}
+.power-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-top:8px}
+.power-row b{min-width:2.5em}
+.power-row label{display:flex;align-items:center;gap:4px;font-size:13px}
+.power-row select{font:inherit;font-size:16px;color:var(--fg);background:var(--chip);border:1px solid var(--line);border-radius:8px;padding:4px 6px;max-width:100%}
