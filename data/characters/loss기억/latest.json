@@ -939,565 +939,6 @@
    1466
   ]
  },
- "hexamatrix": [
-  {
-   "hexa_core_name": "오버로드 : 이터널 게이즈",
-   "hexa_core_type": "스킬 코어",
-   "hexa_core_level": 4
-  },
-  {
-   "hexa_core_name": "앱솔루트 레인",
-   "hexa_core_type": "스킬 코어",
-   "hexa_core_level": 4
-  },
-  {
-   "hexa_core_name": "보이드 오리진",
-   "hexa_core_type": "스킬 코어",
-   "hexa_core_level": 4
-  },
-  {
-   "hexa_core_name": "임프린트 VI/이딕트 : 펠 스톰 VI",
-   "hexa_core_type": "마스터리 코어",
-   "hexa_core_level": 19
-  },
-  {
-   "hexa_core_name": "인보크 : 바르가르 VI/이딕트 : 램페이지 VI",
-   "hexa_core_type": "마스터리 코어",
-   "hexa_core_level": 19
-  },
-  {
-   "hexa_core_name": "인보크 : 템플러 VI/이딕트 : 템플러 아츠 VI",
-   "hexa_core_type": "마스터리 코어",
-   "hexa_core_level": 25
-  },
-  {
-   "hexa_core_name": "임펠 VI/팩트 매니페스트",
-   "hexa_core_type": "마스터리 코어",
-   "hexa_core_level": 15
-  },
-  {
-   "hexa_core_name": "오버로드 : 템플러 온슬로트",
-   "hexa_core_type": "강화 코어",
-   "hexa_core_level": 1
-  },
-  {
-   "hexa_core_name": "오버로드 : 바르가르 트라이던트",
-   "hexa_core_type": "강화 코어",
-   "hexa_core_level": 1
-  },
-  {
-   "hexa_core_name": "인보크/오버로드 : 아즈라스",
-   "hexa_core_type": "강화 코어",
-   "hexa_core_level": 1
-  },
-  {
-   "hexa_core_name": "체인 커맨드",
-   "hexa_core_type": "강화 코어",
-   "hexa_core_level": 1
-  },
-  {
-   "hexa_core_name": "솔 야누스",
-   "hexa_core_type": "공용 코어",
-   "hexa_core_level": 3
-  },
-  {
-   "hexa_core_name": "솔 헤카테",
-   "hexa_core_type": "공용 코어",
-   "hexa_core_level": 1
-  },
-  {
-   "hexa_core_name": "프라이멀 퓨리 VI",
-   "hexa_core_type": "공용 코어",
-   "hexa_core_level": 1
-  }
- ],
- "hexamatrix_stat": {
-  "date": null,
-  "character_class": "레테",
-  "character_hexa_stat_core": [
-   {
-    "slot_id": "0",
-    "main_stat_name": "보스 데미지 증가",
-    "sub_stat_name_1": "주력 스탯 증가",
-    "sub_stat_name_2": "마력 증가",
-    "main_stat_level": 4,
-    "sub_stat_level_1": 8,
-    "sub_stat_level_2": 8,
-    "stat_grade": 20
-   }
-  ],
-  "character_hexa_stat_core_2": [
-   {
-    "slot_id": "0",
-    "main_stat_name": "크리티컬 데미지 증가",
-    "sub_stat_name_1": "주력 스탯 증가",
-    "sub_stat_name_2": "마력 증가",
-    "main_stat_level": 5,
-    "sub_stat_level_1": 6,
-    "sub_stat_level_2": 9,
-    "stat_grade": 20
-   }
-  ],
-  "character_hexa_stat_core_3": [
-   {
-    "slot_id": "0",
-    "main_stat_name": "마력 증가",
-    "sub_stat_name_1": "크리티컬 데미지 증가",
-    "sub_stat_name_2": "보스 데미지 증가",
-    "main_stat_level": 6,
-    "sub_stat_level_1": 9,
-    "sub_stat_level_2": 5,
-    "stat_grade": 20
-   }
-  ],
-  "preset_hexa_stat_core": [
-   {
-    "slot_id": "0",
-    "main_stat_name": "보스 데미지 증가",
-    "sub_stat_name_1": "주력 스탯 증가",
-    "sub_stat_name_2": "마력 증가",
-    "main_stat_level": 4,
-    "sub_stat_level_1": 8,
-    "sub_stat_level_2": 8,
-    "stat_grade": 20
-   },
-   {
-    "slot_id": "1",
-    "main_stat_name": null,
-    "sub_stat_name_1": null,
-    "sub_stat_name_2": null,
-    "main_stat_level": 0,
-    "sub_stat_level_1": 0,
-    "sub_stat_level_2": 0,
-    "stat_grade": 0
-   }
-  ],
-  "preset_hexa_stat_core_2": [
-   {
-    "slot_id": "0",
-    "main_stat_name": "크리티컬 데미지 증가",
-    "sub_stat_name_1": "주력 스탯 증가",
-    "sub_stat_name_2": "마력 증가",
-    "main_stat_level": 5,
-    "sub_stat_level_1": 6,
-    "sub_stat_level_2": 9,
-    "stat_grade": 20
-   },
-   {
-    "slot_id": "1",
-    "main_stat_name": null,
-    "sub_stat_name_1": null,
-    "sub_stat_name_2": null,
-    "main_stat_level": 0,
-    "sub_stat_level_1": 0,
-    "sub_stat_level_2": 0,
-    "stat_grade": 0
-   }
-  ],
-  "preset_hexa_stat_core_3": [
-   {
-    "slot_id": "0",
-    "main_stat_name": "마력 증가",
-    "sub_stat_name_1": "크리티컬 데미지 증가",
-    "sub_stat_name_2": "보스 데미지 증가",
-    "main_stat_level": 6,
-    "sub_stat_level_1": 9,
-    "sub_stat_level_2": 5,
-    "stat_grade": 20
-   },
-   {
-    "slot_id": "1",
-    "main_stat_name": null,
-    "sub_stat_name_1": null,
-    "sub_stat_name_2": null,
-    "main_stat_level": 0,
-    "sub_stat_level_1": 0,
-    "sub_stat_level_2": 0,
-    "stat_grade": 0
-   }
-  ]
- },
- "symbol": [
-  {
-   "symbol_name": "아케인심볼 : 소멸의 여로",
-   "symbol_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEIDJHOA",
-   "symbol_level": 20,
-   "symbol_force": "220",
-   "symbol_growth_count": 0,
-   "symbol_require_growth_count": 411,
-   "symbol_stat": 2200
-  },
-  {
-   "symbol_name": "아케인심볼 : 츄츄 아일랜드",
-   "symbol_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEIDJHOD",
-   "symbol_level": 20,
-   "symbol_force": "220",
-   "symbol_growth_count": 0,
-   "symbol_require_growth_count": 411,
-   "symbol_stat": 2200
-  },
-  {
-   "symbol_name": "아케인심볼 : 아르카나",
-   "symbol_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEIDJHOF",
-   "symbol_level": 20,
-   "symbol_force": "220",
-   "symbol_growth_count": 0,
-   "symbol_require_growth_count": 411,
-   "symbol_stat": 2200
-  },
-  {
-   "symbol_name": "아케인심볼 : 레헬른",
-   "symbol_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEIDJHOC",
-   "symbol_level": 20,
-   "symbol_force": "220",
-   "symbol_growth_count": 0,
-   "symbol_require_growth_count": 411,
-   "symbol_stat": 2200
-  },
-  {
-   "symbol_name": "아케인심볼 : 모라스",
-   "symbol_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEIDJHOE",
-   "symbol_level": 20,
-   "symbol_force": "220",
-   "symbol_growth_count": 0,
-   "symbol_require_growth_count": 411,
-   "symbol_stat": 2200
-  },
-  {
-   "symbol_name": "아케인심볼 : 에스페라",
-   "symbol_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEIDJHOH",
-   "symbol_level": 20,
-   "symbol_force": "220",
-   "symbol_growth_count": 0,
-   "symbol_require_growth_count": 411,
-   "symbol_stat": 2200
-  },
-  {
-   "symbol_name": "어센틱심볼 : 세르니움",
-   "symbol_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEIDIHOB",
-   "symbol_level": 9,
-   "symbol_force": "90",
-   "symbol_growth_count": 1586,
-   "symbol_require_growth_count": 909,
-   "symbol_stat": 2100
-  },
-  {
-   "symbol_name": "어센틱심볼 : 아르크스",
-   "symbol_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEIDIHOA",
-   "symbol_level": 7,
-   "symbol_force": "70",
-   "symbol_growth_count": 1228,
-   "symbol_require_growth_count": 581,
-   "symbol_stat": 1700
-  },
-  {
-   "symbol_name": "어센틱심볼 : 오디움",
-   "symbol_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEIDIHOD",
-   "symbol_level": 7,
-   "symbol_force": "70",
-   "symbol_growth_count": 1174,
-   "symbol_require_growth_count": 581,
-   "symbol_stat": 1700
-  },
-  {
-   "symbol_name": "어센틱심볼 : 도원경",
-   "symbol_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEIDIHOC",
-   "symbol_level": 6,
-   "symbol_force": "60",
-   "symbol_growth_count": 1544,
-   "symbol_require_growth_count": 444,
-   "symbol_stat": 1500
-  },
-  {
-   "symbol_name": "어센틱심볼 : 아르테리아",
-   "symbol_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEIDIHOF",
-   "symbol_level": 6,
-   "symbol_force": "60",
-   "symbol_growth_count": 1492,
-   "symbol_require_growth_count": 444,
-   "symbol_stat": 1500
-  },
-  {
-   "symbol_name": "어센틱심볼 : 카르시온",
-   "symbol_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEIDIHOE",
-   "symbol_level": 6,
-   "symbol_force": "60",
-   "symbol_growth_count": 677,
-   "symbol_require_growth_count": 444,
-   "symbol_stat": 1500
-  }
- ],
- "set_effect": [
-  {
-   "name": "여명의 보스 세트",
-   "count": 2
-  },
-  {
-   "name": "에테르넬 세트(마법사)",
-   "count": 4
-  },
-  {
-   "name": "삼앵삼색 세트",
-   "count": 2
-  },
-  {
-   "name": "달콤한 정령",
-   "count": 1
-  },
-  {
-   "name": "보스 장신구 세트",
-   "count": 3
-  },
-  {
-   "name": "아케인셰이드 세트(마법사)",
-   "count": 5
-  }
- ],
- "dojang": {
-  "date": null,
-  "character_class": "레테",
-  "world_name": "스카니아",
-  "dojang_best_floor": 50,
-  "date_dojang_record": "2026-09-23T00:00+09:00",
-  "dojang_best_time": 529
- },
- "link_skill": {
-  "skills": [
-   {
-    "name": "룬 퍼시스턴스",
-    "level": 2,
-    "icon": "https://open.api.nexon.com/static/maplestory/skill/icon/KFHCLHOCKJ"
-   },
-   {
-    "name": "시그너스 블레스",
-    "level": 10,
-    "icon": "https://open.api.nexon.com/static/maplestory/skill/icon/KFHCLHOBJF"
-   },
-   {
-    "name": "엘프의 축복",
-    "level": 2,
-    "icon": "https://open.api.nexon.com/static/maplestory/skill/icon/KFHCLHPBIA"
-   },
-   {
-    "name": "와일드 레이지",
-    "level": 2,
-    "icon": "https://open.api.nexon.com/static/maplestory/skill/icon/KFHCLHOBJA"
-   },
-   {
-    "name": "전투의 흐름",
-    "level": 2,
-    "icon": "https://open.api.nexon.com/static/maplestory/skill/icon/KFHCLHODKI"
-   },
-   {
-    "name": "판단",
-    "level": 2,
-    "icon": "https://open.api.nexon.com/static/maplestory/skill/icon/KFHCLHOAEI"
-   },
-   {
-    "name": "이네이트 기프트",
-    "level": 2,
-    "icon": "https://open.api.nexon.com/static/maplestory/skill/icon/KFHCLHNDOE"
-   },
-   {
-    "name": "하이브리드 로직",
-    "level": 2,
-    "icon": "https://open.api.nexon.com/static/maplestory/skill/icon/KFHCLHOBIH"
-   },
-   {
-    "name": "자연의 벗",
-    "level": 2,
-    "icon": "https://open.api.nexon.com/static/maplestory/skill/icon/KFHCLHNBJI"
-   },
-   {
-    "name": "무아",
-    "level": 2,
-    "icon": "https://open.api.nexon.com/static/maplestory/skill/icon/KFHCLHOENE"
-   },
-   {
-    "name": "자신감",
-    "level": 2,
-    "icon": "https://open.api.nexon.com/static/maplestory/skill/icon/KFHCLHOHMJ"
-   },
-   {
-    "name": "콤보킬 어드밴티지",
-    "level": 2,
-    "icon": "https://open.api.nexon.com/static/maplestory/skill/icon/KFHCLHOCLA"
-   }
-  ],
-  "own": {
-   "name": "커버넌트",
-   "level": 2
-  }
- },
- "propensity": {
-  "charisma": 100,
-  "sensibility": 100,
-  "insight": 100,
-  "willingness": 100,
-  "handicraft": 100,
-  "charm": 100
- },
- "vmatrix": {
-  "cores": [
-   {
-    "name": "오버로드 : 템플러 온슬로트",
-    "level": 30,
-    "type": "직업 코어"
-   },
-   {
-    "name": "오버로드 : 바르가르 트라이던트",
-    "level": 30,
-    "type": "직업 코어"
-   },
-   {
-    "name": "인보크/오버로드 : 아즈라스",
-    "level": 30,
-    "type": "직업 코어"
-   },
-   {
-    "name": "체인 커맨드",
-    "level": 30,
-    "type": "직업 코어"
-   },
-   {
-    "name": "인보크 : 펠/임프린트 강화",
-    "level": 60,
-    "type": "강화 코어"
-   },
-   {
-    "name": "인보크 : 바르가르 강화",
-    "level": 60,
-    "type": "강화 코어"
-   },
-   {
-    "name": "인보크 : 템플러 강화",
-    "level": 60,
-    "type": "강화 코어"
-   },
-   {
-    "name": "이딕트 : 펠 스톰/니게이트 강화",
-    "level": 60,
-    "type": "강화 코어"
-   },
-   {
-    "name": "이딕트 : 램페이지 강화",
-    "level": 60,
-    "type": "강화 코어"
-   },
-   {
-    "name": "이딕트 : 템플러 아츠 강화",
-    "level": 60,
-    "type": "강화 코어"
-   },
-   {
-    "name": "이계 여신의 축복",
-    "level": 30,
-    "type": "공용 코어"
-   },
-   {
-    "name": "프라이멀 퓨리",
-    "level": 30,
-    "type": "공용 코어"
-   },
-   {
-    "name": "오버로드 마나",
-    "level": 30,
-    "type": "공용 코어"
-   },
-   {
-    "name": "에테리얼 폼",
-    "level": 30,
-    "type": "공용 코어"
-   },
-   {
-    "name": "에르다 노바",
-    "level": 30,
-    "type": "공용 코어"
-   },
-   {
-    "name": "에르다의 의지",
-    "level": 30,
-    "type": "공용 코어"
-   },
-   {
-    "name": "블링크",
-    "level": 30,
-    "type": "공용 코어"
-   },
-   {
-    "name": "에르다 샤워",
-    "level": 30,
-    "type": "공용 코어"
-   },
-   {
-    "name": "로프 커넥트",
-    "level": 30,
-    "type": "공용 코어"
-   },
-   {
-    "name": "쓸만한 홀리 심볼",
-    "level": 30,
-    "type": "공용 코어"
-   },
-   {
-    "name": "쓸만한 홀리 파운틴",
-    "level": 30,
-    "type": "공용 코어"
-   },
-   {
-    "name": "에르다 퍼미에이션",
-    "level": 30,
-    "type": "공용 코어"
-   },
-   {
-    "name": "쓸만한 윈드 부스터",
-    "level": 30,
-    "type": "공용 코어"
-   },
-   {
-    "name": "쓸만한 어드밴스드 블레스",
-    "level": 30,
-    "type": "공용 코어"
-   },
-   {
-    "name": "쓸만한 컴뱃 오더스",
-    "level": 30,
-    "type": "공용 코어"
-   },
-   {
-    "name": "쓸만한 하이퍼 바디",
-    "level": 30,
-    "type": "공용 코어"
-   },
-   {
-    "name": "쓸만한 샤프 아이즈",
-    "level": 30,
-    "type": "공용 코어"
-   },
-   {
-    "name": "쓸만한 미스틱 도어",
-    "level": 30,
-    "type": "공용 코어"
-   },
-   {
-    "name": "스파이더 인 미러",
-    "level": 30,
-    "type": "공용 코어"
-   },
-   {
-    "name": "크레스트 오브 더 솔라",
-    "level": 30,
-    "type": "공용 코어"
-   },
-   {
-    "name": "룬의 경험 I",
-    "level": 1,
-    "type": "특수 코어"
-   }
-  ],
-  "remain_slot_upgrade_point": 0
- },
- "other_stat": [],
  "item_presets": [
   [
    {
@@ -3828,12 +3269,571 @@
   ]
  ],
  "item_preset_no": 2,
+ "hexamatrix": [
+  {
+   "hexa_core_name": "오버로드 : 이터널 게이즈",
+   "hexa_core_type": "스킬 코어",
+   "hexa_core_level": 4
+  },
+  {
+   "hexa_core_name": "앱솔루트 레인",
+   "hexa_core_type": "스킬 코어",
+   "hexa_core_level": 4
+  },
+  {
+   "hexa_core_name": "보이드 오리진",
+   "hexa_core_type": "스킬 코어",
+   "hexa_core_level": 4
+  },
+  {
+   "hexa_core_name": "임프린트 VI/이딕트 : 펠 스톰 VI",
+   "hexa_core_type": "마스터리 코어",
+   "hexa_core_level": 19
+  },
+  {
+   "hexa_core_name": "인보크 : 바르가르 VI/이딕트 : 램페이지 VI",
+   "hexa_core_type": "마스터리 코어",
+   "hexa_core_level": 19
+  },
+  {
+   "hexa_core_name": "인보크 : 템플러 VI/이딕트 : 템플러 아츠 VI",
+   "hexa_core_type": "마스터리 코어",
+   "hexa_core_level": 25
+  },
+  {
+   "hexa_core_name": "임펠 VI/팩트 매니페스트",
+   "hexa_core_type": "마스터리 코어",
+   "hexa_core_level": 15
+  },
+  {
+   "hexa_core_name": "오버로드 : 템플러 온슬로트",
+   "hexa_core_type": "강화 코어",
+   "hexa_core_level": 1
+  },
+  {
+   "hexa_core_name": "오버로드 : 바르가르 트라이던트",
+   "hexa_core_type": "강화 코어",
+   "hexa_core_level": 1
+  },
+  {
+   "hexa_core_name": "인보크/오버로드 : 아즈라스",
+   "hexa_core_type": "강화 코어",
+   "hexa_core_level": 1
+  },
+  {
+   "hexa_core_name": "체인 커맨드",
+   "hexa_core_type": "강화 코어",
+   "hexa_core_level": 1
+  },
+  {
+   "hexa_core_name": "솔 야누스",
+   "hexa_core_type": "공용 코어",
+   "hexa_core_level": 3
+  },
+  {
+   "hexa_core_name": "솔 헤카테",
+   "hexa_core_type": "공용 코어",
+   "hexa_core_level": 1
+  },
+  {
+   "hexa_core_name": "프라이멀 퓨리 VI",
+   "hexa_core_type": "공용 코어",
+   "hexa_core_level": 1
+  }
+ ],
+ "hexamatrix_stat": {
+  "date": null,
+  "character_class": "레테",
+  "character_hexa_stat_core": [
+   {
+    "slot_id": "0",
+    "main_stat_name": "보스 데미지 증가",
+    "sub_stat_name_1": "주력 스탯 증가",
+    "sub_stat_name_2": "마력 증가",
+    "main_stat_level": 4,
+    "sub_stat_level_1": 8,
+    "sub_stat_level_2": 8,
+    "stat_grade": 20
+   }
+  ],
+  "character_hexa_stat_core_2": [
+   {
+    "slot_id": "0",
+    "main_stat_name": "크리티컬 데미지 증가",
+    "sub_stat_name_1": "주력 스탯 증가",
+    "sub_stat_name_2": "마력 증가",
+    "main_stat_level": 5,
+    "sub_stat_level_1": 6,
+    "sub_stat_level_2": 9,
+    "stat_grade": 20
+   }
+  ],
+  "character_hexa_stat_core_3": [
+   {
+    "slot_id": "0",
+    "main_stat_name": "마력 증가",
+    "sub_stat_name_1": "크리티컬 데미지 증가",
+    "sub_stat_name_2": "보스 데미지 증가",
+    "main_stat_level": 6,
+    "sub_stat_level_1": 9,
+    "sub_stat_level_2": 5,
+    "stat_grade": 20
+   }
+  ],
+  "preset_hexa_stat_core": [
+   {
+    "slot_id": "0",
+    "main_stat_name": "보스 데미지 증가",
+    "sub_stat_name_1": "주력 스탯 증가",
+    "sub_stat_name_2": "마력 증가",
+    "main_stat_level": 4,
+    "sub_stat_level_1": 8,
+    "sub_stat_level_2": 8,
+    "stat_grade": 20
+   },
+   {
+    "slot_id": "1",
+    "main_stat_name": null,
+    "sub_stat_name_1": null,
+    "sub_stat_name_2": null,
+    "main_stat_level": 0,
+    "sub_stat_level_1": 0,
+    "sub_stat_level_2": 0,
+    "stat_grade": 0
+   }
+  ],
+  "preset_hexa_stat_core_2": [
+   {
+    "slot_id": "0",
+    "main_stat_name": "크리티컬 데미지 증가",
+    "sub_stat_name_1": "주력 스탯 증가",
+    "sub_stat_name_2": "마력 증가",
+    "main_stat_level": 5,
+    "sub_stat_level_1": 6,
+    "sub_stat_level_2": 9,
+    "stat_grade": 20
+   },
+   {
+    "slot_id": "1",
+    "main_stat_name": null,
+    "sub_stat_name_1": null,
+    "sub_stat_name_2": null,
+    "main_stat_level": 0,
+    "sub_stat_level_1": 0,
+    "sub_stat_level_2": 0,
+    "stat_grade": 0
+   }
+  ],
+  "preset_hexa_stat_core_3": [
+   {
+    "slot_id": "0",
+    "main_stat_name": "마력 증가",
+    "sub_stat_name_1": "크리티컬 데미지 증가",
+    "sub_stat_name_2": "보스 데미지 증가",
+    "main_stat_level": 6,
+    "sub_stat_level_1": 9,
+    "sub_stat_level_2": 5,
+    "stat_grade": 20
+   },
+   {
+    "slot_id": "1",
+    "main_stat_name": null,
+    "sub_stat_name_1": null,
+    "sub_stat_name_2": null,
+    "main_stat_level": 0,
+    "sub_stat_level_1": 0,
+    "sub_stat_level_2": 0,
+    "stat_grade": 0
+   }
+  ]
+ },
+ "symbol": [
+  {
+   "symbol_name": "아케인심볼 : 소멸의 여로",
+   "symbol_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEIDJHOA",
+   "symbol_level": 20,
+   "symbol_force": "220",
+   "symbol_growth_count": 0,
+   "symbol_require_growth_count": 411,
+   "symbol_stat": 2200
+  },
+  {
+   "symbol_name": "아케인심볼 : 츄츄 아일랜드",
+   "symbol_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEIDJHOD",
+   "symbol_level": 20,
+   "symbol_force": "220",
+   "symbol_growth_count": 0,
+   "symbol_require_growth_count": 411,
+   "symbol_stat": 2200
+  },
+  {
+   "symbol_name": "아케인심볼 : 아르카나",
+   "symbol_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEIDJHOF",
+   "symbol_level": 20,
+   "symbol_force": "220",
+   "symbol_growth_count": 0,
+   "symbol_require_growth_count": 411,
+   "symbol_stat": 2200
+  },
+  {
+   "symbol_name": "아케인심볼 : 레헬른",
+   "symbol_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEIDJHOC",
+   "symbol_level": 20,
+   "symbol_force": "220",
+   "symbol_growth_count": 0,
+   "symbol_require_growth_count": 411,
+   "symbol_stat": 2200
+  },
+  {
+   "symbol_name": "아케인심볼 : 모라스",
+   "symbol_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEIDJHOE",
+   "symbol_level": 20,
+   "symbol_force": "220",
+   "symbol_growth_count": 0,
+   "symbol_require_growth_count": 411,
+   "symbol_stat": 2200
+  },
+  {
+   "symbol_name": "아케인심볼 : 에스페라",
+   "symbol_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEIDJHOH",
+   "symbol_level": 20,
+   "symbol_force": "220",
+   "symbol_growth_count": 0,
+   "symbol_require_growth_count": 411,
+   "symbol_stat": 2200
+  },
+  {
+   "symbol_name": "어센틱심볼 : 세르니움",
+   "symbol_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEIDIHOB",
+   "symbol_level": 9,
+   "symbol_force": "90",
+   "symbol_growth_count": 1586,
+   "symbol_require_growth_count": 909,
+   "symbol_stat": 2100
+  },
+  {
+   "symbol_name": "어센틱심볼 : 아르크스",
+   "symbol_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEIDIHOA",
+   "symbol_level": 7,
+   "symbol_force": "70",
+   "symbol_growth_count": 1228,
+   "symbol_require_growth_count": 581,
+   "symbol_stat": 1700
+  },
+  {
+   "symbol_name": "어센틱심볼 : 오디움",
+   "symbol_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEIDIHOD",
+   "symbol_level": 7,
+   "symbol_force": "70",
+   "symbol_growth_count": 1174,
+   "symbol_require_growth_count": 581,
+   "symbol_stat": 1700
+  },
+  {
+   "symbol_name": "어센틱심볼 : 도원경",
+   "symbol_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEIDIHOC",
+   "symbol_level": 6,
+   "symbol_force": "60",
+   "symbol_growth_count": 1544,
+   "symbol_require_growth_count": 444,
+   "symbol_stat": 1500
+  },
+  {
+   "symbol_name": "어센틱심볼 : 아르테리아",
+   "symbol_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEIDIHOF",
+   "symbol_level": 6,
+   "symbol_force": "60",
+   "symbol_growth_count": 1492,
+   "symbol_require_growth_count": 444,
+   "symbol_stat": 1500
+  },
+  {
+   "symbol_name": "어센틱심볼 : 카르시온",
+   "symbol_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEIDIHOE",
+   "symbol_level": 6,
+   "symbol_force": "60",
+   "symbol_growth_count": 677,
+   "symbol_require_growth_count": 444,
+   "symbol_stat": 1500
+  }
+ ],
+ "set_effect": [
+  {
+   "name": "여명의 보스 세트",
+   "count": 2
+  },
+  {
+   "name": "에테르넬 세트(마법사)",
+   "count": 4
+  },
+  {
+   "name": "삼앵삼색 세트",
+   "count": 2
+  },
+  {
+   "name": "달콤한 정령",
+   "count": 1
+  },
+  {
+   "name": "보스 장신구 세트",
+   "count": 3
+  },
+  {
+   "name": "아케인셰이드 세트(마법사)",
+   "count": 5
+  }
+ ],
+ "dojang": {
+  "date": null,
+  "character_class": "레테",
+  "world_name": "스카니아",
+  "dojang_best_floor": 50,
+  "date_dojang_record": "2026-09-23T00:00+09:00",
+  "dojang_best_time": 529
+ },
+ "link_skill": {
+  "skills": [
+   {
+    "name": "룬 퍼시스턴스",
+    "level": 2,
+    "icon": "https://open.api.nexon.com/static/maplestory/skill/icon/KFHCLHOCKJ"
+   },
+   {
+    "name": "시그너스 블레스",
+    "level": 10,
+    "icon": "https://open.api.nexon.com/static/maplestory/skill/icon/KFHCLHOBJF"
+   },
+   {
+    "name": "엘프의 축복",
+    "level": 2,
+    "icon": "https://open.api.nexon.com/static/maplestory/skill/icon/KFHCLHPBIA"
+   },
+   {
+    "name": "와일드 레이지",
+    "level": 2,
+    "icon": "https://open.api.nexon.com/static/maplestory/skill/icon/KFHCLHOBJA"
+   },
+   {
+    "name": "전투의 흐름",
+    "level": 2,
+    "icon": "https://open.api.nexon.com/static/maplestory/skill/icon/KFHCLHODKI"
+   },
+   {
+    "name": "판단",
+    "level": 2,
+    "icon": "https://open.api.nexon.com/static/maplestory/skill/icon/KFHCLHOAEI"
+   },
+   {
+    "name": "이네이트 기프트",
+    "level": 2,
+    "icon": "https://open.api.nexon.com/static/maplestory/skill/icon/KFHCLHNDOE"
+   },
+   {
+    "name": "하이브리드 로직",
+    "level": 2,
+    "icon": "https://open.api.nexon.com/static/maplestory/skill/icon/KFHCLHOBIH"
+   },
+   {
+    "name": "자연의 벗",
+    "level": 2,
+    "icon": "https://open.api.nexon.com/static/maplestory/skill/icon/KFHCLHNBJI"
+   },
+   {
+    "name": "무아",
+    "level": 2,
+    "icon": "https://open.api.nexon.com/static/maplestory/skill/icon/KFHCLHOENE"
+   },
+   {
+    "name": "자신감",
+    "level": 2,
+    "icon": "https://open.api.nexon.com/static/maplestory/skill/icon/KFHCLHOHMJ"
+   },
+   {
+    "name": "콤보킬 어드밴티지",
+    "level": 2,
+    "icon": "https://open.api.nexon.com/static/maplestory/skill/icon/KFHCLHOCLA"
+   }
+  ],
+  "own": {
+   "name": "커버넌트",
+   "level": 2
+  }
+ },
+ "propensity": {
+  "charisma": 100,
+  "sensibility": 100,
+  "insight": 100,
+  "willingness": 100,
+  "handicraft": 100,
+  "charm": 100
+ },
+ "vmatrix": {
+  "cores": [
+   {
+    "name": "오버로드 : 템플러 온슬로트",
+    "level": 30,
+    "type": "직업 코어"
+   },
+   {
+    "name": "오버로드 : 바르가르 트라이던트",
+    "level": 30,
+    "type": "직업 코어"
+   },
+   {
+    "name": "인보크/오버로드 : 아즈라스",
+    "level": 30,
+    "type": "직업 코어"
+   },
+   {
+    "name": "체인 커맨드",
+    "level": 30,
+    "type": "직업 코어"
+   },
+   {
+    "name": "인보크 : 펠/임프린트 강화",
+    "level": 60,
+    "type": "강화 코어"
+   },
+   {
+    "name": "인보크 : 바르가르 강화",
+    "level": 60,
+    "type": "강화 코어"
+   },
+   {
+    "name": "인보크 : 템플러 강화",
+    "level": 60,
+    "type": "강화 코어"
+   },
+   {
+    "name": "이딕트 : 펠 스톰/니게이트 강화",
+    "level": 60,
+    "type": "강화 코어"
+   },
+   {
+    "name": "이딕트 : 램페이지 강화",
+    "level": 60,
+    "type": "강화 코어"
+   },
+   {
+    "name": "이딕트 : 템플러 아츠 강화",
+    "level": 60,
+    "type": "강화 코어"
+   },
+   {
+    "name": "이계 여신의 축복",
+    "level": 30,
+    "type": "공용 코어"
+   },
+   {
+    "name": "프라이멀 퓨리",
+    "level": 30,
+    "type": "공용 코어"
+   },
+   {
+    "name": "오버로드 마나",
+    "level": 30,
+    "type": "공용 코어"
+   },
+   {
+    "name": "에테리얼 폼",
+    "level": 30,
+    "type": "공용 코어"
+   },
+   {
+    "name": "에르다 노바",
+    "level": 30,
+    "type": "공용 코어"
+   },
+   {
+    "name": "에르다의 의지",
+    "level": 30,
+    "type": "공용 코어"
+   },
+   {
+    "name": "블링크",
+    "level": 30,
+    "type": "공용 코어"
+   },
+   {
+    "name": "에르다 샤워",
+    "level": 30,
+    "type": "공용 코어"
+   },
+   {
+    "name": "로프 커넥트",
+    "level": 30,
+    "type": "공용 코어"
+   },
+   {
+    "name": "쓸만한 홀리 심볼",
+    "level": 30,
+    "type": "공용 코어"
+   },
+   {
+    "name": "쓸만한 홀리 파운틴",
+    "level": 30,
+    "type": "공용 코어"
+   },
+   {
+    "name": "에르다 퍼미에이션",
+    "level": 30,
+    "type": "공용 코어"
+   },
+   {
+    "name": "쓸만한 윈드 부스터",
+    "level": 30,
+    "type": "공용 코어"
+   },
+   {
+    "name": "쓸만한 어드밴스드 블레스",
+    "level": 30,
+    "type": "공용 코어"
+   },
+   {
+    "name": "쓸만한 컴뱃 오더스",
+    "level": 30,
+    "type": "공용 코어"
+   },
+   {
+    "name": "쓸만한 하이퍼 바디",
+    "level": 30,
+    "type": "공용 코어"
+   },
+   {
+    "name": "쓸만한 샤프 아이즈",
+    "level": 30,
+    "type": "공용 코어"
+   },
+   {
+    "name": "쓸만한 미스틱 도어",
+    "level": 30,
+    "type": "공용 코어"
+   },
+   {
+    "name": "스파이더 인 미러",
+    "level": 30,
+    "type": "공용 코어"
+   },
+   {
+    "name": "크레스트 오브 더 솔라",
+    "level": 30,
+    "type": "공용 코어"
+   },
+   {
+    "name": "룬의 경험 I",
+    "level": 1,
+    "type": "특수 코어"
+   }
+  ],
+  "remain_slot_upgrade_point": 0
+ },
+ "other_stat": [],
  "union": {
   "union_level": 8607,
   "union_grade": "그랜드 마스터 유니온 2",
   "union_artifact_level": 39
  },
- "collected_at": "2026-12-14T03:27:14.208175+09:00",
+ "collected_at": "2026-12-14T19:13:47.839092+09:00",
  "daily_collected_at": "2026-12-14T03:27:14.208175+09:00",
  "errors": []
 }
