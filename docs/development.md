@@ -52,6 +52,8 @@ node --test tests/*.test.mjs
 python -m collector.fetch_potential
 ```
 
+사이트를 만들 때마다(`python -m collector.main`, `--site-only`) 확률표가 없는 장비 조합이 있으면 `[potential] 확률표가 없는 장비 N조합(표 M개): ...` 경고가 로그에 남습니다. 이때 위 명령을 실행하고 `web/rules/potential.json`을 커밋하세요. 공식 페이지에 표가 없는 조합은 `unavailable`에 기록되어 다시 받지 않고 경고에서도 빠집니다([rules-sources.md](rules-sources.md#잠재능력-potentialjson-potential_metajson)).
+
 스타포스 증가표에 새로 넣을 실측값을 수집 데이터에서 찾습니다(읽기 전용, 콘솔 출력만, API 호출 없음). 확인 절차는 [rules-sources.md](rules-sources.md#새-실측값-찾기-node-toolsstarforce_auditmjs)에 있습니다.
 
 ```bash
