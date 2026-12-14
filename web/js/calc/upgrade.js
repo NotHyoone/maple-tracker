@@ -76,14 +76,12 @@ function gloveKinds(item, job) {
 }
 
 /**
- * star 성에 오를 때(star-1 → star) 한 장비가 얻는 값.
+ * star 성에 오를 때(star-1 → star) 한 장비가 얻는 공격력/마력. 스탯과 따로 판정한다.
  * prior = 지금까지 스타포스로 오른 공마 { attack_power, magic_power } (무기만 쓴다).
- * 반환 { stat: 스탯 종류마다 오르는 값, attack: { attack_power, magic_power } } 또는 표에 없으면 { reason }.
+ * 반환 { attack: { attack_power, magic_power } } 또는 표에 없으면 { reason }.
  */
-export function starStep(table, item, star, prior, job) {
+export function attackStep(table, item, star, prior, job) {
   const level = num(item?.item_level);
-  const stat = statPerStar(table, level, star);
-  if (stat == null) return { reason: `${bracketText(table, level)} ${star}성의 스탯 증가량이 확인되지 않음` };
   const attack = { attack_power: 0, magic_power: 0 };
   const slot = item?.item_equipment_slot;
   if (slot === "무기") {
@@ -104,7 +102,21 @@ export function starStep(table, item, star, prior, job) {
     if (v == null) return { reason: `${bracketText(table, level)} ${star}성의 공격력/마력 증가량이 확인되지 않음` };
     for (const k of ATK_KEYS) attack[k] = v;
   }
-  return { stat, attack };
+  return { attack };
+}
+
+/**
+ * star 성에 오를 때(star-1 → star) 한 장비가 얻는 값. 스탯이 미확인이면 공마 계산 전에 그 reason을 돌려준다.
+ * prior = 지금까지 스타포스로 오른 공마 { attack_power, magic_power } (무기만 쓴다).
+ * 반환 { stat: 스탯 종류마다 오르는 값, attack: { attack_power, magic_power } } 또는 표에 없으면 { reason }.
+ */
+export function starStep(table, item, star, prior, job) {
+  const level = num(item?.item_level);
+  const stat = statPerStar(table, level, star);
+  if (stat == null) return { reason: `${bracketText(table, level)} ${star}성의 스탯 증가량이 확인되지 않음` };
+  const step = attackStep(table, item, star, prior, job);
+  if (step.reason) return { reason: step.reason };
+  return { stat, attack: step.attack };
 }
 
 /** 그 장비가 스탯을 주는 종류. 0성이면 모르므로 네 스탯, 정보가 없으면 null */

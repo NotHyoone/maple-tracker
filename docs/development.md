@@ -23,6 +23,7 @@ GitHub Actions (매일 07:41 / 12:41 / 17:41 / 22:41 KST)
   - `js/upgrade.js` 캐릭터 탭 "강화 효율" 카드(HTML 생성·옵션 저장·이벤트 연결), `js/calc/upgrade.js` 그 계산
   - `js/calc/` 계산 로직(레벨·HEXA·심볼·스타포스·잠재능력·운 비교·시세·추가옵션 환산·강화 효율)
   - `rules/` 게임 수치표 ([출처](rules-sources.md))
+- `tools/`: 개발용 점검 도구(사이트로 복사되지 않음). `starforce_audit.mjs`는 스타포스 증가표 점검(읽기 전용)
 - `tests/`: Python 테스트(`test_*.py`)와 화면 로직 테스트(`*.test.mjs`)
 - 코드가 푸시되면 워크플로가 `--site-only`로 돌아 API를 쓰지 않고 화면만 다시 배포합니다.
 
@@ -49,6 +50,12 @@ node --test tests/*.test.mjs
 
 ```bash
 python -m collector.fetch_potential
+```
+
+스타포스 증가표에 새로 넣을 실측값을 수집 데이터에서 찾습니다(읽기 전용, 콘솔 출력만, API 호출 없음). 확인 절차는 [rules-sources.md](rules-sources.md#새-실측값-찾기-node-toolsstarforce_auditmjs)에 있습니다.
+
+```bash
+node tools/starforce_audit.mjs [data/characters 경로]
 ```
 
 ## API 호출 예산과 조회 주기
