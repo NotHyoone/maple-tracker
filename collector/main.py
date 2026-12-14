@@ -13,7 +13,7 @@ import sys
 import tomllib
 from http.client import HTTPException
 
-from . import bossestimate, bosspower, characters, events, growth, history, notify, site
+from . import bossestimate, bosspower, characters, events, fetch_potential, growth, history, notify, site
 from .nexon import Client, NexonError, NexonQuotaError
 from .util import DATA, ROOT, read_json, safe_name, write_json
 
@@ -349,6 +349,20 @@ def boss_check(cfg: dict, out=print) -> int:
         say(f"API 호출 {client.calls}회")
 
 
+def warn_potential_missing(chars: list) -> None:
+    """확률표가 없는 장비 조합을 로그로 경고합니다. 실패해도 수집·배포가 막히지 않게 한 줄만 남깁니다.
+
+    조합은 디스크가 아니라 메모리의 chars(수집 직후 값 또는 저장된 latest.json)에서 만듭니다.
+    """
+    try:
+        potential = read_json(fetch_potential.OUT)
+        if not isinstance(potential, dict):
+            raise ValueError("potential.json 을 읽지 못함")
+        fetch_potential.warn_missing(potential, fetch_potential.combos_from_items(chars))
+    except Exception as err:  # noqa: BLE001 - 경고 단계 실패가 사이트 빌드·배포를 막지 않도록
+        print(f"[potential] 확률표 누락 점검 중단: {err}")
+
+
 def main(argv: list[str]) -> int:
     if "--boss-check" in argv:
         return boss_check(load_config())
@@ -406,6 +420,7 @@ def main(argv: list[str]) -> int:
     collected_at = read_json(DATA / "events" / "current.json", {}).get("collected_at")
     site.build(cfg.get("site", {}).get("title", "메이플 트래커"), ev, upd, chars, roster, guides, collected_at, account,
                characters.boss_default_presets(cfg.get("characters", {}).get("boss_presets")))
+    warn_potential_missing(chars)
     if "--notify-test" in argv:
         notify.send_test(ev, guides, cfg.get("site", {}).get("url"))
     elif "--site-only" not in argv:
