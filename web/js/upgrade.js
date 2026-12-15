@@ -198,19 +198,20 @@ const NOTE = '<p class="muted">근사값입니다. 상태창 값에 소비 버�
   "쿨감·드롭·메소 등 보스 데미지와 무관한 줄은 효과 0으로 계산하므로, 그런 줄이 있는 장비는 ⚠로 표시했고 재설정하면 그 줄을 잃을 수 있습니다. " +
   "\"쿨감·드롭·메소 줄 유지\"를 켜면 현재 등급에서는 결과에 그 종류의 합계가 현재 이상으로 남을 때만 좋아진 것으로 셉니다(등급 상승 결과는 이 옵션과 관계없이 채택). " +
   "주스탯 %는 잠재·에디 %만 쓰므로 잠재 % 줄의 가치는 실제보다 높게, 스타포스 고정치의 가치는 낮게 나올 수 있어 스타포스와 비교할 때 감안하세요. " +
-  "최종 스탯은 상태창 값에서 % 미적용 고정치(심볼·하이퍼스탯)를 빼 역산한 근사이고, 유니온·어빌리티 등 다른 %는 보지 않습니다. " +
+  "최종 스탯은 상태창 값에서 % 미적용 고정치(심볼·하이퍼스탯·유니온 공격대원 효과·어빌리티)를 빼 역산한 근사입니다. " +
+  "유니온 점령 효과·아티팩트·챔피언 휘장의 스탯과 잠재·에디 밖의 주스탯 %는 아직 보지 않습니다. " +
   "잠재능력 확률표를 받지 않은 부위·레벨의 장비는 미확인으로 둡니다. HEXA는 계산하지 않습니다.</p>";
 
 /**
  * 카드 본문(옵션 + 표 + 안내). 순수 함수.
  * c = 캐릭터, rules = { starforce, starforceStats, symbol }, rawOpts = 저장된 옵션, sfEvents = detectStarforceEvents 결과, foldId = 카드 id
  */
-export function upgradeInnerHtml(c, rules, rawOpts, sfEvents, foldId) {
+export function upgradeInnerHtml(c, rules, rawOpts, sfEvents, foldId, account = null) {
   if (!hasRules(rules)) return "";
   const opts = normalizeOpts(rawOpts);
   const head = optsHtml(opts);
   let a;
-  try { a = analyzeUpgrades(c, rules, opts, sfEvents); } catch (err) {
+  try { a = analyzeUpgrades(c, rules, opts, sfEvents, account); } catch (err) {
     a = { reason: `강화 효율을 계산하지 못했습니다: ${err.message}` }; // 한 캐릭터의 계산 오류로 화면 전체가 멈추지 않게 한다
   }
   if (a.reason) return `${head}<p class="muted">${esc(a.reason)}</p>`;
@@ -244,7 +245,7 @@ const generations = new WeakMap(); // root → bind 회차. 다시 bind 하면 �
  * 카드 이벤트를 root 에 한 번만 건다 (다시 부르면 이전 리스너를 떼고 새로 건다).
  * charsByGroup: Map(data-upgrade-char 값 → 캐릭터). change: 옵션 저장 후 열려 있는 카드 모두 다시 그림 / toggle: 열 때 내용 채움.
  */
-export function bindUpgrade(root, charsByGroup, rules, events = null) {
+export function bindUpgrade(root, charsByGroup, rules, events = null, account = null) {
   if (!root || !hasRules(rules)) return;
   bound.get(root)?.forEach(([type, fn, capture]) => root.removeEventListener(type, fn, capture));
   const gen = (generations.get(root) ?? 0) + 1;
@@ -253,7 +254,7 @@ export function bindUpgrade(root, charsByGroup, rules, events = null) {
   const redraw = (box) => {
     const c = charsByGroup.get(box.dataset.upgradeChar);
     box.removeAttribute?.("data-upgrade-pending");
-    box.innerHTML = c ? upgradeInnerHtml(c, rules, loadOpts(undefined, nameOf(c)), detectStarforceEvents(events), box.dataset.upgradeFold)
+    box.innerHTML = c ? upgradeInnerHtml(c, rules, loadOpts(undefined, nameOf(c)), detectStarforceEvents(events), box.dataset.upgradeFold, account)
       : '<p class="muted">이 캐릭터의 데이터를 찾지 못했습니다.</p>';
   };
   // 열린 채 그려진 카드("계산 중…")는 화면이 먼저 그려진 뒤 이 순서(보이는 캐릭터의 카드 먼저)대로 하나씩 채우고, 카드 사이마다 브라우저에 양보한다.
