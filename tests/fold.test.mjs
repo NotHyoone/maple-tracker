@@ -151,6 +151,91 @@ test("이벤트 강조 5개는 앞 3개와 상태를 저장하지 않는 외 2�
   assert.doesNotMatch(html, /data-fold/);
 });
 
+const structured = (extra = {}) => ({
+  title: "[사전예약 이벤트] 테스트", url: "https://example.com/1", date_event_start: "2026-11-19T10:00:00+09:00",
+  date_event_end: "2026-12-30T23:59:00+09:00", category_names: ["헥사/6차 전직"], highlights: ["이름 ×4"],
+  type: { id: "pcroom", name: "PC방" },
+  conditions: { pcroom: true, worlds: ["챌린저스"], level_min: 200, level_max: null },
+  rewards: [
+    { key: "a", name: "솔 에르다/솔 에르다 조각 선택권", area: "hexa", count: 4 },
+    { key: "b", name: "경험치 4배 쿠폰 (30분)", area: "exp", count: 1500 },
+    { key: "c", name: "상급 EXP 교환권", area: "exp", count: null },
+    { key: "d", name: "카르마 블랙 큐브", area: "potential", count: 30 },
+    { key: "e", name: "의상 세트 교환권", area: "cash", count: null },
+  ],
+  other_rewards: 3, text_poor: false, eligible_characters: ["본캐"], ineligible_reason: "", ...extra,
+});
+
+test("이벤트 카드: 유형 칩, 조건 줄, 보상 영역별 묶음과 수량, 기타 보상 수", () => {
+  const html = eventCard(structured(), 0);
+  assert.match(html, /<span class="chip">PC방<\/span><span class="chip">헥사\/6차 전직<\/span>/);
+  assert.match(html, /조건: 프리미엄 PC방 · 챌린저스 월드 · Lv\.200 이상/);
+  assert.match(html, /<li><b>HEXA<\/b> 솔 에르다\/솔 에르다 조각 선택권 ×4<\/li>/);
+  assert.match(html, /<li><b>잠재능력<\/b> 카르마 블랙 큐브 ×30<\/li>/);
+  assert.match(html, /<li><b>경험치<\/b> 경험치 4배 쿠폰 \(30분\) ×1,500 · 상급 EXP 교환권<\/li>/);
+  assert.match(html, /<li><b>꾸미기<\/b> 의상 세트 교환권<\/li>/);
+  assert.ok(html.indexOf("HEXA</b>") < html.indexOf("잠재능력</b>") && html.indexOf("잠재능력</b>") < html.indexOf("경험치</b>"));
+  assert.match(html, /기타 보상 3개/);
+  assert.doesNotMatch(html, /이름 ×4/); // 구조화 보상이 있으면 예전 강조 줄은 숨김
+  assert.doesNotMatch(html, /본문이 이미지라/);
+  assert.doesNotMatch(html, /대상 캐릭터 없음/);
+});
+
+test("이벤트 카드: 단계별 수량(counts)은 '3·2개(단계별)'로, 한 가지뿐이거나 없으면 그대로", () => {
+  const html = eventCard(structured({ rewards: [
+    { key: "a", name: "VIP 부스터", area: "exp", count: null, counts: [3, 2] },
+    { key: "b", name: "상급 EXP 교환권", area: "exp", count: null, counts: [1000, 2000] },
+    { key: "c", name: "쿠폰", area: "exp", count: null, counts: [4] },
+    { key: "d", name: "사우나", area: "exp", count: 2, counts: [2] },
+    { key: "e", name: "깨진", area: "exp", count: null, counts: ["x", 1.5, -1] },
+  ] }), 0);
+  assert.match(html, /<li><b>경험치<\/b> VIP 부스터 3·2개\(단계별\) · 상급 EXP 교환권 1,000·2,000개\(단계별\) · 쿠폰 · 사우나 ×2 · 깨진<\/li>/);
+});
+
+test("이벤트 카드: 조건 줄 조합, 조건 없음", () => {
+  const cond = (conditions) => eventCard(structured({ conditions }), 0);
+  assert.match(cond({ pcroom: false, worlds: [], level_min: 200, level_max: 259 }), /조건: Lv\.200~259</);
+  assert.match(cond({ pcroom: false, worlds: [], level_min: null, level_max: 259 }), /조건: Lv\.259 이하</);
+  assert.match(cond({ pcroom: true, worlds: [], level_min: null, level_max: null }), /조건: 프리미엄 PC방</);
+  for (const conditions of [{ pcroom: false, worlds: [], level_min: null, level_max: null }, null, "x", {}]) {
+    assert.doesNotMatch(cond(conditions), /조건:/);
+  }
+});
+
+test("이벤트 카드: 대상 캐릭터 없음 표시는 빈 배열일 때만, 이미지 본문 안내", () => {
+  const none = eventCard(structured({ eligible_characters: [], ineligible_reason: "프리미엄 PC방 전용", text_poor: true }), 0);
+  assert.match(none, /<div class="sub err">대상 캐릭터 없음 \(프리미엄 PC방 전용\)<\/div>/);
+  assert.match(none, /본문이 이미지라 공지에서 확인/);
+  assert.match(eventCard(structured({ eligible_characters: [], ineligible_reason: "" }), 0), /대상 캐릭터 없음<\/div>/);
+  assert.doesNotMatch(eventCard(structured({ eligible_characters: undefined }), 0), /대상 캐릭터 없음/);
+  assert.doesNotMatch(eventCard(structured(), 0), /대상 캐릭터 없음/);
+});
+
+test("이벤트 카드: 구조화 필드가 없는 예전 데이터와 깨진 값도 그려진다", () => {
+  const old = eventCard({ title: "예전", url: "https://example.com/2", category_names: ["보스"], highlights: ["줄1", "줄2"] }, 0);
+  assert.match(old, /<span class="chip">보스<\/span>/);
+  assert.match(old, /<ul class="hl"><li>줄1<\/li><li>줄2<\/li><\/ul>/);
+  assert.doesNotMatch(old, /조건:|기타 보상|본문이 이미지라|대상 캐릭터 없음|<b>/);
+  const broken = eventCard(structured({ type: "x", rewards: [null, 3, { name: 5, area: "hexa" }, { name: "나", area: "unknown" }],
+    other_rewards: -1, conditions: { worlds: "챌린저스", level_min: "200" }, eligible_characters: "x" }), 0);
+  assert.doesNotMatch(broken, /<b>|기타 보상|조건:|대상 캐릭터 없음/);
+  const noRewards = eventCard(structured({ rewards: [] }), 0);
+  assert.match(noRewards, /<li>이름 ×4<\/li>/); // 보상이 비면 예전 강조 줄을 보여 줌
+});
+
+test("이벤트 카드: 구조화 필드의 모든 값을 이스케이프한다", () => {
+  const html = eventCard(structured({
+    type: { id: "x", name: "<img src=x onerror=1>" },
+    conditions: { pcroom: false, worlds: ["<b>월드</b>"], level_min: null, level_max: null },
+    rewards: [{ key: "x", name: "<script>alert(1)</script>", area: "hexa", count: 2 }],
+    eligible_characters: [], ineligible_reason: '"><svg onload=1>',
+  }), 0);
+  assert.doesNotMatch(html, /<script>|<img src=x|<svg|<b>월드/);
+  assert.match(html, /&lt;script&gt;alert\(1\)&lt;\/script&gt; ×2/);
+  assert.match(html, /&lt;b&gt;월드&lt;\/b&gt; 월드/);
+  assert.match(html, /&quot;&gt;&lt;svg onload=1&gt;/);
+});
+
 test("목표 pane 뒤에 시세·설정 배치, 기본 폼 상태와 저장된 접기 상태 재렌더링", (t) => {
   mockStorage(t);
   save("goals", [{ id: "main", char: "본캐", type: "level", target: 270 }]);

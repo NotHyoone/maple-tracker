@@ -307,14 +307,58 @@ export function characterPane(c, guide, eventsById, now, group = JSON.stringify(
     innerGrowthCard(c, `${prefix}:inner`) + errors;
 }
 
+const REWARD_AREAS = [["hexa", "HEXA"], ["potential", "잠재능력"], ["starforce", "스타포스"], ["symbol", "심볼"],
+  ["exp", "경험치"], ["meso", "메소"], ["cash", "꾸미기"], ["etc", "기타"]];
+
+// 수량: 확정이면 " ×n", 여러 줄에서 다른 수량(단계별)이면 " 3·2개(단계별)", 모르면 빈 문자열
+function rewardCountText(r) {
+  if (Number.isInteger(r.count) && r.count > 0) return ` ×${esc(r.count.toLocaleString("ko-KR"))}`;
+  const steps = Array.isArray(r.counts) ? r.counts.filter((c) => Number.isInteger(c) && c > 0) : [];
+  return steps.length > 1 ? ` ${steps.map((c) => esc(c.toLocaleString("ko-KR"))).join("·")}개(단계별)` : "";
+}
+
+// 보상 이름 + 수량(확인된 경우만). 구조화 필드가 없거나 깨진 값은 건너뛴다.
+function rewardGroupsHtml(rewards) {
+  if (!Array.isArray(rewards)) return "";
+  const rows = REWARD_AREAS.map(([area, label]) => {
+    const names = rewards.filter((r) => r && typeof r.name === "string" && r.name && r.area === area)
+      .map((r) => esc(r.name) + rewardCountText(r));
+    return names.length ? `<li><b>${esc(label)}</b> ${names.join(" · ")}</li>` : "";
+  }).join("");
+  return rows ? `<ul class="hl">${rows}</ul>` : "";
+}
+
+function conditionText(c) {
+  if (!c || typeof c !== "object") return "";
+  const parts = [];
+  if (c.pcroom === true) parts.push("프리미엄 PC방");
+  if (Array.isArray(c.worlds)) parts.push(...c.worlds.filter((w) => typeof w === "string" && w).map((w) => `${w} 월드`));
+  const lo = Number.isFinite(c.level_min) ? c.level_min : null;
+  const hi = Number.isFinite(c.level_max) ? c.level_max : null;
+  if (lo != null && hi != null) parts.push(`Lv.${lo}~${hi}`);
+  else if (lo != null) parts.push(`Lv.${lo} 이상`);
+  else if (hi != null) parts.push(`Lv.${hi} 이하`);
+  return parts.length ? `조건: ${parts.join(" · ")}` : "";
+}
+
 export function eventCard(ev, now) {
+  const typeChip = ev.type && typeof ev.type.name === "string" && ev.type.name ? `<span class="chip">${esc(ev.type.name)}</span>` : "";
   const chips = (ev.category_names || []).map((n) => `<span class="chip">${esc(n)}</span>`).join("");
-  const hl = (ev.highlights || []).map((h) => `<li>${esc(h)}</li>`);
+  const hasRewards = Array.isArray(ev.rewards) && ev.rewards.length > 0;
+  // 사전에 맞은 보상이 있으면 영역별로 묶어 보여 주고, 없으면 예전처럼 본문에서 뽑은 줄을 보여 준다
+  const hl = hasRewards ? [] : (ev.highlights || []).map((h) => `<li>${esc(h)}</li>`);
   const more = hl.length > 3 ? `<details class="fold more"><summary>외 ${hl.length - 3}개</summary><ul class="hl">${hl.slice(3).join("")}</ul></details>` : "";
   const thumb = ev.thumbnail_url ? `<img src="${esc(ev.thumbnail_url)}" alt="" loading="lazy">` : "";
+  const cond = conditionText(ev.conditions);
+  const otherCount = Number.isInteger(ev.other_rewards) && ev.other_rewards > 0 ? `<div class="sub">기타 보상 ${esc(ev.other_rewards)}개</div>` : "";
+  const poor = ev.text_poor === true ? '<div class="sub">본문이 이미지라 공지에서 확인</div>' : "";
+  const noTarget = Array.isArray(ev.eligible_characters) && ev.eligible_characters.length === 0
+    ? `<div class="sub err">대상 캐릭터 없음${ev.ineligible_reason ? ` (${esc(ev.ineligible_reason)})` : ""}</div>` : "";
   return `<div class="card ev">${thumb}<div>${link(ev.url, ev.title)}` +
     `<div class="sub">${fmtDate(ev.date_event_start)} ~ ${fmtDate(ev.date_event_end)}</div>` +
-    `<div class="chips">${badge(ev, now)}${chips}</div>${hl.length ? `<ul class="hl">${hl.slice(0, 3).join("")}</ul>${more}` : ""}</div></div>`;
+    `<div class="chips">${badge(ev, now)}${typeChip}${chips}</div>` +
+    (cond ? `<div class="sub">${esc(cond)}</div>` : "") + noTarget + rewardGroupsHtml(ev.rewards) + otherCount + poor +
+    `${hl.length ? `<ul class="hl">${hl.slice(0, 3).join("")}</ul>${more}` : ""}</div></div>`;
 }
 
 export function endingSoonCard(events, now) {
