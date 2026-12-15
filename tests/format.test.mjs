@@ -37,7 +37,10 @@ test("fmtPct는 스타포스와 잠재능력의 확률 표기를 유지", () => 
   assert.equal(fmtPct(0.000009, 4, potential), "0.001% 미만");
   assert.equal(fmtPct(0.000123, 4, potential), "0.0123%");
   assert.equal(fmtPct(0.001, 3, potential), "0.100%");
-  assert.equal(fmtPct(0), "0.00%");
+  assert.equal(fmtPct(0), "0%");
+  assert.equal(fmtPct(0, 2, starforce), "0%"); // 하한(floor)이 있어도 정확히 0이면 "미만"이 아니다
+  assert.equal(fmtPct(0, 4, potential), "0%");
+  assert.equal(fmtPct(0.00001, 2, starforce), "0.01% 미만");
 });
 
 test("fmtSmall은 100 미만에서 지정한 소수 자릿수를 표시", () => {
