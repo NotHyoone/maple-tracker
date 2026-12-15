@@ -8,6 +8,7 @@ import {
 import { bindPower } from "./power.js";
 import { bindHyperStat } from "./hyperstat.js";
 import { bindUpgrade } from "./upgrade.js";
+import { bindEventValue } from "./eventvalue.js";
 import { renderGoalsTab } from "./goals.js";
 import { renderHistoryTab } from "./historytab.js";
 
@@ -124,6 +125,7 @@ function render(d) {
   const charsByGroup = new Map(chars.map((c, i) => [`c${i}`, c]));
   bindHyperStat(app, charsByGroup, d.rules.hyperStat);
   bindUpgrade(app, charsByGroup, d.rules, d.events, d.account);
+  bindEventValue(app, charsByGroup, d.rules, d.events, d.account);
   bindPower(app, charsByGroup, (c, state) => heroInnerHtml(c, d.guides[c.basic.character_name], state));
 }
 

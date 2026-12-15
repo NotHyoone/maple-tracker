@@ -9,6 +9,7 @@ import { addOptionCoefficients, addOptionScore, addOptionText } from "./calc/add
 import { guessMainStat } from "./potgoal.js";
 import { pointsLineHtml, analysisFoldHtml, analysisCtx } from "./hyperstat.js";
 import { upgradeCardHtml } from "./upgrade.js";
+import { valuePlaceholder, VALUE_NOTE } from "./eventvalue.js";
 
 const GRADE = { 레전드리: "L", 유니크: "U", 에픽: "E", 레어: "R" };
 const STAT_ROWS = ["보스 몬스터 데미지", "방어율 무시", "최종 데미지", "크리티컬 데미지", "데미지",
@@ -132,20 +133,25 @@ function heroCard(c, guide, group) {
   return `<div class="card" data-power-card="${esc(group)}">${heroInnerHtml(c, guide)}</div>`;
 }
 
-function guideCard(guide, eventsById, now, prefix) {
+// group 을 주면 보상 가치 줄의 빈 자리를 둔다(bindEventValue 가 화면을 그린 뒤 채움). 없으면 예전 출력 그대로
+function guideCard(guide, eventsById, now, prefix, group = null) {
   const todos = guide?.analysis?.inner_todo;
   const inner = Array.isArray(todos) && todos.length
     ? `<h3>내실 할 일</h3><ul class="list">${todos.map((todo) => `<li>${esc(todo)}</li>`).join("")}</ul>` : "";
+  let hasValue = false;
   const recs = (guide?.recommendations || []).slice(0, 8).map((r) => {
     const ev = eventsById.get(r.notice_id) || {};
+    const slot = valuePlaceholder(group, r.notice_id, ev.rewards);
+    if (slot) hasValue = true;
     return `<div class="rec"><span class="score">${"★".repeat(Math.min(r.score, 5))}</span> ${badge(ev, now)} ` +
       `<span class="chip">${esc(r.category)}</span><br>${link(r.url, r.title)}<p>${esc(r.reason)}</p>` +
-      (r.rewards?.length ? `<p>🎁 ${esc(r.rewards.join(" · "))}</p>` : "") + "</div>";
+      (r.rewards?.length ? `<p>🎁 ${esc(r.rewards.join(" · "))}</p>` : "") + slot + "</div>";
   });
+  const valueNote = hasValue ? `<p class="muted">${esc(VALUE_NOTE)}</p>` : "";
   const more = recs.length > 4 ? fold({ id: `${prefix}:recs-more`, title: `추천 ${recs.length - 3}개 더 보기`, body: recs.slice(3).join("") }) : "";
   const body = recs.length ? recs.slice(0, more ? 3 : recs.length).join("") + more
     : '<p class="muted">지금 이 캐릭터에게 특별히 필요한 이벤트가 없습니다.</p>';
-  return foldCard({ id: `${prefix}:guide`, title: "이벤트로 성장하기", open: true, body: inner + body });
+  return foldCard({ id: `${prefix}:guide`, title: "이벤트로 성장하기", open: true, body: inner + body + valueNote });
 }
 
 function statCard(st, id) {
@@ -300,7 +306,7 @@ export function characterPane(c, guide, eventsById, now, group = JSON.stringify(
   const a = guide?.analysis || DEFAULT_ANALYSIS;
   const prefix = `char:${c.basic.character_name}`;
   const errors = c.errors?.length ? `<p class="muted">일부 정보 조회 실패: ${esc(c.errors.join("; ").slice(0, 300))}</p>` : "";
-  return heroCard(c, guide, group) + guideCard(guide, eventsById, now, prefix) + statCard(c.stat || {}, `${prefix}:stat`) +
+  return heroCard(c, guide, group) + guideCard(guide, eventsById, now, prefix, group) + statCard(c.stat || {}, `${prefix}:stat`) +
     hexaCard(c.hexamatrix, a, `${prefix}:hexa`) + symbolCard(c.symbol, `${prefix}:symbol`) + itemCard(c, a, `${group}:item`, `${prefix}:item`, addOptionRules) +
     abilityCard(c.ability, `${group}:ability`, `${prefix}:ability`) + hyperStatCard(c.hyper_stat, `${group}:hyper`, `${prefix}:hyper`, { c, rules: hyperRules, charKey: group }) +
     upgradeCardHtml({ id: `${prefix}:upgrade`, charKey: group, c, rules, events, now }) +
