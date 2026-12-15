@@ -34,6 +34,7 @@ section{display:none}section.on{display:block}
 .rec{border-left:4px solid var(--acc);padding:8px 10px;margin:8px 0;background:var(--chip);border-radius:0 10px 10px 0}
 .rec a{color:var(--fg);font-weight:700;text-decoration:none}
 .rec p{margin:2px 0 0;font-size:13px;color:var(--mut)}
+.rec .rec-value:empty{display:none}
 .score{color:var(--acc);letter-spacing:1px}
 .charsel{display:flex;gap:6px;overflow-x:auto;margin-bottom:10px}
 .charsel button{border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer;white-space:nowrap}
