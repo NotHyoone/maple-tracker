@@ -11,6 +11,7 @@ import { bindUpgrade } from "./upgrade.js";
 import { bindEventValue } from "./eventvalue.js";
 import { renderGoalsTab } from "./goals.js";
 import { renderHistoryTab } from "./historytab.js";
+import { renderSimTab } from "./sim.js";
 
 const $ = (sel, root = document) => root.querySelector(sel);
 
@@ -96,6 +97,7 @@ function render(d) {
   $("#tabs").innerHTML =
     '<button data-t="t-char">캐릭터</button>' +
     '<button data-t="t-goal">목표</button>' +
+    '<button data-t="t-sim">시뮬</button>' +
     '<button data-t="t-hist">기록</button>' +
     `<button data-t="t-event">이벤트 ${d.events.length}</button>` +
     '<button data-t="t-more">계정</button>';
@@ -107,6 +109,7 @@ function render(d) {
   $("#app").innerHTML = `
 <section id="t-char"><div class="charsel">${sel}</div>${panes || '<p class="muted">수집된 캐릭터가 없습니다.</p>'}</section>
 <section id="t-goal"></section>
+<section id="t-sim"></section>
 <section id="t-hist"></section>
 <section id="t-event">${endingSoonCard(d.events, now)}${d.events.map((ev) => eventCard(ev, now)).join("") || '<p class="muted">진행 중인 이벤트가 없습니다.</p>'}</section>
 <section id="t-more">${rosterCard(d.roster)}${accountCard(d.account)}${updatesCard(d.updates)}${backupCard(store.available())}<p class="muted">Data based on NEXON Open API</p></section>`;
@@ -115,6 +118,9 @@ function render(d) {
     $("#t-hist").innerHTML = `<div class="card"><p class="err">기록을 표시하지 못했습니다: ${esc(err.message)}</p></div>`;
   }
   renderGoalsTab($("#t-goal"), { chars, rules: d.rules, observed: d.observed_exp, events: d.events, setupTabs });
+  try { renderSimTab($("#t-sim"), { rules: d.rules, events: d.events }); } catch (err) {
+    $("#t-sim").innerHTML = `<div class="card"><p class="err">시뮬레이터를 표시하지 못했습니다: ${esc(err.message)}</p></div>`;
+  }
   setupTabs($("#tabs"), [...document.querySelectorAll("main > section")], "tab:main");
   setupTabs($(".charsel"), [...document.querySelectorAll(".pane")], "tab:character");
   setupBackup();

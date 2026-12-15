@@ -34,6 +34,7 @@ export function fmtNum(v) {
 }
 
 export function fmtPct(ratio, digits = 2, { floor } = {}) {
+  if (ratio === 0) return "0%"; // 정확히 0이면 "0.01% 미만" 같은 하한 표기를 쓰지 않는다
   if (ratio >= 0.9995) return "100%";
   if (floor != null && ratio < floor) return `${floor * 100}% 미만`;
   return `${(ratio * 100).toFixed(digits)}%`;
