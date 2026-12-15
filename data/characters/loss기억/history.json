@@ -515,6 +515,24 @@
    "item": 2,
    "ability": 1,
    "hyper_stat": 1
+  },
+  "boss_combat_power": null,
+  "boss_power_estimate": null
+ },
+ {
+  "date": "2026-12-15",
+  "level": 287,
+  "exp": 62863860520959,
+  "exp_rate": 52.208,
+  "combat_power": 37291771,
+  "arcane_force": 1410,
+  "authentic_force": 440,
+  "union_level": 8607,
+  "dojang_floor": 50,
+  "presets": {
+   "item": 2,
+   "ability": 1,
+   "hyper_stat": 1
   }
  }
 ]

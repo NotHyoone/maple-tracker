@@ -343,5 +343,42 @@
     }
    }
   }
+ },
+ "2026-12-14": {
+  "starforce": {},
+  "potential": {
+   "main|카르마 블랙 큐브|legendary|normal": {
+    "n": 2,
+    "up": 0,
+    "guaranteed": 0,
+    "levels": {
+     "250": 2
+    }
+   },
+   "main|카르마 블랙 큐브|unique|normal": {
+    "n": 2,
+    "up": 0,
+    "guaranteed": 0,
+    "levels": {
+     "250": 2
+    }
+   },
+   "main|메멘토 골드 큐브 (200제)|unique|normal": {
+    "n": 8,
+    "up": 0,
+    "guaranteed": 0,
+    "levels": {
+     "200": 8
+    }
+   },
+   "main|잠재능력 재설정|rare|normal": {
+    "n": 2,
+    "up": 1,
+    "guaranteed": 0,
+    "levels": {
+     "170": 2
+    }
+   }
+  }
  }
 }
