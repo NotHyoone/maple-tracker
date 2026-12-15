@@ -25,6 +25,9 @@ const hyper = (over = {}) => ({ preset_no: 1, presets: [PRESET1, [row("INT", 3)]
 const ctxOf = (c, no = 1) => analysisCtx(c, no, R);
 const html = (c, no = 1, opts = null, sim = null) => hyperAnalysisHtml(ctxOf(c, no), opts, sim);
 const used1 = 25 + 25 + 550 + 3; // INT5 + 데미지5 + 공마15 + HP2 (누적 비용)
+// 타일 마크업: <div[ class="tone"]><span>제목</span><b>값</b>[<i>보조</i>]</div>. 같은 제목이 여럿이면 나온 순서대로 모두 돌려준다
+const tilesByLabel = (h, label) => [...h.matchAll(new RegExp(`<div(?: class="(\\w+)")?><span>${label}</span><b>([^<]*)</b>(?:<i>([^<]*)</i>)?</div>`, "g"))]
+  .map(([, tone, value, note]) => ({ tone, value, note }));
 const buttonTag = (h, stat, delta) =>
   h.match(new RegExp(`<button[^>]*data-stat="${stat}" data-delta="${delta}"[^>]*>`))?.[0];
 
@@ -51,16 +54,22 @@ test("opts 저장·불러오기: 저장소 없음·깨진 값은 기본값", () 
   assert.deepEqual(loadOpts(storage), { defense: 300, reserveCrit: true, keepOthers: true });
 });
 
-test("포인트 줄: remain 있음 → 사용/총/남은, 없음 → 정보 없음, rules 없음 → 빈 문자열", () => {
+test("포인트 타일: remain 있음 → 사용·총·남은 포인트, 없음 → 남은 포인트 정보 없음, rules 없음 → 빈 문자열", () => {
   const preset = [row("INT", 5), row("LUK", 1)];
-  assert.match(pointsLineHtml(preset, 4, R), /사용 26 \/ 총 30 · 남은 4/);
-  assert.match(pointsLineHtml(preset, null, R), /사용 26 · 남은 포인트 정보 없음/);
-  assert.doesNotMatch(pointsLineHtml(preset, undefined, R), /총/);
+  const known = pointsLineHtml(preset, 4, R);
+  assert.match(known, /^<div class="hyper-points"><div class="kv">/);
+  assert.deepEqual([tilesByLabel(known, "사용 포인트")[0].value, tilesByLabel(known, "총 포인트")[0].value, tilesByLabel(known, "남은 포인트")[0].value], ["26", "30", "4"]);
+  const unknown = pointsLineHtml(preset, null, R);
+  assert.equal(tilesByLabel(unknown, "사용 포인트")[0].value, "26");
+  assert.equal(tilesByLabel(unknown, "남은 포인트")[0].value, "정보 없음");
+  assert.doesNotMatch(pointsLineHtml(preset, undefined, R), /총 포인트/);
+  assert.doesNotMatch(unknown, /총 포인트/);
   // stat_point 가 있어도 수치표 기준 (INT5=25, LUK1=1)
   const withPoints = [row("INT", 5, { stat_point: 30 }), row("LUK", 1, { stat_point: "2" })];
-  assert.match(pointsLineHtml(withPoints, 0, R), /사용 26 \/ 총 26 · 남은 0/);
+  const full = pointsLineHtml(withPoints, 0, R);
+  assert.deepEqual([tilesByLabel(full, "사용 포인트")[0].value, tilesByLabel(full, "총 포인트")[0].value, tilesByLabel(full, "남은 포인트")[0].value], ["26", "26", "0"]);
   assert.equal(pointsLineHtml(preset, 4, null), "");
-  assert.equal(pointsLineHtml(null, null, R).includes("사용 0"), true);
+  assert.equal(tilesByLabel(pointsLineHtml(null, null, R), "사용 포인트")[0].value, "0");
 });
 
 const render = (c, rules) => characterPane(c, null, new Map(), 0, "c0", null, rules);
@@ -76,8 +85,9 @@ test("rules 없이 렌더하면 포인트 줄·분석 없이 예전과 같다", 
 test("rules 가 있으면 프리셋마다 포인트 줄과 닫힌 분석 영역이 나온다", () => {
   const c = character(hyper({ remain_points: [18, null, "5"] }));
   const out = render(c, R);
-  assert.match(out, new RegExp(`사용 ${used1} / 총 ${used1 + 18} · 남은 18`));
-  assert.match(out, /사용 7 · 남은 포인트 정보 없음/); // 프리셋 2: remain null
+  assert.deepEqual(tilesByLabel(out, "총 포인트").map((t) => t.value), [(used1 + 18).toLocaleString("ko-KR")]);
+  assert.deepEqual(tilesByLabel(out, "남은 포인트").map((t) => t.value), ["18", "정보 없음"]); // 프리셋 2: remain null
+  assert.deepEqual(tilesByLabel(out, "사용 포인트").map((t) => t.value), [used1.toLocaleString("ko-KR"), "7"]);
   assert.equal((out.match(/<div class="hyper-analysis" data-hyper-char="c0" data-p="\d">/g) ?? []).length, 2); // 빈 프리셋 3 제외
   assert.match(out, /data-hyper-char="c0" data-p="1"/);
   assert.match(out, /<span class="fold-t">분석 \(추정\)<\/span>/);
@@ -88,7 +98,7 @@ test("rules 가 있으면 프리셋마다 포인트 줄과 닫힌 분석 영역�
 
 test("remain_points 가 아예 없는 예전 데이터도 렌더된다", () => {
   const out = render(character(hyper()), R);
-  assert.match(out, /남은 포인트 정보 없음/);
+  assert.ok(tilesByLabel(out, "남은 포인트").every((t) => t.value === "정보 없음"));
 });
 
 test("분석: 미지원 직업·적용 프리셋 없음·상태창 값 없음은 이유만 보여 준다", () => {
@@ -116,11 +126,16 @@ test("분석: 입력·추천표·효율표·시뮬레이션이 모두 나온다"
   assert.match(h, /data-hyper-opt="keepOthers" checked/);
   assert.match(h, /① 추천 배분/);
   assert.match(h, /<th class="n">현재 Lv<\/th><th class="n">추천 Lv<\/th>/);
-  assert.match(h, new RegExp(`예상 데미지 [+-]\\d+\\.\\d{2}% \\(사용 \\d+ / 예산 ${used1 + 100}\\)`));
+  const [rec] = tilesByLabel(h, "예상 데미지");
+  assert.match(rec.value, /^[+-]\d+\.\d{2}%$/);
+  assert.equal(rec.tone, rec.value.startsWith("-") ? "warn" : rec.value === "+0.00%" ? undefined : "hi");
+  assert.equal(tilesByLabel(h, "예산")[0].value, (used1 + 100).toLocaleString("ko-KR"));
+  assert.match(tilesByLabel(h, "사용 포인트")[0].value, /^[\d,]+$/);
   assert.match(h, /② 레벨 효율/);
   assert.match(h, /최고 효율/);
   assert.match(h, /③ 직접 조정해 보기/);
-  assert.match(h, new RegExp(`사용 ${used1} / 예산 ${used1 + 100} · 현재 대비 데미지 \\+0\\.00%`));
+  const sim0 = [tilesByLabel(h, "사용 포인트").at(-1), tilesByLabel(h, "예산").at(-1), tilesByLabel(h, "현재 대비 데미지")[0]];
+  assert.deepEqual(sim0.map((t) => t.value), [used1.toLocaleString("ko-KR"), (used1 + 100).toLocaleString("ko-KR"), "+0.00%"]);
   assert.match(h, /data-hyper-act="reset"/);
   assert.match(h, /data-hyper-act="apply"(?! disabled)/);
   assert.match(h, /소비 버프/);
@@ -140,15 +155,15 @@ test("분석: 입력·추천표·효율표·시뮬레이션이 모두 나온다"
 test("분석: 남은 포인트 정보가 없으면 가장 많이 쓴 프리셋의 사용량을 예산으로 쓰고 문구로 알린다", () => {
   const h = html(character(hyper()));
   assert.match(h, new RegExp(`가장 많이 쓴 프리셋의 포인트\\(${used1}\\) 안에서 다시 나눈 결과`));
-  assert.match(h, new RegExp(`/ 예산 ${used1}\\)`));
+  assert.equal(tilesByLabel(h, "예산")[0].value, used1.toLocaleString("ko-KR"));
   // 사용량이 적은 프리셋 2(7)를 분석해도 예산은 프리셋 1의 603
   const h2 = html(character(hyper()), 2);
   assert.match(h2, new RegExp(`가장 많이 쓴 프리셋의 포인트\\(${used1}\\)`));
-  assert.match(h2, new RegExp(`사용 7 / 예산 ${used1} ·`));
+  assert.deepEqual([tilesByLabel(h2, "사용 포인트").at(-1).value, tilesByLabel(h2, "예산").at(-1).value], ["7", used1.toLocaleString("ko-KR")]);
   // 남은 포인트가 있으면 사용 + 남은
   const known = html(character(hyper({ remain_points: [3, 4, null] })), 2);
   assert.doesNotMatch(known, /남은 포인트 정보가 없어/);
-  assert.match(known, /사용 7 \/ 예산 11 ·/);
+  assert.deepEqual([tilesByLabel(known, "사용 포인트").at(-1).value, tilesByLabel(known, "예산").at(-1).value], ["7", "11"]);
 });
 
 test("적용 중이 아닌 프리셋 분석: 기준은 적용 중 프리셋에서 빼고, 현재 값은 분석 프리셋 레벨로 계산", () => {
@@ -174,19 +189,23 @@ test("방어율을 못 뚫는 현재 배분: 효율표는 방어율 돌파 표�
   const stat = { ...STAT, "방어율 무시": "72.89" };
   const c = character({ preset_no: 1, presets: [[row("INT", 5)], [], []], remain_points: [50, null, null] }, { stat });
   const h = html(c, 1, { defense: 380 });
-  assert.match(h, /현재 배분으로는 방어율을 뚫지 못함 · 추천 배분은 돌파 \(사용 \d+ \/ 예산 75\)/);
-  assert.doesNotMatch(h, /예상 데미지/);
+  const [recBreak] = tilesByLabel(h, "예상 데미지");
+  assert.deepEqual(recBreak, { tone: "hi", value: "방어율 돌파", note: "현재 배분으로는 방어율을 뚫지 못함 · 추천 배분은 돌파" });
+  assert.equal(tilesByLabel(h, "예산")[0].value, "75");
+  assert.doesNotMatch(h, /예상 데미지<\/span><b>[+-]/);
   assert.match(h, /<tr><td>방어율 무시 <span class="good">최고 효율<\/span><\/td><td class="n">0<\/td><td class="n">1<\/td><td class="n"><b>Lv\.1에서 돌파<\/b><\/td><td class="n">돌파까지 1포인트<\/td><\/tr>/);
   assert.equal((h.match(/최고 효율/g) ?? []).length, 1);
   assert.doesNotMatch(h, /\+0\.000%/);
-  assert.match(h, /사용 25 \/ 예산 75 · 현재 배분으로는 방어율을 뚫지 못함<\/p>/);
+  assert.deepEqual(tilesByLabel(h, "현재 대비 데미지"), [{ tone: "warn", value: "돌파 못 함", note: "현재 배분으로는 방어율을 뚫지 못함" }]);
+  assert.deepEqual([tilesByLabel(h, "사용 포인트").at(-1).value, tilesByLabel(h, "예산").at(-1).value], ["25", "75"]);
   // 방무를 올린 시뮬레이션은 돌파 문구
   const a = analyze(ctxOf(c), { defense: 380 });
   assert.equal(a.current, 0);
   const sim = stepSim(a.levels, "방어율 무시", 1, a);
-  assert.match(html(c, 1, { defense: 380 }, sim), /방어율을 뚫지 못함 · 이 조정은 돌파/);
-  // 방어율이 낮으면 일반 문구
-  assert.match(html(c, 1, { defense: 100 }), /예상 데미지 [+-]/);
+  assert.deepEqual(tilesByLabel(html(c, 1, { defense: 380 }, sim), "현재 대비 데미지"),
+    [{ tone: "hi", value: "방어율 돌파", note: "현재 배분으로는 방어율을 뚫지 못함 · 이 조정은 돌파" }]);
+  // 방어율이 낮으면 증가율
+  assert.match(tilesByLabel(html(c, 1, { defense: 100 }), "예상 데미지")[0].value, /^[+-]/);
 });
 
 test("방무 여러 레벨이 필요하면 효율표에 돌파 레벨과 포인트, 최고 효율 표시", () => {
@@ -284,8 +303,12 @@ test("시뮬레이션 요약: 올린 만큼 데미지 증가율이 +로 나온�
   const a = analyze(ctxOf(c), null);
   const sim = stepSim(a.levels, "방어율 무시", 1, a);
   const h = html(c, 1, null, sim);
-  assert.match(h, new RegExp(`사용 ${used1 + 1} / 예산 ${used1 + 10} · 현재 대비 데미지 \\+[0-9.]+%`));
-  assert.doesNotMatch(h, /현재 대비 데미지 \+0\.00%/);
+  assert.deepEqual([tilesByLabel(h, "사용 포인트").at(-1).value, tilesByLabel(h, "예산").at(-1).value],
+    [(used1 + 1).toLocaleString("ko-KR"), (used1 + 10).toLocaleString("ko-KR")]);
+  const [simGain] = tilesByLabel(h, "현재 대비 데미지");
+  assert.match(simGain.value, /^\+[0-9.]+%$/);
+  assert.notEqual(simGain.value, "+0.00%");
+  assert.equal(simGain.tone, "hi");
 });
 
 test("stepSim: 경계", () => {

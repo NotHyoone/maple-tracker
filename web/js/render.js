@@ -10,6 +10,7 @@ import { guessMainStat } from "./potgoal.js";
 import { pointsLineHtml, analysisFoldHtml, analysisCtx } from "./hyperstat.js";
 import { upgradeCardHtml } from "./upgrade.js";
 import { valuePlaceholder, VALUE_NOTE } from "./eventvalue.js";
+import { tiles } from "./tiles.js";
 
 const GRADE = { 레전드리: "L", 유니크: "U", 에픽: "E", 레어: "R" };
 const STAT_ROWS = ["보스 몬스터 데미지", "방어율 무시", "최종 데미지", "크리티컬 데미지", "데미지",
@@ -133,7 +134,7 @@ function heroCard(c, guide, group) {
   return `<div class="card" data-power-card="${esc(group)}">${heroInnerHtml(c, guide)}</div>`;
 }
 
-// group 을 주면 보상 가치 줄의 빈 자리를 둔다(bindEventValue 가 화면을 그린 뒤 채움). 없으면 예전 출력 그대로
+// group 을 주면 보상 가치 타일의 빈 자리를 둔다(bindEventValue 가 화면을 그린 뒤 채움). 없으면 예전 출력 그대로
 function guideCard(guide, eventsById, now, prefix, group = null) {
   const todos = guide?.analysis?.inner_todo;
   const inner = Array.isArray(todos) && todos.length
@@ -316,22 +317,22 @@ export function characterPane(c, guide, eventsById, now, group = JSON.stringify(
 const REWARD_AREAS = [["hexa", "HEXA"], ["potential", "잠재능력"], ["starforce", "스타포스"], ["symbol", "심볼"],
   ["exp", "경험치"], ["meso", "메소"], ["cash", "꾸미기"], ["etc", "기타"]];
 
-// 수량: 확정이면 " ×n", 여러 줄에서 다른 수량(단계별)이면 " 3·2개(단계별)", 모르면 빈 문자열
+// 수량: 확정이면 " ×n", 여러 줄에서 다른 수량(단계별)이면 " 3·2개(단계별)", 모르면 빈 문자열 (이스케이프는 tiles 가 한다)
 function rewardCountText(r) {
-  if (Number.isInteger(r.count) && r.count > 0) return ` ×${esc(r.count.toLocaleString("ko-KR"))}`;
+  if (Number.isInteger(r.count) && r.count > 0) return ` ×${r.count.toLocaleString("ko-KR")}`;
   const steps = Array.isArray(r.counts) ? r.counts.filter((c) => Number.isInteger(c) && c > 0) : [];
-  return steps.length > 1 ? ` ${steps.map((c) => esc(c.toLocaleString("ko-KR"))).join("·")}개(단계별)` : "";
+  return steps.length > 1 ? ` ${steps.map((c) => c.toLocaleString("ko-KR")).join("·")}개(단계별)` : "";
 }
 
-// 보상 이름 + 수량(확인된 경우만). 구조화 필드가 없거나 깨진 값은 건너뛴다.
+// 보상 분야별 타일: 제목 = 분야, 값 = 첫 보상(이름 + 확인된 수량), 보상이 더 있으면 보조 줄에 "외 n종: 나머지".
+// 구조화 필드가 없거나 깨진 값은 건너뛴다.
 function rewardGroupsHtml(rewards) {
   if (!Array.isArray(rewards)) return "";
-  const rows = REWARD_AREAS.map(([area, label]) => {
+  return tiles(REWARD_AREAS.map(([area, label]) => {
     const names = rewards.filter((r) => r && typeof r.name === "string" && r.name && r.area === area)
-      .map((r) => esc(r.name) + rewardCountText(r));
-    return names.length ? `<li><b>${esc(label)}</b> ${names.join(" · ")}</li>` : "";
-  }).join("");
-  return rows ? `<ul class="hl">${rows}</ul>` : "";
+      .map((r) => r.name + rewardCountText(r));
+    return names.length ? { label, value: names[0], note: names.length > 1 ? `외 ${names.length - 1}종: ${names.slice(1).join(" · ")}` : "" } : null;
+  }));
 }
 
 function conditionText(c) {

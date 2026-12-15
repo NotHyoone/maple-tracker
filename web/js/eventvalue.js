@@ -1,18 +1,19 @@
-// 이벤트 추천 행의 "보상 가치" 줄. 계산·문구는 calc/eventvalue.js(순수 함수), 여기서는 빈 자리 HTML과 지연 채우기만 한다.
+// 이벤트 추천 행의 "보상 가치" 타일. 계산·타일 항목은 calc/eventvalue.js(순수 함수), 여기서는 빈 자리 HTML과 지연 채우기만 한다.
 // 잠재 계산이 캐릭터당 수백 ms라 첫 화면에서는 계산하지 않고, 화면을 그린 뒤 캐릭터 하나씩 채운다(bindUpgrade 와 같은 방식).
 import { esc } from "./format.js";
 import { loadOpts } from "./upgrade.js";
 import { detectStarforceEvents } from "./sfgoal.js";
 import { loadPrices } from "./goals.js";
 import { analyzeUpgrades } from "./calc/upgrade.js";
-import { hasValuedReward, needsPotential, rewardValues, valueLine } from "./calc/eventvalue.js";
+import { fillTiles } from "./tiles.js";
+import { hasValuedReward, needsPotential, rewardValues, valueTiles } from "./calc/eventvalue.js";
 
 export { NOTE as VALUE_NOTE } from "./calc/eventvalue.js";
 
-/** 추천 행에 둘 빈 자리. 환산할 보상이 없거나 그룹 키가 없으면 "" */
+/** 추천 행에 둘 빈 자리(타일 묶음 .kv 가 될 div, 비어 있으면 CSS 로 숨김). 환산할 보상이 없거나 그룹 키가 없으면 "" */
 export function valuePlaceholder(group, noticeId, rewards) {
   if (group == null || group === "" || !hasValuedReward(rewards)) return "";
-  return `<p class="rec-value" data-value-char="${esc(group)}" data-value-notice="${esc(noticeId)}"></p>`;
+  return `<div class="rec-value kv" data-value-char="${esc(group)}" data-value-notice="${esc(noticeId)}"></div>`;
 }
 
 const generations = new WeakMap(); // root → bind 회차. 다시 bind 하면 이전 회차가 예약한 채우기는 아무것도 하지 않는다
@@ -57,8 +58,7 @@ export function bindEventValue(root, charsByGroup, rules, events = null, account
     };
     for (const el of els) {
       const rewards = eventsById.get(String(el.dataset?.valueNotice))?.rewards;
-      const line = valueLine(rewardValues(rewards, { potentialRows: needsPotential(rewards) ? potential() : null, prices }));
-      el.textContent = line;
+      fillTiles(el, valueTiles(rewardValues(rewards, { potentialRows: needsPotential(rewards) ? potential() : null, prices })));
     }
   };
 

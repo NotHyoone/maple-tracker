@@ -670,7 +670,7 @@ test("카드: XSS — 이름·부위·심볼·이유·이벤트 제목을 이스
     mage("모자", 150, 15, { item_name: '"><script>alert(2)</script>' })];
   const symbols = [sym("아케인심볼 : <b>지역</b>", 5, 0, 30), sym("<u>종류</u> : 모라스", 5, 0, 30)];
   const html = inner(character({ item: items, symbol: symbols }), null, { events: [], titles: [`<s>${evil}</s>`] });
-  assert.doesNotMatch(html, /<img|<script|<i>|<b>지역|<u>|<s>/);
+  assert.doesNotMatch(html, /<img|<script|<i>슬롯|<b>지역|<u>|<s>/);
   assert.match(html, /&lt;img src=x onerror=alert\(1\)&gt;/);
   assert.match(html, /&lt;script&gt;alert\(2\)&lt;\/script&gt;/);
   // data 속성
@@ -1693,7 +1693,7 @@ test("카드: 잠재능력 XSS — 이름·부위·알 수 없는 등급을 이�
     potItem({ item_name: "c", potential_option_grade: "<script>alert(2)</script>" }),
   ];
   const html = innerPot(character({ item: items }));
-  assert.doesNotMatch(html, /<img|<script|<i>/);
+  assert.doesNotMatch(html, /<img|<script|<i>슬롯/);
   assert.match(html, /&lt;img src=x onerror=alert\(1\)&gt;/);
   assert.match(html, /알 수 없는 잠재능력 등급 \(&lt;script&gt;alert\(2\)&lt;\/script&gt;\)/);
   assert.match(html, /&lt;i&gt;슬롯&lt;\/i&gt;/);
@@ -2198,4 +2198,59 @@ test("bindUpgrade: account 를 넘기면 열 때 그린 잠재 표에 반영된�
   const without = fill(undefined), withAcc = fill(union("INT 8000 증가"));
   assert.match(without, /^\+\d+\.\d{3}%$/);
   assert.notEqual(withAcc, without);
+});
+
+// ---- 1위 요약 타일 ----
+
+const tileHtml = (section) => section.match(/<div class="kv"><div(?: class="(\w+)")?><span>([^<]*)<\/span><b>([^<]*)<\/b><i>([^<]*)<\/i><\/div><\/div>/);
+
+test("카드: 스타포스·심볼·잠재 표마다 위에 1위 요약 타일 하나 (1위 행과 같은 값), 표는 그대로", () => {
+  const c = character({ item: manyItems(3), symbol: [sym("아케인심볼 : 모라스", 19, 0, 372), sym("어센틱심볼 : 세르니움", 5, 325, 325)] });
+  const html = innerPot(character({ ...c, item: [...manyItems(3), potItem()] }));
+  const sf = html.split("<h4>스타포스 다음 단계</h4>")[1].split("<h4>")[0];
+  const sym1 = html.split("<h4>심볼 다음 레벨</h4>")[1].split("<h4>")[0];
+  const pot = html.split("<h4>잠재능력 재설정</h4>")[1].split("<h4>")[0];
+  for (const [name, section] of [["스타포스", sf], ["심볼", sym1], ["잠재", pot]]) {
+    assert.equal((section.match(/class="kv"/g) ?? []).length, 1, `${name}: 타일 하나`);
+    assert.ok(section.indexOf('class="kv"') < section.indexOf("<table"), `${name}: 표 위`);
+    assert.match(section, /<table>|<table /, `${name}: 표는 그대로`);
+  }
+  // 스타포스: 1위 행과 같은 부위·이름·구간·효율·기대 메소
+  const a = analyzeUpgrades(character({ item: manyItems(3), symbol: c.symbol }), SYN, OPTS, null);
+  const top = a.starforce[0];
+  const [, tone, label, value, note] = tileHtml(sf);
+  assert.equal(label, `1위 ${top.slot} · ${top.name}`);
+  assert.equal(value, `1억당 ${top.efficiency >= 0 ? "+" : ""}${top.efficiency.toFixed(3)}%`);
+  assert.equal(tone, undefined);
+  assert.ok(note.startsWith(`★${top.from}→${top.to} · 기대 ${fmtNum(top.meso)} 메소`), note);
+  // 심볼: 1위 행과 같은 지역·종류·레벨 구간, 지금 가능 여부
+  const sTop = a.symbol[0];
+  const [, , sLabel, sValue, sNote] = tileHtml(sym1);
+  assert.equal(sLabel, `1위 ${sTop.region} · ${sTop.symKind}`);
+  assert.match(sValue, /^1억당 \+\d/);
+  assert.ok(sNote.startsWith(`Lv.${sTop.from}→${sTop.to}`), sNote);
+  assert.match(sNote, sTop.ready ? /지금 가능$/ : /약 \d+일$|일수 미상$/);
+  // 잠재: 1위 행의 종류·등급·1회 비용·기대 메소
+  const pTop = potOf(character({ item: [...manyItems(3), potItem()] })).potential[0];
+  const [, , pLabel, pValue, pNote] = tileHtml(pot);
+  assert.equal(pLabel, `1위 ${pTop.slot} · ${pTop.name}`);
+  assert.match(pValue, /^1억당 \+\d/);
+  assert.equal(pNote, `${pTop.potKind === "main" ? "윗잠" : "에디"} ${pTop.gradeName} · 1회 ${fmtNum(pTop.meso)} 메소 · 기대 ${fmtNum(pTop.expectedMeso)} 메소(좋아질 때까지)`);
+});
+
+test("카드: 표가 비면 요약 타일도 없고, 평균 손해가 1위면 warn 타일", () => {
+  const html = inner(character({ item: [] }));
+  assert.doesNotMatch(html, /class="kv"/);
+  assert.match(html, /<h4>스타포스 다음 단계<\/h4><p class="muted">추천할 수 있는 장비가 없습니다/);
+  assert.match(html, /<h4>심볼 다음 레벨<\/h4><p class="muted">추천할 수 있는 심볼이 없습니다/);
+  // 잠재: 하나뿐인 장비가 평균 손해면 1위여도 warn, 기대 메소는 생략
+  const real = { ...RULES, potential: POT_TABLES, potentialMeta: POT_META, hyperStat: HYPER };
+  const shoe = potItem({ item_equipment_slot: "신발", item_equipment_part: "신발", item_name: "신발", potential_option_1: "INT +9%", potential_option_2: "INT +9%", potential_option_3: "STR +9%", potential_option_grade: "유니크" });
+  const pot = upgradeInnerHtml(character({ item: [shoe] }), real, OPTS, EV, ID).split("<h4>잠재능력 재설정</h4>")[1].split("<h4>")[0];
+  const [, tone, label, value, note] = tileHtml(pot);
+  assert.equal(tone, "warn");
+  assert.equal(label, "1위 신발 · 신발");
+  assert.match(value, /^1억당 -\d/);
+  assert.doesNotMatch(note, /기대/);
+  assert.match(note, /^윗잠 \S+ · 1회 /);
 });

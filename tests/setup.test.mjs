@@ -134,7 +134,7 @@ test("결과 카드 이스케이프, 표만 접기 및 불가 장비를 제외�
   assert.ok(result.html.includes("&lt;script&gt;"));
   assert.ok(result.html.includes("&lt;img&gt;"));
   assert.ok(!result.html.includes("<script>"));
-  assert.match(result.html, /충족 0 \/ 작업 필요 1[^]*<details class="fold" data-fold="goal:goal&quot;&lt;:setup-table"><summary>[^]*부위별 표 보기[^]*class="setup-table"[^]*<\/details><h3>다음에 할 일<\/h3>/);
+  assert.match(result.html, /<span>충족<\/span><b>0부위<\/b><\/div><div><span>작업 필요<\/span><b>1부위<\/b><\/div><div class="warn"><span>불가<\/span><b>\d+부위<\/b>[^]*<details class="fold" data-fold="goal:goal&quot;&lt;:setup-table"><summary>[^]*부위별 표 보기[^]*class="setup-table"[^]*<\/details><h3>다음에 할 일<\/h3>/);
   assert.equal(result.meso, plan([ring]).todo[0].meso);
   assert.equal(result.hasMeso, true);
   assert.equal(result.partial, false);

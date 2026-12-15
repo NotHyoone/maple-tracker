@@ -1,8 +1,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  bestPotentialRows, chanceWithin, rewardValues, valueLine, hasValuedReward, needsPotential, isValuedKey, NOTE,
+  bestPotentialRows, chanceWithin, rewardValues, valueLine, valueTiles, hasValuedReward, needsPotential, isValuedKey, NOTE,
 } from "../web/js/calc/eventvalue.js";
+import { tiles } from "../web/js/tiles.js";
+import { fakeContainer } from "./fakedom.mjs";
 import { bindEventValue, valuePlaceholder } from "../web/js/eventvalue.js";
 import { characterPane } from "../web/js/render.js";
 import { fmtNum } from "../web/js/format.js";
@@ -140,6 +142,85 @@ test("합계: 메소가 확정된 항목이 둘 이상일 때만 앞에, 단계�
   assert.equal(valueLine([]), "");
 });
 
+test("타일 항목: 큐브 수량 확정은 제목 '이름 n개', 값 합계 메소, 보조 줄에 1회 비용·확률", () => {
+  const [a] = rewardValues([cube("karma_black_cube", 30)], { potentialRows: ROWS });
+  assert.equal(a.label, "블랙 큐브 30개");
+  assert.equal(a.value, fmtNum(370200000));
+  assert.equal(a.note, `벨트 윗잠 1회 ${fmtNum(12340000)} · 30회 안에 좋아질 확률 약 96%`);
+  const [e] = rewardValues([cube("karma_white_additional_cube", 10)], { potentialRows: ROWS });
+  assert.deepEqual([e.label, e.value], ["화이트 에디 큐브 10개", fmtNum(5e7)]);
+  assert.match(e.note, /^모자 에디 1회 .* · 10회 안에 좋아질 확률 약 40%$/);
+  // 확률 표기 경계는 보조 줄에도 그대로
+  const at = (chance, n) => rewardValues([cube("karma_black_cube", n)], { potentialRows: [row("main", "벨트", 1e7, 0.5, chance)] })[0].note;
+  assert.match(at(0.5, 20), /좋아질 확률 99% 이상$/);
+  assert.match(at(1, 2), /좋아질 확률 100%$/);
+  assert.match(at(0.001, 1), /좋아질 확률 1% 미만$/);
+});
+
+test("타일 항목: 단계별·수량 없음은 '1개당 …', 비용 미확인은 '미확인', 조각은 시세 유무에 따라", () => {
+  const [steps] = rewardValues([cube("karma_black_cube", null, [1, 3])], { potentialRows: ROWS });
+  assert.deepEqual([steps.label, steps.value, steps.note], ["블랙 큐브", `1개당 ${fmtNum(12340000)}`, "벨트 윗잠, 단계별 1·3개"]);
+  const [none] = rewardValues([cube("karma_black_cube", null)], { potentialRows: ROWS });
+  assert.deepEqual([none.label, none.value, none.note], ["블랙 큐브", `1개당 ${fmtNum(12340000)}`, "벨트 윗잠 기준"]);
+  const [unknown] = rewardValues([cube("karma_white_additional_cube", 30)], { potentialRows: [] });
+  assert.deepEqual([unknown.label, unknown.value, unknown.note], ["화이트 에디 큐브 30개", "미확인", "1회 비용을 구할 수 없음"]);
+  assert.deepEqual(rewardValues([cube("karma_white_additional_cube", null)], { potentialRows: [] }).map((v) => v.label), ["화이트 에디 큐브"]);
+  const [noPrice] = rewardValues([frag("sol_erda_choice", 4, [4])], { prices: {} });
+  assert.deepEqual([noPrice.label, noPrice.value, noPrice.note], ["조각 선택권 4개", "시세 입력 필요", "목표 탭에서 조각 시세를 넣으면 환산"]);
+  assert.equal(rewardValues([frag("sol_erda_choice", null, [])], { prices: {} })[0].label, "조각 선택권");
+  const [priced] = rewardValues([frag("sol_erda_fragment", 30, [30])], { prices: PRICES });
+  assert.deepEqual([priced.label, priced.value], ["조각 30개", fmtNum(2.7e8)]);
+  assert.equal(priced.note, `조각 1개 ${fmtNum(9e6)} 기준`);
+  const [stepFrag] = rewardValues([frag("sol_erda_fragment", null, [1, 2])], { prices: PRICES });
+  assert.deepEqual([stepFrag.label, stepFrag.value, stepFrag.note], ["조각", `1개당 ${fmtNum(9e6)}`, "단계별 1·2개"]);
+  const [noneFrag] = rewardValues([frag("sol_erda_fragment", null, [])], { prices: PRICES });
+  assert.equal(noneFrag.note, "");
+  // 문구(text)는 그대로
+  assert.equal(stepFrag.text, `조각 1개당 ${fmtNum(9e6)} (단계별 1·2개)`);
+});
+
+test("valueTiles: 항상 맨 앞에 hi 합계 타일(확정 항목 합계, 없으면 —), 이어서 항목별 타일", () => {
+  const rewards = [cube("karma_black_cube", 30), frag("sol_erda_fragment", 30, [30], "솔 에르다 조각"), cube("karma_white_additional_cube", null)];
+  const list = valueTiles(rewardValues(rewards, { potentialRows: ROWS, prices: PRICES }));
+  assert.equal(list.length, 4);
+  assert.deepEqual(list[0], { label: "보상 가치(메소 환산)", value: `약 ${fmtNum(30 * 12340000 + 2.7e8)}`, tone: "hi", note: "합계에서 1개 제외(미확인·단계별 등)" });
+  assert.deepEqual(list.slice(1).map((t) => t.label), ["블랙 큐브 30개", "조각 30개", "화이트 에디 큐브"]);
+  assert.ok(list.slice(1).every((t) => !t.tone), "항목 타일에는 tone 이 없다");
+  // 확정이 하나뿐이면 그 값이 합계, 없으면 "—"와 안내 (단계별·수량 없음·미확인·시세 없음은 합계에서 제외)
+  const one = valueTiles(rewardValues([cube("karma_black_cube", 30), frag("sol_erda_fragment", null, [1, 2])], { potentialRows: ROWS, prices: PRICES }));
+  assert.deepEqual(one.map((t) => t.label), ["보상 가치(메소 환산)", "블랙 큐브 30개", "조각"]);
+  assert.deepEqual(one[0], { label: "보상 가치(메소 환산)", value: `약 ${fmtNum(370200000)}`, tone: "hi", note: "합계에서 1개 제외(미확인·단계별 등)" });
+  // 빠진 항목이 없으면 보조 줄도 없다
+  const all = valueTiles(rewardValues([cube("karma_black_cube", 30), frag("sol_erda_fragment", 30, [30])], { potentialRows: ROWS, prices: PRICES }));
+  assert.equal(all[0].note, "");
+  assert.doesNotMatch(tiles(all), /제외/);
+  assert.equal(valueTiles(rewardValues([cube("karma_black_cube", 30)], { potentialRows: ROWS }))[0].note, "");
+  // 여럿이 빠지면 개수만큼
+  const many = valueTiles(rewardValues([cube("karma_black_cube", 30), cube("karma_white_additional_cube", 30), frag("sol_erda_choice", 2), frag("sol_erda_fragment", null, [1, 2])], { potentialRows: [ROWS[0]], prices: {} }));
+  assert.equal(many[0].note, "합계에서 3개 제외(미확인·단계별 등)");
+  const none = valueTiles(rewardValues([cube("karma_black_cube", 30)], { potentialRows: [] }));
+  assert.equal(none.length, 2);
+  assert.deepEqual(none[0], { label: "보상 가치(메소 환산)", value: "—", note: "수량이 확정된 항목 없음", tone: "hi" });
+  const unpriced = valueTiles(rewardValues([cube("karma_black_cube", null, [1, 3]), frag("sol_erda_fragment", 1)], { potentialRows: ROWS, prices: {} }));
+  assert.deepEqual([unpriced[0].value, unpriced[0].tone], ["—", "hi"]);
+  assert.equal(unpriced.length, 3);
+  // 합계 금액은 valueLine 의 "약 X" 와 같다
+  assert.ok(valueLine(rewardValues(rewards, { potentialRows: ROWS, prices: PRICES })).includes(list[0].value));
+  // HTML 로도 그려진다
+  assert.match(tiles(list), /<div class="hi"><span>보상 가치\(메소 환산\)<\/span><b>약 /);
+});
+
+test("valueTiles: 비었거나 깨진 입력은 빈 배열, label·value 가 없는 항목은 건너뜀", () => {
+  for (const bad of [null, undefined, [], "x", 3, {}, [null, 5, { text: "문구만" }, { label: "제목만" }, { label: "", value: "1" }]]) assert.deepEqual(valueTiles(bad), []);
+  const list = valueTiles([{ label: "가", value: "1", meso: 5 }, { label: "나", value: "2", meso: 7, note: 3 }, null]);
+  assert.deepEqual(list.map((t) => t.label), ["보상 가치(메소 환산)", "가", "나"]);
+  // 환산 항목이 없으면(빈 values) 합계 타일도 없다
+  assert.deepEqual(valueTiles(rewardValues([{ key: "growth_potion", count: 1 }], { potentialRows: ROWS })), []);
+  assert.deepEqual(valueTiles([{ label: "가", value: "1", meso: null }])[0], { label: "보상 가치(메소 환산)", value: "—", note: "수량이 확정된 항목 없음", tone: "hi" });
+  assert.equal(list[0].value, `약 ${fmtNum(12)}`);
+  assert.equal(list[2].note, "", "문자열이 아닌 note 는 비운다");
+});
+
 test("깨진 입력은 건너뛰고 던지지 않는다", () => {
   for (const bad of [null, undefined, "x", 3, {}, [null, 5, "x", [], {}, { key: 3 }, { key: "growth_potion" }]]) {
     assert.deepEqual(rewardValues(bad, { potentialRows: ROWS, prices: PRICES }), []);
@@ -170,8 +251,8 @@ test("추천 행: 환산 대상 보상이 있는 행에만 빈 자리와 안내�
   const events = new Map([[1, { notice_id: 1, rewards: [cube("karma_black_cube", 3)] }], [2, { notice_id: 2, rewards: [{ key: "growth_potion", count: 1 }] }],
     ["a\"<b>", { notice_id: "a\"<b>", rewards: [frag("sol_erda_fragment", 1)] }]]);
   const html = characterPane(char(), guide([rec(1), rec(2), rec("a\"<b>")]), events, 0, 'c"<0>');
-  assert.equal((html.match(/class="rec-value"/g) ?? []).length, 2);
-  assert.match(html, /<p class="rec-value" data-value-char="c&quot;&lt;0&gt;" data-value-notice="1"><\/p>/);
+  assert.equal((html.match(/class="rec-value kv"/g) ?? []).length, 2);
+  assert.match(html, /<div class="rec-value kv" data-value-char="c&quot;&lt;0&gt;" data-value-notice="1"><\/div>/);
   assert.match(html, /data-value-notice="a&quot;&lt;b&gt;"/);
   assert.doesNotMatch(html, /data-value-notice="2"/);
   assert.ok(html.includes(NOTE));
@@ -186,9 +267,12 @@ test("추천 행: 환산 대상 보상이 있는 행에만 빈 자리와 안내�
 
 // 빈 자리(:empty)는 display:none 이라 자기 offsetParent 는 항상 null 이다. 보이는지는 감싼 .rec 의 offsetParent 로만 판단한다
 function fakeEl(group, notice, visible = true) {
-  return { dataset: { valueChar: group, valueNotice: String(notice) }, offsetParent: null, textContent: "",
-    closest: (sel) => (sel === ".rec" ? { offsetParent: visible ? {} : null } : null) };
+  return Object.assign(fakeContainer(), { dataset: { valueChar: group, valueNotice: String(notice) }, offsetParent: null,
+    closest: (sel) => (sel === ".rec" ? { offsetParent: visible ? {} : null } : null) });
 }
+// 채워진 타일 → [[제목, 값, 보조 줄?], ...]
+const tilesOf = (el) => el.children.map((box) => box.children.map((c) => c.textContent));
+const labelsOf = (el) => tilesOf(el).map(([label]) => label);
 const rootOf = (els) => ({ querySelectorAll: (sel) => (sel === ".rec-value[data-value-char]" ? els : []) });
 const EVENTS = [
   { notice_id: 1, rewards: [cube("karma_black_cube", 30), frag("sol_erda_fragment", 2, [2], "솔 에르다 조각")] },
@@ -208,18 +292,21 @@ test("bindEventValue: 화면을 그린 뒤 캐릭터 하나씩 채우고, 보이
   const chars = new Map([["c0", char("에이")], ["c1", char("비")], ["c2", char("씨")]]);
   const account = { world_name: "스카니아" };
   bindEventValue(root, chars, {}, EVENTS, account, { analyze, getPrices: () => PRICES });
-  assert.equal(shownCube.textContent, "", "bind 하는 순간에는 계산하지 않는다");
+  assert.equal(shownCube.children.length, 0, "bind 하는 순간에는 계산하지 않는다");
   assert.equal(calls.length, 0);
   t.mock.timers.runAll();
   assert.deepEqual(calls.map((x) => x.name), ["비", "에이"], "보이는 캐릭터(c1) 먼저, 큐브 없는 행만 있는 캐릭터는 analyzeUpgrades 를 부르지 않는다");
-  assert.match(shownCube.textContent, /^보상 가치\(메소 환산\) 약 [^—]+ — 블랙 큐브 30개 /);
-  assert.equal(noValue.textContent, "", "환산할 보상이 없으면 비워 둔다");
+  assert.deepEqual(labelsOf(shownCube), ["보상 가치(메소 환산)", "블랙 큐브 30개", "조각 2개"]);
+  assert.match(tilesOf(shownCube)[0][1], /^약 /);
+  assert.ok(shownCube.classes.has("kv"));
+  assert.equal(noValue.children.length, 0, "환산할 보상이 없으면 비워 둔다");
   assert.equal(calls[0].account, account);
   assert.equal(calls[0].opts.defense, 300);
-  assert.match(hiddenCube.textContent, /블랙 큐브 30개/);
-  assert.match(hiddenFrag.textContent, /^보상 가치\(메소 환산\) — 조각 4개 /);
-  assert.match(onlyFrag.textContent, /^보상 가치\(메소 환산\) — 조각 4개 /);
-  assert.equal(ghost.textContent, "", "캐릭터를 못 찾으면 비워 둔다");
+  assert.ok(labelsOf(hiddenCube).includes("블랙 큐브 30개"));
+  assert.deepEqual(labelsOf(hiddenFrag), ["보상 가치(메소 환산)", "조각 4개"], "확정 항목이 하나뿐이어도 합계 타일이 있다");
+  assert.equal(tilesOf(hiddenFrag)[0][1], `약 ${tilesOf(hiddenFrag)[1][1]}`, "하나뿐이면 합계는 그 항목의 값");
+  assert.deepEqual(labelsOf(onlyFrag), ["보상 가치(메소 환산)", "조각 4개"]);
+  assert.equal(ghost.children.length, 0, "캐릭터를 못 찾으면 비워 둔다");
 });
 
 test("bindEventValue: 정렬은 감싼 행 기준이라 보이는 캐릭터가 뒤에 있어도 먼저 채운다", (t) => {
@@ -227,7 +314,7 @@ test("bindEventValue: 정렬은 감싼 행 기준이라 보이는 캐릭터가 �
   const order = [];
   const els = [fakeEl("c0", 1, false), fakeEl("c1", 1, false), fakeEl("c2", 1, true)];
   // 부모(.rec)가 없는 DOM 은 parentElement 를 쓴다
-  const bare = { dataset: { valueChar: "c3", valueNotice: "1" }, offsetParent: null, textContent: "", parentElement: { offsetParent: {} } };
+  const bare = Object.assign(fakeContainer(), { dataset: { valueChar: "c3", valueNotice: "1" }, offsetParent: null, parentElement: { offsetParent: {} } });
   const chars = new Map([0, 1, 2, 3].map((i) => [`c${i}`, char(`캐${i}`)]));
   bindEventValue(rootOf([...els, bare]), chars, {}, EVENTS, null, { analyze: (c) => { order.push(c.basic.character_name); return { potential: ROWS }; }, getPrices: () => ({}) });
   t.mock.timers.runAll();
@@ -265,8 +352,9 @@ test("bindEventValue: 시세가 없으면 안내, 계산·시세 읽기가 던�
     getPrices: () => { throw new Error("저장소 없음"); },
   });
   t.mock.timers.runAll();
-  assert.equal(a.textContent, "보상 가치(메소 환산) — 블랙 큐브 30개 (1회 비용 미확인) · 조각 2개 (조각 시세를 넣으면 환산)");
-  assert.match(b.textContent, /블랙 큐브 30개 /);
+  assert.deepEqual(tilesOf(a), [["보상 가치(메소 환산)", "—", "수량이 확정된 항목 없음"], ["블랙 큐브 30개", "미확인", "1회 비용을 구할 수 없음"],
+    ["조각 2개", "시세 입력 필요", "목표 탭에서 조각 시세를 넣으면 환산"]]);
+  assert.ok(labelsOf(b).includes("블랙 큐브 30개"));
 
   const root = rootOf([fakeEl("c0", 1)]);
   bindEventValue(root, { get: () => assert.fail("이전 bind 의 데이터로 채우면 안 됨") }, {}, EVENTS);
@@ -274,7 +362,7 @@ test("bindEventValue: 시세가 없으면 안내, 계산·시세 읽기가 던�
   root.querySelectorAll = () => [el];
   bindEventValue(root, new Map([["c0", char()]]), {}, EVENTS, null, { analyze: () => ({ potential: ROWS }), getPrices: () => ({}) });
   t.mock.timers.runAll();
-  assert.match(el.textContent, /블랙 큐브 30개 /);
+  assert.ok(labelsOf(el).includes("블랙 큐브 30개"));
   // 입력이 없어도 던지지 않는다
   assert.doesNotThrow(() => bindEventValue(null, new Map(), {}, []));
   assert.doesNotThrow(() => bindEventValue({ querySelectorAll: () => [] }, new Map(), {}, null));
@@ -290,5 +378,5 @@ test("bindEventValue: 기본 계산 경로 (잠재 규칙이 없으면 큐브는
   const el = fakeEl("c0", 1);
   bindEventValue(rootOf([el]), new Map([["c0", char()]]), {}, EVENTS);
   t.mock.timers.runAll();
-  assert.equal(el.textContent, `보상 가치(메소 환산) — 블랙 큐브 30개 (1회 비용 미확인) · 조각 2개 ${fmtNum(2e7)}`);
+  assert.deepEqual(tilesOf(el).map(([label, value]) => [label, value]), [["보상 가치(메소 환산)", `약 ${fmtNum(2e7)}`], ["블랙 큐브 30개", "미확인"], ["조각 2개", fmtNum(2e7)]]);
 });
