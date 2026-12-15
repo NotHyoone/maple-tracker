@@ -417,6 +417,29 @@ class CollectionTest(unittest.TestCase):
         for path in characters.ACCOUNT.values():
             self.assertEqual(self.calls(path), [])
 
+    def test_account_saves_world_of_first_target(self):
+        self.targets[0]["world_name"] = "스카니아"
+        self.targets[1]["world_name"] = "루나"
+        result = characters.collect(self.client, {})
+        self.assertEqual(result["account"]["world_name"], "스카니아")
+        self.assertEqual(util.read_json(characters.CHAR_DIR / "account.json")["world_name"], "스카니아")
+
+    def test_account_world_kept_when_union_raider_fails(self):
+        util.write_json(characters.CHAR_DIR / "account.json", {
+            "union_raider": {"stats": ["STR 80 증가"], "occupied": []}, "world_name": "스카니아",
+            "collected_at": "2026-11-28T12:00:00+09:00"})
+        self.targets[0]["world_name"] = "루나"
+        self.failed = {"user/union-raider"}
+        result = characters.collect(self.client, {})
+        self.assertEqual(result["account"]["union_raider"]["stats"], ["STR 80 증가"])
+        self.assertEqual(result["account"]["world_name"], "스카니아")
+        self.assertEqual(len(result["account"]["errors"]), 1)
+
+    def test_account_world_none_in_target_is_none(self):
+        self.targets[0]["world_name"] = None
+        result = characters.collect(self.client, {})
+        self.assertIsNone(result["account"]["world_name"])
+
     def test_account_old_or_missing_timestamp_refreshes(self):
         for timestamp in (None, (self.now - timedelta(days=1)).isoformat()):
             self.client.reset_mock()

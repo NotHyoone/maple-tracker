@@ -123,7 +123,7 @@ function render(d) {
   bindFolds($("#app"));
   const charsByGroup = new Map(chars.map((c, i) => [`c${i}`, c]));
   bindHyperStat(app, charsByGroup, d.rules.hyperStat);
-  bindUpgrade(app, charsByGroup, d.rules, d.events);
+  bindUpgrade(app, charsByGroup, d.rules, d.events, d.account);
   bindPower(app, charsByGroup, (c, state) => heroInnerHtml(c, d.guides[c.basic.character_name], state));
 }
 
