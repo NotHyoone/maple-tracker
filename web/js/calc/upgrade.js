@@ -3,6 +3,7 @@
 // 증가율은 하이퍼스탯 분석과 같은 damageFactor 로 구하는 근사값이다.
 //   rules = { starforce, starforceStats (web/rules/starforce_stats.json), symbol,
 //             potential, potentialMeta, hyperStat (없으면 잠재능력 표만 빠진다) }
+// 잠재능력의 % 미적용 고정치 B 는 심볼·하이퍼스탯에 더해 account(account.json)의 유니온 공격대원 효과와 어빌리티를 쓴다 (account 는 없어도 된다).
 import { pickJob, damageFactor, parseLevels, effectAt, combineIed } from "./hyperstat.js";
 import { KINDS, GRADES, GRADE_KO, tableFor, partCode, resetCost, enumerateLines, tierAttempts } from "./potential.js";
 import { expected, maxStar, nextStar } from "./starforce.js";
@@ -297,21 +298,83 @@ function addEffects(list) {
   return out;
 }
 
+// ---------- % 미적용 고정치 (유니온 공격대원 효과·어빌리티) ----------
+
+const STAT_NAME = "STR|DEX|INT|LUK";
+const ALL_STAT_NAMES = new Set(["ALLSTAT", "모든 능력치", "올스탯"]);
+const NUM_TEXT = "\\d+(?:,\\d{3})*(?:\\.\\d+)?";
+// "STR 80", "STR, DEX, LUK 40", "ALLSTAT 50", "모든 능력치 15" 처럼 이름 목록 뒤에 같은 값. 값 뒤가 %이면 stat 문구가 아니라 뺀다
+const FLAT_CLAUSE = new RegExp(
+  `(?<![A-Za-z])((?:ALLSTAT|모든 능력치|올스탯|${STAT_NAME})(?:\\s*,\\s*(?:ALLSTAT|모든 능력치|올스탯|${STAT_NAME}))*)\\s+(${NUM_TEXT})(%?)`, "g");
+// "AP를 직접 투자한 INT의 2% 만큼 LUK 증가"
+const AP_CLAUSE = new RegExp(`AP를 직접 투자한 (${STAT_NAME})의 (\\d+(?:\\.\\d+)?)%\\s*만큼 (${STAT_NAME}) 증가`, "g");
+
+/** 문구 하나의 고정 스탯 → { main, sub } (job.main·job.sub 에 해당하는 것만). 여러 절은 모두 더하고 %·HP·MP 등은 0 */
+function flatStatOf(text, job, stat) {
+  const out = { main: 0, sub: 0 };
+  if (typeof text !== "string") return out;
+  const add = (name, amount) => {
+    const all = ALL_STAT_NAMES.has(name);
+    if (all || name === job.main) out.main += amount;
+    if (all || name === job.sub) out.sub += amount;
+  };
+  const rest = text.replace(AP_CLAUSE, (_, from, pct, to) => {
+    const ap = Math.max(0, num0(stat?.[`AP 배분 ${from}`]));
+    add(to, Math.floor(ap * Number(pct) / 100 + 1e-9));
+    return " ";
+  });
+  for (const m of rest.matchAll(FLAT_CLAUSE)) {
+    if (m[3]) continue;
+    const amount = Number(m[2].replace(/,/g, ""));
+    for (const name of m[1].split(/\s*,\s*/)) add(name.trim(), amount);
+  }
+  return out;
+}
+
+/** 문구 목록의 flatStatOf 합 */
+function flatStatSum(lines, job, stat) {
+  const out = { main: 0, sub: 0 };
+  for (const line of Array.isArray(lines) ? lines : []) {
+    const v = flatStatOf(line, job, stat);
+    out.main += v.main;
+    out.sub += v.sub;
+  }
+  return out;
+}
+
 /**
- * 장비 줄이 바뀌었을 때의 최종 스탯을 근사하는 모델 { A, B } 또는 { reason }.
- * 주스탯 최종값 M = A × (1 + p/100) + B 로 보고 A = (M − B) / (1 + p/100) 를 역산한다 (p = 장착 장비 잠재·에디의 % 합).
- * B = % 가 적용되지 않는 고정치: 주스탯은 심볼 symbol_stat 합 + 적용 중인 하이퍼스탯 프리셋, 부스탯·공마는 하이퍼스탯만.
- * 하이퍼스탯 정보가 없으면 그 몫은 0으로 본다. A 가 0 이하면 { reason }.
+ * % 가 적용되지 않는 주·부스탯 고정치 중 심볼·하이퍼스탯 밖의 두 출처.
+ *   union: account.union_raider.stats (유니온 공격대원 효과. 점령 효과 union_raider.occupied 는 쓰지 않는다),
+ *   ability: c.ability.lines (현재 적용 중 프리셋의 어빌리티 3줄. "AP를 직접 투자한 X의 n% 만큼 Y 증가"는 floor(AP 배분 X × n / 100)).
+ * 전체 스탯 표기(ALLSTAT·모든 능력치·올스탯)는 주·부스탯 모두에 더하고, job.main·job.sub 가 아닌 스탯과 %·HP·MP 문구는 0이다.
+ * account.world_name 이 문자열이고 c.basic.world_name 과 다르면 다른 월드의 유니온이라 유니온 몫은 0이다 (world_name 이 없으면 적용).
+ * account 가 없거나 모양이 깨져도 예외 없이 0. 반환 { main, sub, union: { main, sub }, ability: { main, sub } } (main·sub = 두 출처의 합)
  */
-export function potentialModel(c, job, base, scale, rules) {
+export function flatStatSources(c, job, account = null) {
+  const raider = account?.union_raider?.stats;
+  const otherWorld = typeof account?.world_name === "string" && account.world_name !== c?.basic?.world_name;
+  const union = Array.isArray(raider) && !otherWorld ? flatStatSum(raider, job, c?.stat) : { main: 0, sub: 0 };
+  const ability = flatStatSum(c?.ability?.lines, job, c?.stat);
+  return { main: union.main + ability.main, sub: union.sub + ability.sub, union, ability };
+}
+
+/**
+ * 장비 줄이 바뀌었을 때의 최종 스탯을 근사하는 모델 { A, B, flat } 또는 { reason }.
+ * 주스탯 최종값 M = A × (1 + p/100) + B 로 보고 A = (M − B) / (1 + p/100) 를 역산한다 (p = 장착 장비 잠재·에디의 % 합).
+ * B = % 가 적용되지 않는 고정치: 주스탯은 심볼 symbol_stat 합 + 적용 중인 하이퍼스탯 프리셋 + 유니온 공격대원 효과·어빌리티,
+ * 부스탯은 하이퍼스탯 + 유니온 공격대원 효과·어빌리티, 공마는 하이퍼스탯만 (유니온·어빌리티의 몫은 flatStatSources, account 가 없으면 유니온은 0).
+ * flat = flatStatSources 결과(출처별 내역). 하이퍼스탯 정보가 없으면 그 몫은 0으로 본다. A 가 0 이하면 { reason }.
+ */
+export function potentialModel(c, job, base, scale, rules, account = null) {
   const symbols = Array.isArray(c?.symbol) ? c.symbol : [];
   const hs = c?.hyper_stat, hyperRules = rules?.hyperStat;
   const preset = Array.isArray(hs?.presets) ? hs.presets[Math.trunc(Number(hs.preset_no)) - 1] : null;
   const levels = hyperRules ? parseLevels(preset, hyperRules) : {};
   const eff = (type) => (hyperRules ? effectAt(hyperRules, type, levels[type] ?? 0) : 0);
+  const flat = flatStatSources(c, job, account);
   const B = {
-    main: symbols.reduce((sum, sym) => sum + num0(sym?.symbol_stat), 0) + eff(job.main),
-    sub: eff(job.sub),
+    main: symbols.reduce((sum, sym) => sum + num0(sym?.symbol_stat), 0) + eff(job.main) + flat.main,
+    sub: eff(job.sub) + flat.sub,
     atk: eff(HYPER_ATK),
   };
   const names = { main: job.main, sub: job.sub, atk: job.atk };
@@ -322,7 +385,7 @@ export function potentialModel(c, job, base, scale, rules) {
       return { reason: `${names[k]} 상태창 값 ${base[k]}에서 % 미적용 고정치 ${B[k]}를 빼면 0 이하라 최종 스탯을 근사할 수 없음` };
     }
   }
-  return { A, B };
+  return { A, B, flat };
 }
 
 /**
@@ -419,9 +482,10 @@ export function rerollOutcome({ cost, currentLines, nextLines, tierRate, exclusi
  *   lostLines: 현재 줄 중 쿨감·드롭·메소 문구(효과 0으로 계산되어 재설정하면 잃을 수 있는 줄),
  *   keepLines: opts.keepLines 가 켜졌을 때 현재 줄에서 지켜야 하는 [{ kind: "cooldown"|"drop"|"meso", min }] (꺼져 있으면 []), efficiency, rank }
  * keepLines 옵션: 현재 등급 결과는 g > 0 이고 위 종류별 합계가 현재 이상일 때만 채택한다. 등급 상승 결과는 이 옵션과 관계없이 항상 채택.
- * 잠재 결과는 (캐릭터 객체, 수치표, 방어율, keepLines)가 같으면 재사용한다. 스타포스 옵션(MVP·PC방·파괴 방지·0성)과는 무관하다.
+ * 잠재 결과는 (캐릭터 객체, 수치표, account 객체, 방어율, keepLines)가 같으면 재사용한다. 스타포스 옵션(MVP·PC방·파괴 방지·0성)과는 무관하다.
+ * account(account.json 내용)는 잠재 계산의 % 미적용 고정치(유니온 공격대원 효과)에만 쓰고, 스타포스·심볼 증가율에는 영향이 없다.
  */
-export function analyzeUpgrades(c, rules, rawOpts = null, sfEvents = null) {
+export function analyzeUpgrades(c, rules, rawOpts = null, sfEvents = null, account = null) {
   const sfRules = rules?.starforce, table = rules?.starforceStats, symRules = rules?.symbol;
   if (!sfRules || !table || !symRules) return { reason: "강화 효율 수치표가 없음" };
   const picked = pickJob(c?.basic?.character_class, c?.stat);
@@ -483,8 +547,8 @@ export function analyzeUpgrades(c, rules, rawOpts = null, sfEvents = null) {
   }
 
   const keep = opts.keepLines === true;
-  const pot = cachedPotential(c, rules, defense, keep, () => {
-    const r = potentialRows(c, items, job, base, scale, rules, defense, keep);
+  const pot = cachedPotential(c, rules, account, defense, keep, () => {
+    const r = potentialRows(c, items, job, base, scale, rules, defense, keep, account);
     return { ...r, rows: rankUpgrades(r.rows) };
   });
   excluded.push(...pot.excluded);
@@ -494,12 +558,12 @@ export function analyzeUpgrades(c, rules, rawOpts = null, sfEvents = null) {
   };
 }
 
-// 잠재 결과는 캐릭터 데이터·수치표·방어율·keepLines 에만 의존하므로 옵션(MVP·PC방 등)이 바뀌어도 다시 순회하지 않는다.
+// 잠재 결과는 캐릭터 데이터·수치표·account·방어율·keepLines 에만 의존하므로 옵션(MVP·PC방 등)이 바뀌어도 다시 순회하지 않는다.
 // 캐릭터 객체는 불변으로 가정한다(제자리 수정 시 이전 결과가 나옴). 반환한 순위표 배열·행도 캐시와 공유되므로 호출부에서 고치지 않는다.
 const potentialCache = new WeakMap(); // 캐릭터 객체 → Map(방어율·keepLines → { refs, value })
 
-function cachedPotential(c, rules, defense, keep, compute) {
-  const refs = [rules?.potential, rules?.potentialMeta, rules?.hyperStat];
+function cachedPotential(c, rules, account, defense, keep, compute) {
+  const refs = [rules?.potential, rules?.potentialMeta, rules?.hyperStat, account];
   let byDefense = potentialCache.get(c);
   if (!byDefense) { byDefense = new Map(); potentialCache.set(c, byDefense); }
   const key = `${defense}|${keep ? 1 : 0}`;
@@ -552,7 +616,7 @@ export function makeKeepAccept(requirements, sumsOf = makeKeepSums()) {
 }
 
 /** 장착 장비 전체의 잠재·에디 재설정 효율. 반환 { rows, excluded, reason } (reason = 표 전체를 못 만든 이유) */
-function potentialRows(c, items, job, base, scale, rules, defense, keep) {
+function potentialRows(c, items, job, base, scale, rules, defense, keep, account) {
   const pot = rules?.potential, meta = rules?.potentialMeta;
   if (!pot || !meta) return { rows: [], excluded: [], reason: "잠재능력 수치표가 없음" };
   const dmgOpts = { defense };
@@ -560,7 +624,7 @@ function potentialRows(c, items, job, base, scale, rules, defense, keep) {
   if (!(f0 > 0)) {
     return { rows: [], excluded: [], reason: `보스 방어율 ${defense}%를 현재 방어율 무시 ${base.ied}%로 뚫지 못해 증가율을 구할 수 없음` };
   }
-  const model = potentialModel(c, job, base, scale, rules);
+  const model = potentialModel(c, job, base, scale, rules, account);
   const charLevel = num(c?.basic?.character_level);
   const cache = new Map();
   const vecOf = (name) => {

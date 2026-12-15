@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import {
   bracketOf, statPerStar, starStep, starforceGain, symbolStat, symbolGain, statScale, baseState, increasePct,
   efficiencyOf, rankUpgrades, analyzeUpgrades, optionEffect, potentialModel, rerollOutcome, tableOutcome, tierUpRate,
-  keepRequirements, makeKeepAccept,
+  keepRequirements, makeKeepAccept, flatStatSources,
 } from "../web/js/calc/upgrade.js";
 import { pickJob, damageFactor, combineIed } from "../web/js/calc/hyperstat.js";
 import { enumerateLines, conditionProbability, makePredicate, tableFor, resetCost, tierAttempts } from "../web/js/calc/potential.js";
@@ -2024,4 +2024,178 @@ test("카드 이벤트: 체크박스를 바꾸면 keepLines 를 공통 키에 �
   change({ target: { closest: (sel) => (sel === "[data-upgrade-opt]" ? el : null) } });
   assert.equal(loadOpts().keepLines, false);
   assert.doesNotMatch(openBox.innerHTML, /유지 조건 적용/);
+});
+
+// ---- % 미적용 고정치: 유니온 공격대원 효과·어빌리티 ----
+
+const union = (...stats) => ({ union_raider: { stats, occupied: [] }, world_name: "스카니아" });
+const abil = (...lines) => character({ ability: { lines } });
+const flatOf = (stats, lines, job = MAGE, account = union(...stats), c = abil(...lines)) => {
+  const r = flatStatSources(c, job, account);
+  return { main: r.main, sub: r.sub };
+};
+
+test("flatStatSources: 유니온 문구 파싱 (이름 목록, 여러 절, 전체 스탯, 값 뒤 %와 HP·기타 문구는 0)", () => {
+  assert.deepEqual(flatOf(["INT 80 증가"], []), { main: 80, sub: 0 });
+  assert.deepEqual(flatOf(["LUK 80 증가"], []), { main: 0, sub: 80 });
+  assert.deepEqual(flatOf(["STR 80 증가", "DEX 80 증가"], []), { main: 0, sub: 0 }, "직업과 무관한 스탯");
+  assert.deepEqual(flatOf(["ALLSTAT 50, 최대 HP 2500 증가"], []), { main: 50, sub: 50 }, "HP 몫은 세지 않는다");
+  assert.deepEqual(flatOf(["STR, DEX, LUK 40 증가"], []), { main: 0, sub: 40 });
+  assert.deepEqual(flatOf(["STR, DEX, LUK 40 증가"], [], ARCHER), { main: 40, sub: 40 });
+  assert.deepEqual(flatOf(["INT, LUK 40 증가"], []), { main: 40, sub: 40 });
+  assert.deepEqual(flatOf(["LUK 9 증가, DEX 5 증가"], [], ARCHER), { main: 5, sub: 0 });
+  assert.deepEqual(flatOf(["INT 1,000 증가"], []), { main: 1000, sub: 0 }, "천 단위 쉼표");
+  assert.deepEqual(flatOf(["INT 80 증가", "INT 80 증가", "LUK 40 증가"], []), { main: 160, sub: 40 }, "줄마다 합산");
+  for (const text of ["크리티컬 데미지 6% 증가", "최대 HP 5% 증가", "최대 HP 2000 증가", "INT 5% 증가", "방어율 무시 5% 증가",
+    "적 공격마다 70%의 확률로 순수 MP의 8% 회복", "공격 시 20%의 확률로 데미지 16% 증가", "보스 몬스터 공격 시 데미지 5% 증가",
+    "이동속도, 최대 이동속도 8 증가. 최대 이동속도 170 이상 시 초과분의 20% 적용", "", "STR"]) {
+    assert.deepEqual(flatOf([text], []), { main: 0, sub: 0 }, text);
+  }
+  // 전체 스탯 표기 세 가지는 주·부스탯 모두
+  for (const name of ["ALLSTAT", "모든 능력치", "올스탯"]) {
+    assert.deepEqual(flatOf([`${name} 15 증가`], []), { main: 15, sub: 15 }, name);
+    assert.deepEqual(flatOf([`${name} 15 증가`], [], ARCHER), { main: 15, sub: 15 }, name);
+  }
+  assert.deepEqual(flatOf([`ALLSTAT 5%`], []), { main: 0, sub: 0 }, "전체 스탯 % 는 고정치가 아님");
+});
+
+test("flatStatSources: 어빌리티 문구 파싱과 AP 비례 줄", () => {
+  assert.deepEqual(flatOf([], ["LUK 9 증가, DEX 5 증가", "모든 능력치 15 증가", "STR 20 증가, LUK 10 증가"]), { main: 15, sub: 34 });
+  assert.deepEqual(flatOf([], ["보스 몬스터 공격 시 데미지 10% 증가", "최대 HP 105 증가"]), { main: 0, sub: 0 });
+  // AP 비례: INT 999 의 2% = 19.98 → 19 (LUK 이 부스탯)
+  const apLine = "AP를 직접 투자한 INT의 2% 만큼 LUK 증가";
+  assert.deepEqual(flatOf([], [apLine]), { main: 0, sub: 19 });
+  assert.deepEqual(flatOf([], ["AP를 직접 투자한 INT의 2.5% 만큼 LUK 증가"]), { main: 0, sub: 24 }, "소수 % (floor(24.975))");
+  assert.deepEqual(flatOf([], ["AP를 직접 투자한 INT의 10% 만큼 INT 증가"]), { main: 99, sub: 0 }, "도착 스탯이 주스탯");
+  assert.deepEqual(flatOf([], ["AP를 직접 투자한 STR의 2% 만큼 DEX 증가"]), { main: 0, sub: 0 }, "직업과 무관한 도착 스탯");
+  // 도착이 부스탯인 직업 (궁수: 주 DEX, 부 STR): AP 배분 DEX 1318 의 2% = 26
+  const archer = character({ stat: { ...STAT, "AP 배분 DEX": "1318" }, ability: { lines: ["AP를 직접 투자한 DEX의 2% 만큼 STR 증가"] } });
+  assert.deepEqual(flatOf([], [], ARCHER, null, archer), { main: 0, sub: 26 });
+  // AP 배분 값이 없거나 숫자가 아니거나 음수면 0
+  for (const stat of [{ ...STAT, "AP 배분 INT": undefined }, { ...STAT, "AP 배분 INT": "abc" }, { ...STAT, "AP 배분 INT": "-50" }, { ...STAT, "AP 배분 INT": "" }, null]) {
+    assert.deepEqual(flatOf([], [], MAGE, null, character({ stat, ability: { lines: [apLine] } })), { main: 0, sub: 0 }, JSON.stringify(stat?.["AP 배분 INT"]));
+  }
+  // 한 문자열에 AP 절과 일반 절이 같이 있어도 둘 다 센다
+  assert.deepEqual(flatOf([], [`${apLine}, INT 7 증가`]), { main: 7, sub: 19 });
+});
+
+test("flatStatSources: 출처별 내역과 점령 효과 제외", () => {
+  const account = { union_raider: { stats: ["INT 80 증가", "LUK 40 증가"], occupied: ["INT 999 증가"] } };
+  const r = flatStatSources(abil("INT 20 증가", "AP를 직접 투자한 INT의 2% 만큼 LUK 증가"), MAGE, account);
+  assert.deepEqual(r, { main: 100, sub: 59, union: { main: 80, sub: 40 }, ability: { main: 20, sub: 19 } });
+});
+
+test("flatStatSources: 월드가 다르면 유니온 0 (어빌리티는 그대로), world_name 이 없거나 문자열이 아니면 적용", () => {
+  const stats = ["INT 80 증가"], lines = ["INT 20 증가"];
+  const c = abil(...lines); // 월드 스카니아
+  assert.deepEqual(flatStatSources(c, MAGE, { ...union(...stats), world_name: "루나" }), { main: 20, sub: 0, union: { main: 0, sub: 0 }, ability: { main: 20, sub: 0 } });
+  assert.deepEqual(flatOf(stats, lines, MAGE, { ...union(...stats), world_name: "스카니아" }, c), { main: 100, sub: 0 });
+  const legacy = { union_raider: { stats, occupied: [] } };
+  assert.deepEqual(flatOf(stats, lines, MAGE, legacy, c), { main: 100, sub: 0 }, "예전 데이터(world_name 없음)");
+  for (const world_name of [null, 123, undefined]) {
+    assert.deepEqual(flatOf(stats, lines, MAGE, { ...legacy, world_name }, c), { main: 100, sub: 0 }, String(world_name));
+  }
+  // 캐릭터 월드가 없으면 문자열인 account.world_name 과 달라 적용하지 않는다
+  const noWorld = { ...c, basic: { character_name: "x" } };
+  assert.equal(flatStatSources(noWorld, MAGE, union(...stats)).union.main, 0);
+});
+
+test("flatStatSources: account 가 없거나 모양이 깨져도 예외 없이 0", () => {
+  const zero = { main: 0, sub: 0, union: { main: 0, sub: 0 }, ability: { main: 0, sub: 0 } };
+  for (const account of [null, undefined, {}, [], "x", 1, { union_raider: null }, { union_raider: {} }, { union_raider: { stats: "INT 80 증가" } },
+    { union_raider: { stats: { 0: "INT 80 증가" } } }, { union_raider: { stats: [null, 5, {}, ["INT 80 증가"]] } }]) {
+    assert.deepEqual(flatStatSources(character(), MAGE, account), zero, JSON.stringify(account));
+  }
+  for (const c of [character(), character({ ability: null }), character({ ability: {} }), character({ ability: { lines: "INT 80 증가" } }),
+    character({ ability: { lines: [null, 3, {}] } }), null, undefined, {}]) {
+    assert.deepEqual(flatStatSources(c, MAGE, null), zero);
+  }
+  // 직업 인자는 필수 형태 (account 생략 가능)
+  assert.deepEqual(flatStatSources(abil("INT 20 증가"), MAGE).main, 20);
+});
+
+test("potentialModel: 유니온·어빌리티가 B 에 더해지고 A 가 그만큼 줄어든다", () => {
+  const base = { main: 41474, sub: 9876, atk: 3456 }, scale = { main: 27, sub: 12, atk: 9 };
+  const c = abil("INT 20 증가", "AP를 직접 투자한 INT의 2% 만큼 LUK 증가");
+  const acc = union("INT 80 증가", "LUK 40 증가", "ALLSTAT 50, 최대 HP 2500 증가");
+  const none = potentialModel(c, MAGE, base, scale, SYN);
+  const withAcc = potentialModel(c, MAGE, base, scale, SYN, acc);
+  // account 가 없어도 어빌리티는 들어간다
+  assert.deepEqual(none.B, { main: 20, sub: 19, atk: 0 });
+  assert.deepEqual(withAcc.B, { main: 150, sub: 109, atk: 0 });
+  assert.deepEqual(withAcc.flat, { main: 150, sub: 109, union: { main: 130, sub: 90 }, ability: { main: 20, sub: 19 } });
+  close(withAcc.A.main, (41474 - 150) / 1.27);
+  close(withAcc.A.sub, (9876 - 109) / 1.12);
+  close(withAcc.A.atk, 3456 / 1.09);
+  assert.ok(withAcc.A.main < none.A.main && withAcc.A.sub < none.A.sub);
+  // 심볼·하이퍼스탯과 함께 더한다
+  const withSym = potentialModel({ ...c, symbol: [{ symbol_stat: 1000 }] }, MAGE, base, scale, SYN, acc);
+  assert.equal(withSym.B.main, 1150);
+  // 출처가 커서 A <= 0 이 되면 이유
+  const huge = potentialModel(c, MAGE, base, scale, SYN, union("INT 50000 증가"));
+  assert.match(huge.reason, /INT 상태창 값 41474.*50020.*근사할 수 없음/);
+  const hugeSub = potentialModel(c, MAGE, base, scale, SYN, union("LUK 9900 증가"));
+  assert.match(hugeSub.reason, /LUK 상태창 값 9876.*9919.*근사할 수 없음/);
+});
+
+test("analyzeUpgrades: account 를 주면 % 줄 가치는 줄고 스타포스·심볼은 그대로, account 객체가 바뀌면 다시 계산", () => {
+  const pct = synth({ "main|legendary|6|200": [[["INT +30%", 1]], [[HP, 1]], [[HP, 1]]] });
+  const rules = { ...SYN, potential: pct };
+  const c = character({ item: [...SF_ITEMS, potItem()], symbol: [sym("아케인심볼 : 모라스", 5, 0, 30)] });
+  const acc = union("INT 8000 증가");
+  const plain = analyzeUpgrades(c, rules, OPTS, null);
+  const withAcc = analyzeUpgrades(c, rules, OPTS, null, acc);
+  const gain = (a) => a.potential.find((r) => r.name === "잠재모자").gainPct;
+  assert.ok(gain(plain) > 0);
+  assert.ok(gain(withAcc) > 0 && gain(withAcc) < gain(plain), `${gain(withAcc)} < ${gain(plain)}`);
+  assert.deepEqual(withAcc.starforce.map((r) => r.gainPct), plain.starforce.map((r) => r.gainPct));
+  assert.deepEqual(withAcc.symbol.map((r) => r.gainPct), plain.symbol.map((r) => r.gainPct));
+  // 같은 account 객체면 결과 재사용, 새 객체면 다시 계산, account 를 빼면 account 없는 결과를 다시 계산
+  assert.equal(analyzeUpgrades(c, rules, OPTS, null, acc).potential, withAcc.potential);
+  const acc2 = union("INT 8000 증가");
+  const again = analyzeUpgrades(c, rules, OPTS, null, acc2);
+  assert.notEqual(again.potential, withAcc.potential);
+  close(gain(again), gain(withAcc));
+  const bigger = analyzeUpgrades(c, rules, OPTS, null, union("INT 16000 증가"));
+  assert.ok(gain(bigger) < gain(withAcc));
+  assert.notEqual(analyzeUpgrades(c, rules, OPTS, null).potential, withAcc.potential);
+  // 다른 월드의 유니온이면 account 가 없을 때와 같은 값
+  close(gain(analyzeUpgrades(c, rules, OPTS, null, { ...union("INT 8000 증가"), world_name: "루나" })), gain(plain));
+  // 출처가 커서 A 를 못 구하면 잠재 행은 미확인 목록으로
+  const broke = analyzeUpgrades(c, rules, OPTS, null, union("INT 60000 증가"));
+  assert.deepEqual(broke.potential, []);
+  assert.ok(broke.excluded.some((x) => x.kind === "potential" && x.status === "unknown" && /근사할 수 없음/.test(x.reason)));
+  assert.ok(broke.starforce.length > 0);
+});
+
+test("카드: account 가 잠재 계산에 전달되고 안내 문구에 새 범위가 적힌다", () => {
+  const pct = synth({ "main|legendary|6|200": [[["INT +30%", 1]], [[HP, 1]], [[HP, 1]]] });
+  const rules = { ...SYN, potential: pct };
+  const c = character({ item: [potItem()] });
+  const a = upgradeInnerHtml(c, rules, OPTS, EV, ID);
+  const b = upgradeInnerHtml(c, rules, OPTS, EV, ID, union("INT 8000 증가"));
+  assert.notEqual(cellsOf(potSection(a))[3], cellsOf(potSection(b))[3]);
+  for (const html of [a, b]) {
+    assert.ok(html.includes("유니온 공격대원 효과·어빌리티"));
+    assert.ok(html.includes("유니온 점령 효과·아티팩트·챔피언 휘장의 스탯"));
+    assert.ok(html.includes("주스탯 %는 잠재·에디 %만 쓰므로"));
+  }
+});
+
+test("bindUpgrade: account 를 넘기면 열 때 그린 잠재 표에 반영된다", (t) => {
+  mockStorage(t);
+  const pct = synth({ "main|legendary|6|200": [[["INT +30%", 1]], [[HP, 1]], [[HP, 1]]] });
+  const rules = { ...SYN, potential: pct };
+  const c = character({ item: [potItem()] });
+  const fill = (account) => {
+    const root = fakeRoot();
+    const box = { dataset: { upgradeChar: "c0", upgradeFold: ID }, innerHTML: "" };
+    const details = { open: true, matches: () => true, querySelector: () => box };
+    bindUpgrade(root, new Map([["c0", c]]), rules, [], account);
+    root.listeners.find((l) => l.type === "toggle").fn({ target: details });
+    return cellsOf(potSection(box.innerHTML))[3];
+  };
+  const without = fill(undefined), withAcc = fill(union("INT 8000 증가"));
+  assert.match(without, /^\+\d+\.\d{3}%$/);
+  assert.notEqual(withAcc, without);
 });

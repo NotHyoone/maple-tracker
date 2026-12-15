@@ -572,8 +572,11 @@ def collect(client: Client, cfg: dict, roster_enabled: bool = True, full: bool =
                 raise
             except NexonError as err:
                 errors.append(f"{key}: {err}")
+        # 유니온 공격대원 효과는 targets[0] 의 월드 기준이라 그 월드를 함께 저장한다 (다른 월드 캐릭터에는 적용하지 않기 위해)
+        # union_raider 를 이번에 받지 못해 이전 값을 쓰면 world_name 도 이전 값을 그대로 쓴다
+        world_name = targets[0].get("world_name") if "union_raider" in raw else previous_account.get("world_name")
         account = {**{k: previous_account[k] for k in ACCOUNT if k in previous_account},
-                   **slim_account(raw), "collected_at": now.isoformat(), "errors": errors}
+                   **slim_account(raw), "world_name": world_name, "collected_at": now.isoformat(), "errors": errors}
         writes.append((CHAR_DIR / "account.json", account))
     results, fill_entries, boss_entries = [], [], []
     for index, t in enumerate(targets):
