@@ -415,7 +415,8 @@ def main(argv: list[str]) -> int:
     order = {n: i for i, n in enumerate(cfg.get("characters", {}).get("names") or [])}
     chars.sort(key=lambda c: order.get(c["basic"]["character_name"], 99))
 
-    guides = growth.build_guide(ev, chars, roster, account)
+    guide_cfg = cfg.get("guide", {})
+    guides = growth.build_guide(ev, chars, roster, account, {"pcroom": bool(guide_cfg.get("pcroom", True))})
     write_json(DATA / "guide.json", {safe_name(k): v for k, v in guides.items()})
     collected_at = read_json(DATA / "events" / "current.json", {}).get("collected_at")
     site.build(cfg.get("site", {}).get("title", "메이플 트래커"), ev, upd, chars, roster, guides, collected_at, account,

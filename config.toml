@@ -57,6 +57,10 @@ weekly_report = true
 # 알림에 붙일 멘션 (예: "@here"), 비우면 멘션 없음
 mention = ""
 
+[guide]
+# 프리미엄 PC방을 이용하면 true. false이면 "프리미엄 PC방 전용" 이벤트를 추천에서 빼고 대상 없음으로 표시합니다.
+pcroom = true
+
 [site]
 title = "메이플 트래커"
 url = "https://nothyoone.github.io/maple-tracker/"
