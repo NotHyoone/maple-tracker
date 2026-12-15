@@ -8,7 +8,7 @@ from datetime import timedelta
 from pathlib import Path
 from unittest import mock
 
-from collector import growth
+from collector import growth, main as cmain
 from collector.growth import analyze_character, build_guide, eligible, extract_event, load_rules, reasons_for
 
 
@@ -296,7 +296,8 @@ class ExtractEventTest(unittest.TestCase):
                 c = extract("총력전", "이벤트 참여 대상\n" + text)["conditions"]
                 self.assertEqual((c["level_min"], c["level_max"]), (lo, hi))
         # 구간 밖에서는 같은 줄에 "참여 대상·조건·가능"이 있을 때만 읽는다. 그냥 "참여"만 있는 문장은 읽지 않음(놓치는 쪽이 안전)
-        self.assertEqual(extract("총력전", "Lv.200 이상 참여 가능")["conditions"]["level_min"], 200)
+        self.assertEqual(extract("총력전", "참여 대상: Lv.200 이상")["conditions"]["level_min"], 200)
+        self.assertIsNone(extract("총력전", "Lv.200 이상 참여 가능")["conditions"]["level_min"])  # "참여 가능"은 근거가 아님
         self.assertEqual(extract("총력전", "참여 조건: Lv.200 이상")["conditions"]["level_min"], 200)
         c = extract("총력전", "Lv.200 이상 캐릭터만 참여할 수 있습니다.")["conditions"]
         self.assertEqual((c["level_min"], c["level_max"]), (None, None))
@@ -352,6 +353,139 @@ class ExtractEventTest(unittest.TestCase):
         # 구간 밖(참여 대상 제목 없음)의 같은 줄은 제목성 줄이라 읽지 않음
         self.assertEqual(extract("총력전", "Lv.200 이상 캐릭터 대상")["conditions"], none)
 
+    def test_both_level_bounds_on_one_line_are_read(self):
+        cases = {"200레벨 이상 260레벨 미만": (200, 259), "Lv.200 이상 Lv.259 이하": (200, 259),
+                 "Lv.260 미만 200레벨 이상": (200, 259), "Lv.199 초과 260레벨 미만": (200, 259),
+                 "Lv.200 이상 Lv.250 이상": (200, None),  # 같은 쪽이 여럿이면 느슨한 쪽
+                 "Lv.260 이상 Lv.200 이하": (None, None)}  # 앞뒤가 맞지 않으면 읽지 않음
+        for text, (lo, hi) in cases.items():
+            with self.subTest(text=text):
+                c = extract("총력전", "이벤트 참여 대상\n" + text)["conditions"]
+                self.assertEqual((c["level_min"], c["level_max"]), (lo, hi))
+        # 줄마다 따로 읽은 경계가 서로 맞지 않아도 어느 쪽도 쓰지 않음
+        c = extract("총력전", "이벤트 참여 대상\nLv.260 이상\nLv.200 이하")["conditions"]
+        self.assertEqual((c["level_min"], c["level_max"]), (None, None))
+        self.assertEqual(growth._level_bounds(growth._norm("200레벨 이상 260레벨 미만")), (200, 259))
+
+    def test_partial_content_conditions_are_not_event_conditions(self):
+        none = {"pcroom": False, "worlds": [], "level_min": None, "level_max": None}
+        for text in ("이벤트 보상\n하드 모드: Lv.260 이상 참여 가능", "주간 미션\n보스 미션 참여 조건 : Lv.260 이상",
+                     "이벤트 참여 대상\n모든 월드\n하드 보스 Lv.260 이상 입장",
+                     "이벤트 참여 대상\n난이도 노말 Lv.200 이상", "참여 조건: 미션 Lv.200 이상"):
+            with self.subTest(text=text):
+                self.assertEqual(extract("총력전", text)["conditions"], none)
+        # 같은 줄의 "참여 대상·참여 조건"이면 읽음
+        self.assertEqual(extract("총력전", "참여 조건 : Lv.260 이상")["conditions"]["level_min"], 260)
+
+    def test_si_exclusion_is_limited_to_phrases(self):
+        c = extract("총력전", "이벤트 참여 대상\nLv.200 이상 캐릭터 (이벤트 기간 중 접속 시)")["conditions"]
+        self.assertEqual(c["level_min"], 200)
+        c = extract("총력전", "이벤트 참여 대상\n시즌 2 Lv.200 이상")["conditions"]
+        self.assertEqual(c["level_min"], 200)
+        none = {"pcroom": False, "worlds": [], "level_min": None, "level_max": None}
+        for line in ("Lv.260 이상 캐릭터로 참여 시 보너스 지급", "이벤트 참여 시 260레벨 미만 캐릭터에게 버닝 효과 적용",
+                     "Lv.260 이상 캐릭터가 참여 시 지급", "Lv.260 이상 아이템 사용 시", "Lv.260 이상 아이템 획득 시"):
+            for text in (line, "이벤트 참여 대상\n" + line):
+                with self.subTest(text=text):
+                    self.assertEqual(extract("총력전", text)["conditions"], none)
+
+    def test_si_phrases_are_excluded_by_pattern(self):
+        none = {"pcroom": False, "worlds": [], "level_min": None, "level_max": None}
+        for line in ("Lv.260 이상 캐릭터 레벨업 시 지급", "Lv.200 이상 캐릭터로 몬스터 처치 시 코인 획득", "Lv.200 이상 캐릭터 출석 시",
+                     "Lv.200 이상 캐릭터 사냥 시", "Lv.200 이상 캐릭터 출석시 지급", "Lv.200 이상 캐릭터 (출석 시)",
+                     "Lv.200 이상 캐릭터 접속 시 처치 시"):
+            with self.subTest(line=line):
+                self.assertEqual(extract("총력전", "이벤트 참여 대상\n" + line)["conditions"], none)
+        # "접속 시"와 "시즌"·"시간" 같은 낱말은 해당 없음
+        for line in ("Lv.200 이상 캐릭터 (이벤트 기간 중 접속 시)", "Lv.200 이상 캐릭터 접속 시", "시즌 Lv.200 이상 캐릭터",
+                     "Lv.200 이상 캐릭터 시간 제한 없음"):
+            with self.subTest(line=line):
+                self.assertEqual(extract("총력전", "이벤트 참여 대상\n" + line)["conditions"]["level_min"], 200)
+        self.assertTrue(growth._has_si_phrase("몬스터 처치 시"))
+        self.assertFalse(growth._has_si_phrase("접속 시 시즌 시간"))
+
+    def test_si_phrases_with_particles_are_excluded(self):
+        none = {"pcroom": False, "worlds": [], "level_min": None, "level_max": None}
+        for line in ("Lv.260 이상 캐릭터 참여 시에는 지급", "Lv.260 이상 캐릭터 사용 시엔 지급", "Lv.260 이상 캐릭터 사냥 시에 지급",
+                     "Lv.260 이상 캐릭터 레벨업 시마다 지급", "Lv.260 이상 캐릭터 레벨업시마다"):
+            with self.subTest(line=line):
+                self.assertEqual(extract("총력전", "이벤트 참여 대상\n" + line)["conditions"], none)
+        for word in ("시즌", "시간", "시작", "시스템"):
+            with self.subTest(word=word):
+                c = extract("총력전", f"이벤트 참여 대상\nLv.260 이상 캐릭터 {word} 안내")["conditions"]
+                self.assertEqual(c["level_min"], 260)
+                self.assertFalse(growth._has_si_phrase(f"캐릭터 {word} 안내"))
+
+    def test_pcroom_is_read_only_from_exclusive_phrases(self):
+        for text in ("이벤트 참여 대상\n모든 캐릭터\n프리미엄 PC방 접속 시 접속 보상 2배",
+                     "참여 대상: 모든 캐릭터 (프리미엄 PC방 접속 시 하루 1회 지급)",
+                     "이벤트 참여 대상\n프리미엄 PC방 접속 시 이용 가능"):
+            with self.subTest(text=text):
+                self.assertFalse(extract("총력전", text)["conditions"]["pcroom"])
+        self.assertTrue(extract("총력전", "이벤트 참여 대상\n프리미엄 PC방 전용")["conditions"]["pcroom"])
+        self.assertTrue(extract("총력전", "이벤트 참여 대상\n프리미엄 PC방 이용자")["conditions"]["pcroom"])
+        # 유형(제목)에서 오는 PC방 조건은 그대로
+        self.assertTrue(extract("프리미엄PC방 접속보상 이벤트", "프리미엄 PC방 접속 시 2배")["conditions"]["pcroom"])
+
+    def test_level_bounds_ignore_parentheses(self):
+        c = extract("총력전", "이벤트 참여 대상\nLv.200 이상 (Lv.260 미만")["conditions"]
+        self.assertEqual((c["level_min"], c["level_max"]), (200, None))
+        self.assertEqual(growth._level_bounds(growth._norm("Lv.200 이상 (260레벨 미만 (버닝)")), (200, None))
+        c = extract("총력전", "이벤트 참여 대상\nLv.200 이상 캐릭터 (Lv.260 미만 캐릭터는 버닝 혜택)")["conditions"]
+        self.assertEqual((c["level_min"], c["level_max"]), (200, None))
+        c = extract("총력전", "이벤트 참여 대상\n(Lv.200 이상)")["conditions"]
+        self.assertEqual((c["level_min"], c["level_max"]), (None, None))
+        self.assertEqual(growth._level_bounds(growth._norm("Lv.200 이상 (260레벨 미만)")), (200, None))
+
+    def test_condition_section_heading_release_is_narrow(self):
+        c = extract("총력전", "이벤트 참여 대상\n프리미엄 PC방 접속 시 지급 보상\n신기한 아이템 하나\nLv.260 이상")["conditions"]
+        self.assertEqual(c, {"pcroom": False, "worlds": [], "level_min": None, "level_max": None})
+        for line in ("Lv.260 이상 보상", "챌린저스 월드 전용 보상", "프리미엄 PC방 전용 보상"):
+            c = extract("총력전", f"이벤트 참여 대상\n{line}\n신기한 아이템 하나\nLv.200 이상")["conditions"]
+            self.assertEqual((c["pcroom"], c["worlds"], c["level_min"]), (False, [], None), line)
+        # 접속 시 제목은 풀지 않고, 전용·이용자만 푼다
+        self.assertFalse(extract("총력전", "이벤트 참여 대상\n프리미엄 PC방 접속 시 이벤트")["conditions"]["pcroom"])
+        self.assertTrue(extract("총력전", "이벤트 참여 대상\n프리미엄 PC방 이용자 대상")["conditions"]["pcroom"])
+
+    def test_pcroom_line_inside_condition_section_is_a_condition(self):
+        c = extract("총력전", "이벤트 참여 대상\n프리미엄 PC방 전용 이벤트\nLv.200 이상")["conditions"]
+        self.assertEqual((c["pcroom"], c["level_min"]), (True, 200))
+        # 구간 밖의 같은 줄은 제목성 줄
+        self.assertFalse(extract("총력전", "프리미엄 PC방 전용 이벤트")["conditions"]["pcroom"])
+        # 접속 보상 제목은 구간 안에서도 제목
+        c = extract("총력전", "이벤트 참여 대상\n프리미엄 PC방 접속 보상 이벤트")["conditions"]
+        self.assertFalse(c["pcroom"])
+
+    def test_conditions_of_all_matching_types_are_merged(self):
+        info = extract("프리미엄 PC방 챌린저스 이벤트", "")
+        self.assertEqual(info["type"]["id"], "pcroom")  # 표시는 첫 유형
+        self.assertEqual((info["conditions"]["pcroom"], info["conditions"]["worlds"]), (True, ["챌린저스"]))
+        info = extract("챌린저스 버닝 PC방", "")
+        self.assertEqual(info["type"]["id"], "pcroom")
+        self.assertEqual((info["conditions"]["pcroom"], info["conditions"]["worlds"]), (True, ["챌린저스"]))
+        rules = {"types": [{"id": "a", "name": "A", "title_patterns": ["가"], "condition": {"worlds": ["x", "y"]}},
+                           {"id": "b", "name": "B", "title_patterns": ["나"], "condition": {"worlds": ["y", "z"]}},
+                           {"id": "c", "name": "C", "title_patterns": ["다"], "condition": {"pcroom": True}}]}
+        info = extract("가나", "", rules)
+        self.assertEqual((info["type"]["id"], info["conditions"]["worlds"], info["conditions"]["pcroom"]), ("a", ["x", "y", "z"], False))
+        self.assertEqual(extract("가다", "", rules)["conditions"]["pcroom"], True)
+        self.assertEqual(extract("총력전", "", rules)["conditions"]["worlds"], [])
+
+    def test_exchange_unit_is_not_a_count(self):
+        cases = {"탐험 코인 100개교환권 1개": 1, "탐험 코인 100개 교환권 1개": 1, "탐험 코인 500개 선택권 2개": 2,
+                 "탐험 코인 100개교환권": None, "탐험 코인 100개 교환권으로 교환": None, "탐험 코인 100개": 100,
+                 "탐험 코인 (이벤트) 100개교환권 3개": 3, "탐험 코인 3개월": None}
+        for line, count in cases.items():
+            with self.subTest(line=line):
+                got = extract("총력전", line)["rewards"]
+                self.assertEqual([(r["key"], r["count"]) for r in got], [("event_currency", count)])
+        info = extract("총력전", "탐험 코인 100개교환권 1개\n탐험 코인 500개교환권 1개\nVIP 부스터 3개")
+        self.assertEqual(rewards_by_key(info)["event_currency"]["counts"], [1, 1])
+        # 교환 단위 뒤 수량은 안내 문장 예외에서도 같음
+        got = extract("총력전", "탐험 코인 100개교환권 1개를 드려요")["rewards"]
+        self.assertEqual([(r["key"], r["count"]) for r in got], [("event_currency", 1)])
+        self.assertEqual(extract("총력전", "탐험 코인 100개교환권을 드려요")["rewards"], [])
+
     def test_sentence_lines_are_not_rewards(self):
         for line in ("※ 성장의 비약은 교환 불가합니다.", "※ 솔 에르다는 6차 전직 이후 사용할 수 있습니다", "성장의 비약은 교환할 수 없어요.",
                      "솔 에르다를 얻을 수 있습니다."):
@@ -366,6 +500,7 @@ class ExtractEventTest(unittest.TestCase):
         recs = build_guide([ev], [char("A", 287)], [])["A"]["recommendations"]
         self.assertEqual(ev["rewards"], [])
         self.assertEqual(ev["highlights"], [])
+        self.assertTrue(recs)
         self.assertTrue(all(" → " not in r["reason"] and r["rewards"] == [] for r in recs))
 
     def test_sentence_with_quantity_is_still_a_reward(self):
@@ -378,8 +513,20 @@ class ExtractEventTest(unittest.TestCase):
                 got = extract("총력전", line)["rewards"]
                 self.assertEqual([(r["key"], r["count"]) for r in got], [(key, count)])
         for line in ("※ 성장의 비약은 교환 불가합니다.", "※ 솔 에르다는 6차 전직 이후 사용 가능합니다.",
-                     "※ 성장의 비약은 3개월 뒤 교환 불가합니다."):
+                     "※ 성장의 비약은 3개월 뒤 교환 불가합니다.",
+                     "※ 성장의 비약은 하루 최대 3개까지 사용할 수 있습니다.", "※ 경험치 4배 쿠폰은 교환할 수 없습니다.",
+                     "경험치 4배 쿠폰은 교환할 수 없습니다.", "성장의 비약을 3개까지 쓸 수 있어요", "VIP 부스터는 2개월 동안 쓸 수 있습니다."):
             self.assertEqual(extract("총력전", line)["rewards"], [], line)
+
+    def test_sentence_quantity_must_follow_the_reward_name(self):
+        # 보상 이름 자체에 든 숫자(4배)는 근거가 아님. 이름 바로 뒤에 수량이 읽혀야 함
+        self.assertEqual(extract("총력전", "※ 경험치 4배 쿠폰은 교환할 수 없습니다.")["rewards"], [])
+        got = extract("총력전", "경험치 4배 쿠폰 (30분) 2개를 지급합니다.")["rewards"]
+        self.assertEqual([(r["key"], r["count"]) for r in got], [("exp_coupon_4", 2)])
+        got = extract("총력전", "성장의 비약 x3 지급합니다.")["rewards"]
+        self.assertEqual([(r["key"], r["count"]) for r in got], [("growth_potion", 3)])
+        # 다음 줄의 수량은 문장 줄의 근거가 아님
+        self.assertEqual(extract("총력전", "성장의 비약을 드립니다.\n3개")["rewards"], [])
 
     def test_short_generic_patterns_do_not_match_inside_words(self):
         self.assertEqual(extract("총력전", "승리자의 자격 증표")["rewards"], [])
@@ -433,6 +580,59 @@ class ExtractEventTest(unittest.TestCase):
         self.assertEqual(extract("t", text)["other_rewards"], 2)
         self.assertEqual(extract("t", "전투 시스템\n보스 패턴\n신기한 아이템")["other_rewards"], 0)
 
+    def test_reward_heading_variants(self):
+        for header in ("보상 안내", "이벤트 보상 안내", "지급 보상 안내", "이벤트 보상", "누적 접속 보상"):
+            with self.subTest(header=header):
+                text = "전투 시스템\n" + header + "\n신기한 아이템\n희귀한 물건"
+                self.assertEqual(extract("t", text)["other_rewards"], 2)
+        text = "이벤트 기간\n소라의 24시간 편의점 판매 물품\n세렌 교복\n카르마 블랙 큐브\n이벤트 보상 안내\n솔 에르다\n신기한 아이템"
+        info = extract("편의점", text)
+        self.assertEqual([r["key"] for r in info["rewards"]], ["sol_erda"])
+        self.assertEqual(info["other_rewards"], 1)
+        for header in ("지급 보상 안내", "보상 안내"):
+            info = extract("편의점", f"판매 물품\n세렌 교복\nVIP 부스터 3개\n{header}\nVIP 사우나 이용권")
+            self.assertEqual([r["key"] for r in info["rewards"]], ["vip_sauna_pass"], header)
+        # 판매 물품 구간은 보상 제목이 없으면 계속됨
+        info = extract("편의점", "판매 물품\n세렌 교복\n카르마 블랙 큐브\n이벤트 참여 방법\n솔 에르다")
+        self.assertEqual(info["rewards"], [])
+
+    def test_shop_section_ends_only_at_reward_headings(self):
+        shop = "이벤트 기간\n소라의 편의점 판매 물품\n세렌 교복\n"
+        for header in ("보상", "이벤트 보상", "지급 보상", "보상 안내", "이벤트 보상 안내", "지급 보상 안내", "누적 보상", "참여 이벤트 보상"):
+            with self.subTest(header=header):
+                info = extract("편의점", shop + header + "\n솔 에르다")
+                self.assertEqual([r["key"] for r in info["rewards"]], ["sol_erda"])
+        for line in ("구매 시 추가 보상", "일일 접속 보상", "교환 가능한 보상"):
+            with self.subTest(line=line):
+                info = extract("편의점", shop + line + "\n솔 에르다\nVIP 부스터 3개")
+                self.assertEqual(info["rewards"], [])
+
+    def test_other_rewards_skip_notice_lines(self):
+        text = "이벤트 보상 안내\n- 보상 수령 기간 2026년 12월 31일까지\n캐릭터 단위 지급"
+        self.assertEqual(extract("t", text)["other_rewards"], 0)
+        for line in ("보상 수령 안내문", "신청 방법 확인", "하루 단위 갱신", "12월 31일까지 확인", "기간 한정 보상물"):
+            self.assertEqual(extract("t", f"이벤트 보상\n{line}")["other_rewards"], 0, line)
+        self.assertEqual(extract("t", "이벤트 보상 안내\n신기한 아이템")["other_rewards"], 1)
+
+    def test_effect_rewards_in_sentences_are_kept(self):
+        for line, key in (("위대한 소울 획득 확률이 2배 증가합니다.", "great_soul_chance"),
+                          ("솔 에르다 2배 이벤트가 진행됩니다.", "sol_erda_boost"),
+                          ("주문의 흔적 강화 비용이 50% 할인됩니다.", "scroll_trace_discount")):
+            with self.subTest(line=line):
+                got = extract("썬데이 메이플", line)["rewards"]
+                self.assertEqual([(r["key"], r["name"]) for r in got], [(key, line[:80])])
+        # 수치가 없는 효과 문장, 일반 보상 문장은 그대로 인정하지 않음(한계: 이름과 수량 사이에 조사가 있으면 놓침)
+        for line in ("위대한 소울 획득 확률은 변하지 않습니다.", "경험치 4배 쿠폰은 교환할 수 없습니다.",
+                     "카르마 블랙 큐브를 30개 지급합니다."):
+            with self.subTest(line=line):
+                self.assertEqual(extract("썬데이 메이플", line)["rewards"], [])
+        self.assertEqual(extract("총력전", "카르마 블랙 큐브를 30개 지급합니다.")["rewards"], [])
+        # ※ 줄은 효과형 예외에서도 제외: 이름은 두 번째 줄의 원문
+        got = extract("썬데이 메이플", "※ 주문의 흔적 강화 비용 50% 할인은 일부 아이템에 적용되지 않습니다.\n주문의 흔적 강화 비용 50% 할인")["rewards"]
+        self.assertEqual([(r["key"], r["name"]) for r in got], [("scroll_trace_discount", "주문의 흔적 강화 비용 50% 할인")])
+        self.assertEqual(extract("썬데이 메이플", "※ 위대한 소울 획득 확률이 2배 증가합니다.")["rewards"], [])
+        self.assertEqual(extract("총력전", "위대한 소울 획득 확률은 변하지 않습니다.")["rewards"], [])
+
     def test_shop_section_is_not_a_reward(self):
         text = "이벤트 기간\nVIP 부스터 3개\n소라의 24시간 편의점 판매 물품\n세렌 교복\n카르마 블랙 큐브\n이벤트 보상\n솔 에르다"
         info = extract("편의점", text)
@@ -471,6 +671,24 @@ class EligibleTest(unittest.TestCase):
         self.assertEqual(eligible({"conditions": {"level_min": 260}}, char(level=250)), (False, "Lv.260 이상만 참여 가능"))
         self.assertEqual(eligible({"conditions": {"level_max": 259}}, char(level=260)), (False, "Lv.259 이하만 참여 가능"))
         self.assertTrue(eligible({"conditions": {"level_min": 260}}, char(level=0))[0])  # 레벨을 모르면 따지지 않음
+
+    def test_pcroom_setting_must_be_exactly_false(self):
+        ev = {"conditions": {"pcroom": True}}
+        for value in ("false", "False", "no", "", 0, None, [], "아니오"):
+            with self.subTest(value=value):
+                self.assertTrue(eligible(ev, char(), {"pcroom": value})[0])
+        self.assertFalse(eligible(ev, char(), {"pcroom": False})[0])
+
+    def test_guide_settings_accepts_only_toml_booleans(self):
+        for cfg, expect in (({"pcroom": False}, False), ({"pcroom": True}, True), ({}, True), (None, True), ("x", True)):
+            with self.subTest(cfg=cfg), contextlib.redirect_stdout(io.StringIO()) as out:
+                self.assertEqual(cmain.guide_settings(cfg), {"pcroom": expect})
+                self.assertEqual(out.getvalue(), "")
+        for value in ("false", "true", "no", 0, 1, None, []):
+            with self.subTest(value=value), contextlib.redirect_stdout(io.StringIO()) as out:
+                self.assertEqual(cmain.guide_settings({"pcroom": value}), {"pcroom": True})
+                self.assertEqual(len(out.getvalue().strip().splitlines()), 1)
+                self.assertIn("pcroom", out.getvalue())
 
     def test_pcroom_setting(self):
         ev = {"conditions": {"pcroom": True}}
@@ -537,6 +755,7 @@ class BuildGuideTest(unittest.TestCase):
         g = self.guide(evs, [char("A", 287)])["A"]
         rec = g["recommendations"][0]
         self.assertEqual(set(rec), {"notice_id", "title", "url", "score", "category", "reason", "rewards", "days_left", "upcoming"})
+        self.assertTrue(rec["rewards"])
         self.assertTrue(all(isinstance(r, str) for r in rec["rewards"]))
         for key in ("categories", "category_names", "highlights", "days_left", "upcoming"):
             self.assertIn(key, evs[0])
@@ -676,6 +895,13 @@ class BuildGuideTest(unittest.TestCase):
         ev = event(2, "미지의 이벤트", "이벤트 보상\n일일 누적 접속 시간 보상\n메소를 드립니다 매일")
         self.guide([ev], [char("A", 287)], rules={})
         self.assertEqual(ev["highlights"], ["메소를 드립니다 매일"])
+        # 서술형 안내 문장 줄은 보상 자리에 올리지 않음 (VIP 사우나 공지의 실제 문구)
+        text = ("VIP 사우나 이용권 아이템 툴팁 및 이벤트 페이지 내 문구가 수정되었습니다.\n"
+                "(수정) VIP 사우나 이벤트 기간 종료 후 VIP 사우나 이용권을 사용할 수 없습니다.\n메소를 드립니다 매일\n경험치를 드려요")
+        ev = event(3, "미지의 이벤트", text)
+        self.guide([ev], [char("A", 287)], rules={})
+        self.assertEqual(ev["highlights"], ["메소를 드립니다 매일"])
+        self.assertEqual(growth.highlights(ev, ["exp"]), [])
         self.assertTrue(growth.is_heading("일일 누적 접속 시간 보상"))
         self.assertTrue(growth.is_heading("프리미엄 PC방 접속 보상 이벤트"))
         self.assertFalse(growth.is_heading("카르마 블랙 큐브 30개"))
