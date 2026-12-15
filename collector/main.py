@@ -349,6 +349,15 @@ def boss_check(cfg: dict, out=print) -> int:
         say(f"API 호출 {client.calls}회")
 
 
+def guide_settings(guide_cfg) -> dict:
+    """config.toml [guide]에서 이벤트 추천 설정을 읽습니다. pcroom은 TOML 불리언만 받고, 아니면 경고 후 기본값 true."""
+    value = guide_cfg.get("pcroom", True) if isinstance(guide_cfg, dict) else True
+    if not isinstance(value, bool):
+        print(f"[main] config.toml [guide] pcroom 은 true/false 여야 합니다(받은 값 {value!r}). 기본값 true 를 씁니다.")
+        value = True
+    return {"pcroom": value}
+
+
 def warn_potential_missing(chars: list) -> None:
     """확률표가 없는 장비 조합을 로그로 경고합니다. 실패해도 수집·배포가 막히지 않게 한 줄만 남깁니다.
 
@@ -416,7 +425,7 @@ def main(argv: list[str]) -> int:
     chars.sort(key=lambda c: order.get(c["basic"]["character_name"], 99))
 
     guide_cfg = cfg.get("guide", {})
-    guides = growth.build_guide(ev, chars, roster, account, {"pcroom": bool(guide_cfg.get("pcroom", True))})
+    guides = growth.build_guide(ev, chars, roster, account, guide_settings(guide_cfg))
     write_json(DATA / "guide.json", {safe_name(k): v for k, v in guides.items()})
     collected_at = read_json(DATA / "events" / "current.json", {}).get("collected_at")
     site.build(cfg.get("site", {}).get("title", "메이플 트래커"), ev, upd, chars, roster, guides, collected_at, account,

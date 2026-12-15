@@ -52,13 +52,19 @@ TEXT_POOR_NOTE = " (본문이 이미지라 공지에서 보상 확인 필요)"
 # 제목성 줄: 보상이나 조건이 아니라 구획 이름인 줄 (공백을 뺀 줄이 이것들로 끝나면 제외)
 HEADING_ENDINGS = ("이벤트기간", "참여대상", "참여방법", "참여조건", "이벤트보상", "보상", "대상", "기간", "방법", "이벤트",
                    "바로가기", "상세정보", "판매물품", "안내", "유의사항", "주의사항", "주세요", "출석부", "출석패스", "보급품지원", "미션")
-REWARD_SECTION_HEADERS = ("이벤트보상", "보상", "보상안내", "지급보상")  # 판매 물품 구간을 끝내는 줄
+REWARD_HEADING_ENDINGS = ("보상", "보상안내")  # 정규화한 줄이 이것으로 끝나면 보상 구간 제목("이벤트 보상", "지급 보상 안내"). 판매 물품 구간도 끝냅니다
 COND_HEADING_ENDINGS = ("참여대상", "참여조건", "이벤트대상", "참가대상")  # 이 제목 다음 구간에서 참여 조건을 읽습니다
 # 안내 문장의 끝. "다"만으로는 "솔 에르다" 같은 아이템 이름이 문장이 되어 버려 서술형 어미만 봅니다
 SENTENCE_ENDINGS = (".", "요", "니다", "한다", "된다", "있다", "없다", "않다")
-COND_SKIP_WORDS = ("달성", "단계", "추가", "적용되지", "※", "시", "보너스", "효과", "경험치")  # 조건이 아니라 보상·안내 문구인 줄
-COND_PHRASES = ("참여대상", "참여조건", "참여가능")  # 구간 밖에서는 이런 말이 같은 줄에 있을 때만 조건으로 읽음
+# 조건이 아니라 보상·안내 문구이거나 이벤트 일부 콘텐츠(보스·모드·미션 등)의 조건인 줄. "~ 시" 구문은 _SI_PHRASE_RE로 따로 거릅니다
+COND_SKIP_WORDS = ("달성", "단계", "추가", "적용되지", "※", "보너스", "효과", "경험치",
+                   "보스", "모드", "난이도", "입장", "미션")
+COND_PHRASES = ("참여대상", "참여조건")  # 구간 밖에서는 이런 말이 같은 줄에 있을 때만 조건으로 읽음
 COND_SECTION_LINES = 3  # 참여 대상 제목 바로 다음 몇 줄까지 조건으로 읽을지
+# 판매 물품 구간을 끝내는 보상 구간 제목(정규화한 줄이 정확히 이 중 하나이거나 아래 어미로 끝날 때). "구매 시 추가 보상"처럼 상점 안의 문구로는 끝나지 않음
+SHOP_END_HEADERS = ("보상", "이벤트보상", "지급보상", "보상안내", "이벤트보상안내", "지급보상안내", "누적보상")
+SHOP_END_ENDINGS = ("이벤트보상", "보상안내")
+OTHER_SKIP_WORDS = ("수령", "기간", "지급", "단위", "방법", "까지")  # 사전에 없는 보상 수를 셀 때 뺄 안내 줄
 SHOP_HEADER_ENDING = "판매물품"  # 이 줄 뒤는 보상이 아니라 이벤트 상점에서 사는 물건이라 보상으로 세지 않습니다
 
 
@@ -89,12 +95,12 @@ def classify(event: dict) -> list[str]:
 
 
 def highlights(event: dict, cats: list[str], limit: int = 4, max_len: int = 90) -> list[str]:
-    """본문에서 분류 키워드가 들어간 줄 몇 개를 요약으로 뽑습니다. 제목성 줄('...보상', '이벤트 기간' 등)과 ※ 안내 줄은 뺍니다."""
+    """본문에서 분류 키워드가 들어간 줄 몇 개를 요약으로 뽑습니다. 제목성 줄('...보상', '이벤트 기간' 등)과 ※·서술형 안내 줄은 뺍니다."""
     words = [w for cid, _, ws in CATEGORIES if cid in cats for w in ws]
     out = []
     for line in event.get("text", "").splitlines():
         if (4 <= len(line) <= max_len and any(w in line for w in words) and line not in out
-                and not is_heading(line) and not line.startswith("※")):
+                and not is_heading(line) and not line.startswith("※") and not line.rstrip().endswith(SENTENCE_ENDINGS)):
             out.append(line)
         if len(out) >= limit:
             break
@@ -199,7 +205,8 @@ def _match_reward(norm_line: str, compiled):
     return best
 
 
-_COUNT_RES = (re.compile(r"^(?:\([^)]*\))?(\d[\d,]*)개"), re.compile(r"^(?:\([^)]*\))?[x×](\d[\d,]*)"))
+_COUNT_RES = (re.compile(r"^(?:\([^)]*\))?(\d[\d,]*)개(?!월)"), re.compile(r"^(?:\([^)]*\))?[x×](\d[\d,]*)"))
+_EXCHANGE_UNIT_RE = re.compile(r"^(?:\([^)]*\))?\d[\d,]*개(?:교환권|선택권)")  # "100개교환권 1개"의 100은 교환 단위이지 수량이 아님
 _COUNT_LINE_RES = (re.compile(r"^(\d[\d,]*)개$"), re.compile(r"^[x×](\d[\d,]*)$"))
 
 
@@ -211,34 +218,51 @@ def _count_from(regexes, text: str) -> int | None:
     return None
 
 
-_QUANTITY_RE = re.compile(r"\d[\d,]*(?:개(?!월)|배)")  # "3개", "2배" ("3개월"은 아님)
+def _count_after_name(rest: str) -> int | None:
+    """보상 이름 바로 뒤(정규화한 문자열)에서 수량을 읽습니다. 교환 단위("100개교환권")가 먼저 오면 건너뛰고 그 뒤 "n개"를 읽습니다."""
+    unit = _EXCHANGE_UNIT_RE.search(rest)
+    return _count_from(_COUNT_RES, rest[unit.end():] if unit else rest)
+
+
 _LEVEL_RANGE_RES = (re.compile(r"(?:lv\.?|레벨)(\d{2,3})~(?:lv\.?|레벨)?(\d{2,3})"),
                     re.compile(r"(\d{2,3})~(\d{2,3})(?:레벨|lv)"))
 _LEVEL_BOUND_RES = (re.compile(r"(?:lv\.?|레벨)(\d{2,3})(이상|이하|미만|초과)"),
                     re.compile(r"(\d{2,3})(?:레벨|lv\.?)(이상|이하|미만|초과)"))
 _WORLD_TEXT_RE = re.compile(r"(챌린저스)월드(?:전용|한정)")
-_PCROOM_TEXT_RE = re.compile(r"프리미엄pc방(?:전용|이용자|접속시)")
+_PCROOM_TEXT_RE = re.compile(r"프리미엄pc방(?:전용|이용자)")
+_PCROOM_HEADING_RE = re.compile(r"프리미엄pc방(?:전용|이용자)")  # 조건 구간 안에서 제목 취급을 풀어도 되는 문구
+_PAREN_RE = re.compile(r"\([^)]*(?:\)|$)")  # 닫는 괄호가 없으면 줄 끝까지
+# 한글 낱말 바로 뒤(공백 0~1개)의 "시"가 줄 끝·공백·구두점·괄호나 조사("에"·"엔"·"마다") 앞에 오는 "~ 시" 구문("레벨업 시", "참여 시에는"). "시즌"·"시간"·"시작"은 해당 없음
+_SI_PHRASE_RE = re.compile(r"([가-힣]+) ?시(?=$|[\s.,!?:;)\]}>】」』…·~/(-]|에|엔|마다)")
+_EFFECT_RE = re.compile(r"\d[\d,.]*(?:배|%)")  # keep_line 효과형 보상(할인·획득 증가)의 수치 근거
+
+
+def _has_si_phrase(line: str) -> bool:
+    """"레벨업 시 지급"처럼 보상·안내 조건을 말하는 "~ 시" 구문이 있는지. "접속 시"만은 조건 문구일 수 있어 허용합니다."""
+    text = unicodedata.normalize("NFKC", line)
+    return any(m.group(1) != "접속" for m in _SI_PHRASE_RE.finditer(text))
 
 
 def _level_bounds(norm_line: str) -> tuple[int | None, int | None]:
+    norm_line = _PAREN_RE.sub("", norm_line)  # 괄호 안은 부연 설명이라 읽지 않습니다
     lo = hi = None
     for regex in _LEVEL_RANGE_RES:
         m = regex.search(norm_line)
         if m and 1 <= int(m.group(1)) <= int(m.group(2)) <= 300:
             return int(m.group(1)), int(m.group(2))
     for regex in _LEVEL_BOUND_RES:
-        m = regex.search(norm_line)
-        if not m or not 1 <= int(m.group(1)) <= 300:
-            continue
-        n, word = int(m.group(1)), m.group(2)
-        if word == "이상":
-            lo = n
-        elif word == "초과":
-            lo = n + 1
-        elif word == "이하":
-            hi = n
-        else:
-            hi = n - 1
+        for m in regex.finditer(norm_line):  # "200레벨 이상 260레벨 미만"처럼 한 줄에 경계가 둘이면 모두 읽습니다
+            if not 1 <= int(m.group(1)) <= 300:
+                continue
+            n, word = int(m.group(1)), m.group(2)
+            if word in ("이상", "초과"):
+                n = n if word == "이상" else n + 1
+                lo = n if lo is None else min(lo, n)  # 같은 쪽 경계가 여럿이면 느슨한 쪽(놓치는 쪽이 안전)
+            else:
+                n = n if word == "이하" else n - 1
+                hi = n if hi is None else max(hi, n)
+    if lo is not None and hi is not None and lo > hi:
+        return None, None  # 앞뒤가 맞지 않는 경계는 읽지 않습니다
     return lo, hi
 
 
@@ -247,9 +271,12 @@ def extract_event(ev: dict, rules: dict | None = None) -> dict:
     rules = clean_rules(rules)
     title = str(ev.get("title") or "")
     ntitle = _norm(title)
-    etype = next((t for t in rules["types"] if any(_norm(p) in ntitle for p in t["title_patterns"])), None)
-    cond = etype["condition"] if etype else {"pcroom": False, "worlds": []}
-    pcroom, worlds = cond["pcroom"], list(cond["worlds"])
+    matched = [t for t in rules["types"] if any(_norm(p) in ntitle for p in t["title_patterns"])]
+    etype = matched[0] if matched else None  # 유형 표시는 첫 유형, 조건은 맞은 모든 유형의 것을 합칩니다
+    pcroom = any(t["condition"]["pcroom"] for t in matched)
+    worlds = []
+    for t in matched:
+        worlds += [w for w in t["condition"]["worlds"] if w not in worlds]
     level_min = level_max = None
 
     # 줄 정리: 공백 정규화, 같은 줄 중복 제거, 구분선 제거
@@ -273,25 +300,29 @@ def extract_event(ev: dict, rules: dict | None = None) -> dict:
         if n.endswith(SHOP_HEADER_ENDING):
             in_shop = True
             continue
-        if n in REWARD_SECTION_HEADERS:
+        if n in SHOP_END_HEADERS or n.endswith(SHOP_END_ENDINGS):
             in_shop = False
         if in_shop:
             continue
         heading = is_heading(line)
-        if heading and in_cond and (_level_bounds(n) != (None, None) or "챌린저스" in n):
-            heading = False  # 조건 구간 안의 "Lv.200 이상 캐릭터 대상" 같은 줄은 제목이 아니라 조건입니다
+        if (heading and in_cond and not n.endswith(REWARD_HEADING_ENDINGS)  # "…보상"으로 끝나는 줄은 제목으로 남아 구간을 끝냅니다
+                and (_level_bounds(n) != (None, None) or "챌린저스" in n or _PCROOM_HEADING_RE.search(n))):
+            heading = False  # 조건 구간 안의 "Lv.200 이상 캐릭터 대상"·"프리미엄 PC방 전용 이벤트" 같은 줄은 제목이 아니라 조건입니다
         if heading:  # 제목성 줄이 구간을 바꿉니다: '참여 대상' 뒤 몇 줄은 조건 구간, '…보상' 뒤는 보상 구간
             cond_left = COND_SECTION_LINES if n.endswith(COND_HEADING_ENDINGS) else 0
-            in_reward = n.endswith("보상")
+            in_reward = n.endswith(REWARD_HEADING_ENDINGS)
         title_like = len(n) >= 2 and (n in ntitle or (len(ntitle) >= 3 and ntitle in n))
         if not heading and not title_like:
             meaningful += 1
         sentence = line.startswith("※") or line.endswith(SENTENCE_ENDINGS)
-        # 안내 문장은 보상 이름으로 읽지 않습니다. 단 같은 줄에 "n개"·"n배"가 있으면 보상 지급 문장이라 매칭합니다
-        hit = None if sentence and not _QUANTITY_RE.search(n) else _match_reward(n, compiled)
+        # 안내 문장은 보상 이름으로 읽지 않습니다. 단 매칭된 보상 이름 바로 뒤에 수량("n개"·"x n")이 읽힐 때만 지급 문장이라 인정합니다
+        hit = _match_reward(n, compiled)
+        count = _count_after_name(n[hit[1].end():]) if hit else None
+        # 단 keep_line 효과형 보상(할인·획득 증가)은 ※ 줄이 아니고 같은 줄에 "n배"·"n%"가 있으면 서술형이어도 인정합니다(원문 줄을 표시)
+        if hit and sentence and count is None and not (hit[0]["keep_line"] and _EFFECT_RE.search(n) and not line.startswith("※")):
+            hit = None
         if hit:
             reward, m = hit
-            count = _count_from(_COUNT_RES, n[m.end():])
             if count is None and i + 1 < len(lines):
                 count = _count_from(_COUNT_LINE_RES, lines[i + 1][1])
             entry = found.get(reward["key"])
@@ -303,10 +334,11 @@ def extract_event(ev: dict, rules: dict | None = None) -> dict:
             if count is not None:
                 entry["counts"].append(count)  # 줄마다 따로 기록(같은 값이 반복돼도)
             continue
-        # 참여 조건: '참여 대상' 제목 바로 다음 몇 줄, 또는 같은 줄에 "참여 대상·조건·가능"이 있는 줄에서만 읽습니다.
-        # 보상·안내 문구("달성 시", "1단계", "※", "보너스", "효과", "경험치")는 제외. 놓치는 쪽이 안전합니다(조건은 이벤트 전체를 빼므로)
+        # 참여 조건: '참여 대상' 제목 바로 다음 몇 줄, 또는 같은 줄에 "참여 대상·조건"이 있는 줄에서만 읽습니다.
+        # 보상·안내 문구("달성 시", "1단계", "※", "보너스", "효과", "경험치")와 일부 콘텐츠 조건("보스", "모드", "미션")은 제외.
+        # 놓치는 쪽이 안전합니다(조건은 이벤트 전체를 빼므로)
         if (not heading and (in_cond or any(phrase in n for phrase in COND_PHRASES)) and not n.endswith("보상")
-                and not any(word in n for word in COND_SKIP_WORDS)):
+                and not any(word in n for word in COND_SKIP_WORDS) and not _has_si_phrase(line)):
             lo, hi = _level_bounds(n)
             level_min = lo if level_min is None else level_min
             level_max = hi if level_max is None else level_max
@@ -317,8 +349,10 @@ def extract_event(ev: dict, rules: dict | None = None) -> dict:
                 pcroom = True
         # 사전에 없는 보상으로 보이는 줄(대략): 보상 구간 안의 짧은 명사구만 셉니다
         if (in_reward and not heading and not sentence and not title_like and len(n) >= 5 and len(line) <= 40
-                and not line.startswith("(")):
+                and not line.startswith("(") and not any(word in n for word in OTHER_SKIP_WORDS)):
             other += 1
+    if level_min is not None and level_max is not None and level_min > level_max:
+        level_min = level_max = None  # 서로 다른 줄에서 읽은 경계가 맞지 않으면 어느 쪽도 믿지 않습니다
     for entry in found.values():
         # 수량이 한 줄에서만 확인되면 count, 여러 줄(단계별)이면 count는 null이고 counts에 줄 순서대로 둡니다
         entry["count"] = entry["counts"][0] if len(entry["counts"]) == 1 else None
@@ -366,7 +400,7 @@ def eligible(ev: dict, character: dict, settings: dict | None = None) -> tuple[b
             if _number(lo) and _number(hi):
                 return False, f"Lv.{lo}~{hi}만 참여 가능"
             return False, f"Lv.{lo} 이상만 참여 가능" if _number(lo) else f"Lv.{hi} 이하만 참여 가능"
-    if cond.get("pcroom") is True and not bool(_mapping(settings).get("pcroom", True)):
+    if cond.get("pcroom") is True and _mapping(settings).get("pcroom", True) is False:
         return False, "프리미엄 PC방 전용"
     return True, ""
 
