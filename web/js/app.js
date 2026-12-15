@@ -22,11 +22,11 @@ async function getJSON(url) {
 }
 
 async function loadData() {
-  const [app, level, hexa, symbol, starforce, potential, potentialMeta, setups, addOption, hyperStat, starforceStats] = await Promise.all(
+  const [app, level, hexa, symbol, starforce, potential, potentialMeta, setups, addOption, hyperStat, starforceStats, flame] = await Promise.all(
     ["data/app.json", "rules/level.json", "rules/hexa.json", "rules/symbol.json", "rules/starforce.json",
       "rules/potential.json", "rules/potential_meta.json", "rules/setups.json", "rules/add_option.json",
-      "rules/hyperstat.json", "rules/starforce_stats.json"].map(getJSON));
-  app.rules = { level, hexa, symbol, starforce, potential, potentialMeta, setups, addOption, hyperStat, starforceStats };
+      "rules/hyperstat.json", "rules/starforce_stats.json", "rules/flame.json"].map(getJSON));
+  app.rules = { level, hexa, symbol, starforce, potential, potentialMeta, setups, addOption, hyperStat, starforceStats, flame };
   return app;
 }
 
