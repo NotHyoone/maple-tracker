@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { odds, baseCost, attemptCost, expected, simulate, rng32, maxStar, trace } from "../web/js/calc/starforce.js";
+import { fmtNum, fmtInt, fmtPct, fmtSmall } from "../web/js/format.js";
 
 const R = JSON.parse(readFileSync(new URL("../web/rules/starforce.json", import.meta.url)));
 const close = (a, b, eps = 1e-9) => assert.ok(Math.abs(a - b) < eps, `${a} != ${b}`);
@@ -119,4 +120,40 @@ test("스타포스 목표 폼에 스타캐치 입력 없음", () => {
     replacementPrice: { value: "" },
   });
   assert.equal(Object.hasOwn(goal, "starcatch"), false);
+});
+
+// ---- 결과 타일 ----
+
+const sfHtml = (goal, item = {}) => starforceResult({ slot: "무기", eventPreset: "none", ...goal },
+  { item: [{ item_equipment_slot: "무기", item_name: "테스트 <무기>", item_level: 200, starforce: "17", ...item }] },
+  { rules: { starforce: R }, sfEvents: { events: [], titles: [] } }).html;
+const tile = (html, label) => html.match(new RegExp(`<div(?: class="(\\w+)")?><span>${label}</span><b>([^<]*)</b>(?:<i>([^<]*)</i>)?</div>`));
+
+test("스타포스 목표 결과: 평균 메소·파괴 횟수·파괴 없이 성공할 확률·시도 횟수가 타일로 나온다", () => {
+  const html = sfHtml({ target: 18 });
+  const r = expected(R, { level: 200, from: 17, to: 18, starcatch: true, events: [], safeguard: [], mvp: 0, pcroom: false, replacementPrice: 0 });
+  assert.match(html, /<div class="kv">/);
+  assert.equal(tile(html, "평균 강화 메소")[2], `${fmtNum(r.meso)} 메소`);
+  assert.equal(tile(html, "평균 파괴 횟수")[2], `${fmtSmall(r.booms, 2)}회`);
+  assert.equal(tile(html, "파괴 없이 성공할 확률")[2], fmtPct(r.noBoomRate, 2, { floor: 0.0001 }));
+  assert.equal(tile(html, "평균 시도 횟수")[2], `${fmtInt(r.attempts)}회`);
+  assert.equal(tile(html, "파괴 없이 성공할 확률")[1], undefined, "현실적인 목표는 강조 없음");
+  assert.doesNotMatch(html, /파괴 복구에 같은 장비가/);
+  assert.match(html, /테스트 &lt;무기&gt;/);
+});
+
+test("스타포스 목표 결과: 파괴 복구 장비는 타일 보조 줄에 가격·합계 포함 여부, 이름은 이스케이프", () => {
+  const noPrice = tile(sfHtml({ target: 22 }), "파괴 복구용 같은 장비");
+  assert.match(noPrice[2], /^평균 \d+\.\d+개$/);
+  assert.equal(noPrice[3], "장비 가격을 입력하면 비용에 포함됩니다");
+  const priced = tile(sfHtml({ target: 22, replacementPrice: 5e8 }), "파괴 복구용 같은 장비");
+  assert.equal(priced[3], `개당 ${fmtNum(5e8)} → ${fmtNum(expected(R, { level: 200, from: 17, to: 22, starcatch: true, events: [], safeguard: [], replacementPrice: 5e8 }).extraMeso)} 메소, 아래 합계에 포함`);
+  // 파괴가 없는 구간(10성 이하)은 복구 타일이 없다
+  assert.equal(tile(sfHtml({ target: 9 }, { starforce: "5" }), "파괴 복구용 같은 장비"), null);
+});
+
+test("스타포스 목표 결과: 파괴 없이 성공할 확률이 1% 미만이면 타일과 경고 문구 모두 warn", () => {
+  const html = sfHtml({ target: 25 });
+  assert.equal(tile(html, "파괴 없이 성공할 확률")[1], "warn");
+  assert.match(html, /<p class="err">⚠ 파괴 없이 성공할 확률이 1% 미만/);
 });

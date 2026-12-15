@@ -4,6 +4,7 @@ import { esc, fmtNum, fmtInt, fmtSmall } from "./format.js";
 import { fold, foldCard, foldState } from "./fold.js";
 import { load, save } from "./store.js";
 import { detectStarforceEvents } from "./sfgoal.js";
+import { tiles } from "./tiles.js";
 import { analyzeUpgrades, DEFAULT_DEFENSE } from "./calc/upgrade.js";
 
 export const OPTS_KEY = "upgrade:opts";
@@ -86,6 +87,13 @@ function optsHtml(o) {
     "</div>";
 }
 
+// 1위 요약 타일: 값은 1억당 증가율(효율을 구할 수 없으면 증가율), 효율이 음수(평균 손해)면 warn
+function topTile(r, label, note) {
+  const eff = r.efficiency;
+  return tiles([{ label: `1위 ${label}`, value: eff == null ? `증가율 ${signedPct(r.gainPct)}` : `1억당 ${signedPct(eff)}`, note,
+    tone: r.loss || (eff != null && eff < 0) ? "warn" : "" }]);
+}
+
 const effText = (r) => (r.efficiency == null ? "-" : `<b>${signedPct(r.efficiency)}</b>`);
 
 function starforceRow(r) {
@@ -105,7 +113,9 @@ function starforceHtml(rows, foldId) {
   const rest = rows.slice(TOP);
   const more = rest.length
     ? fold({ id: `${foldId}:more`, title: `더 보기 (${rest.length}개)`, cls: "more", body: starforceTable(rest) }) : "";
-  return `<h4>스타포스 다음 단계</h4>${starforceTable(rows.slice(0, TOP))}${more}`;
+  const top = rows[0], booms = top.booms >= 0.005 ? ` · 파괴 기대 ${fmtSmall(top.booms, 2)}회` : "";
+  const tile = topTile(top, `${top.slot} · ${top.name}`, `★${top.from}→${top.to} · 기대 ${fmtNum(top.meso)} 메소${booms}`);
+  return `<h4>스타포스 다음 단계</h4>${tile}${starforceTable(rows.slice(0, TOP))}${more}`;
 }
 
 function symbolRow(r) {
@@ -118,7 +128,11 @@ function symbolRow(r) {
 
 function symbolHtml(rows) {
   if (!rows.length) return '<h4>심볼 다음 레벨</h4><p class="muted">추천할 수 있는 심볼이 없습니다.</p>';
-  return '<h4>심볼 다음 레벨</h4><div class="setup-table"><table><thead><tr><th>지역</th><th class="n">레벨</th>' +
+  const top = rows[0];
+  const state = top.ready ? "지금 가능" : top.days == null ? "일수 미상" : `약 ${top.days}일`;
+  const tile = topTile(top, `${top.region} · ${top.symKind}`,
+    [`Lv.${top.from}→${top.to}`, top.meso == null ? null : `${fmtNum(top.meso)} 메소`, state].filter(Boolean).join(" · "));
+  return `<h4>심볼 다음 레벨</h4>${tile}` + '<div class="setup-table"><table><thead><tr><th>지역</th><th class="n">레벨</th>' +
     '<th class="n">1억당 증가율</th><th class="n">증가율</th><th class="n">메소</th><th class="n">남은 성장치·일수</th></tr></thead>' +
     `<tbody>${rows.map(symbolRow).join("")}</tbody></table></div>`;
 }
@@ -169,7 +183,11 @@ function potentialHtml(a, foldId) {
   const rest = rows.slice(TOP);
   const more = rest.length
     ? fold({ id: `${foldId}:potmore`, title: `더 보기 (${rest.length}개)`, cls: "more", body: potentialTable(rest) }) : "";
-  return `${title}${potentialTable(rows.slice(0, TOP))}${more}`;
+  const top = rows[0];
+  const tile = topTile(top, `${top.slot} · ${top.name}`,
+    [`${POT_KIND[top.potKind] ?? top.potKind} ${top.gradeName}`, top.meso == null ? null : `1회 ${fmtNum(top.meso)} 메소`,
+      top.expectedMeso == null ? null : `기대 ${fmtNum(top.expectedMeso)} 메소(좋아질 때까지)`].filter(Boolean).join(" · "));
+  return `${title}${tile}${potentialTable(rows.slice(0, TOP))}${more}`;
 }
 
 function excludedHtml(list, foldId) {

@@ -2,6 +2,7 @@
 import { esc, fmtNum, fmtInt, fmtPct, fmtSmall } from "./format.js";
 import { expected, maxStar, simulate } from "./calc/starforce.js";
 import { equipmentSteps } from "./roadmap.js";
+import { tiles } from "./tiles.js";
 
 // 스타포스 강화가 안 되는 부위
 const NO_STARFORCE = new Set(["엠블렘", "뱃지", "훈장", "포켓 아이템", "보조무기"]);
@@ -80,14 +81,17 @@ export function starforceResult(goal, c, ctx) {
     ? (ctx.sfEvents.titles.length ? `<p class="muted">진행 중 이벤트 반영: ${esc(ctx.sfEvents.titles.join(", "))}</p>` : '<p class="muted">진행 중인 스타포스 이벤트가 없어 이벤트 없이 계산했습니다.</p>')
     : "";
 
-  const html = head +
-    `<div class="kv">
-<div><span>평균 강화 메소</span><b>${fmtNum(r.meso)} 메소</b></div>
-<div><span>평균 파괴 횟수</span><b>${fmtSmall(r.booms, 2)}회</b></div>
-<div><span>파괴 없이 성공할 확률</span><b>${fmtPct(r.noBoomRate, 2, PCT_OPTIONS)}</b></div>
-<div><span>평균 시도 횟수</span><b>${fmtInt(r.attempts)}회</b></div>
-</div>` +
-    (r.items > 0 ? `<p class="muted">파괴 복구에 같은 장비가 평균 ${fmtSmall(r.items, 2)}개 필요합니다${params.replacementPrice ? ` (개당 ${fmtNum(params.replacementPrice)} → ${fmtNum(r.extraMeso)} 메소, 아래 합계에 포함)` : ". 장비 가격을 입력하면 비용에 포함됩니다"}.</p>` : "") +
+  const repair = r.items > 0 ? [{
+    label: "파괴 복구용 같은 장비", value: `평균 ${fmtSmall(r.items, 2)}개`,
+    note: params.replacementPrice ? `개당 ${fmtNum(params.replacementPrice)} → ${fmtNum(r.extraMeso)} 메소, 아래 합계에 포함` : "장비 가격을 입력하면 비용에 포함됩니다",
+  }] : [];
+  const html = head + tiles([
+    { label: "평균 강화 메소", value: `${fmtNum(r.meso)} 메소` },
+    { label: "평균 파괴 횟수", value: `${fmtSmall(r.booms, 2)}회` },
+    { label: "파괴 없이 성공할 확률", value: fmtPct(r.noBoomRate, 2, PCT_OPTIONS), tone: r.noBoomRate < 0.01 ? "warn" : "" },
+    { label: "평균 시도 횟수", value: `${fmtInt(r.attempts)}회` },
+    ...repair,
+  ]) +
     (r.noBoomRate < 0.01 ? '<p class="err">⚠ 파괴 없이 성공할 확률이 1% 미만인, 현실적으로 매우 어려운 목표입니다.</p>' : "") +
     `<div class="sim" data-sim="${esc(goal.id)}" data-incl="${params.replacementPrice ? 1 : 0}"><p class="muted">운에 따른 비용 구간 계산 중…</p></div>` +
     `<p class="muted">조건: ${esc(opts.join(" · "))}</p>${autoNote}` +
@@ -124,11 +128,12 @@ function renderSim(el, data) {
     return;
   }
   const incl = el.dataset.incl === "1" ? ", 장비 복구비 포함" : "";
-  el.innerHTML = `<h3>운에 따른 비용 <span class="sub">(모의 ${fmtInt(s.runs)}회${incl})</span></h3><div class="kv">
-<div><span>운 좋음 (상위 10%)</span><b>${fmtNum(s.total.p10)} 메소</b></div>
-<div><span>보통 (중간값)</span><b>${fmtNum(s.total.p50)} 메소</b></div>
-<div><span>운 나쁨 (하위 10%)</span><b>${fmtNum(s.total.p90)} 메소</b></div>
-<div><span>최악 1%</span><b>${fmtNum(s.total.p99)} 메소</b></div></div>
+  el.innerHTML = `<h3>운에 따른 비용 <span class="sub">(모의 ${fmtInt(s.runs)}회${incl})</span></h3>` + tiles([
+    { label: "운 좋음 (상위 10%)", value: `${fmtNum(s.total.p10)} 메소` },
+    { label: "보통 (중간값)", value: `${fmtNum(s.total.p50)} 메소` },
+    { label: "운 나쁨 (하위 10%)", value: `${fmtNum(s.total.p90)} 메소` },
+    { label: "최악 1%", value: `${fmtNum(s.total.p99)} 메소` },
+  ]) + `
 <p class="muted">10명 중 9명은 '운 나쁨' 금액 안에 끝납니다. 평균은 소수의 큰 손해 때문에 중간값보다 높게 나옵니다.</p>`;
 }
 

@@ -4,6 +4,7 @@ import { esc, fmtInt } from "./format.js";
 import { fold, foldState } from "./fold.js";
 import { load, save } from "./store.js";
 import { pickPreset } from "./presets.js";
+import { tiles } from "./tiles.js";
 import {
   pickJob, parseLevels, pointsInfo, baseWithoutHyper, applyLevels, damageFactor,
   efficiencyTable, optimize, cumulativeCost, nextCost, relevantStats,
@@ -35,19 +36,28 @@ export function analysisCtx(c, no, rules) {
   return { rules, stat: c?.stat, characterClass: c?.basic?.character_class, hyper: c?.hyper_stat, no: Number(no) };
 }
 
-/** "사용 X / 총 Y · 남은 Z". rules 가 없으면 "" */
+/** 사용 포인트·총 포인트·남은 포인트 타일 (총·남은 포인트를 모르면 "정보 없음"). rules 가 없으면 "" */
 export function pointsLineHtml(preset, remain, rules) {
   if (!rules?.cost) return "";
   const { used, remain: left, total } = pointsInfo(preset, remain, rules);
-  const text = total == null
-    ? `사용 ${fmtInt(used)} · 남은 포인트 정보 없음`
-    : `사용 ${fmtInt(used)} / 총 ${fmtInt(total)} · 남은 ${fmtInt(left)}`;
-  return `<p class="muted hyper-points">${text}</p>`;
+  return `<div class="hyper-points">${tiles(total == null
+    ? [{ label: "사용 포인트", value: fmtInt(used) }, { label: "남은 포인트", value: "정보 없음" }]
+    : [{ label: "사용 포인트", value: fmtInt(used) }, { label: "총 포인트", value: fmtInt(total) }, { label: "남은 포인트", value: fmtInt(left) }])}</div>`;
 }
 
 const usedOf = (rules, levels) => Object.values(levels ?? {}).reduce((a, lv) => a + cumulativeCost(rules, lv), 0);
 const signedPct = (v, digits = 2) => (Number.isFinite(v) ? `${v >= 0 ? "+" : ""}${v.toFixed(digits)}%` : "-");
 const gainOf = (f, base) => (base > 0 && Number.isFinite(f) ? (f / base - 1) * 100 : NaN);
+
+// 데미지 변화 타일. 현재 지표가 0이 아니면 증가율, 0이면(방어율을 못 뚫음) 돌파 여부. breakNote 는 돌파했을 때 보조 줄에 덧붙일 말
+function gainTile(label, current, factor, breakNote) {
+  if (current > 0) {
+    const gain = gainOf(factor, current);
+    return { label, value: signedPct(gain), tone: gain < 0 ? "warn" : gain > 0 ? "hi" : "" };
+  }
+  return { label, value: factor > 0 ? "방어율 돌파" : "돌파 못 함", tone: factor > 0 ? "hi" : "warn",
+    note: `${BLOCKED}${factor > 0 ? ` · ${breakNote.yes}` : breakNote.no ? ` · ${breakNote.no}` : ""}` };
+}
 
 /**
  * 프리셋 분석에 쓸 값을 모두 계산한다. 계산할 수 없으면 { reason }.
@@ -125,11 +135,10 @@ function recommendHtml(a) {
     return `<tr${cur !== rec ? ' class="diff"' : ""}><td>${esc(type)}</td><td class="n">${esc(cur)}</td>` +
       `<td class="n">${cur !== rec ? `<b class="good">${esc(rec)}</b>` : esc(rec)}</td></tr>`;
   }).join("");
-  const gainText = a.current > 0 ? `예상 데미지 ${signedPct(gainOf(a.rec.factor, a.current))}` :
-    `${BLOCKED}${a.rec.factor > 0 ? " · 추천 배분은 돌파" : " · 추천 배분도 돌파하지 못함"}`;
+  const gain = gainTile("예상 데미지", a.current, a.rec.factor, { yes: "추천 배분은 돌파", no: "추천 배분도 돌파하지 못함" });
   return `<h4>① 추천 배분</h4>${budgetText}` +
     `<table><thead><tr><th>스탯</th><th class="n">현재 Lv</th><th class="n">추천 Lv</th></tr></thead><tbody>${rows}</tbody></table>` +
-    `<p>${esc(gainText)} (사용 ${fmtInt(a.rec.used)} / 예산 ${fmtInt(a.budget)})</p>`;
+    tiles([gain, { label: "사용 포인트", value: fmtInt(a.rec.used) }, { label: "예산", value: fmtInt(a.budget) }]);
 }
 
 function efficiencyHtml(a, sim) {
@@ -159,8 +168,7 @@ function efficiencyHtml(a, sim) {
 function simHtml(a, sim) {
   const used = usedOf(a.rules, sim);
   const factor = damageFactor(applyLevels(a.base, sim, a.job, a.rules), { defense: a.opts.defense });
-  const gainText = a.current > 0 ? `현재 대비 데미지 ${signedPct(gainOf(factor, a.current))}` :
-    `${BLOCKED}${factor > 0 ? " · 이 조정은 돌파" : ""}`;
+  const gain = gainTile("현재 대비 데미지", a.current, factor, { yes: "이 조정은 돌파", no: "" });
   const btn = (stat, delta, label, blocked) =>
     `<button type="button" class="btn small" data-hyper-act="step" data-stat="${esc(stat)}" data-delta="${delta}"` +
     ` aria-label="${esc(stat)} 레벨 ${delta > 0 ? "올리기" : "내리기"}"${blocked ? " disabled" : ""}>${label}</button>`;
@@ -171,7 +179,7 @@ function simHtml(a, sim) {
   }).join("");
   return "<h4>③ 직접 조정해 보기</h4>" +
     `<table><tbody>${rows}</tbody></table>` +
-    `<p>사용 ${fmtInt(used)} / 예산 ${fmtInt(a.budget)} · ${esc(gainText)}</p>` +
+    tiles([gain, { label: "사용 포인트", value: fmtInt(used) }, { label: "예산", value: fmtInt(a.budget) }]) +
     '<div class="row"><button type="button" class="btn small" data-hyper-act="reset">현재로</button>' +
     `<button type="button" class="btn small" data-hyper-act="apply"${a.rec.reason ? " disabled" : ""}>추천 적용</button></div>`;
 }

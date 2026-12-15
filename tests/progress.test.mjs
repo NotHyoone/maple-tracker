@@ -149,7 +149,7 @@ test("목표 폼: created·레벨 start·공통 deadline 저장, 비레벨은 �
     assert.equal(saved[1].deadline, "2099-12-31");
     assert.equal(saved[1].start, undefined);
     assert.match(root.innerHTML, /로드맵 완료 <span data-roadmap-count>0\/1<\/span>/);
-    assert.match(root.innerHTML, /남은 기간 \d+일/);
+    assert.match(root.innerHTML, /<span>남은 기간<\/span><b>\d+일<\/b>/);
     saved[1].done = ["hexa-코어"];
     renderGoalsTab(root, ctx);
     assert.match(root.innerHTML, /value="1" data-roadmap-progress/);

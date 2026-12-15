@@ -72,37 +72,50 @@ function quantity(r) {
 
 const stepsText = (steps) => `단계별 ${steps.map((v) => fmtInt(v)).join("·")}개`;
 
-// 항목 문구: 수량 확정 "이름 n개 메소", 단계별·수량 없음 "이름 1개당 메소 (단계별 a·b개)", 환산 불가 "이름 n개 (사유)"
+// 항목: text(한 줄 문구, valueLine 용)와 label/value/note(타일, valueTiles 용)를 함께 만든다.
+// 수량 확정 "이름 n개 메소", 단계별·수량 없음 "이름 1개당 메소 (단계별 a·b개)", 환산 불가 "이름 n개 (사유)"
 function cubeValue(r, best) {
   const kind = CUBE_KIND[r.key], name = SHORT_NAME[r.key], q = quantity(r), row = best?.[kind];
   const count = q.n ? ` ${fmtInt(q.n)}개` : "";
-  if (!row) return { key: r.key, text: `${name}${count} (1회 비용 미확인)`, meso: null };
-  const slot = `${row.slot ?? "대표 장비"} ${KIND_LABEL[kind]} 1회 ${fmtNum(row.meso)}`;
+  if (!row) {
+    return { key: r.key, text: `${name}${count} (1회 비용 미확인)`, meso: null,
+      label: `${name}${count}`, value: "미확인", note: "1회 비용을 구할 수 없음" };
+  }
+  const who = `${row.slot ?? "대표 장비"} ${KIND_LABEL[kind]}`;
+  const slot = `${who} 1회 ${fmtNum(row.meso)}`;
   const total = q.n ? q.n * row.meso : NaN;
   if (Number.isFinite(total)) {
     const p = chanceWithin(row.chance, q.n);
-    const chance = p == null ? "" : `, ${fmtInt(q.n)}회 안에 좋아질 확률 ${fmtChance(p, row.chance === 1)}`;
-    return { key: r.key, meso: total, text: `${name} ${fmtInt(q.n)}개 ${fmtNum(total)} (${slot}${chance})` };
+    const chance = p == null ? "" : `${fmtInt(q.n)}회 안에 좋아질 확률 ${fmtChance(p, row.chance === 1)}`;
+    return { key: r.key, meso: total, text: `${name} ${fmtInt(q.n)}개 ${fmtNum(total)} (${slot}${chance ? `, ${chance}` : ""})`,
+      label: `${name} ${fmtInt(q.n)}개`, value: fmtNum(total), note: chance ? `${slot} · ${chance}` : slot };
   }
-  const who = `${row.slot ?? "대표 장비"} ${KIND_LABEL[kind]}`;
   const note = q.steps ? `${who}, ${stepsText(q.steps)}` : `${who} 기준`;
-  return { key: r.key, meso: null, text: `${name} 1개당 ${fmtNum(row.meso)} (${note})` };
+  return { key: r.key, meso: null, text: `${name} 1개당 ${fmtNum(row.meso)} (${note})`,
+    label: name, value: `1개당 ${fmtNum(row.meso)}`, note };
 }
 
 function fragmentValue(r, price) {
   const name = SHORT_NAME[r.key], q = quantity(r);
-  if (!price) return { key: r.key, meso: null, text: `${name}${q.n ? ` ${fmtInt(q.n)}개` : ""} (조각 시세를 넣으면 환산)` };
+  if (!price) {
+    return { key: r.key, meso: null, text: `${name}${q.n ? ` ${fmtInt(q.n)}개` : ""} (조각 시세를 넣으면 환산)`,
+      label: `${name}${q.n ? ` ${fmtInt(q.n)}개` : ""}`, value: "시세 입력 필요", note: "목표 탭에서 조각 시세를 넣으면 환산" };
+  }
   if (q.n) {
     const total = fragmentsToMeso(q.n, { fragment: { value: price } });
-    if (Number.isFinite(total)) return { key: r.key, meso: total, text: `${name} ${fmtInt(q.n)}개 ${fmtNum(total)}` };
+    if (Number.isFinite(total)) {
+      return { key: r.key, meso: total, text: `${name} ${fmtInt(q.n)}개 ${fmtNum(total)}`,
+        label: `${name} ${fmtInt(q.n)}개`, value: fmtNum(total), note: `조각 1개 ${fmtNum(price)} 기준` };
+    }
   }
   const steps = q.steps ? ` (${stepsText(q.steps)})` : "";
-  return { key: r.key, meso: null, text: `${name} 1개당 ${fmtNum(price)}${steps}` };
+  return { key: r.key, meso: null, text: `${name} 1개당 ${fmtNum(price)}${steps}`,
+    label: name, value: `1개당 ${fmtNum(price)}`, note: q.steps ? stepsText(q.steps) : "" };
 }
 
 /**
- * 이벤트 보상 → [{ key, text, meso }] (보상 순서대로, 환산 대상만).
- * meso 는 수량이 확정된 항목의 메소 상당액이고, 단계별·수량 없음·환산 불가는 null (합계에 넣지 않는다).
+ * 이벤트 보상 → [{ key, text, meso, label, value, note }] (보상 순서대로, 환산 대상만).
+ * text 는 한 줄 문구(valueLine), label·value·note 는 타일(valueTiles)용이다. meso 는 수량이 확정된 항목의 메소 상당액이고, 단계별·수량 없음·환산 불가는 null (합계에 넣지 않는다).
  * rewards = 이벤트의 rewards 배열, potentialRows = analyzeUpgrades 의 potential 순위표(없으면 큐브는 "구할 수 없음"), prices = loadPrices() 결과.
  * 같은 key 가 여러 번 나오면 첫 항목만 쓴다.
  */
@@ -129,4 +142,22 @@ export function valueLine(values) {
   const known = list.filter((v) => typeof v.meso === "number" && Number.isFinite(v.meso) && v.meso >= 0);
   const head = known.length >= 2 ? `보상 가치(메소 환산) 약 ${fmtNum(known.reduce((sum, v) => sum + v.meso, 0))}` : "보상 가치(메소 환산)";
   return `${head} — ${list.map((v) => v.text).join(" · ")}`;
+}
+
+/**
+ * rewardValues 결과 → 타일 항목 [{ label, value, note?, tone? }] (tiles/fillTiles 입력). 환산 항목이 없으면 [].
+ * 항목이 있으면 맨 앞에 항상 합계 타일(tone "hi", "보상 가치(메소 환산)")을 두고 이어서 항목별 타일을 보상 순서대로 둔다.
+ * 합계 값: 메소가 확정된 항목이 하나 이상이면 "약 X"(하나뿐이면 그 값, 합계에서 빠진 항목이 있으면 보조 줄 "합계에서 n개 제외(미확인·단계별 등)"), 없으면 "—"와 보조 줄 "수량이 확정된 항목 없음".
+ * 단계별·수량 없음·환산 불가 항목은 합계에서 빠진다(타일은 그대로 나온다).
+ */
+export function valueTiles(values) {
+  const list = (Array.isArray(values) ? values : []).filter((v) => isObj(v) && typeof v.label === "string" && v.label && typeof v.value === "string" && v.value);
+  if (!list.length) return [];
+  const known = list.filter((v) => typeof v.meso === "number" && Number.isFinite(v.meso) && v.meso >= 0);
+  const left = list.length - known.length; // 합계에서 빠진 항목(비용 미확인·단계별·수량 없음·시세 없음)
+  const head = known.length
+    ? { label: "보상 가치(메소 환산)", value: `약 ${fmtNum(known.reduce((sum, v) => sum + v.meso, 0))}`, tone: "hi",
+      note: left ? `합계에서 ${left}개 제외(미확인·단계별 등)` : "" }
+    : { label: "보상 가치(메소 환산)", value: "—", note: "수량이 확정된 항목 없음", tone: "hi" };
+  return [head, ...list.map((v) => ({ label: v.label, value: v.value, note: typeof v.note === "string" ? v.note : "" }))];
 }

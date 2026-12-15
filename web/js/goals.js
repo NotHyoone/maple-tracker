@@ -3,6 +3,7 @@ import { esc, fmtNum, fmtInt, leftBadge, DAY } from "./format.js";
 import { fold, foldCard, foldState } from "./fold.js";
 import { goalStart, levelProgress, pace } from "./progress.js";
 import { relatedEvents } from "./goalevents.js";
+import { tiles } from "./tiles.js";
 import * as store from "./store.js";
 import { listPresets, savePreset, applyPreset, deletePreset } from "./settingpresets.js";
 import { buildExpTable, remainingExp, dailyExpGain } from "./calc/level.js";
@@ -55,10 +56,11 @@ function levelResult(goal, c, ctx) {
   }
   const perDay = dailyExpGain(c.history, table);
   const days = perDay > 0 ? Math.ceil(r.remaining / perDay) : null;
-  return { steps, html: `${head}<div class="kv">` +
-    `<div><span>남은 경험치</span><b>${fmtNum(r.remaining)}</b></div>` +
-    `<div><span>최근 하루 평균</span><b>${perDay != null ? fmtNum(perDay) : "기록 중"}</b></div>` +
-    `<div><span>예상 기간</span><b>${days != null ? `약 ${days}일` : "-"}</b></div></div>` +
+  return { steps, html: head + tiles([
+    { label: "남은 경험치", value: fmtNum(r.remaining) },
+    { label: "최근 하루 평균", value: perDay != null ? fmtNum(perDay) : "기록 중" },
+    { label: "예상 기간", value: days != null ? `약 ${days}일` : "-" },
+  ]) +
     (r.approx ? '<p class="muted">일부 레벨은 실측 근사값(오차 0.01% 이하)으로 계산했습니다.</p>' : "") +
     (perDay == null ? '<p class="muted">예상 기간은 이틀 이상 기록이 쌓이면 표시됩니다.</p>' : "") };
 }
@@ -73,7 +75,7 @@ function hexaResult(goal, c, ctx) {
   const list = '<ul class="list">' + g.rows.map((r) =>
     `<li><span>${esc(r.name)}<br><span class="sub">${esc(r.type)}</span></span><span class="r">Lv.${r.from} → ${esc(goal.target)}` +
     (r.cost ? `<br>솔 에르다 ${fmtInt(r.cost.sol_erda)} · 조각 ${fmtInt(r.cost.fragment)}` : '<br><span class="sub">재료표 미확인</span>') + "</span></li>").join("") + "</ul>";
-  const kv = (t) => `<div class="kv"><div><span>솔 에르다</span><b>${fmtInt(t.sol_erda)}개</b></div><div><span>솔 에르다 조각</span><b>${fmtInt(t.fragment)}개</b></div></div>`;
+  const kv = (t) => tiles([{ label: "솔 에르다", value: `${fmtInt(t.sol_erda)}개` }, { label: "솔 에르다 조각", value: `${fmtInt(t.fragment)}개` }]);
   let total;
   if (g.total) total = kv(g.total);
   else if (g.partial) total = '<p class="muted">재료표가 있는 코어만 합친 값입니다.</p>' + kv(g.partial) +
@@ -110,8 +112,10 @@ function symbolResult(goal, c, ctx) {
   const totalGrowth = known.reduce((a, x) => a + x.r.growth, 0);
   const mesoUnknown = rows.some((x) => x.r.meso == null);
   const mesoKnown = rows.filter((x) => x.r.meso != null);
-  const html = head + `<div class="kv"><div><span>더 모아야 할 성장치 합계</span><b>${fmtInt(totalGrowth)}</b></div>` +
-    `<div><span>강화 메소</span><b>${mesoUnknown ? "비용표 미확인" : `${fmtNum(rows.reduce((a, x) => a + x.r.meso, 0))} 메소`}</b></div></div>` +
+  const html = head + tiles([
+    { label: "더 모아야 할 성장치 합계", value: fmtInt(totalGrowth) },
+    { label: "강화 메소", value: mesoUnknown ? "비용표 미확인" : `${fmtNum(rows.reduce((a, x) => a + x.r.meso, 0))} 메소` },
+  ]) +
     (rows.some(({ r }) => r.growth != null && !dailyOf(r)) ? '<p class="muted">하루 획득량을 모르는 심볼은 목표에 하루 획득량을 입력하면 예상 기간을 계산합니다.</p>' : "") +
     (Number(goal.perDay) ? `<p class="muted">하루 ${fmtInt(goal.perDay)}개 기준</p>` : '<p class="muted">예상 기간은 공식 일일 퀘스트 지급량 기준이며 주간 컨텐츠 등은 빠져 있습니다.</p>') +
     list + '<p class="muted">강화 메소 출처: 인벤 심볼 강화표(아케인은 2026-09-17 업데이트의 30% 인하 반영)</p>';
@@ -138,7 +142,9 @@ export function setupResult(goal, c, ctx) {
   const table = '<div class="setup-table"><table><thead><tr><th>부위</th><th>현재 옵션</th><th>상태·목표 옵션</th><th>1회 확률</th><th>평균 횟수</th><th>기대 메소</th></tr></thead>' +
     `<tbody>${body}</tbody></table></div>`;
   return { html: `<h3>${esc(setup.label)}</h3><p>${esc(goal.text || "")}</p>` +
-    `<p>${esc(goal.kind === "additional" ? "에디셔널 잠재능력" : "잠재능력 (윗잠)")} · ${esc(goal.min)}줄 이상 · 충족 ${esc(plan.done.length)} / 작업 필요 ${esc(plan.todo.length)} / 불가 ${esc(plan.impossible.length)}</p>` +
+    `<p>${esc(goal.kind === "additional" ? "에디셔널 잠재능력" : "잠재능력 (윗잠)")} · ${esc(goal.min)}줄 이상</p>` +
+    tiles([{ label: "충족", value: `${plan.done.length}부위` }, { label: "작업 필요", value: `${plan.todo.length}부위` },
+      { label: "불가", value: `${plan.impossible.length}부위`, tone: plan.impossible.length ? "warn" : "" }]) +
     (goal.id == null ? table : fold({ id: `goal:${goal.id}:setup-table`, title: "부위별 표 보기", body: table })) +
     '<h3>다음에 할 일</h3>' +
     (plan.nextSteps.length ? `<ol>${plan.nextSteps.map((s) => `<li>${esc(s.slot)}: ${esc(s.text)}</li>`).join("")}</ol>` : '<p class="muted">작업할 수 있는 장비가 없습니다.</p>') +
@@ -192,8 +198,10 @@ function progressBlock(goal, res, c, ctx, now) {
     if (goal.deadline) {
       const p = pace({ remaining: remainingExp(current, goal.target, table).remaining,
         perDay: dailyExpGain(c.history, table), deadline: goal.deadline, now });
-      deadlineText = `<div class="kv"><div><span>하루 필요 경험치</span><b>${p.overdue ? "마감 지남" : p.needPerDay == null ? "기록 중" : fmtNum(Math.ceil(p.needPerDay))}</b></div>` +
-        `<div><span>현재 속도 예상 완료일</span><b>${p.etaDate ? esc(p.etaDate.toLocaleDateString("ko-KR", { timeZone: "Asia/Seoul" })) : "기록 중"}</b></div></div>` +
+      deadlineText = tiles([
+        { label: "하루 필요 경험치", value: p.overdue ? "마감 지남" : p.needPerDay == null ? "기록 중" : fmtNum(Math.ceil(p.needPerDay)), tone: p.overdue ? "warn" : "" },
+        { label: "현재 속도 예상 완료일", value: p.etaDate ? p.etaDate.toLocaleDateString("ko-KR", { timeZone: "Asia/Seoul" }) : "기록 중" },
+      ]) +
         `<p class="${p.onTrack === true ? "good" : p.onTrack === false ? "err" : "muted"}">${p.onTrack === true ? "목표 날짜 내 달성 가능" : p.onTrack === false ? (p.overdue ? "목표 날짜가 지났습니다" : "현재 속도로는 목표 날짜 초과 예상") : "제때 가능 여부: 기록 중"}</p>`;
     }
   } else {
@@ -203,7 +211,8 @@ function progressBlock(goal, res, c, ctx, now) {
     if (goal.deadline) {
       const p = pace({ deadline: goal.deadline, now });
       const end = Date.parse(`${goal.deadline}T23:59:59.999+09:00`);
-      deadlineText = `<p class="muted">${p.overdue ? "마감 지남" : Number.isFinite(end) ? `남은 기간 ${esc(Math.ceil((end - now) / DAY))}일` : "목표 날짜 확인 필요"}</p>`;
+      deadlineText = tiles([p.overdue ? { label: "남은 기간", value: "마감 지남", tone: "warn" }
+        : Number.isFinite(end) ? { label: "남은 기간", value: `${Math.ceil((end - now) / DAY)}일` } : { label: "남은 기간", value: "목표 날짜 확인 필요" }]);
     }
   }
   return `<div class="goal-progress"><p class="sub">${description}</p>` +

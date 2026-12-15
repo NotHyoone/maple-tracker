@@ -1,6 +1,7 @@
 // 목표 탭의 잠재능력 목표: 장비·윗잠/에디·목표 등급·옵션 조건 → 확률, 평균 재설정 횟수, 메소
 import { esc, fmtNum, fmtInt, fmtPct } from "./format.js";
 import { equipmentSteps } from "./roadmap.js";
+import { tiles } from "./tiles.js";
 import {
   GRADES, GRADE_KO, KINDS, tableFor, partCode, conditionProbability, makePredicate, expectedPotential, potentialQuantiles,
 } from "./calc/potential.js";
@@ -89,10 +90,12 @@ export function potentialResult(goal, c, ctx) {
   const opt = optionProb != null
     ? `<li><span>${esc(condText(goal))}<br><span class="sub">1회 확률 ${formatProbability(optionProb)}</span></span><span class="r">평균 ${fmtInt(e.optionAttempts)}회<br>${fmtNum(e.optionAttempts * e.optCost)} 메소</span></li>` : "";
   const html = head +
-    `<div class="kv"><div><span>평균 재설정 횟수</span><b>${fmtInt(e.attempts)}회</b></div><div><span>평균 메소</span><b>${fmtNum(e.meso)} 메소</b></div></div>` +
+    tiles([{ label: "평균 재설정 횟수", value: `${fmtInt(e.attempts)}회` }, { label: "평균 메소", value: `${fmtNum(e.meso)} 메소` }]) +
     `<ul class="list">${steps}${opt}</ul>` +
-    (q ? `<h3>운에 따른 비용</h3><div class="kv"><div><span>운 좋음 (상위 10%)</span><b>${fmtNum(q.p10)} 메소</b></div><div><span>보통 (중간값)</span><b>${fmtNum(q.p50)} 메소</b></div>` +
-      `<div><span>운 나쁨 (하위 10%)</span><b>${fmtNum(q.p90)} 메소</b></div><div><span>최악 1%</span><b>${fmtNum(q.p99)} 메소</b></div></div>` : "") +
+    (q ? "<h3>운에 따른 비용</h3>" + tiles([
+      { label: "운 좋음 (상위 10%)", value: `${fmtNum(q.p10)} 메소` }, { label: "보통 (중간값)", value: `${fmtNum(q.p50)} 메소` },
+      { label: "운 나쁨 (하위 10%)", value: `${fmtNum(q.p90)} 메소` }, { label: "최악 1%", value: `${fmtNum(q.p99)} 메소` },
+    ]) : "") +
     '<p class="muted">메소 재설정 기준. 등급 상승 확률·천장·비용과 줄별 옵션 확률은 넥슨 공식 확률 공개 자료' +
     (kind === "additional" ? "(에디셔널 재설정 비용만 계산기 출처 1곳)" : "") +
     '입니다. 등급이 오르는 순간의 옵션과 "이전과 같은 결과는 다시 뽑음" 규칙은 무시한 근사입니다.</p>';
