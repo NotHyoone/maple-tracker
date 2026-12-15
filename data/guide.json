@@ -57,6 +57,7 @@
     }
    ],
    "starforce_avg": 13.8,
+   "potential_summary": "윗잠 레전드리 9·유니크 8·에픽 3 / 에디 레전드리 1·유니크 2·에픽 13·레어 2",
    "union_level": 8607,
    "artifact_ap": 1,
    "artifact_crystals_low": 1,
@@ -82,16 +83,34 @@
     "notice_id": 1416,
     "title": "메이플스토리X 블루 아카이브",
     "url": "https://maplestory.nexon.com/News/Event/1416",
-    "score": 6,
+    "score": 7,
     "category": "헥사/6차 전직",
-    "reason": "HEXA 코어 평균 Lv.7.1/30. 낮은 코어: 오버로드 : 템플러 온슬로트 Lv.1, 오버로드 : 바르가르 트라이던트 Lv.1, 인보크/오버로드 : 아즈라스 Lv.1",
+    "reason": "솔 에르다/솔 에르다 조각 선택권 1·3개(단계별) 외 8종 → 솔 에르다 또는 조각을 골라 HEXA 코어 강화. HEXA 코어 평균 Lv.7.1/30. 낮은 코어: 오버로드 : 템플러 온슬로트 Lv.1, 오버로드 : 바르가르 트라이던트 Lv.1, 인보크/오버로드 : 아즈라스 Lv.1.",
     "rewards": [
-     "상급 EXP 교환권",
-     "VIP 사우나 이용권",
-     "경험치 4배 쿠폰 (30분)",
-     "솔 에르다 / 솔 에르다 조각 선택권"
+     "솔 에르다/솔 에르다 조각 선택권 1·3개(단계별)",
+     "VIP 부스터 ×10",
+     "상급 EXP 교환권 1,000·2,000개(단계별)",
+     "VIP 사우나 이용권 ×2",
+     "경험치 4배 쿠폰 (30분) 2·4개(단계별)"
     ],
     "days_left": 1.4,
+    "upcoming": false
+   },
+   {
+    "notice_id": 1410,
+    "title": "프리미엄PC방 접속보상 이벤트",
+    "url": "https://maplestory.nexon.com/News/Event/1410",
+    "score": 7,
+    "category": "헥사/6차 전직",
+    "reason": "솔 에르다/솔 에르다 조각 선택권 ×4 외 4종 → 솔 에르다 또는 조각을 골라 HEXA 코어 강화. HEXA 코어 평균 Lv.7.1/30. 낮은 코어: 오버로드 : 템플러 온슬로트 Lv.1, 오버로드 : 바르가르 트라이던트 Lv.1, 인보크/오버로드 : 아즈라스 Lv.1.",
+    "rewards": [
+     "솔 에르다/솔 에르다 조각 선택권 ×4",
+     "VIP 부스터 3·2개(단계별)",
+     "VIP 사우나 이용권 ×1",
+     "카르마 블랙 큐브 ×30",
+     "카르마 화이트 에디셔널 큐브 ×30"
+    ],
+    "days_left": 2.4,
     "upcoming": false
    },
    {
@@ -100,12 +119,11 @@
     "url": "https://maplestory.nexon.com/News/Event/1414",
     "score": 6,
     "category": "헥사/6차 전직",
-    "reason": "HEXA 코어 평균 Lv.7.1/30. 낮은 코어: 오버로드 : 템플러 온슬로트 Lv.1, 오버로드 : 바르가르 트라이던트 Lv.1, 인보크/오버로드 : 아즈라스 Lv.1",
+    "reason": "솔 에르다/솔 에르다 조각 선택권 외 2종 → 솔 에르다 또는 조각을 골라 HEXA 코어 강화. HEXA 코어 평균 Lv.7.1/30. 낮은 코어: 오버로드 : 템플러 온슬로트 Lv.1, 오버로드 : 바르가르 트라이던트 Lv.1, 인보크/오버로드 : 아즈라스 Lv.1.",
     "rewards": [
+     "솔 에르다/솔 에르다 조각 선택권",
      "경험치 4배 쿠폰 (30분)",
-     "상급 EXP 교환권",
-     "솔 에르다 / 솔 에르다 조각",
-     "솔 에르다 / 솔 에르다 조각 선택권"
+     "상급 EXP 교환권"
     ],
     "days_left": 1.4,
     "upcoming": false
@@ -116,25 +134,9 @@
     "url": "https://maplestory.nexon.com/News/Event/1334",
     "score": 6,
     "category": "경험치/레벨업",
-    "reason": "Lv.287 (48.6%) — 지금 속도면 다음 레벨까지 약 19일. 경험치 이벤트를 챙기면 레벨업이 빨라집니다.",
+    "reason": "Lv.287 (48.6%) — 지금 속도면 다음 레벨까지 약 19일. 경험치 이벤트를 챙기면 레벨업이 빨라집니다. (본문이 이미지라 공지에서 보상 확인 필요)",
     "rewards": [],
     "days_left": 1.4,
-    "upcoming": false
-   },
-   {
-    "notice_id": 1410,
-    "title": "프리미엄PC방 접속보상 이벤트",
-    "url": "https://maplestory.nexon.com/News/Event/1410",
-    "score": 6,
-    "category": "헥사/6차 전직",
-    "reason": "HEXA 코어 평균 Lv.7.1/30. 낮은 코어: 오버로드 : 템플러 온슬로트 Lv.1, 오버로드 : 바르가르 트라이던트 Lv.1, 인보크/오버로드 : 아즈라스 Lv.1",
-    "rewards": [
-     "프리미엄 PC방 접속 보상 이벤트",
-     "일일 누적 접속 시간 보상",
-     "주말 누적 접속 시간 보상",
-     "총 누적 접속 시간 보상"
-    ],
-    "days_left": 2.4,
     "upcoming": false
    },
    {
@@ -143,12 +145,13 @@
     "url": "https://maplestory.nexon.com/News/Event/1411",
     "score": 5,
     "category": "헥사/6차 전직",
-    "reason": "HEXA 코어 평균 Lv.7.1/30. 낮은 코어: 오버로드 : 템플러 온슬로트 Lv.1, 오버로드 : 바르가르 트라이던트 Lv.1, 인보크/오버로드 : 아즈라스 Lv.1",
+    "reason": "솔 에르다/솔 에르다 조각 선택권 외 6종 → 솔 에르다 또는 조각을 골라 HEXA 코어 강화. HEXA 코어 평균 Lv.7.1/30. 낮은 코어: 오버로드 : 템플러 온슬로트 Lv.1, 오버로드 : 바르가르 트라이던트 Lv.1, 인보크/오버로드 : 아즈라스 Lv.1.",
     "rewards": [
+     "솔 에르다/솔 에르다 조각 선택권",
+     "솔 에르다 조각 교환권",
+     "솔 에르다",
      "경험치 4배 쿠폰 (30분)",
-     "VIP 사우나 이용권",
-     "상급 EXP 교환권",
-     "솔 에르다/솔 에르다 조각 선택권"
+     "VIP 사우나 이용권"
     ],
     "days_left": 15.4,
     "upcoming": false
@@ -159,10 +162,8 @@
     "url": "https://maplestory.nexon.com/News/Event/1413",
     "score": 4,
     "category": "장비 강화",
-    "reason": "장착 장비 평균 스타포스 13.8성. 강화 할인·확률 이벤트 때 몰아서 강화하세요.",
+    "reason": "장착 장비 평균 스타포스 13.8성. 강화 할인·확률 이벤트 때 몰아서 강화하세요. (본문이 이미지라 공지에서 보상 확인 필요)",
     "rewards": [
-     "크레딧 획득 방법",
-     "소라의 메소샵 판매 물품",
      "카르마 놀라운 긍정의 혼돈 주문서 100%",
      "펫장비 능력치 이전 주문서"
     ],
@@ -175,7 +176,7 @@
     "url": "https://maplestory.nexon.com/News/Event/1384",
     "score": 3,
     "category": "버닝/신규 육성",
-    "reason": "본캐는 해당 없지만, 260 미만 부캐 52명을 키울 때 쓰기 좋습니다(유니온·링크 스킬).",
+    "reason": "본캐는 해당 없지만, 260 미만 부캐 52명을 키울 때 쓰기 좋습니다(유니온·링크 스킬). (본문이 이미지라 공지에서 보상 확인 필요)",
     "rewards": [],
     "days_left": 1.4,
     "upcoming": false
@@ -205,6 +206,7 @@
     }
    ],
    "starforce_avg": 15.0,
+   "potential_summary": "윗잠 유니크 2·에픽 4·레어 4",
    "union_level": 8607,
    "artifact_ap": 1,
    "artifact_crystals_low": 1,
@@ -256,16 +258,34 @@
     "notice_id": 1416,
     "title": "메이플스토리X 블루 아카이브",
     "url": "https://maplestory.nexon.com/News/Event/1416",
-    "score": 6,
+    "score": 7,
     "category": "헥사/6차 전직",
-    "reason": "HEXA 코어 평균 Lv.1.0/30. 낮은 코어: 언페이딩 글로리 Lv.1",
+    "reason": "솔 에르다/솔 에르다 조각 선택권 1·3개(단계별) 외 9종 → 솔 에르다 또는 조각을 골라 HEXA 코어 강화. HEXA 코어 평균 Lv.1.0/30. 낮은 코어: 언페이딩 글로리 Lv.1.",
     "rewards": [
-     "상급 EXP 교환권",
-     "VIP 사우나 이용권",
-     "경험치 4배 쿠폰 (30분)",
-     "솔 에르다 / 솔 에르다 조각 선택권"
+     "솔 에르다/솔 에르다 조각 선택권 1·3개(단계별)",
+     "VIP 부스터 ×10",
+     "상급 EXP 교환권 1,000·2,000개(단계별)",
+     "VIP 사우나 이용권 ×2",
+     "경험치 4배 쿠폰 (30분) 2·4개(단계별)"
     ],
     "days_left": 1.4,
+    "upcoming": false
+   },
+   {
+    "notice_id": 1410,
+    "title": "프리미엄PC방 접속보상 이벤트",
+    "url": "https://maplestory.nexon.com/News/Event/1410",
+    "score": 7,
+    "category": "헥사/6차 전직",
+    "reason": "솔 에르다/솔 에르다 조각 선택권 ×4 외 4종 → 솔 에르다 또는 조각을 골라 HEXA 코어 강화. HEXA 코어 평균 Lv.1.0/30. 낮은 코어: 언페이딩 글로리 Lv.1.",
+    "rewards": [
+     "솔 에르다/솔 에르다 조각 선택권 ×4",
+     "VIP 부스터 3·2개(단계별)",
+     "VIP 사우나 이용권 ×1",
+     "카르마 블랙 큐브 ×30",
+     "카르마 화이트 에디셔널 큐브 ×30"
+    ],
+    "days_left": 2.4,
     "upcoming": false
    },
    {
@@ -274,12 +294,11 @@
     "url": "https://maplestory.nexon.com/News/Event/1414",
     "score": 6,
     "category": "헥사/6차 전직",
-    "reason": "HEXA 코어 평균 Lv.1.0/30. 낮은 코어: 언페이딩 글로리 Lv.1",
+    "reason": "솔 에르다/솔 에르다 조각 선택권 외 2종 → 솔 에르다 또는 조각을 골라 HEXA 코어 강화. HEXA 코어 평균 Lv.1.0/30. 낮은 코어: 언페이딩 글로리 Lv.1.",
     "rewards": [
+     "솔 에르다/솔 에르다 조각 선택권",
      "경험치 4배 쿠폰 (30분)",
-     "상급 EXP 교환권",
-     "솔 에르다 / 솔 에르다 조각",
-     "솔 에르다 / 솔 에르다 조각 선택권"
+     "상급 EXP 교환권"
     ],
     "days_left": 1.4,
     "upcoming": false
@@ -290,25 +309,9 @@
     "url": "https://maplestory.nexon.com/News/Event/1334",
     "score": 6,
     "category": "경험치/레벨업",
-    "reason": "Lv.260 (35.2%) — 지금 속도면 다음 레벨까지 약 16일. 경험치 이벤트를 챙기면 레벨업이 빨라집니다.",
+    "reason": "Lv.260 (35.2%) — 지금 속도면 다음 레벨까지 약 16일. 경험치 이벤트를 챙기면 레벨업이 빨라집니다. (본문이 이미지라 공지에서 보상 확인 필요)",
     "rewards": [],
     "days_left": 1.4,
-    "upcoming": false
-   },
-   {
-    "notice_id": 1410,
-    "title": "프리미엄PC방 접속보상 이벤트",
-    "url": "https://maplestory.nexon.com/News/Event/1410",
-    "score": 6,
-    "category": "헥사/6차 전직",
-    "reason": "HEXA 코어 평균 Lv.1.0/30. 낮은 코어: 언페이딩 글로리 Lv.1",
-    "rewards": [
-     "프리미엄 PC방 접속 보상 이벤트",
-     "일일 누적 접속 시간 보상",
-     "주말 누적 접속 시간 보상",
-     "총 누적 접속 시간 보상"
-    ],
-    "days_left": 2.4,
     "upcoming": false
    },
    {
@@ -317,12 +320,13 @@
     "url": "https://maplestory.nexon.com/News/Event/1411",
     "score": 5,
     "category": "헥사/6차 전직",
-    "reason": "HEXA 코어 평균 Lv.1.0/30. 낮은 코어: 언페이딩 글로리 Lv.1",
+    "reason": "솔 에르다/솔 에르다 조각 선택권 외 7종 → 솔 에르다 또는 조각을 골라 HEXA 코어 강화. HEXA 코어 평균 Lv.1.0/30. 낮은 코어: 언페이딩 글로리 Lv.1.",
     "rewards": [
+     "솔 에르다/솔 에르다 조각 선택권",
+     "솔 에르다 조각 교환권",
+     "솔 에르다",
      "경험치 4배 쿠폰 (30분)",
-     "VIP 사우나 이용권",
-     "상급 EXP 교환권",
-     "솔 에르다/솔 에르다 조각 선택권"
+     "VIP 사우나 이용권"
     ],
     "days_left": 15.4,
     "upcoming": false
@@ -333,10 +337,8 @@
     "url": "https://maplestory.nexon.com/News/Event/1413",
     "score": 4,
     "category": "장비 강화",
-    "reason": "장착 장비 평균 스타포스 15.0성. 강화 할인·확률 이벤트 때 몰아서 강화하세요.",
+    "reason": "장착 장비 평균 스타포스 15.0성. 강화 할인·확률 이벤트 때 몰아서 강화하세요. (본문이 이미지라 공지에서 보상 확인 필요)",
     "rewards": [
-     "크레딧 획득 방법",
-     "소라의 메소샵 판매 물품",
      "카르마 놀라운 긍정의 혼돈 주문서 100%",
      "펫장비 능력치 이전 주문서"
     ],
@@ -349,7 +351,7 @@
     "url": "https://maplestory.nexon.com/News/Event/1384",
     "score": 3,
     "category": "버닝/신규 육성",
-    "reason": "본캐는 해당 없지만, 260 미만 부캐 52명을 키울 때 쓰기 좋습니다(유니온·링크 스킬).",
+    "reason": "본캐는 해당 없지만, 260 미만 부캐 52명을 키울 때 쓰기 좋습니다(유니온·링크 스킬). (본문이 이미지라 공지에서 보상 확인 필요)",
     "rewards": [],
     "days_left": 1.4,
     "upcoming": false
@@ -398,6 +400,7 @@
    "hexa_count": 0,
    "low_cores": [],
    "starforce_avg": 11.384615384615385,
+   "potential_summary": "윗잠 에픽 15 / 에디 레어 7",
    "union_level": 8607,
    "artifact_ap": 1,
    "artifact_crystals_low": 1,
@@ -446,30 +449,48 @@
   },
   "recommendations": [
    {
+    "notice_id": 1416,
+    "title": "메이플스토리X 블루 아카이브",
+    "url": "https://maplestory.nexon.com/News/Event/1416",
+    "score": 6,
+    "category": "경험치/레벨업",
+    "reason": "성장의 비약 (200~269) 외 9종 → 레벨업용 경험치 아이템 (Lv.200~269 캐릭터용). Lv.250 (7.2%) — 지금 속도면 다음 레벨까지 약 0일.",
+    "rewards": [
+     "성장의 비약 (200~269)",
+     "VIP 부스터 ×10",
+     "상급 EXP 교환권 1,000·2,000개(단계별)",
+     "VIP 사우나 이용권 ×2",
+     "경험치 4배 쿠폰 (30분) 2·4개(단계별)"
+    ],
+    "days_left": 1.4,
+    "upcoming": false
+   },
+   {
     "notice_id": 1384,
     "title": "하이퍼 버닝 부스터를 드려요!",
     "url": "https://maplestory.nexon.com/News/Event/1384",
     "score": 6,
     "category": "버닝/신규 육성",
-    "reason": "Lv.250로 버닝 혜택을 받을 수 있는 구간입니다.",
+    "reason": "Lv.250로 버닝 혜택을 받을 수 있는 구간입니다. (본문이 이미지라 공지에서 보상 확인 필요)",
     "rewards": [],
     "days_left": 1.4,
     "upcoming": false
    },
    {
-    "notice_id": 1416,
-    "title": "메이플스토리X 블루 아카이브",
-    "url": "https://maplestory.nexon.com/News/Event/1416",
-    "score": 5,
+    "notice_id": 1410,
+    "title": "프리미엄PC방 접속보상 이벤트",
+    "url": "https://maplestory.nexon.com/News/Event/1410",
+    "score": 6,
     "category": "경험치/레벨업",
-    "reason": "Lv.250 (7.2%) — 지금 속도면 다음 레벨까지 약 0일. 경험치 이벤트를 챙기면 레벨업이 빨라집니다.",
+    "reason": "VIP 사우나 이용권 ×1 외 4종 → VIP 사우나 이용으로 경험치 획득. Lv.250 (7.2%) — 지금 속도면 다음 레벨까지 약 0일.",
     "rewards": [
-     "상급 EXP 교환권",
-     "VIP 사우나 이용권",
-     "경험치 4배 쿠폰 (30분)",
-     "솔 에르다 / 솔 에르다 조각 선택권"
+     "VIP 사우나 이용권 ×1",
+     "VIP 부스터 3·2개(단계별)",
+     "카르마 블랙 큐브 ×30",
+     "카르마 화이트 에디셔널 큐브 ×30",
+     "솔 에르다/솔 에르다 조각 선택권 ×4"
     ],
-    "days_left": 1.4,
+    "days_left": 2.4,
     "upcoming": false
    },
    {
@@ -478,12 +499,11 @@
     "url": "https://maplestory.nexon.com/News/Event/1414",
     "score": 5,
     "category": "경험치/레벨업",
-    "reason": "Lv.250 (7.2%) — 지금 속도면 다음 레벨까지 약 0일. 경험치 이벤트를 챙기면 레벨업이 빨라집니다.",
+    "reason": "경험치 4배 쿠폰 (30분) 외 2종 → 30분 동안 사냥 경험치 4배. Lv.250 (7.2%) — 지금 속도면 다음 레벨까지 약 0일.",
     "rewards": [
      "경험치 4배 쿠폰 (30분)",
      "상급 EXP 교환권",
-     "솔 에르다 / 솔 에르다 조각",
-     "솔 에르다 / 솔 에르다 조각 선택권"
+     "솔 에르다/솔 에르다 조각 선택권"
     ],
     "days_left": 1.4,
     "upcoming": false
@@ -494,7 +514,7 @@
     "url": "https://maplestory.nexon.com/News/Event/1334",
     "score": 5,
     "category": "경험치/레벨업",
-    "reason": "Lv.250 (7.2%) — 지금 속도면 다음 레벨까지 약 0일. 경험치 이벤트를 챙기면 레벨업이 빨라집니다.",
+    "reason": "Lv.250 (7.2%) — 지금 속도면 다음 레벨까지 약 0일. 경험치 이벤트를 챙기면 레벨업이 빨라집니다. (본문이 이미지라 공지에서 보상 확인 필요)",
     "rewards": [],
     "days_left": 1.4,
     "upcoming": false
@@ -505,10 +525,8 @@
     "url": "https://maplestory.nexon.com/News/Event/1413",
     "score": 4,
     "category": "장비 강화",
-    "reason": "장착 장비 평균 스타포스 11.4성. 강화 할인·확률 이벤트 때 몰아서 강화하세요.",
+    "reason": "장착 장비 평균 스타포스 11.4성. 강화 할인·확률 이벤트 때 몰아서 강화하세요. (본문이 이미지라 공지에서 보상 확인 필요)",
     "rewards": [
-     "크레딧 획득 방법",
-     "소라의 메소샵 판매 물품",
      "카르마 놀라운 긍정의 혼돈 주문서 100%",
      "펫장비 능력치 이전 주문서"
     ],
@@ -521,30 +539,15 @@
     "url": "https://maplestory.nexon.com/News/Event/1411",
     "score": 4,
     "category": "경험치/레벨업",
-    "reason": "Lv.250 (7.2%) — 지금 속도면 다음 레벨까지 약 0일. 경험치 이벤트를 챙기면 레벨업이 빨라집니다.",
+    "reason": "성장의 비약 (200~259) 외 8종 → 레벨업용 경험치 아이템 (Lv.200~259 캐릭터용). Lv.250 (7.2%) — 지금 속도면 다음 레벨까지 약 0일.",
     "rewards": [
+     "성장의 비약 (200~259)",
      "경험치 4배 쿠폰 (30분)",
      "VIP 사우나 이용권",
      "상급 EXP 교환권",
-     "솔 에르다/솔 에르다 조각 선택권"
+     "성장의 비약 (200~269)"
     ],
     "days_left": 15.4,
-    "upcoming": false
-   },
-   {
-    "notice_id": 1410,
-    "title": "프리미엄PC방 접속보상 이벤트",
-    "url": "https://maplestory.nexon.com/News/Event/1410",
-    "score": 3,
-    "category": "출석/접속 보상",
-    "reason": "접속·출석만으로 받는 보상 — 손이 적게 가니 놓치지 마세요. 성향 미완성: 카리스마 23/100, 감성 15/100, 통찰력 11/100",
-    "rewards": [
-     "프리미엄 PC방 접속 보상 이벤트",
-     "일일 누적 접속 시간 보상",
-     "탐험 코인 100개교환권 1개",
-     "탐험 코인 500개교환권 1개"
-    ],
-    "days_left": 2.4,
     "upcoming": false
    }
   ]
