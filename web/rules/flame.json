@@ -1,0 +1,65 @@
+{
+ "_doc": "환생의 불꽃(장비 추가옵션) 시뮬레이터 수치표. flames·line_count_pct·boss·option 목록·레벨 조건은 넥슨 공식 확률형 아이템 안내(추가 옵션, https://maplestory.nexon.com/Guide/OtherProbability/game/gameAddOption, 2026-12 확인)이고, 옵션 수치 공식(formulas)은 커뮤니티 교차 확인이라 공식 값이 아닙니다. 확률은 % 단위입니다. 수치 공식의 L은 장비 원래 레벨(착용 레벨 감소 전), n은 단계입니다. 출처·확인일·일치 곳 수·미확인 항목은 docs/rules-sources.md 의 '환생의 불꽃' 절 참고. 공식은 js/calc/simflame.js 의 valueOf 에 있고 여기 formulas 는 근거 설명입니다.",
+ "flames": {
+  "strong": { "label": "강력한 환생의 불꽃", "tier_pct": [20, 30, 36, 14, 0], "source": "공식 안내. 타오르는 강력한 환생의 불꽃 포함, 카르마·대적자가 붙어도 같음" },
+  "eternal": { "label": "영원한 환생의 불꽃", "tier_pct": [0, 29, 45, 25, 1], "source": "공식 안내. 추가옵션 재설정 포함, 카르마·대적자가 붙어도 같음" },
+  "black": { "label": "검은 환생의 불꽃", "tier_pct": [0, 29, 45, 25, 1], "keep_lower": true, "source": "공식 안내(확률은 영원한과 같음). keep_lower: 새 결과가 정지 조건을 채우면 항상 새 결과를 쓰고, 못 채웠을 때만 새 결과의 비교값(무기 외 환산, 무기는 공/마 → 보공+데미지)이 현재보다 낮으면 이전 결과를 유지한다. 이 유지 규칙은 이 시뮬의 가정" },
+  "abyss": { "label": "심연의 환생의 불꽃", "tier_pct": [0, 0, 63, 34, 3], "source": "공식 안내. 카르마·대적자가 붙어도 같음" }
+ },
+ "boss": { "stage_bonus": 2, "lines": 4, "source": "공식 안내: 보스 장비는 단계 +2(3~7단계), 옵션 개수 4개 고정" },
+ "line_count_pct": { "1": 40, "2": 40, "3": 16, "4": 4, "source": "공식 안내: 불꽃류 옵션 개수 1/2/3/4개" },
+ "redraw_same": "공식 안내: 재설정 시 이전과 같은 결과(옵션·단계 모두 같음)가 나오면 다시 뽑는다.",
+ "options": {
+  "weapon": [
+   { "id": "str", "label": "STR", "keys": ["str"], "type": "single" },
+   { "id": "dex", "label": "DEX", "keys": ["dex"], "type": "single" },
+   { "id": "int", "label": "INT", "keys": ["int"], "type": "single" },
+   { "id": "luk", "label": "LUK", "keys": ["luk"], "type": "single" },
+   { "id": "str_dex", "label": "STR+DEX", "keys": ["str", "dex"], "type": "dual" },
+   { "id": "str_int", "label": "STR+INT", "keys": ["str", "int"], "type": "dual" },
+   { "id": "str_luk", "label": "STR+LUK", "keys": ["str", "luk"], "type": "dual" },
+   { "id": "dex_int", "label": "DEX+INT", "keys": ["dex", "int"], "type": "dual" },
+   { "id": "dex_luk", "label": "DEX+LUK", "keys": ["dex", "luk"], "type": "dual" },
+   { "id": "int_luk", "label": "INT+LUK", "keys": ["int", "luk"], "type": "dual" },
+   { "id": "max_hp", "label": "최대 HP", "keys": ["max_hp"], "type": "hp_mp" },
+   { "id": "max_mp", "label": "최대 MP", "keys": ["max_mp"], "type": "hp_mp" },
+   { "id": "level_down", "label": "착용 레벨 감소", "keys": ["equipment_level_decrease"], "type": "flat", "per": 5, "minus": true },
+   { "id": "armor", "label": "방어력", "keys": ["armor"], "type": "stage" },
+   { "id": "attack_power", "label": "공격력", "keys": ["attack_power"], "type": "weapon_attack" },
+   { "id": "magic_power", "label": "마력", "keys": ["magic_power"], "type": "weapon_attack" },
+   { "id": "boss_damage", "label": "보스 몬스터 공격 시 데미지", "keys": ["boss_damage"], "type": "flat", "per": 2, "unit": "%", "min_level": 90 },
+   { "id": "damage", "label": "데미지", "keys": ["damage"], "type": "flat", "per": 1, "unit": "%" },
+   { "id": "all_stat", "label": "올스탯", "keys": ["all_stat"], "type": "flat", "per": 1, "unit": "%", "min_level": 70 }
+  ],
+  "other": [
+   { "id": "str", "label": "STR", "keys": ["str"], "type": "single" },
+   { "id": "dex", "label": "DEX", "keys": ["dex"], "type": "single" },
+   { "id": "int", "label": "INT", "keys": ["int"], "type": "single" },
+   { "id": "luk", "label": "LUK", "keys": ["luk"], "type": "single" },
+   { "id": "str_dex", "label": "STR+DEX", "keys": ["str", "dex"], "type": "dual" },
+   { "id": "str_int", "label": "STR+INT", "keys": ["str", "int"], "type": "dual" },
+   { "id": "str_luk", "label": "STR+LUK", "keys": ["str", "luk"], "type": "dual" },
+   { "id": "dex_int", "label": "DEX+INT", "keys": ["dex", "int"], "type": "dual" },
+   { "id": "dex_luk", "label": "DEX+LUK", "keys": ["dex", "luk"], "type": "dual" },
+   { "id": "int_luk", "label": "INT+LUK", "keys": ["int", "luk"], "type": "dual" },
+   { "id": "max_hp", "label": "최대 HP", "keys": ["max_hp"], "type": "hp_mp" },
+   { "id": "max_mp", "label": "최대 MP", "keys": ["max_mp"], "type": "hp_mp" },
+   { "id": "level_down", "label": "착용 레벨 감소", "keys": ["equipment_level_decrease"], "type": "flat", "per": 5, "minus": true },
+   { "id": "armor", "label": "방어력", "keys": ["armor"], "type": "stage" },
+   { "id": "attack_power", "label": "공격력", "keys": ["attack_power"], "type": "flat", "per": 1, "min_level": 60 },
+   { "id": "magic_power", "label": "마력", "keys": ["magic_power"], "type": "flat", "per": 1, "min_level": 60 },
+   { "id": "speed", "label": "이동속도", "keys": ["speed"], "type": "stage" },
+   { "id": "jump", "label": "점프력", "keys": ["jump"], "type": "stage" },
+   { "id": "all_stat", "label": "올스탯", "keys": ["all_stat"], "type": "flat", "per": 1, "unit": "%", "min_level": 70 }
+  ],
+  "source": "공식 안내: 옵션 종류는 같은 확률로 중복 없이 뽑고, min_level 미만 장비에서는 그 옵션이 후보에서 빠진다(남은 후보끼리 같은 확률). 이중 스탯(dual)의 값은 두 스탯에 각각 더해진다."
+ },
+ "formulas": {
+  "single": { "text": "(floor(L'/20)+1) × n, L' 는 L 이 250이면 220(250제는 단계당 12)", "source": "나무위키 '추가옵션'(2026-10-23 수정판)과 핑크빈지지 추옵 계산기 2곳 일치" },
+  "dual": { "text": "(floor(L/40)+1) × n", "source": "나무위키·핑크빈지지·velog 3곳 일치" },
+  "hp_mp": { "text": "floor(L/10) × 30 × n. L=250 은 미확인(나무위키가 에테르넬 방어구를 233.33으로 계산하는 예외를 적고 있고 1곳뿐)이라 단계만 표시", "source": "나무위키·velog 2곳 일치(L<250)" },
+  "flat": { "text": "무기 외 공격력·마력 n, 올스탯% n, 데미지% n, 보스% 2n, 착용 레벨 감소 5n (option.per)", "source": "나무위키·핑크빈지지(+velog) 일치" },
+  "weapon_attack": { "text": "ceil(기본 공/마 × (floor(L/40)+1) × n × 1.1^(n-3) / 100), 보스 무기(n=3~7)만. 정수 연산으로 올림", "source": "나무위키 수식·예시와 나무위키·핑크빈지지 무기 추옵표가 일치. velog 의 1.1^min(4,n-1)·반올림 식은 표 값과 맞지 않아 쓰지 않음" },
+  "stage": { "text": "방어력·이동속도·점프력은 출처가 1곳뿐이라 수치를 만들지 않고 단계만 표시(환산에 쓰지 않음)", "source": "미확인" }
+ }
+}
