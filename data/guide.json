@@ -1,1 +1,672 @@
-{}
+{
+ "loss기억": {
+  "analysis": {
+   "level": 287,
+   "exp_rate": 54.764,
+   "exp_per_day": 2.433428571428572,
+   "days_to_next": 18.589409416461187,
+   "symbol_todo": [
+    {
+     "name": "어센틱심볼 : 세르니움",
+     "level": 9,
+     "max": 11
+    },
+    {
+     "name": "어센틱심볼 : 아르크스",
+     "level": 7,
+     "max": 11
+    },
+    {
+     "name": "어센틱심볼 : 오디움",
+     "level": 7,
+     "max": 11
+    },
+    {
+     "name": "어센틱심볼 : 도원경",
+     "level": 6,
+     "max": 11
+    },
+    {
+     "name": "어센틱심볼 : 아르테리아",
+     "level": 6,
+     "max": 11
+    },
+    {
+     "name": "어센틱심볼 : 카르시온",
+     "level": 6,
+     "max": 11
+    }
+   ],
+   "hexa_avg": 7.142857142857143,
+   "hexa_count": 14,
+   "low_cores": [
+    {
+     "hexa_core_name": "오버로드 : 템플러 온슬로트",
+     "hexa_core_type": "강화 코어",
+     "hexa_core_level": 1
+    },
+    {
+     "hexa_core_name": "오버로드 : 바르가르 트라이던트",
+     "hexa_core_type": "강화 코어",
+     "hexa_core_level": 1
+    },
+    {
+     "hexa_core_name": "인보크/오버로드 : 아즈라스",
+     "hexa_core_type": "강화 코어",
+     "hexa_core_level": 1
+    }
+   ],
+   "starforce_avg": 14.5625,
+   "potential_summary": "윗잠 레전드리 8·유니크 11·에픽 1 / 에디 레전드리 1·유니크 2·에픽 13·레어 2",
+   "union_level": 8607,
+   "artifact_ap": 1,
+   "artifact_crystals_low": 1,
+   "champions_low": [
+    {
+     "name": "loss기억",
+     "grade": "S"
+    },
+    {
+     "name": "실피드군주",
+     "grade": "C"
+    }
+   ],
+   "propensity_low": [],
+   "inner_todo": [
+    "유니온 아티팩트 남은 AP 1 — 효과에 배분하세요",
+    "아티팩트 크리스탈 1개가 5레벨 미만",
+    "챔피언 SSS 미만: loss기억 S, 실피드군주 C"
+   ]
+  },
+  "recommendations": [
+   {
+    "notice_id": 1430,
+    "title": "골드리치의 비밀금고",
+    "url": "https://maplestory.nexon.com/News/Event/1430",
+    "score": 5,
+    "category": "헥사/6차 전직",
+    "reason": "솔 에르다/솔 에르다 조각 선택권 외 3종 → 솔 에르다 또는 조각을 골라 HEXA 코어 강화. HEXA 코어 평균 Lv.7.1/30. 낮은 코어: 오버로드 : 템플러 온슬로트 Lv.1, 오버로드 : 바르가르 트라이던트 Lv.1, 인보크/오버로드 : 아즈라스 Lv.1.",
+    "rewards": [
+     "솔 에르다/솔 에르다 조각 선택권",
+     "상급 EXP 교환권",
+     "카르마 블랙 큐브",
+     "카르마 화이트 에디셔널 큐브"
+    ],
+    "days_left": 34.2,
+    "upcoming": false
+   },
+   {
+    "notice_id": 1436,
+    "title": "[출석 이벤트] - 화이트 아르크스",
+    "url": "https://maplestory.nexon.com/News/Event/1436",
+    "score": 5,
+    "category": "헥사/6차 전직",
+    "reason": "솔 에르다/솔 에르다 조각 선택권 외 7종 → 솔 에르다 또는 조각을 골라 HEXA 코어 강화. HEXA 코어 평균 Lv.7.1/30. 낮은 코어: 오버로드 : 템플러 온슬로트 Lv.1, 오버로드 : 바르가르 트라이던트 Lv.1, 인보크/오버로드 : 아즈라스 Lv.1.",
+    "rewards": [
+     "솔 에르다/솔 에르다 조각 선택권",
+     "VIP 사우나 이용권",
+     "VIP 부스터",
+     "상급 EXP 교환권",
+     "성장의 비약"
+    ],
+    "days_left": 62.2,
+    "upcoming": false
+   },
+   {
+    "notice_id": 1435,
+    "title": "[접속 이벤트] - 사막의 함박눈",
+    "url": "https://maplestory.nexon.com/News/Event/1435",
+    "score": 5,
+    "category": "헥사/6차 전직",
+    "reason": "솔 에르다 조각 외 2종 → HEXA 코어 강화 재료. HEXA 코어 평균 Lv.7.1/30. 낮은 코어: 오버로드 : 템플러 온슬로트 Lv.1, 오버로드 : 바르가르 트라이던트 Lv.1, 인보크/오버로드 : 아즈라스 Lv.1.",
+    "rewards": [
+     "솔 에르다 조각",
+     "솔 에르다",
+     "솔 에르다 조각 교환권"
+    ],
+    "days_left": 62.2,
+    "upcoming": false
+   },
+   {
+    "notice_id": 1434,
+    "title": "[협동 이벤트] - 아르크스 스노우 러시",
+    "url": "https://maplestory.nexon.com/News/Event/1434",
+    "score": 5,
+    "category": "헥사/6차 전직",
+    "reason": "솔 에르다 외 1종 → HEXA 코어 강화 재료. HEXA 코어 평균 Lv.7.1/30. 낮은 코어: 오버로드 : 템플러 온슬로트 Lv.1, 오버로드 : 바르가르 트라이던트 Lv.1, 인보크/오버로드 : 아즈라스 Lv.1.",
+    "rewards": [
+     "솔 에르다",
+     "아케인심볼"
+    ],
+    "days_left": 62.2,
+    "upcoming": false
+   },
+   {
+    "notice_id": 1433,
+    "title": "[이벤트 샵] - 교역 주화 상점& 아르크스의 보안관",
+    "url": "https://maplestory.nexon.com/News/Event/1433",
+    "score": 5,
+    "category": "경험치/레벨업",
+    "reason": "Lv.287 (54.8%) — 지금 속도면 다음 레벨까지 약 19일. 경험치 이벤트를 챙기면 레벨업이 빨라집니다. (본문이 이미지라 공지에서 보상 확인 필요)",
+    "rewards": [
+     "카르마 브론즈 에디셔널 큐브",
+     "카르마 실버 큐브",
+     "에픽 잠재능력 부여 스크롤 100%",
+     "스페셜 에디셔널 잠재능력 부여스크롤 100%"
+    ],
+    "days_left": 62.2,
+    "upcoming": false
+   },
+   {
+    "notice_id": 1443,
+    "title": "하이퍼 버닝 MAX & 하이퍼 블링크",
+    "url": "https://maplestory.nexon.com/News/Event/1443",
+    "score": 5,
+    "category": "경험치/레벨업",
+    "reason": "성장의 비약 외 3종 → 레벨업용 경험치 아이템 (사용 가능 레벨은 공지 확인). Lv.287 (54.8%) — 지금 속도면 다음 레벨까지 약 19일. (본문이 이미지라 공지에서 보상 확인 필요)",
+    "rewards": [
+     "성장의 비약",
+     "아케인심볼",
+     "선택 심볼 교환권",
+     "어센틱심볼"
+    ],
+    "days_left": 90.2,
+    "upcoming": false
+   },
+   {
+    "notice_id": 1442,
+    "title": "버닝 BEYOND MAX",
+    "url": "https://maplestory.nexon.com/News/Event/1442",
+    "score": 5,
+    "category": "헥사/6차 전직",
+    "reason": "솔 에르다 외 4종 → HEXA 코어 강화 재료. HEXA 코어 평균 Lv.7.1/30. 낮은 코어: 오버로드 : 템플러 온슬로트 Lv.1, 오버로드 : 바르가르 트라이던트 Lv.1, 인보크/오버로드 : 아즈라스 Lv.1. (본문이 이미지라 공지에서 보상 확인 필요)",
+    "rewards": [
+     "솔 에르다",
+     "솔 에르다 조각",
+     "성장의 비약",
+     "어센틱심볼",
+     "선택 심볼 교환권"
+    ],
+    "days_left": 90.2,
+    "upcoming": false
+   },
+   {
+    "notice_id": 1437,
+    "title": "[육성 지원 이벤트] - 워밍업 챌린지",
+    "url": "https://maplestory.nexon.com/News/Event/1437",
+    "score": 5,
+    "category": "헥사/6차 전직",
+    "reason": "솔 에르다/솔 에르다 조각 선택권 외 5종 → 솔 에르다 또는 조각을 골라 HEXA 코어 강화. HEXA 코어 평균 Lv.7.1/30. 낮은 코어: 오버로드 : 템플러 온슬로트 Lv.1, 오버로드 : 바르가르 트라이던트 Lv.1, 인보크/오버로드 : 아즈라스 Lv.1.",
+    "rewards": [
+     "솔 에르다/솔 에르다 조각 선택권",
+     "경험치 4배 쿠폰 (30분)",
+     "VIP 버프 (경험치)",
+     "VIP 부스터",
+     "VIP 사우나 이용권"
+    ],
+    "days_left": 90.2,
+    "upcoming": false
+   },
+   {
+    "notice_id": 1447,
+    "title": "[시즌 보스] - 시즌 보스 힐데 격파 이벤트",
+    "url": "https://maplestory.nexon.com/News/Event/1447",
+    "score": 3,
+    "category": "보스",
+    "reason": "보스 관련 보상으로 장비·재화를 얻을 수 있습니다.",
+    "rewards": [
+     "격파 미션 조건"
+    ],
+    "days_left": 90.2,
+    "upcoming": false
+   }
+  ]
+ },
+ "실피드군주": {
+  "analysis": {
+   "level": 260,
+   "exp_rate": 35.179,
+   "exp_per_day": 3.982857142857143,
+   "days_to_next": 16.275,
+   "symbol_todo": [
+    {
+     "name": "어센틱심볼 : 세르니움",
+     "level": 5,
+     "max": 11
+    }
+   ],
+   "hexa_avg": 1.0,
+   "hexa_count": 1,
+   "low_cores": [
+    {
+     "hexa_core_name": "언페이딩 글로리",
+     "hexa_core_type": "스킬 코어",
+     "hexa_core_level": 1
+    }
+   ],
+   "starforce_avg": 15.0,
+   "potential_summary": "윗잠 유니크 2·에픽 4·레어 4",
+   "union_level": 8607,
+   "artifact_ap": 1,
+   "artifact_crystals_low": 1,
+   "champions_low": [
+    {
+     "name": "loss기억",
+     "grade": "S"
+    },
+    {
+     "name": "실피드군주",
+     "grade": "C"
+    }
+   ],
+   "propensity_low": [
+    {
+     "name": "카리스마",
+     "level": 12
+    },
+    {
+     "name": "감성",
+     "level": 4
+    },
+    {
+     "name": "통찰력",
+     "level": 2
+    },
+    {
+     "name": "의지",
+     "level": 5
+    },
+    {
+     "name": "손재주",
+     "level": 0
+    },
+    {
+     "name": "매력",
+     "level": 32
+    }
+   ],
+   "inner_todo": [
+    "유니온 아티팩트 남은 AP 1 — 효과에 배분하세요",
+    "아티팩트 크리스탈 1개가 5레벨 미만",
+    "챔피언 SSS 미만: loss기억 S, 실피드군주 C",
+    "성향 미완성: 카리스마 12/100, 감성 4/100, 통찰력 2/100, 의지 5/100, 손재주 0/100, 매력 32/100"
+   ]
+  },
+  "recommendations": [
+   {
+    "notice_id": 1430,
+    "title": "골드리치의 비밀금고",
+    "url": "https://maplestory.nexon.com/News/Event/1430",
+    "score": 5,
+    "category": "헥사/6차 전직",
+    "reason": "솔 에르다/솔 에르다 조각 선택권 외 3종 → 솔 에르다 또는 조각을 골라 HEXA 코어 강화. HEXA 코어 평균 Lv.1.0/30. 낮은 코어: 언페이딩 글로리 Lv.1.",
+    "rewards": [
+     "솔 에르다/솔 에르다 조각 선택권",
+     "상급 EXP 교환권",
+     "카르마 블랙 큐브",
+     "카르마 화이트 에디셔널 큐브"
+    ],
+    "days_left": 34.2,
+    "upcoming": false
+   },
+   {
+    "notice_id": 1436,
+    "title": "[출석 이벤트] - 화이트 아르크스",
+    "url": "https://maplestory.nexon.com/News/Event/1436",
+    "score": 5,
+    "category": "헥사/6차 전직",
+    "reason": "솔 에르다/솔 에르다 조각 선택권 외 8종 → 솔 에르다 또는 조각을 골라 HEXA 코어 강화. HEXA 코어 평균 Lv.1.0/30. 낮은 코어: 언페이딩 글로리 Lv.1.",
+    "rewards": [
+     "솔 에르다/솔 에르다 조각 선택권",
+     "VIP 사우나 이용권",
+     "VIP 부스터",
+     "상급 EXP 교환권",
+     "성장의 비약 (200~269)"
+    ],
+    "days_left": 62.2,
+    "upcoming": false
+   },
+   {
+    "notice_id": 1435,
+    "title": "[접속 이벤트] - 사막의 함박눈",
+    "url": "https://maplestory.nexon.com/News/Event/1435",
+    "score": 5,
+    "category": "헥사/6차 전직",
+    "reason": "솔 에르다 조각 외 2종 → HEXA 코어 강화 재료. HEXA 코어 평균 Lv.1.0/30. 낮은 코어: 언페이딩 글로리 Lv.1.",
+    "rewards": [
+     "솔 에르다 조각",
+     "솔 에르다",
+     "솔 에르다 조각 교환권"
+    ],
+    "days_left": 62.2,
+    "upcoming": false
+   },
+   {
+    "notice_id": 1434,
+    "title": "[협동 이벤트] - 아르크스 스노우 러시",
+    "url": "https://maplestory.nexon.com/News/Event/1434",
+    "score": 5,
+    "category": "헥사/6차 전직",
+    "reason": "솔 에르다 외 1종 → HEXA 코어 강화 재료. HEXA 코어 평균 Lv.1.0/30. 낮은 코어: 언페이딩 글로리 Lv.1.",
+    "rewards": [
+     "솔 에르다",
+     "아케인심볼"
+    ],
+    "days_left": 62.2,
+    "upcoming": false
+   },
+   {
+    "notice_id": 1433,
+    "title": "[이벤트 샵] - 교역 주화 상점& 아르크스의 보안관",
+    "url": "https://maplestory.nexon.com/News/Event/1433",
+    "score": 5,
+    "category": "경험치/레벨업",
+    "reason": "Lv.260 (35.2%) — 지금 속도면 다음 레벨까지 약 16일. 경험치 이벤트를 챙기면 레벨업이 빨라집니다. (본문이 이미지라 공지에서 보상 확인 필요)",
+    "rewards": [
+     "카르마 브론즈 에디셔널 큐브",
+     "카르마 실버 큐브",
+     "에픽 잠재능력 부여 스크롤 100%",
+     "스페셜 에디셔널 잠재능력 부여스크롤 100%"
+    ],
+    "days_left": 62.2,
+    "upcoming": false
+   },
+   {
+    "notice_id": 1443,
+    "title": "하이퍼 버닝 MAX & 하이퍼 블링크",
+    "url": "https://maplestory.nexon.com/News/Event/1443",
+    "score": 5,
+    "category": "경험치/레벨업",
+    "reason": "성장의 비약 외 3종 → 레벨업용 경험치 아이템 (사용 가능 레벨은 공지 확인). Lv.260 (35.2%) — 지금 속도면 다음 레벨까지 약 16일. (본문이 이미지라 공지에서 보상 확인 필요)",
+    "rewards": [
+     "성장의 비약",
+     "아케인심볼",
+     "선택 심볼 교환권",
+     "어센틱심볼"
+    ],
+    "days_left": 90.2,
+    "upcoming": false
+   },
+   {
+    "notice_id": 1442,
+    "title": "버닝 BEYOND MAX",
+    "url": "https://maplestory.nexon.com/News/Event/1442",
+    "score": 5,
+    "category": "헥사/6차 전직",
+    "reason": "솔 에르다 외 4종 → HEXA 코어 강화 재료. HEXA 코어 평균 Lv.1.0/30. 낮은 코어: 언페이딩 글로리 Lv.1. (본문이 이미지라 공지에서 보상 확인 필요)",
+    "rewards": [
+     "솔 에르다",
+     "솔 에르다 조각",
+     "성장의 비약",
+     "어센틱심볼",
+     "선택 심볼 교환권"
+    ],
+    "days_left": 90.2,
+    "upcoming": false
+   },
+   {
+    "notice_id": 1437,
+    "title": "[육성 지원 이벤트] - 워밍업 챌린지",
+    "url": "https://maplestory.nexon.com/News/Event/1437",
+    "score": 5,
+    "category": "헥사/6차 전직",
+    "reason": "솔 에르다/솔 에르다 조각 선택권 외 5종 → 솔 에르다 또는 조각을 골라 HEXA 코어 강화. HEXA 코어 평균 Lv.1.0/30. 낮은 코어: 언페이딩 글로리 Lv.1.",
+    "rewards": [
+     "솔 에르다/솔 에르다 조각 선택권",
+     "경험치 4배 쿠폰 (30분)",
+     "VIP 버프 (경험치)",
+     "VIP 부스터",
+     "VIP 사우나 이용권"
+    ],
+    "days_left": 90.2,
+    "upcoming": false
+   },
+   {
+    "notice_id": 1447,
+    "title": "[시즌 보스] - 시즌 보스 힐데 격파 이벤트",
+    "url": "https://maplestory.nexon.com/News/Event/1447",
+    "score": 3,
+    "category": "보스",
+    "reason": "보스 관련 보상으로 장비·재화를 얻을 수 있습니다.",
+    "rewards": [
+     "격파 미션 조건"
+    ],
+    "days_left": 90.2,
+    "upcoming": false
+   }
+  ]
+ },
+ "SecCharacter": {
+  "analysis": {
+   "level": 250,
+   "exp_rate": 7.194,
+   "exp_per_day": 245.3777142857143,
+   "days_to_next": 0.37821690641366895,
+   "symbol_todo": [
+    {
+     "name": "아케인심볼 : 소멸의 여로",
+     "level": 10,
+     "max": 20
+    },
+    {
+     "name": "아케인심볼 : 츄츄 아일랜드",
+     "level": 10,
+     "max": 20
+    },
+    {
+     "name": "아케인심볼 : 레헬른",
+     "level": 10,
+     "max": 20
+    },
+    {
+     "name": "아케인심볼 : 아르카나",
+     "level": 10,
+     "max": 20
+    },
+    {
+     "name": "아케인심볼 : 모라스",
+     "level": 10,
+     "max": 20
+    },
+    {
+     "name": "아케인심볼 : 에스페라",
+     "level": 10,
+     "max": 20
+    }
+   ],
+   "hexa_avg": 0,
+   "hexa_count": 0,
+   "low_cores": [],
+   "starforce_avg": 11.384615384615385,
+   "potential_summary": "윗잠 에픽 15 / 에디 레어 7",
+   "union_level": 8607,
+   "artifact_ap": 1,
+   "artifact_crystals_low": 1,
+   "champions_low": [
+    {
+     "name": "loss기억",
+     "grade": "S"
+    },
+    {
+     "name": "실피드군주",
+     "grade": "C"
+    }
+   ],
+   "propensity_low": [
+    {
+     "name": "카리스마",
+     "level": 23
+    },
+    {
+     "name": "감성",
+     "level": 15
+    },
+    {
+     "name": "통찰력",
+     "level": 11
+    },
+    {
+     "name": "의지",
+     "level": 14
+    },
+    {
+     "name": "손재주",
+     "level": 40
+    },
+    {
+     "name": "매력",
+     "level": 15
+    }
+   ],
+   "inner_todo": [
+    "유니온 아티팩트 남은 AP 1 — 효과에 배분하세요",
+    "아티팩트 크리스탈 1개가 5레벨 미만",
+    "챔피언 SSS 미만: loss기억 S, 실피드군주 C",
+    "성향 미완성: 카리스마 23/100, 감성 15/100, 통찰력 11/100, 의지 14/100, 손재주 40/100, 매력 15/100"
+   ]
+  },
+  "recommendations": [
+   {
+    "notice_id": 1430,
+    "title": "골드리치의 비밀금고",
+    "url": "https://maplestory.nexon.com/News/Event/1430",
+    "score": 4,
+    "category": "경험치/레벨업",
+    "reason": "상급 EXP 교환권 외 3종 → 경험치로 교환. Lv.250 (7.2%) — 지금 속도면 다음 레벨까지 약 0일.",
+    "rewards": [
+     "상급 EXP 교환권",
+     "카르마 블랙 큐브",
+     "카르마 화이트 에디셔널 큐브",
+     "솔 에르다/솔 에르다 조각 선택권"
+    ],
+    "days_left": 34.2,
+    "upcoming": false
+   },
+   {
+    "notice_id": 1436,
+    "title": "[출석 이벤트] - 화이트 아르크스",
+    "url": "https://maplestory.nexon.com/News/Event/1436",
+    "score": 4,
+    "category": "심볼",
+    "reason": "선택 심볼 교환권 외 8종 → 심볼 1개로 교환 (종류는 공지 확인). 미완성 심볼 6개: 소멸의 여로 10/20, 츄츄 아일랜드 10/20, 레헬른 10/20, 아르카나 10/20.",
+    "rewards": [
+     "선택 심볼 교환권",
+     "VIP 사우나 이용권",
+     "VIP 부스터",
+     "상급 EXP 교환권",
+     "성장의 비약 (200~269)"
+    ],
+    "days_left": 62.2,
+    "upcoming": false
+   },
+   {
+    "notice_id": 1434,
+    "title": "[협동 이벤트] - 아르크스 스노우 러시",
+    "url": "https://maplestory.nexon.com/News/Event/1434",
+    "score": 4,
+    "category": "심볼",
+    "reason": "아케인심볼 외 1종 → 아케인심볼 성장. 미완성 심볼 6개: 소멸의 여로 10/20, 츄츄 아일랜드 10/20, 레헬른 10/20, 아르카나 10/20.",
+    "rewards": [
+     "아케인심볼",
+     "솔 에르다"
+    ],
+    "days_left": 62.2,
+    "upcoming": false
+   },
+   {
+    "notice_id": 1433,
+    "title": "[이벤트 샵] - 교역 주화 상점& 아르크스의 보안관",
+    "url": "https://maplestory.nexon.com/News/Event/1433",
+    "score": 4,
+    "category": "경험치/레벨업",
+    "reason": "Lv.250 (7.2%) — 지금 속도면 다음 레벨까지 약 0일. 경험치 이벤트를 챙기면 레벨업이 빨라집니다. (본문이 이미지라 공지에서 보상 확인 필요)",
+    "rewards": [
+     "카르마 브론즈 에디셔널 큐브",
+     "카르마 실버 큐브",
+     "에픽 잠재능력 부여 스크롤 100%",
+     "스페셜 에디셔널 잠재능력 부여스크롤 100%"
+    ],
+    "days_left": 62.2,
+    "upcoming": false
+   },
+   {
+    "notice_id": 1443,
+    "title": "하이퍼 버닝 MAX & 하이퍼 블링크",
+    "url": "https://maplestory.nexon.com/News/Event/1443",
+    "score": 4,
+    "category": "심볼",
+    "reason": "아케인심볼 외 3종 → 아케인심볼 성장. 미완성 심볼 6개: 소멸의 여로 10/20, 츄츄 아일랜드 10/20, 레헬른 10/20, 아르카나 10/20. (본문이 이미지라 공지에서 보상 확인 필요)",
+    "rewards": [
+     "아케인심볼",
+     "선택 심볼 교환권",
+     "어센틱심볼",
+     "성장의 비약"
+    ],
+    "days_left": 90.2,
+    "upcoming": false
+   },
+   {
+    "notice_id": 1442,
+    "title": "버닝 BEYOND MAX",
+    "url": "https://maplestory.nexon.com/News/Event/1442",
+    "score": 4,
+    "category": "심볼",
+    "reason": "어센틱심볼 외 4종 → 어센틱심볼 성장. 미완성 심볼 6개: 소멸의 여로 10/20, 츄츄 아일랜드 10/20, 레헬른 10/20, 아르카나 10/20. (본문이 이미지라 공지에서 보상 확인 필요)",
+    "rewards": [
+     "어센틱심볼",
+     "선택 심볼 교환권",
+     "성장의 비약",
+     "솔 에르다",
+     "솔 에르다 조각"
+    ],
+    "days_left": 90.2,
+    "upcoming": false
+   },
+   {
+    "notice_id": 1437,
+    "title": "[육성 지원 이벤트] - 워밍업 챌린지",
+    "url": "https://maplestory.nexon.com/News/Event/1437",
+    "score": 4,
+    "category": "심볼",
+    "reason": "선택 심볼 교환권 외 5종 → 심볼 1개로 교환 (종류는 공지 확인). 미완성 심볼 6개: 소멸의 여로 10/20, 츄츄 아일랜드 10/20, 레헬른 10/20, 아르카나 10/20.",
+    "rewards": [
+     "선택 심볼 교환권",
+     "경험치 4배 쿠폰 (30분)",
+     "VIP 버프 (경험치)",
+     "VIP 부스터",
+     "VIP 사우나 이용권"
+    ],
+    "days_left": 90.2,
+    "upcoming": false
+   },
+   {
+    "notice_id": 1447,
+    "title": "[시즌 보스] - 시즌 보스 힐데 격파 이벤트",
+    "url": "https://maplestory.nexon.com/News/Event/1447",
+    "score": 3,
+    "category": "보스",
+    "reason": "보스 관련 보상으로 장비·재화를 얻을 수 있습니다.",
+    "rewards": [
+     "격파 미션 조건"
+    ],
+    "days_left": 90.2,
+    "upcoming": false
+   },
+   {
+    "notice_id": 1435,
+    "title": "[접속 이벤트] - 사막의 함박눈",
+    "url": "https://maplestory.nexon.com/News/Event/1435",
+    "score": 1,
+    "category": "헥사/6차 전직",
+    "reason": "솔 에르다 조각 외 2종 → HEXA 코어 강화 재료. 6차 전직(260) 이후에 의미가 커집니다.",
+    "rewards": [
+     "솔 에르다 조각",
+     "솔 에르다",
+     "솔 에르다 조각 교환권"
+    ],
+    "days_left": 62.2,
+    "upcoming": false
+   }
+  ]
+ }
+}

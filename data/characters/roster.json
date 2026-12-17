@@ -1,11 +1,17 @@
 {
- "collected_at": "2026-12-17T11:48:47.900791+09:00",
+ "collected_at": "2026-12-17T19:32:48.441812+09:00",
  "characters": [
   {
    "character_name": "loss기억",
    "world_name": "스카니아",
    "character_class": "레테",
    "character_level": 287
+  },
+  {
+   "character_name": "수라삼천세계",
+   "world_name": "챌린저스3",
+   "character_class": "듀얼블레이더",
+   "character_level": 262
   },
   {
    "character_name": "실피드군주",
@@ -18,12 +24,6 @@
    "world_name": "스카니아",
    "character_class": "은월",
    "character_level": 250
-  },
-  {
-   "character_name": "수라삼천세계",
-   "world_name": "챌린저스3",
-   "character_class": "듀얼블레이더",
-   "character_level": 245
   },
   {
    "character_name": "hw0028",
