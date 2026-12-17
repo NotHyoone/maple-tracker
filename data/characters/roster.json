@@ -1,5 +1,5 @@
 {
- "collected_at": "2026-12-17T19:32:48.441812+09:00",
+ "collected_at": "2026-12-18T03:38:23.779699+09:00",
  "characters": [
   {
    "character_name": "loss기억",
@@ -11,7 +11,7 @@
    "character_name": "수라삼천세계",
    "world_name": "챌린저스3",
    "character_class": "듀얼블레이더",
-   "character_level": 262
+   "character_level": 264
   },
   {
    "character_name": "실피드군주",
@@ -330,6 +330,12 @@
    "world_name": "루나",
    "character_class": "비숍",
    "character_level": 106
+  },
+  {
+   "character_name": "엔카닉스타뚜",
+   "world_name": "챌린저스3",
+   "character_class": "메카닉",
+   "character_level": 81
   }
  ]
 }

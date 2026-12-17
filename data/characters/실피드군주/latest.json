@@ -813,6 +813,353 @@
    1035
   ]
  },
+ "hexamatrix": [
+  {
+   "hexa_core_name": "언페이딩 글로리",
+   "hexa_core_type": "스킬 코어",
+   "hexa_core_level": 1
+  }
+ ],
+ "hexamatrix_stat": {
+  "date": null,
+  "character_class": "메르세데스",
+  "character_hexa_stat_core": [],
+  "character_hexa_stat_core_2": [],
+  "character_hexa_stat_core_3": [],
+  "character_hexa_stat_core_4": [],
+  "preset_hexa_stat_core": [],
+  "preset_hexa_stat_core_2": [],
+  "preset_hexa_stat_core_3": [],
+  "preset_hexa_stat_core_4": []
+ },
+ "symbol": [
+  {
+   "symbol_name": "아케인심볼 : 소멸의 여로",
+   "symbol_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEIDJHOA",
+   "symbol_level": 20,
+   "symbol_force": "220",
+   "symbol_growth_count": 0,
+   "symbol_require_growth_count": 411,
+   "symbol_stat": 2200
+  },
+  {
+   "symbol_name": "아케인심볼 : 츄츄 아일랜드",
+   "symbol_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEIDJHOD",
+   "symbol_level": 20,
+   "symbol_force": "220",
+   "symbol_growth_count": 0,
+   "symbol_require_growth_count": 411,
+   "symbol_stat": 2200
+  },
+  {
+   "symbol_name": "아케인심볼 : 레헬른",
+   "symbol_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEIDJHOC",
+   "symbol_level": 20,
+   "symbol_force": "220",
+   "symbol_growth_count": 0,
+   "symbol_require_growth_count": 411,
+   "symbol_stat": 2200
+  },
+  {
+   "symbol_name": "아케인심볼 : 아르카나",
+   "symbol_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEIDJHOF",
+   "symbol_level": 20,
+   "symbol_force": "220",
+   "symbol_growth_count": 0,
+   "symbol_require_growth_count": 411,
+   "symbol_stat": 2200
+  },
+  {
+   "symbol_name": "아케인심볼 : 모라스",
+   "symbol_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEIDJHOE",
+   "symbol_level": 20,
+   "symbol_force": "220",
+   "symbol_growth_count": 0,
+   "symbol_require_growth_count": 411,
+   "symbol_stat": 2200
+  },
+  {
+   "symbol_name": "아케인심볼 : 에스페라",
+   "symbol_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEIDJHOH",
+   "symbol_level": 20,
+   "symbol_force": "220",
+   "symbol_growth_count": 0,
+   "symbol_require_growth_count": 411,
+   "symbol_stat": 2200
+  },
+  {
+   "symbol_name": "어센틱심볼 : 세르니움",
+   "symbol_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEIDIHOB",
+   "symbol_level": 5,
+   "symbol_force": "50",
+   "symbol_growth_count": 267,
+   "symbol_require_growth_count": 325,
+   "symbol_stat": 1300
+  }
+ ],
+ "set_effect": [
+  {
+   "name": "루타비스 세트(궁수)",
+   "count": 4
+  },
+  {
+   "name": "앱솔랩스 세트(궁수)",
+   "count": 4
+  },
+  {
+   "name": "블랙 세트",
+   "count": 1
+  },
+  {
+   "name": "보스 장신구 세트",
+   "count": 9
+  }
+ ],
+ "dojang": {
+  "date": null,
+  "character_class": "메르세데스",
+  "world_name": "스카니아",
+  "dojang_best_floor": 0,
+  "date_dojang_record": null,
+  "dojang_best_time": 0
+ },
+ "link_skill": {
+  "skills": [
+   {
+    "name": "룬 퍼시스턴스",
+    "level": 2,
+    "icon": "https://open.api.nexon.com/static/maplestory/skill/icon/KFHCLHOCKJ"
+   },
+   {
+    "name": "무아",
+    "level": 2,
+    "icon": "https://open.api.nexon.com/static/maplestory/skill/icon/KFHCLHOENE"
+   },
+   {
+    "name": "시그너스 블레스",
+    "level": 10,
+    "icon": "https://open.api.nexon.com/static/maplestory/skill/icon/KFHCLHOBJF"
+   },
+   {
+    "name": "와일드 레이지",
+    "level": 2,
+    "icon": "https://open.api.nexon.com/static/maplestory/skill/icon/KFHCLHOBJA"
+   },
+   {
+    "name": "이네이트 기프트",
+    "level": 2,
+    "icon": "https://open.api.nexon.com/static/maplestory/skill/icon/KFHCLHNDOE"
+   },
+   {
+    "name": "자신감",
+    "level": 2,
+    "icon": "https://open.api.nexon.com/static/maplestory/skill/icon/KFHCLHOHMJ"
+   },
+   {
+    "name": "자연의 벗",
+    "level": 2,
+    "icon": "https://open.api.nexon.com/static/maplestory/skill/icon/KFHCLHNBJI"
+   },
+   {
+    "name": "전투의 흐름",
+    "level": 2,
+    "icon": "https://open.api.nexon.com/static/maplestory/skill/icon/KFHCLHODKI"
+   },
+   {
+    "name": "콤보킬 어드밴티지",
+    "level": 2,
+    "icon": "https://open.api.nexon.com/static/maplestory/skill/icon/KFHCLHOCLA"
+   },
+   {
+    "name": "파이렛 블레스",
+    "level": 6,
+    "icon": "https://open.api.nexon.com/static/maplestory/skill/icon/KFHCLHMGLE"
+   },
+   {
+    "name": "판단",
+    "level": 2,
+    "icon": "https://open.api.nexon.com/static/maplestory/skill/icon/KFHCLHOAEI"
+   },
+   {
+    "name": "하이브리드 로직",
+    "level": 2,
+    "icon": "https://open.api.nexon.com/static/maplestory/skill/icon/KFHCLHOBIH"
+   }
+  ],
+  "own": {
+   "name": "엘프의 축복",
+   "level": 2
+  }
+ },
+ "propensity": {
+  "charisma": 12,
+  "sensibility": 4,
+  "insight": 2,
+  "willingness": 5,
+  "handicraft": 0,
+  "charm": 32
+ },
+ "vmatrix": {
+  "cores": [
+   {
+    "name": "엘리멘탈 고스트",
+    "level": 30,
+    "type": "직업 코어"
+   },
+   {
+    "name": "실피디아",
+    "level": 30,
+    "type": "직업 코어"
+   },
+   {
+    "name": "이르칼라의 숨결",
+    "level": 30,
+    "type": "직업 코어"
+   },
+   {
+    "name": "로얄 나이츠",
+    "level": 30,
+    "type": "직업 코어"
+   },
+   {
+    "name": "이슈타르의 링 강화",
+    "level": 60,
+    "type": "강화 코어"
+   },
+   {
+    "name": "리프 토네이도/레전드리 스피어/래쓰 오브 엔릴 강화",
+    "level": 60,
+    "type": "강화 코어"
+   },
+   {
+    "name": "스트라이크 듀얼샷/유니콘 스파이크/거스트 다이브 강화",
+    "level": 60,
+    "type": "강화 코어"
+   },
+   {
+    "name": "엘리멘탈 나이트/파이널 어택 : 듀얼 보우건 강화",
+    "level": 60,
+    "type": "강화 코어"
+   },
+   {
+    "name": "스피드 듀얼샷/크로스 피어싱 강화",
+    "level": 0,
+    "type": "강화 코어"
+   },
+   {
+    "name": "차지 드라이브/파이널 샷/하이킥 데몰리션/롤링 문썰트 강화",
+    "level": 0,
+    "type": "강화 코어"
+   },
+   {
+    "name": "메이플월드 여신의 축복",
+    "level": 1,
+    "type": "공용 코어"
+   },
+   {
+    "name": "프리드의 가호",
+    "level": 0,
+    "type": "공용 코어"
+   },
+   {
+    "name": "가이디드 애로우",
+    "level": 0,
+    "type": "공용 코어"
+   },
+   {
+    "name": "크리티컬 리인포스",
+    "level": 1,
+    "type": "공용 코어"
+   },
+   {
+    "name": "에르다 노바",
+    "level": 0,
+    "type": "공용 코어"
+   },
+   {
+    "name": "에르다의 의지",
+    "level": 0,
+    "type": "공용 코어"
+   },
+   {
+    "name": "블링크",
+    "level": 0,
+    "type": "공용 코어"
+   },
+   {
+    "name": "에르다 샤워",
+    "level": 0,
+    "type": "공용 코어"
+   },
+   {
+    "name": "로프 커넥트",
+    "level": 1,
+    "type": "공용 코어"
+   },
+   {
+    "name": "쓸만한 홀리 심볼",
+    "level": 0,
+    "type": "공용 코어"
+   },
+   {
+    "name": "쓸만한 홀리 파운틴",
+    "level": 0,
+    "type": "공용 코어"
+   },
+   {
+    "name": "에르다 퍼미에이션",
+    "level": 0,
+    "type": "공용 코어"
+   },
+   {
+    "name": "쓸만한 윈드 부스터",
+    "level": 0,
+    "type": "공용 코어"
+   },
+   {
+    "name": "쓸만한 어드밴스드 블레스",
+    "level": 0,
+    "type": "공용 코어"
+   },
+   {
+    "name": "쓸만한 컴뱃 오더스",
+    "level": 0,
+    "type": "공용 코어"
+   },
+   {
+    "name": "쓸만한 하이퍼 바디",
+    "level": 0,
+    "type": "공용 코어"
+   },
+   {
+    "name": "쓸만한 샤프 아이즈",
+    "level": 0,
+    "type": "공용 코어"
+   },
+   {
+    "name": "쓸만한 미스틱 도어",
+    "level": 0,
+    "type": "공용 코어"
+   },
+   {
+    "name": "스파이더 인 미러",
+    "level": 1,
+    "type": "공용 코어"
+   },
+   {
+    "name": "크레스트 오브 더 솔라",
+    "level": 0,
+    "type": "공용 코어"
+   },
+   {
+    "name": "룬의 경험 I",
+    "level": 1,
+    "type": "특수 코어"
+   }
+  ],
+  "remain_slot_upgrade_point": 0
+ },
+ "other_stat": [],
  "item_presets": [
   [
    {
@@ -2742,357 +3089,12 @@
   ]
  ],
  "item_preset_no": 1,
- "hexamatrix": [
-  {
-   "hexa_core_name": "언페이딩 글로리",
-   "hexa_core_type": "스킬 코어",
-   "hexa_core_level": 1
-  }
- ],
- "hexamatrix_stat": {
-  "date": null,
-  "character_class": "메르세데스",
-  "character_hexa_stat_core": [],
-  "character_hexa_stat_core_2": null,
-  "character_hexa_stat_core_3": null,
-  "preset_hexa_stat_core": [],
-  "preset_hexa_stat_core_2": null,
-  "preset_hexa_stat_core_3": null
- },
- "symbol": [
-  {
-   "symbol_name": "아케인심볼 : 소멸의 여로",
-   "symbol_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEIDJHOA",
-   "symbol_level": 20,
-   "symbol_force": "220",
-   "symbol_growth_count": 0,
-   "symbol_require_growth_count": 411,
-   "symbol_stat": 2200
-  },
-  {
-   "symbol_name": "아케인심볼 : 츄츄 아일랜드",
-   "symbol_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEIDJHOD",
-   "symbol_level": 20,
-   "symbol_force": "220",
-   "symbol_growth_count": 0,
-   "symbol_require_growth_count": 411,
-   "symbol_stat": 2200
-  },
-  {
-   "symbol_name": "아케인심볼 : 레헬른",
-   "symbol_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEIDJHOC",
-   "symbol_level": 20,
-   "symbol_force": "220",
-   "symbol_growth_count": 0,
-   "symbol_require_growth_count": 411,
-   "symbol_stat": 2200
-  },
-  {
-   "symbol_name": "아케인심볼 : 아르카나",
-   "symbol_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEIDJHOF",
-   "symbol_level": 20,
-   "symbol_force": "220",
-   "symbol_growth_count": 0,
-   "symbol_require_growth_count": 411,
-   "symbol_stat": 2200
-  },
-  {
-   "symbol_name": "아케인심볼 : 모라스",
-   "symbol_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEIDJHOE",
-   "symbol_level": 20,
-   "symbol_force": "220",
-   "symbol_growth_count": 0,
-   "symbol_require_growth_count": 411,
-   "symbol_stat": 2200
-  },
-  {
-   "symbol_name": "아케인심볼 : 에스페라",
-   "symbol_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEIDJHOH",
-   "symbol_level": 20,
-   "symbol_force": "220",
-   "symbol_growth_count": 0,
-   "symbol_require_growth_count": 411,
-   "symbol_stat": 2200
-  },
-  {
-   "symbol_name": "어센틱심볼 : 세르니움",
-   "symbol_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEIDIHOB",
-   "symbol_level": 5,
-   "symbol_force": "50",
-   "symbol_growth_count": 267,
-   "symbol_require_growth_count": 325,
-   "symbol_stat": 1300
-  }
- ],
- "set_effect": [
-  {
-   "name": "루타비스 세트(궁수)",
-   "count": 4
-  },
-  {
-   "name": "앱솔랩스 세트(궁수)",
-   "count": 4
-  },
-  {
-   "name": "블랙 세트",
-   "count": 1
-  },
-  {
-   "name": "보스 장신구 세트",
-   "count": 9
-  }
- ],
- "dojang": {
-  "date": null,
-  "character_class": "메르세데스",
-  "world_name": "스카니아",
-  "dojang_best_floor": 0,
-  "date_dojang_record": null,
-  "dojang_best_time": 0
- },
- "link_skill": {
-  "skills": [
-   {
-    "name": "룬 퍼시스턴스",
-    "level": 2,
-    "icon": "https://open.api.nexon.com/static/maplestory/skill/icon/KFHCLHOCKJ"
-   },
-   {
-    "name": "무아",
-    "level": 2,
-    "icon": "https://open.api.nexon.com/static/maplestory/skill/icon/KFHCLHOENE"
-   },
-   {
-    "name": "시그너스 블레스",
-    "level": 10,
-    "icon": "https://open.api.nexon.com/static/maplestory/skill/icon/KFHCLHOBJF"
-   },
-   {
-    "name": "와일드 레이지",
-    "level": 2,
-    "icon": "https://open.api.nexon.com/static/maplestory/skill/icon/KFHCLHOBJA"
-   },
-   {
-    "name": "이네이트 기프트",
-    "level": 2,
-    "icon": "https://open.api.nexon.com/static/maplestory/skill/icon/KFHCLHNDOE"
-   },
-   {
-    "name": "자신감",
-    "level": 2,
-    "icon": "https://open.api.nexon.com/static/maplestory/skill/icon/KFHCLHOHMJ"
-   },
-   {
-    "name": "자연의 벗",
-    "level": 2,
-    "icon": "https://open.api.nexon.com/static/maplestory/skill/icon/KFHCLHNBJI"
-   },
-   {
-    "name": "전투의 흐름",
-    "level": 2,
-    "icon": "https://open.api.nexon.com/static/maplestory/skill/icon/KFHCLHODKI"
-   },
-   {
-    "name": "콤보킬 어드밴티지",
-    "level": 2,
-    "icon": "https://open.api.nexon.com/static/maplestory/skill/icon/KFHCLHOCLA"
-   },
-   {
-    "name": "파이렛 블레스",
-    "level": 6,
-    "icon": "https://open.api.nexon.com/static/maplestory/skill/icon/KFHCLHMGLE"
-   },
-   {
-    "name": "판단",
-    "level": 2,
-    "icon": "https://open.api.nexon.com/static/maplestory/skill/icon/KFHCLHOAEI"
-   },
-   {
-    "name": "하이브리드 로직",
-    "level": 2,
-    "icon": "https://open.api.nexon.com/static/maplestory/skill/icon/KFHCLHOBIH"
-   }
-  ],
-  "own": {
-   "name": "엘프의 축복",
-   "level": 2
-  }
- },
- "propensity": {
-  "charisma": 12,
-  "sensibility": 4,
-  "insight": 2,
-  "willingness": 5,
-  "handicraft": 0,
-  "charm": 32
- },
- "vmatrix": {
-  "cores": [
-   {
-    "name": "엘리멘탈 고스트",
-    "level": 30,
-    "type": "직업 코어"
-   },
-   {
-    "name": "실피디아",
-    "level": 30,
-    "type": "직업 코어"
-   },
-   {
-    "name": "이르칼라의 숨결",
-    "level": 30,
-    "type": "직업 코어"
-   },
-   {
-    "name": "로얄 나이츠",
-    "level": 30,
-    "type": "직업 코어"
-   },
-   {
-    "name": "이슈타르의 링 강화",
-    "level": 60,
-    "type": "강화 코어"
-   },
-   {
-    "name": "리프 토네이도/레전드리 스피어/래쓰 오브 엔릴 강화",
-    "level": 60,
-    "type": "강화 코어"
-   },
-   {
-    "name": "스트라이크 듀얼샷/유니콘 스파이크/거스트 다이브 강화",
-    "level": 60,
-    "type": "강화 코어"
-   },
-   {
-    "name": "엘리멘탈 나이트/파이널 어택 : 듀얼 보우건 강화",
-    "level": 60,
-    "type": "강화 코어"
-   },
-   {
-    "name": "스피드 듀얼샷/크로스 피어싱 강화",
-    "level": 0,
-    "type": "강화 코어"
-   },
-   {
-    "name": "차지 드라이브/파이널 샷/하이킥 데몰리션/롤링 문썰트 강화",
-    "level": 0,
-    "type": "강화 코어"
-   },
-   {
-    "name": "메이플월드 여신의 축복",
-    "level": 1,
-    "type": "공용 코어"
-   },
-   {
-    "name": "프리드의 가호",
-    "level": 0,
-    "type": "공용 코어"
-   },
-   {
-    "name": "가이디드 애로우",
-    "level": 0,
-    "type": "공용 코어"
-   },
-   {
-    "name": "크리티컬 리인포스",
-    "level": 1,
-    "type": "공용 코어"
-   },
-   {
-    "name": "에르다 노바",
-    "level": 0,
-    "type": "공용 코어"
-   },
-   {
-    "name": "에르다의 의지",
-    "level": 0,
-    "type": "공용 코어"
-   },
-   {
-    "name": "블링크",
-    "level": 0,
-    "type": "공용 코어"
-   },
-   {
-    "name": "에르다 샤워",
-    "level": 0,
-    "type": "공용 코어"
-   },
-   {
-    "name": "로프 커넥트",
-    "level": 1,
-    "type": "공용 코어"
-   },
-   {
-    "name": "쓸만한 홀리 심볼",
-    "level": 0,
-    "type": "공용 코어"
-   },
-   {
-    "name": "쓸만한 홀리 파운틴",
-    "level": 0,
-    "type": "공용 코어"
-   },
-   {
-    "name": "에르다 퍼미에이션",
-    "level": 0,
-    "type": "공용 코어"
-   },
-   {
-    "name": "쓸만한 윈드 부스터",
-    "level": 0,
-    "type": "공용 코어"
-   },
-   {
-    "name": "쓸만한 어드밴스드 블레스",
-    "level": 0,
-    "type": "공용 코어"
-   },
-   {
-    "name": "쓸만한 컴뱃 오더스",
-    "level": 0,
-    "type": "공용 코어"
-   },
-   {
-    "name": "쓸만한 하이퍼 바디",
-    "level": 0,
-    "type": "공용 코어"
-   },
-   {
-    "name": "쓸만한 샤프 아이즈",
-    "level": 0,
-    "type": "공용 코어"
-   },
-   {
-    "name": "쓸만한 미스틱 도어",
-    "level": 0,
-    "type": "공용 코어"
-   },
-   {
-    "name": "스파이더 인 미러",
-    "level": 1,
-    "type": "공용 코어"
-   },
-   {
-    "name": "크레스트 오브 더 솔라",
-    "level": 0,
-    "type": "공용 코어"
-   },
-   {
-    "name": "룬의 경험 I",
-    "level": 1,
-    "type": "특수 코어"
-   }
-  ],
-  "remain_slot_upgrade_point": 0
- },
- "other_stat": [],
  "union": {
   "union_level": 8607,
   "union_grade": "그랜드 마스터 유니온 2",
   "union_artifact_level": 39
  },
- "collected_at": "2026-12-17T19:32:48.441812+09:00",
- "daily_collected_at": "2026-12-17T04:08:06.930758+09:00",
+ "collected_at": "2026-12-18T03:38:23.779699+09:00",
+ "daily_collected_at": "2026-12-18T03:38:23.779699+09:00",
  "errors": []
 }

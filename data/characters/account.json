@@ -60,7 +60,7 @@
  "union_artifact": {
   "effects": [
    {
-    "name": "올스탯 135 증가",
+    "name": "올스탯 135, 최대 HP 6750, 최대 MP 6750 증가",
     "level": 9
    },
    {
@@ -144,9 +144,9 @@
   ]
  },
  "achievement": {
-  "count": 381
+  "count": 383
  },
  "world_name": "스카니아",
- "collected_at": "2026-12-17T04:08:06.930758+09:00",
+ "collected_at": "2026-12-18T03:38:23.779699+09:00",
  "errors": []
 }

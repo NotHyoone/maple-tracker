@@ -2,9 +2,9 @@
  "loss기억": {
   "analysis": {
    "level": 287,
-   "exp_rate": 54.764,
-   "exp_per_day": 2.433428571428572,
-   "days_to_next": 18.589409416461187,
+   "exp_rate": 55.426,
+   "exp_per_day": 2.1027142857142858,
+   "days_to_next": 21.198315102928188,
    "symbol_todo": [
     {
      "name": "어센틱심볼 : 세르니움",
@@ -56,8 +56,8 @@
      "hexa_core_level": 1
     }
    ],
-   "starforce_avg": 14.5625,
-   "potential_summary": "윗잠 레전드리 8·유니크 11·에픽 1 / 에디 레전드리 1·유니크 2·에픽 13·레어 2",
+   "starforce_avg": 14.466666666666667,
+   "potential_summary": "윗잠 레전드리 9·유니크 9·에픽 2 / 에디 레전드리 1·유니크 2·에픽 13·레어 2",
    "union_level": 8607,
    "artifact_ap": 1,
    "artifact_crystals_low": 1,
@@ -92,7 +92,7 @@
      "카르마 블랙 큐브",
      "카르마 화이트 에디셔널 큐브"
     ],
-    "days_left": 34.2,
+    "days_left": 33.8,
     "upcoming": false
    },
    {
@@ -109,7 +109,7 @@
      "상급 EXP 교환권",
      "성장의 비약"
     ],
-    "days_left": 62.2,
+    "days_left": 61.8,
     "upcoming": false
    },
    {
@@ -124,7 +124,7 @@
      "솔 에르다",
      "솔 에르다 조각 교환권"
     ],
-    "days_left": 62.2,
+    "days_left": 61.8,
     "upcoming": false
    },
    {
@@ -138,7 +138,7 @@
      "솔 에르다",
      "아케인심볼"
     ],
-    "days_left": 62.2,
+    "days_left": 61.8,
     "upcoming": false
    },
    {
@@ -147,14 +147,14 @@
     "url": "https://maplestory.nexon.com/News/Event/1433",
     "score": 5,
     "category": "경험치/레벨업",
-    "reason": "Lv.287 (54.8%) — 지금 속도면 다음 레벨까지 약 19일. 경험치 이벤트를 챙기면 레벨업이 빨라집니다. (본문이 이미지라 공지에서 보상 확인 필요)",
+    "reason": "Lv.287 (55.4%) — 지금 속도면 다음 레벨까지 약 21일. 경험치 이벤트를 챙기면 레벨업이 빨라집니다. (본문이 이미지라 공지에서 보상 확인 필요)",
     "rewards": [
      "카르마 브론즈 에디셔널 큐브",
      "카르마 실버 큐브",
      "에픽 잠재능력 부여 스크롤 100%",
      "스페셜 에디셔널 잠재능력 부여스크롤 100%"
     ],
-    "days_left": 62.2,
+    "days_left": 61.8,
     "upcoming": false
    },
    {
@@ -163,14 +163,14 @@
     "url": "https://maplestory.nexon.com/News/Event/1443",
     "score": 5,
     "category": "경험치/레벨업",
-    "reason": "성장의 비약 외 3종 → 레벨업용 경험치 아이템 (사용 가능 레벨은 공지 확인). Lv.287 (54.8%) — 지금 속도면 다음 레벨까지 약 19일. (본문이 이미지라 공지에서 보상 확인 필요)",
+    "reason": "성장의 비약 외 3종 → 레벨업용 경험치 아이템 (사용 가능 레벨은 공지 확인). Lv.287 (55.4%) — 지금 속도면 다음 레벨까지 약 21일. (본문이 이미지라 공지에서 보상 확인 필요)",
     "rewards": [
      "성장의 비약",
      "아케인심볼",
      "선택 심볼 교환권",
      "어센틱심볼"
     ],
-    "days_left": 90.2,
+    "days_left": 89.8,
     "upcoming": false
    },
    {
@@ -187,7 +187,7 @@
      "어센틱심볼",
      "선택 심볼 교환권"
     ],
-    "days_left": 90.2,
+    "days_left": 89.8,
     "upcoming": false
    },
    {
@@ -204,7 +204,7 @@
      "VIP 부스터",
      "VIP 사우나 이용권"
     ],
-    "days_left": 90.2,
+    "days_left": 89.8,
     "upcoming": false
    },
    {
@@ -217,7 +217,7 @@
     "rewards": [
      "격파 미션 조건"
     ],
-    "days_left": 90.2,
+    "days_left": 89.8,
     "upcoming": false
    }
   ]
@@ -306,7 +306,7 @@
      "카르마 블랙 큐브",
      "카르마 화이트 에디셔널 큐브"
     ],
-    "days_left": 34.2,
+    "days_left": 33.8,
     "upcoming": false
    },
    {
@@ -323,7 +323,7 @@
      "상급 EXP 교환권",
      "성장의 비약 (200~269)"
     ],
-    "days_left": 62.2,
+    "days_left": 61.8,
     "upcoming": false
    },
    {
@@ -338,7 +338,7 @@
      "솔 에르다",
      "솔 에르다 조각 교환권"
     ],
-    "days_left": 62.2,
+    "days_left": 61.8,
     "upcoming": false
    },
    {
@@ -352,7 +352,7 @@
      "솔 에르다",
      "아케인심볼"
     ],
-    "days_left": 62.2,
+    "days_left": 61.8,
     "upcoming": false
    },
    {
@@ -368,7 +368,7 @@
      "에픽 잠재능력 부여 스크롤 100%",
      "스페셜 에디셔널 잠재능력 부여스크롤 100%"
     ],
-    "days_left": 62.2,
+    "days_left": 61.8,
     "upcoming": false
    },
    {
@@ -384,7 +384,7 @@
      "선택 심볼 교환권",
      "어센틱심볼"
     ],
-    "days_left": 90.2,
+    "days_left": 89.8,
     "upcoming": false
    },
    {
@@ -401,7 +401,7 @@
      "어센틱심볼",
      "선택 심볼 교환권"
     ],
-    "days_left": 90.2,
+    "days_left": 89.8,
     "upcoming": false
    },
    {
@@ -418,7 +418,7 @@
      "VIP 부스터",
      "VIP 사우나 이용권"
     ],
-    "days_left": 90.2,
+    "days_left": 89.8,
     "upcoming": false
    },
    {
@@ -431,7 +431,7 @@
     "rewards": [
      "격파 미션 조건"
     ],
-    "days_left": 90.2,
+    "days_left": 89.8,
     "upcoming": false
    }
   ]
@@ -440,8 +440,8 @@
   "analysis": {
    "level": 250,
    "exp_rate": 7.194,
-   "exp_per_day": 245.3777142857143,
-   "days_to_next": 0.37821690641366895,
+   "exp_per_day": 46.46942857142857,
+   "days_to_next": 1.9971409774782805,
    "symbol_todo": [
     {
      "name": "아케인심볼 : 소멸의 여로",
@@ -532,14 +532,14 @@
     "url": "https://maplestory.nexon.com/News/Event/1430",
     "score": 4,
     "category": "경험치/레벨업",
-    "reason": "상급 EXP 교환권 외 3종 → 경험치로 교환. Lv.250 (7.2%) — 지금 속도면 다음 레벨까지 약 0일.",
+    "reason": "상급 EXP 교환권 외 3종 → 경험치로 교환. Lv.250 (7.2%) — 지금 속도면 다음 레벨까지 약 2일.",
     "rewards": [
      "상급 EXP 교환권",
      "카르마 블랙 큐브",
      "카르마 화이트 에디셔널 큐브",
      "솔 에르다/솔 에르다 조각 선택권"
     ],
-    "days_left": 34.2,
+    "days_left": 33.8,
     "upcoming": false
    },
    {
@@ -556,7 +556,7 @@
      "상급 EXP 교환권",
      "성장의 비약 (200~269)"
     ],
-    "days_left": 62.2,
+    "days_left": 61.8,
     "upcoming": false
    },
    {
@@ -570,7 +570,7 @@
      "아케인심볼",
      "솔 에르다"
     ],
-    "days_left": 62.2,
+    "days_left": 61.8,
     "upcoming": false
    },
    {
@@ -579,14 +579,14 @@
     "url": "https://maplestory.nexon.com/News/Event/1433",
     "score": 4,
     "category": "경험치/레벨업",
-    "reason": "Lv.250 (7.2%) — 지금 속도면 다음 레벨까지 약 0일. 경험치 이벤트를 챙기면 레벨업이 빨라집니다. (본문이 이미지라 공지에서 보상 확인 필요)",
+    "reason": "Lv.250 (7.2%) — 지금 속도면 다음 레벨까지 약 2일. 경험치 이벤트를 챙기면 레벨업이 빨라집니다. (본문이 이미지라 공지에서 보상 확인 필요)",
     "rewards": [
      "카르마 브론즈 에디셔널 큐브",
      "카르마 실버 큐브",
      "에픽 잠재능력 부여 스크롤 100%",
      "스페셜 에디셔널 잠재능력 부여스크롤 100%"
     ],
-    "days_left": 62.2,
+    "days_left": 61.8,
     "upcoming": false
    },
    {
@@ -602,7 +602,7 @@
      "어센틱심볼",
      "성장의 비약"
     ],
-    "days_left": 90.2,
+    "days_left": 89.8,
     "upcoming": false
    },
    {
@@ -619,7 +619,7 @@
      "솔 에르다",
      "솔 에르다 조각"
     ],
-    "days_left": 90.2,
+    "days_left": 89.8,
     "upcoming": false
    },
    {
@@ -636,7 +636,7 @@
      "VIP 부스터",
      "VIP 사우나 이용권"
     ],
-    "days_left": 90.2,
+    "days_left": 89.8,
     "upcoming": false
    },
    {
@@ -649,7 +649,7 @@
     "rewards": [
      "격파 미션 조건"
     ],
-    "days_left": 90.2,
+    "days_left": 89.8,
     "upcoming": false
    },
    {
@@ -664,7 +664,7 @@
      "솔 에르다",
      "솔 에르다 조각 교환권"
     ],
-    "days_left": 62.2,
+    "days_left": 61.8,
     "upcoming": false
    }
   ]
