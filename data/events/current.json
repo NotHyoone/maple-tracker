@@ -1,6 +1,16 @@
 {
- "collected_at": "2026-12-18T03:38:22.955436+09:00",
+ "collected_at": "2026-12-18T10:45:43.891979+09:00",
  "events": [
+  {
+   "notice_id": 1450,
+   "title": "스페셜 썬데이 메이플",
+   "url": "https://maplestory.nexon.com/News/Event/1450",
+   "thumbnail_url": "https://file.nexon.com/NxFile/download/FileDownloader.aspx?oidFile=4692843479934435956",
+   "date": "2026-12-18T10:00+09:00",
+   "date_event_start": "2026-12-20T00:00+09:00",
+   "date_event_end": "2026-12-20T23:59+09:00",
+   "text": "스페셜 썬데이 메이플\n이벤트 기간\n사냥을 통해 획득할 수 있는 솔 에르다 2배 증가"
+  },
   {
    "notice_id": 1439,
    "title": "[사냥 이벤트] - D.Va의 긴급 구조 신호",
@@ -30,16 +40,6 @@
    "date_event_start": "2026-12-17T09:00+09:00",
    "date_event_end": "2027-01-20T23:59+09:00",
    "text": "꼭 확인해 주세요!"
-  },
-  {
-   "notice_id": 1430,
-   "title": "골드리치의 비밀금고",
-   "url": "https://maplestory.nexon.com/News/Event/1430",
-   "thumbnail_url": "https://file.nexon.com/NxFile/download/FileDownloader.aspx?oidFile=5053131291210286331",
-   "date": "2026-12-17T09:00+09:00",
-   "date_event_start": "2026-12-17T09:00+09:00",
-   "date_event_end": "2027-01-20T23:59+09:00",
-   "text": "골드리치의 비밀금고\n이벤트 기간\n이벤트 참여 대상\n이벤트 참여 방법\n레벨 범위 몬스터를 처치하면 정해진 확률에 따라 금고 티켓 교환권을 획득할 수 있습니다.\n금고 티켓 교환권을 사용하면 '금고 티켓' 1장 또는 '골드리치의 저금통' 1개로 교환할 수 있습니다.\n이벤트 보상\n몽땅따의 황금 열쇠\n솔 에르다/솔 에르다 조각 선택권\n상급 EXP 교환권\n카르마 심연의 환생의 불꽃\n카르마 블랙 큐브\n스페셜 명예의 훈장\n카르마 화이트 에디셔널 큐브\nLumiere Fleur\n맑은 하늘 기본 액션 데미지 스킨(유닛)\nLumiere Branche\n밤하늘 기본 액션 데미지 스킨(유닛)\nVVIP 등장 이펙트 교환권\n아이템 상세 정보\n솔 에르다 / 솔 에르다 조각 선택권"
   },
   {
    "notice_id": 1448,
