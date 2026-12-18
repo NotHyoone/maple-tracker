@@ -586,6 +586,24 @@
    "item": 2,
    "ability": 1,
    "hyper_stat": 1
-  }
+  },
+  "boss_combat_power": 73993221
+ },
+ {
+  "date": "2026-12-19",
+  "level": 287,
+  "exp": 68818956022982,
+  "exp_rate": 57.154,
+  "combat_power": 73993221,
+  "arcane_force": 1410,
+  "authentic_force": 440,
+  "union_level": 8607,
+  "dojang_floor": 50,
+  "presets": {
+   "item": 1,
+   "ability": 2,
+   "hyper_stat": 2
+  },
+  "boss_combat_power": 73993221
  }
 ]

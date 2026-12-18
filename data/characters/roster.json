@@ -1,5 +1,5 @@
 {
- "collected_at": "2026-12-18T19:02:11.572143+09:00",
+ "collected_at": "2026-12-19T03:23:13.705991+09:00",
  "characters": [
   {
    "character_name": "loss기억",
@@ -11,7 +11,7 @@
    "character_name": "수라삼천세계",
    "world_name": "챌린저스3",
    "character_class": "듀얼블레이더",
-   "character_level": 266
+   "character_level": 270
   },
   {
    "character_name": "실피드군주",
@@ -335,7 +335,7 @@
    "character_name": "엔카닉스타뚜",
    "world_name": "챌린저스3",
    "character_class": "메카닉",
-   "character_level": 81
+   "character_level": 93
   }
  ]
 }
