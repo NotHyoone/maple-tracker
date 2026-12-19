@@ -1,5 +1,5 @@
 {
- "collected_at": "2026-12-19T18:38:21.289939+09:00",
+ "collected_at": "2026-12-20T02:54:47.067457+09:00",
  "characters": [
   {
    "character_name": "loss기억",
@@ -290,6 +290,12 @@
    "character_level": 200
   },
   {
+   "character_name": "SigSkill",
+   "world_name": "챌린저스3",
+   "character_class": "나이트워커",
+   "character_level": 192
+  },
+  {
    "character_name": "hw0031",
    "world_name": "스카니아",
    "character_class": "아델",
@@ -336,12 +342,6 @@
    "world_name": "챌린저스3",
    "character_class": "메카닉",
    "character_level": 102
-  },
-  {
-   "character_name": "SigSkill",
-   "world_name": "챌린저스3",
-   "character_class": "나이트워커",
-   "character_level": 30
   }
  ]
 }
