@@ -1,5 +1,5 @@
 {
- "collected_at": "2026-12-19T10:41:31.789438+09:00",
+ "collected_at": "2026-12-19T18:38:21.289939+09:00",
  "characters": [
   {
    "character_name": "loss기억",
@@ -11,7 +11,7 @@
    "character_name": "수라삼천세계",
    "world_name": "챌린저스3",
    "character_class": "듀얼블레이더",
-   "character_level": 272
+   "character_level": 274
   },
   {
    "character_name": "실피드군주",
@@ -336,6 +336,12 @@
    "world_name": "챌린저스3",
    "character_class": "메카닉",
    "character_level": 102
+  },
+  {
+   "character_name": "SigSkill",
+   "world_name": "챌린저스3",
+   "character_class": "나이트워커",
+   "character_level": 30
   }
  ]
 }
