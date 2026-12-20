@@ -1,16 +1,6 @@
 {
- "collected_at": "2026-12-20T23:18:07.905278+09:00",
+ "collected_at": "2026-12-21T02:56:14.015450+09:00",
  "events": [
-  {
-   "notice_id": 1450,
-   "title": "스페셜 썬데이 메이플",
-   "url": "https://maplestory.nexon.com/News/Event/1450",
-   "thumbnail_url": "https://file.nexon.com/NxFile/download/FileDownloader.aspx?oidFile=4692843479934435956",
-   "date": "2026-12-18T10:00+09:00",
-   "date_event_start": "2026-12-20T00:00+09:00",
-   "date_event_end": "2026-12-20T23:59+09:00",
-   "text": "스페셜 썬데이 메이플\n이벤트 기간\n사냥을 통해 획득할 수 있는 솔 에르다 2배 증가"
-  },
   {
    "notice_id": 1439,
    "title": "[사냥 이벤트] - D.Va의 긴급 구조 신호",
