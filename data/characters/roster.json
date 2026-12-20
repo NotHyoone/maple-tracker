@@ -1,5 +1,5 @@
 {
- "collected_at": "2026-12-20T10:25:57.815336+09:00",
+ "collected_at": "2026-12-20T18:44:33.769403+09:00",
  "characters": [
   {
    "character_name": "loss기억",
@@ -11,7 +11,7 @@
    "character_name": "수라삼천세계",
    "world_name": "챌린저스3",
    "character_class": "듀얼블레이더",
-   "character_level": 274
+   "character_level": 276
   },
   {
    "character_name": "실피드군주",
@@ -332,16 +332,28 @@
    "character_level": 135
   },
   {
-   "character_name": "GORYEO수년생",
-   "world_name": "루나",
-   "character_class": "비숍",
-   "character_level": 106
+   "character_name": "hw22222",
+   "world_name": "챌린저스3",
+   "character_class": "섀도어",
+   "character_level": 131
   },
   {
    "character_name": "엔카닉스타뚜",
    "world_name": "챌린저스3",
    "character_class": "메카닉",
-   "character_level": 102
+   "character_level": 123
+  },
+  {
+   "character_name": "hw1111",
+   "world_name": "챌린저스3",
+   "character_class": "나이트로드",
+   "character_level": 120
+  },
+  {
+   "character_name": "GORYEO수년생",
+   "world_name": "루나",
+   "character_class": "비숍",
+   "character_level": 106
   }
  ]
 }
