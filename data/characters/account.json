@@ -2,7 +2,7 @@
  "union": {
   "level": 8607,
   "grade": "그랜드 마스터 유니온 2",
-  "artifact_level": 39
+  "artifact_level": 40
  },
  "union_raider": {
   "stats": [
@@ -60,12 +60,12 @@
  "union_artifact": {
   "effects": [
    {
-    "name": "올스탯 135, 최대 HP 6750, 최대 MP 6750 증가",
-    "level": 9
+    "name": "올스탯 150, 최대 HP 7500, 최대 MP 7500 증가",
+    "level": 10
    },
    {
-    "name": "공격력 27, 마력 27 증가",
-    "level": 9
+    "name": "공격력 30, 마력 30 증가",
+    "level": 10
    },
    {
     "name": "데미지 15.00% 증가",
@@ -120,9 +120,13 @@
    {
     "name": "크리스탈 : 발록",
     "level": 4
+   },
+   {
+    "name": "크리스탈 : 자쿰",
+    "level": 1
    }
   ],
-  "remain_ap": 1
+  "remain_ap": 3
  },
  "union_champion": {
   "champions": [
@@ -147,6 +151,6 @@
   "count": 392
  },
  "world_name": "스카니아",
- "collected_at": "2026-12-20T02:54:47.067457+09:00",
+ "collected_at": "2026-12-20T23:18:08.636966+09:00",
  "errors": []
 }

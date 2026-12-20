@@ -1,0 +1,51 @@
+[
+ {
+  "date": "2026-12-17",
+  "level": 262,
+  "exp": 859091053688,
+  "exp_rate": 48.626,
+  "combat_power": 10269357,
+  "arcane_force": 970,
+  "authentic_force": 180,
+  "union_level": null,
+  "dojang_floor": null
+ },
+ {
+  "date": "2026-12-18",
+  "level": 270,
+  "exp": 4121924937755,
+  "exp_rate": 76.156,
+  "combat_power": 14420439,
+  "arcane_force": 1030,
+  "authentic_force": 280,
+  "union_level": null,
+  "dojang_floor": null
+ },
+ {
+  "date": "2026-12-19",
+  "level": 274,
+  "exp": 870598492328,
+  "exp_rate": 15.457,
+  "combat_power": 18905442,
+  "arcane_force": 1200,
+  "authentic_force": 280,
+  "union_level": null,
+  "dojang_floor": null
+ },
+ {
+  "date": "2026-12-20",
+  "level": 276,
+  "exp": 3086889205248,
+  "exp_rate": 24.666,
+  "combat_power": 26781176,
+  "arcane_force": 1210,
+  "authentic_force": 330,
+  "union_level": null,
+  "dojang_floor": 0,
+  "presets": {
+   "item": 1,
+   "ability": 2,
+   "hyper_stat": 2
+  }
+ }
+]
