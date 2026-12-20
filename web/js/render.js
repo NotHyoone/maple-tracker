@@ -11,6 +11,7 @@ import { pointsLineHtml, analysisFoldHtml, analysisCtx } from "./hyperstat.js";
 import { upgradeCardHtml } from "./upgrade.js";
 import { valuePlaceholder, VALUE_NOTE } from "./eventvalue.js";
 import { tiles } from "./tiles.js";
+import { challengersCard } from "./challengers.js";
 
 const GRADE = { 레전드리: "L", 유니크: "U", 에픽: "E", 레어: "R" };
 const STAT_ROWS = ["보스 몬스터 데미지", "방어율 무시", "최종 데미지", "크리티컬 데미지", "데미지",
@@ -307,7 +308,7 @@ export function characterPane(c, guide, eventsById, now, group = JSON.stringify(
   const a = guide?.analysis || DEFAULT_ANALYSIS;
   const prefix = `char:${c.basic.character_name}`;
   const errors = c.errors?.length ? `<p class="muted">일부 정보 조회 실패: ${esc(c.errors.join("; ").slice(0, 300))}</p>` : "";
-  return heroCard(c, guide, group) + guideCard(guide, eventsById, now, prefix, group) + statCard(c.stat || {}, `${prefix}:stat`) +
+  return heroCard(c, guide, group) + challengersCard(c, guide, rules?.challengers, now, undefined, rules?.level) + guideCard(guide, eventsById, now, prefix, group) + statCard(c.stat || {}, `${prefix}:stat`) +
     hexaCard(c.hexamatrix, a, `${prefix}:hexa`) + symbolCard(c.symbol, `${prefix}:symbol`) + itemCard(c, a, `${group}:item`, `${prefix}:item`, addOptionRules) +
     abilityCard(c.ability, `${group}:ability`, `${prefix}:ability`) + hyperStatCard(c.hyper_stat, `${group}:hyper`, `${prefix}:hyper`, { c, rules: hyperRules, charKey: group }) +
     upgradeCardHtml({ id: `${prefix}:upgrade`, charKey: group, c, rules, events, now }) +

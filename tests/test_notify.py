@@ -1,3 +1,5 @@
+import io
+import json
 import os
 import tempfile
 import unittest
@@ -269,6 +271,129 @@ class WeeklyTest(unittest.TestCase):
 
     def test_no_content_returns_none(self):
         self.assertIsNone(notify.build_weekly([char("기록 하나", {"date": "2026-12-10"})], {}, [ev(8, -1, 8)], NOW))
+
+
+SEASON_NOW = datetime(2026, 12, 20, 12, 0, tzinfo=KST)
+SEASON_RULES = {
+    "season": {"world_prefix": "챌린저스", "start": "2026-12-17T09:00:00+09:00",
+               "mission_end": "2027-03-17T23:59:00+09:00"},
+    "boss": {"name": "힐데", "levels": [{"difficulty": "노멀", "level": 270}, {"difficulty": "하드", "level": 280},
+                                      {"difficulty": "익스트림", "level": 285}]},
+    "phases": [
+        {"name": "1단계", "from": "2026-12-17", "to": "2026-12-31",
+         "todos": ["첫째 할 일", "둘째 할 일", "셋째 할 일", "넷째 할 일"]},
+        {"name": "2단계", "from": "2027-01-01", "to": "2027-01-31", "todos": ["다음 단계 할 일"]},
+    ],
+}
+
+
+def season_char(world="챌린저스1", level=275):
+    c = char("챌린저스캐", {"date": "2026-12-13", "level": level - 1}, {"date": "2026-12-20", "level": level})
+    c["basic"]["world_name"] = world
+    c["basic"]["character_level"] = level
+    return c
+
+
+class ChallengersWeeklyTest(unittest.TestCase):
+    PLAIN = "12.13 → 12.20\n레벨 274 → 275"
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.dir = Path(tmp.name)
+
+    def rules_file(self, rules=SEASON_RULES, text=None):
+        path = self.dir / "challengers.json"
+        path.write_text(text if text is not None else json.dumps(rules, ensure_ascii=False), encoding="utf-8")
+        return path
+
+    def summary(self, c, path, now=SEASON_NOW):
+        return notify.build_weekly([c], {}, [], now, challengers_path=path)["embeds"][0]["fields"][0]["value"]
+
+    def test_season_line_and_first_three_todos_for_challengers_character(self):
+        value = self.summary(season_char(), self.rules_file())
+        self.assertEqual(value, self.PLAIN + "\n\n챌린저스 시즌 D-87 · 1단계 · 힐데 다음 목표 하드 Lv.280"
+                         "\n• 첫째 할 일\n• 둘째 할 일\n• 셋째 할 일")
+
+    def test_phase_follows_today_and_season_boundaries_are_inclusive(self):
+        path = self.rules_file()
+        value = self.summary(season_char(), path, datetime(2027, 1, 1, 0, 30, tzinfo=KST))
+        self.assertIn("챌린저스 시즌 D-75 · 2단계 · ", value)
+        self.assertTrue(value.endswith("• 다음 단계 할 일"))
+        self.assertIn("챌린저스 시즌 D-0", self.summary(season_char(), path, datetime(2027, 3, 17, 23, 0, tzinfo=KST)))
+        self.assertIn("챌린저스 시즌 D-", self.summary(season_char(), path, datetime(2026, 12, 17, 9, 0, tzinfo=KST)))
+
+    def test_no_phase_today_keeps_only_days_and_boss_target(self):
+        rules = {**SEASON_RULES, "phases": [SEASON_RULES["phases"][1]]}
+        value = self.summary(season_char(), self.rules_file(rules))
+        self.assertEqual(value, self.PLAIN + "\n\n챌린저스 시즌 D-87 · 힐데 다음 목표 하드 Lv.280")
+
+    def test_boss_target_is_first_level_above_character_or_omitted(self):
+        path = self.rules_file()
+        for level, expected in ((269, "노멀 Lv.270"), (270, "하드 Lv.280"), (279, "하드 Lv.280"), (280, "익스트림 Lv.285")):
+            with self.subTest(level=level):
+                self.assertIn(f"힐데 다음 목표 {expected}\n", self.summary(season_char(level=level), path) + "\n")
+        for level in (285, 300):
+            with self.subTest(level=level):
+                self.assertNotIn("힐데", self.summary(season_char(level=level), path))
+                self.assertIn("챌린저스 시즌 D-87 · 1단계\n• 첫째 할 일", self.summary(season_char(level=level), path))
+        no_level = season_char()
+        del no_level["basic"]["character_level"]
+        self.assertNotIn("힐데", self.summary(no_level, path))
+
+    def test_long_todos_are_shortened(self):
+        rules = {**SEASON_RULES, "phases": [{"name": "1단계", "from": "2026-12-17", "to": "2026-12-31",
+                                             "todos": ["가" * 40, "나" * 41, "다"]}]}
+        lines = self.summary(season_char(), self.rules_file(rules)).splitlines()
+        self.assertEqual(lines[-3:], ["• " + "가" * 40, "• " + "나" * 39 + "…", "• 다"])
+
+    def test_field_stays_within_limit_with_season_text(self):
+        rules = {**SEASON_RULES, "phases": [{"name": "1단계", "from": "2026-12-17", "to": "2026-12-31",
+                                             "todos": ["할" * 500] * 3}]}
+        c = season_char()
+        guides = {"챌린저스캐": {"analysis": {"inner_todo": ["내실" * 300]},
+                                "recommendations": [{"score": 5, "category": "심볼", "title": "추" * 900}]}}
+        payload = notify.build_weekly([c], guides, [], SEASON_NOW, challengers_path=self.rules_file(rules))
+        self.assertLessEqual(len(payload["embeds"][0]["fields"][0]["value"]), 1000)
+
+    def test_other_characters_and_outside_season_are_unchanged(self):
+        path = self.rules_file()
+        no_world = season_char()
+        del no_world["basic"]["world_name"]
+        for label, c, now in (("스카니아", season_char("스카니아"), SEASON_NOW), ("월드 없음", no_world, SEASON_NOW),
+                              ("접두만 비슷", season_char("루나챌린저스"), SEASON_NOW),
+                              ("시즌 전", season_char(), datetime(2026, 12, 17, 8, 59, tzinfo=KST)),
+                              ("시즌 후", season_char(), datetime(2027, 3, 18, 0, 0, tzinfo=KST))):
+            with self.subTest(label):
+                self.assertEqual(self.summary(c, path, now), self.PLAIN)
+
+    def test_missing_or_broken_rules_skip_season_line_and_keep_report(self):
+        broken = {
+            "없음": self.dir / "없는파일.json",
+            "JSON 오류": self.rules_file(text="{not json"),
+            "목록": self.rules_file(["season"]),
+            "season 없음": self.rules_file({"boss": SEASON_RULES["boss"]}),
+            "season 형식 이상": self.rules_file({**SEASON_RULES, "season": {"world_prefix": "챌린저스", "start": "x"}}),
+            "접두 없음": self.rules_file({**SEASON_RULES, "season": {**SEASON_RULES["season"], "world_prefix": ""}}),
+        }
+        for label, path in broken.items():
+            with self.subTest(label), mock.patch("sys.stdout", new_callable=io.StringIO):
+                self.assertIsNone(notify.load_challengers(path))
+                self.assertEqual(self.summary(season_char(), path), self.PLAIN)
+
+    def test_malformed_optional_parts_are_skipped(self):
+        rules = {"season": SEASON_RULES["season"], "boss": "힐데", "phases": [None, {"from": "x"}, "1단계"]}
+        value = self.summary(season_char(), self.rules_file(rules))
+        self.assertEqual(value, self.PLAIN + "\n\n챌린저스 시즌 D-87")
+
+    def test_naive_now_is_read_as_kst(self):
+        value = self.summary(season_char(), self.rules_file(), datetime(2026, 12, 20, 12, 0))
+        self.assertIn("챌린저스 시즌 D-87 · 1단계", value)
+
+    def test_repo_rules_file_loads(self):
+        rules = notify.load_challengers()
+        self.assertIsNotNone(rules)
+        self.assertEqual(rules["season"]["world_prefix"], "챌린저스")
 
 
 class SendTest(unittest.TestCase):

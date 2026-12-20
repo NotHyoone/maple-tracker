@@ -455,6 +455,10 @@ def analyze_character(c: dict, account: dict | None = None) -> dict:
             potential_parts.append(f"{label} {grades}")
 
     account = _mapping(account)
+    # 계정 정보(유니온·아티팩트·챔피언)는 수집 기준 캐릭터의 월드 것이라 월드가 다른 캐릭터에는 쓰지 않습니다
+    # (web/js/calc/upgrade.js의 otherWorld와 같은 기준). 월드를 모르면(world_name이 문자열이 아니면) 그대로 씁니다.
+    if isinstance(account.get("world_name"), str) and account["world_name"] != _mapping(b).get("world_name"):
+        account = {}
     union_level = _mapping(account.get("union")).get("level")
     if not _number(union_level):
         union_level = _mapping(c.get("union")).get("union_level")

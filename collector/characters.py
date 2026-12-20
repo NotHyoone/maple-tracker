@@ -2,17 +2,18 @@
 from __future__ import annotations
 
 import json
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 from http.client import HTTPException
 from pathlib import Path
 
 from .nexon import Client, NexonError, NexonQuotaError
-from .util import DATA, now_kst, read_json, safe_name, write_json
+from .util import DATA, KST, now_kst, parse_dt, read_json, safe_name, write_json
 
 CHAR_DIR = DATA / "characters"
 SHAPE_LOG_KEYS = ()
+CHALLENGERS_PREFIX = "챌린저스"  # 챌린저스 월드 이름의 접두 (web/rules/challengers.json의 season.world_prefix와 같음)
 
-# 키 이름 -> API 경로. 3명 기준 매번 16회(목록 포함), 하루 1회 추가 27+5회.
+# 키 이름 -> API 경로. 4명(챌린저스 캐릭터 포함) 기준 매번 21회(목록 포함), 하루 1회 추가 36+5회.
 # item·ability·hyper_stat은 전투력을 잰 그 시점의 프리셋 번호를 history에 짝지어 남기려고 매 실행 받습니다.
 EVERY_RUN = {
     "basic": "character/basic",
@@ -82,6 +83,10 @@ def fetch_roster(client: Client) -> list[dict]:
     return roster
 
 
+def is_challengers_world(world_name) -> bool:
+    return isinstance(world_name, str) and world_name.startswith(CHALLENGERS_PREFIX)
+
+
 def pick_targets(roster: list[dict], cfg: dict) -> list[dict]:
     names = cfg.get("names") or []
     if names:
@@ -89,8 +94,18 @@ def pick_targets(roster: list[dict], cfg: dict) -> list[dict]:
         missing = [n for n in names if n not in by_name]
         if missing:
             print(f"[characters] 계정에서 찾을 수 없는 캐릭터: {missing}")
-        return [by_name[n] for n in names if n in by_name]
-    return roster[: int(cfg.get("auto_top", 3))]
+        targets = [by_name[n] for n in names if n in by_name]
+    else:
+        targets = roster[: int(cfg.get("auto_top", 3))]
+    # 챌린저스 월드 캐릭터가 선택에 없으면 계정의 챌린저스 최고 레벨 캐릭터를 끝에 더합니다.
+    # targets[0]은 계정 정보(유니온 등)를 조회하는 기준이라 비어 있으면 더하지 않고, 순서도 바꾸지 않습니다.
+    if cfg.get("challengers") is True and targets and not any(is_challengers_world(t.get("world_name")) for t in targets):
+        found = [c for c in roster if is_challengers_world(c.get("world_name"))]
+        if found:
+            targets.append(max(found, key=lambda c: c.get("character_level") or 0))
+        else:
+            print("[characters] 계정에서 챌린저스 월드 캐릭터를 찾을 수 없음")
+    return targets
 
 
 def stat_map(stat: dict) -> dict:
@@ -326,17 +341,29 @@ def history_day_snapshot(basic, stat, day: str) -> dict | None:
     return snap
 
 
-def fill_history(client: Client, entries: list[tuple[str, str, list, Path]], today, reserve: int) -> None:
+def created_date(basic) -> date | None:
+    """basic 응답의 character_date_create(예: "2026-08-31T00:00+09:00")의 KST 날짜. 없거나 형식이 다르면 None"""
+    value = basic.get("character_date_create") if isinstance(basic, dict) else None
+    dt = parse_dt(value) if isinstance(value, str) else None
+    if dt is None:
+        return None
+    return dt.astimezone(KST).date() if dt.tzinfo else dt.date()
+
+
+def fill_history(client: Client, entries: list[tuple], today, reserve: int) -> None:
     """history에 없는 날(어제부터 HISTORY_FILL_DAYS일)을 날짜 지정 조회로 채웁니다.
-    entries: (ocid, 이름, history, history.json 경로). history 리스트를 그 자리에서 고치며 이미 있는 날은
+    entries: (ocid, 이름, history, history.json 경로[, 캐릭터 생성일(date)]). history 리스트를 그 자리에서 고치며 이미 있는 날은
     건드리지 않고, 채운 캐릭터는 채우기가 끝나는 대로 history.json을 다시 씁니다.
+    생성일을 주면 그보다 이전 날은 조회하지 않습니다(생성 전 응답은 불완전해 매 실행 다시 조회하게 되므로). 생성일이 없으면 모든 날을 봅니다.
     한도 초과·예산 부족이면 전체, 조회 오류(NexonError, 연결 끊김·응답 해석 실패 등)나 불완전한 응답이면
     그 캐릭터만 멈춥니다. 조회 부분의 예외만 처리하며 파일 쓰기 오류는 그대로 올라갑니다."""
     window = [(today - timedelta(days=i)).isoformat() for i in range(1, HISTORY_FILL_DAYS + 1)]
-    for ocid, name, history, path in entries:
+    for ocid, name, history, path, *extra in entries:
+        created = extra[0] if extra else None
         have = {h.get("date") for h in history}
         filled, stop_all = 0, False
-        for day in [d for d in window if d not in have][:HISTORY_FILL_PER_RUN]:
+        missing = [d for d in window if d not in have and (created is None or d >= created.isoformat())]
+        for day in missing[:HISTORY_FILL_PER_RUN]:
             if client.remaining() - reserve < 2:
                 print("[characters] 하루 예산 부족으로 빠진 기록 채우기 중단")
                 stop_all = True
@@ -609,10 +636,13 @@ def collect(client: Client, cfg: dict, roster_enabled: bool = True, full: bool =
         for key in (*DAILY, *PRESET_KEYS, "item_presets", "item_preset_no"):
             if key not in c and key in previous:
                 c[key] = previous[key]
-        if account.get("union"):
-            c["union"] = {f"union_{k}": v for k, v in account["union"].items()}
-        elif "union" in previous:
-            c["union"] = previous["union"]
+        # 유니온은 계정 정보(targets[0] 월드 기준)라 월드가 다른 캐릭터에는 붙이지 않습니다. 월드를 모르면 붙입니다.
+        account_world = account.get("world_name")
+        if not isinstance(account_world, str) or account_world == t.get("world_name"):
+            if account.get("union"):
+                c["union"] = {f"union_{k}": v for k, v in account["union"].items()}
+            elif "union" in previous:
+                c["union"] = previous["union"]
         c["collected_at"] = now.isoformat()
         c["daily_collected_at"] = now.isoformat() if fetch_daily else previous.get("daily_collected_at")
         c["errors"] = errors
@@ -628,7 +658,7 @@ def collect(client: Client, cfg: dict, roster_enabled: bool = True, full: bool =
         history.sort(key=lambda h: h["date"])
         writes.append((folder / "history.json", history))
         c["history"] = history
-        fill_entries.append((t["ocid"], name, history, folder / "history.json"))
+        fill_entries.append((t["ocid"], name, history, folder / "history.json", created_date(c["basic"])))
         if wanted := boss_presets.get(name):
             # 프리셋은 매 실행 받지만 실패하면 이전 값을 재사용하므로, 이번 실행에서 받은(raw에 있는) 것만 오늘 stat과 짝지을 수 있습니다.
             boss_entries.append({

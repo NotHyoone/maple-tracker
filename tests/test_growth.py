@@ -104,6 +104,43 @@ class GrowthTest(unittest.TestCase):
             "성향 미완성: 카리스마 80/100",
         ])
 
+    def test_account_of_other_world_is_ignored(self):
+        account = {**unfinished_account(), "world_name": "스카니아"}
+        before = copy.deepcopy(account)
+        challengers = character(propensity={"charisma": 80})
+        challengers["basic"]["world_name"] = "챌린저스1"
+        a = analyze_character(challengers, account)
+        self.assertEqual(a["inner_todo"], ["성향 미완성: 카리스마 80/100"])  # 계정 정보에서 온 항목은 없음
+        self.assertIsNone(a["artifact_ap"])
+        self.assertEqual((a["artifact_crystals_low"], a["champions_low"]), (0, []))
+        self.assertEqual(a["union_level"], 8000)  # 캐릭터 자신의 유니온 값은 그대로
+        self.assertEqual(a, analyze_character(challengers, {"world_name": "스카니아"}))
+        del challengers["union"]
+        self.assertIsNone(analyze_character(challengers, account)["union_level"])
+        self.assertEqual(account, before)
+        # build_guide도 같은 결과를 씁니다 (월드가 없는 캐릭터도 account 월드가 문자열이면 다른 월드로 봄)
+        no_world = character()
+        for c in (challengers, no_world):
+            guide = build_guide([], [c], [], account)["테스트"]
+            self.assertIsNone(guide["analysis"]["artifact_ap"])
+            self.assertEqual(guide["analysis"]["inner_todo"], ["성향 미완성: 카리스마 80/100"] if c is challengers else [])
+
+    def test_account_of_same_world_or_unknown_world_is_used(self):
+        same = character()
+        same["basic"]["world_name"] = "스카니아"
+        plain = analyze_character(character(), unfinished_account())
+        self.assertEqual(plain["union_level"], 8551)
+        self.assertEqual(plain["artifact_ap"], 2)
+        self.assertEqual(len(plain["inner_todo"]), 3)
+        for world_name in ("스카니아", "missing", None, 7):
+            with self.subTest(account_world=world_name):
+                account = unfinished_account()
+                if world_name != "missing":
+                    account["world_name"] = world_name
+                self.assertEqual(analyze_character(same, account), plain)
+                if world_name != "스카니아":  # 월드를 모르는(문자열이 아닌) 계정 정보는 월드 없는 캐릭터에도 씀
+                    self.assertEqual(analyze_character(character(), account), plain)
+
     def test_malformed_account_and_propensity_are_omitted(self):
         accounts = [None, "broken", [], {"union": None, "union_artifact": None, "union_champion": None},
                     {"union": "broken", "union_artifact": [], "union_champion": "broken"},
@@ -652,6 +689,71 @@ class ExtractEventTest(unittest.TestCase):
             self.assertEqual((info["type"], info["rewards"]), (None, []))
             self.assertEqual(info["conditions"]["level_min"], 200)  # 레벨 조건은 규칙 없이도 읽음
             self.assertFalse(info["conditions"]["pcroom"])
+
+
+class ChallengersRewardsTest(unittest.TestCase):
+    def keys(self, line):
+        return [r["key"] for r in extract("x", line)["rewards"]]
+
+    def test_new_challengers_rewards_match_with_their_area(self):
+        cases = (
+            ("메멘토 방어구 스타포스 18성 강화권(200제)", "memento_starforce_18", "starforce"),
+            ("솔 야누스 스킬 강화권(20레벨)", "sol_janus_skill", "hexa"),
+            ("HEXA 스탯 메인 스탯 8레벨 강화권", "hexa_stat_main", "hexa"),
+            ("메멘토 골드 큐브", "memento_cube", "potential"),
+            ("메멘토 실버 큐브(200제)", "memento_cube", "potential"),
+            ("메멘토 골드/실버 큐브(200제)", "memento_cube", "potential"),
+            ("카르마 에디셔널 유니크 잠재능력 부여 스크롤 100%(200제)", "karma_additional_unique_scroll", "potential"),
+            ("카르마 레전드리 잠재능력 부여 스크롤 100%(200제)", "karma_legendary_potential_scroll", "potential"),
+            ("심볼 페인팅", "symbol_painting", "cash"),
+            ("아케인심볼 페인팅", "symbol_painting", "cash"),
+            ("특수 스킬 반지 선택권", "special_skill_ring", "etc"),
+            ("3레벨 특수 스킬 반지 선택권", "special_skill_ring", "etc"),
+            ("하트 업그레이드 모듈: 플라즈마", "heart_upgrade_module", "etc"),
+            ("250레벨 달성의 비약", "level250_potion", "exp"),
+        )
+        for line, key, area in cases:
+            with self.subTest(line=line):
+                rewards = extract("x", line)["rewards"]
+                self.assertEqual([(r["key"], r["area"]) for r in rewards], [(key, area)])
+                self.assertTrue(rewards[0]["use"])
+
+    def test_potion_level_range(self):
+        self.assertEqual(extract("x", "250레벨 달성의 비약")["rewards"][0]["level_range"], [1, 249])
+        self.assertEqual(extract("x", "200레벨 달성의 비약")["rewards"][0]["level_range"], [1, 199])
+
+    def test_existing_matches_are_unchanged(self):
+        cases = (
+            ("솔 에르다·솔 에르다 조각", "sol_erda_fragment"), ("솔 에르다", "sol_erda"), ("솔 에르다 조각", "sol_erda_fragment"),
+            ("카르마 스타포스 17성 강화권(160제)", "karma_starforce_17"), ("카르마 블랙 큐브", "karma_black_cube"),
+            ("카르마 화이트 에디셔널 큐브", "karma_white_additional_cube"), ("카르마 검은 환생의 불꽃", "karma_flame"),
+            ("챌린저스 휘장로이드 교환권", "costume_part"), ("선택 어센틱심볼 교환권", "symbol_choice"),
+            ("선택 심볼 교환권", "symbol_choice"), ("아케인심볼 10레벨", "arcane_symbol"),
+            ("경험치 3배 쿠폰(30분)", "exp_coupon"), ("200레벨 달성의 비약", "level200_potion"),
+            ("성장의 비약 (200~249)", "growth_potion_249"),
+        )
+        for line, key in cases:
+            with self.subTest(line=line):
+                self.assertEqual(self.keys(line), [key])
+        for line in ("페어리 하트", "세르니움 5레벨", "이벤트 링 선택권"):
+            self.assertEqual(self.keys(line), [], line)
+
+    def test_other_starforce_vouchers_are_not_memento_armor_voucher(self):
+        for line in ("카르마 스타포스 18성 강화권", "스타포스 18성 강화권(200제)"):
+            with self.subTest(line=line):
+                keys = self.keys(line)
+                self.assertNotIn("memento_starforce_18", keys)
+                self.assertNotIn("karma_starforce_17", keys)
+        self.assertEqual(self.keys("카르마 스타포스 17성 강화권(160제)"), ["karma_starforce_17"])
+
+    def test_symbol_painting_is_not_confused_with_symbol_growth(self):
+        text = "선택 심볼 교환권\n심볼 페인팅\n아케인심볼 10레벨\n아케인심볼 페인팅"
+        self.assertEqual(self.keys(text), ["symbol_choice", "symbol_painting", "arcane_symbol"])
+
+    def test_tier_text_gets_every_reward(self):
+        text = "메멘토 방어구 스타포스 18성 강화권(200제)\n카르마 블랙 큐브\n250레벨 달성의 비약\n솔 야누스 스킬 강화권(20레벨)\nHEXA 스탯 메인 스탯 8레벨 강화권"
+        self.assertEqual(self.keys(text), ["memento_starforce_18", "karma_black_cube", "level250_potion",
+                                           "sol_janus_skill", "hexa_stat_main"])
 
 
 class EligibleTest(unittest.TestCase):

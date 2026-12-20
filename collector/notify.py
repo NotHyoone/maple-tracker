@@ -10,12 +10,16 @@ import json
 import os
 import urllib.error
 import urllib.request
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 from decimal import Decimal, ROUND_HALF_UP
+from pathlib import Path
 
-from .util import DATA, now_kst, parse_dt, read_json, write_json
+from .util import DATA, KST, ROOT, now_kst, parse_dt, read_json, write_json
 
 STATE = DATA / "notify_state.json"
+CHALLENGERS_PATH = ROOT / "web" / "rules" / "challengers.json"
+SEASON_TODO_COUNT = 3  # 주간 알림에 보여 줄 현재 단계 할 일 수
+SEASON_TODO_LENGTH = 40  # 할 일 한 줄의 최대 글자 수 (넘으면 …으로 줄임)
 MAX_EMBEDS = 10  # 디스코드 메시지당 임베드 최대 개수
 COLOR_ENDING, COLOR_NEW = 0xD64545, 0x3B6FD8
 
@@ -68,7 +72,74 @@ def _format_power_delta(delta: int) -> str:
     return f"{sign}{amount:,.{places}f}{unit}"
 
 
-def _weekly_character_embed(char: dict, guides: dict) -> tuple[dict, list[str]] | None:
+def load_challengers(path: Path | str | None = None) -> dict | None:
+    """web/rules/challengers.json 을 읽습니다. 파일이 없거나 JSON이 깨졌거나 시즌 정보 형식이 이상하면 None입니다
+    (주간 알림은 시즌 줄 없이 계속 보냄)."""
+    try:
+        raw = json.loads(Path(path or CHALLENGERS_PATH).read_text(encoding="utf-8"))
+    except (OSError, ValueError) as err:
+        print(f"[notify] 챌린저스 규칙을 읽지 못해 시즌 요약 없이 진행합니다: {err}")
+        return None
+    season = raw.get("season") if isinstance(raw, dict) else None
+    if (not isinstance(season, dict) or not isinstance(season.get("world_prefix"), str) or not season["world_prefix"]
+            or _season_time(season.get("start")) is None or _season_time(season.get("mission_end")) is None):
+        print("[notify] 챌린저스 규칙의 season 형식이 맞지 않아 시즌 요약 없이 진행합니다")
+        return None
+    return raw
+
+
+def _season_time(value) -> datetime | None:
+    dt = parse_dt(value) if isinstance(value, str) else None
+    return dt if dt is None or dt.tzinfo else dt.replace(tzinfo=KST)
+
+
+def _short(text: str, limit: int = SEASON_TODO_LENGTH) -> str:
+    return text if len(text) <= limit else text[: limit - 1] + "…"
+
+
+def _season_lines(char: dict, rules: dict | None, now: datetime) -> list[str]:
+    """챌린저스 월드 캐릭터이고 시즌(start~mission_end) 중일 때만 시즌 요약 줄 목록, 아니면 빈 목록"""
+    if not isinstance(rules, dict) or not isinstance(rules.get("season"), dict):
+        return []
+    season = rules["season"]
+    basic = char.get("basic") if isinstance(char.get("basic"), dict) else {}
+    world, prefix = basic.get("world_name"), season.get("world_prefix")
+    start, end = _season_time(season.get("start")), _season_time(season.get("mission_end"))
+    if not (isinstance(world, str) and isinstance(prefix, str) and prefix and world.startswith(prefix) and start and end):
+        return []
+    now = now if now.tzinfo else now.replace(tzinfo=KST)
+    if not start <= now <= end:
+        return []
+    today = now.astimezone(KST).date()
+    head = [f"챌린저스 시즌 D-{(end.astimezone(KST).date() - today).days}"]
+
+    phase = None
+    for p in rules.get("phases") if isinstance(rules.get("phases"), list) else []:
+        try:
+            if isinstance(p, dict) and date.fromisoformat(p["from"]) <= today <= date.fromisoformat(p["to"]):
+                phase = p
+                break
+        except (KeyError, TypeError, ValueError):
+            continue
+    if phase and isinstance(phase.get("name"), str):
+        head.append(phase["name"])
+
+    level, boss = basic.get("character_level"), rules.get("boss")
+    if isinstance(boss, dict) and isinstance(boss.get("name"), str) and type(level) is int:
+        levels = boss["levels"] if isinstance(boss.get("levels"), list) else []
+        nxt = next((lv for lv in levels if isinstance(lv, dict) and type(lv.get("level")) is int
+                    and lv["level"] > level and isinstance(lv.get("difficulty"), str)), None)
+        if nxt:
+            head.append(f"{boss['name']} 다음 목표 {nxt['difficulty']} Lv.{nxt['level']}")
+    lines = [" · ".join(head)]
+
+    todos = phase.get("todos") if phase and isinstance(phase.get("todos"), list) else []
+    lines.extend(f"• {_short(todo)}" for todo in [t for t in todos if isinstance(t, str) and t][:SEASON_TODO_COUNT])
+    return lines
+
+
+def _weekly_character_embed(char: dict, guides: dict, challengers: dict | None = None,
+                            now: datetime | None = None) -> tuple[dict, list[str]] | None:
     history = sorted(
         ((day.date(), h) for h in char.get("history") or [] if (day := parse_dt(h.get("date")))),
         key=lambda entry: entry[0],
@@ -120,6 +191,9 @@ def _weekly_character_embed(char: dict, guides: dict) -> tuple[dict, list[str]] 
     recs = sorted(guide.get("recommendations", []), key=lambda r: r["score"], reverse=True)[:2]
     if recs:
         lines.extend(["", "추천", *(f"• {r['category']} ★{r['score']} {r['title']}" for r in recs)])
+    season_lines = _season_lines(char, challengers, now) if now is not None else []
+    if season_lines:
+        lines.extend(["", *season_lines])
     todos = guide.get("analysis", {}).get("inner_todo") or []
     embed = {"title": name[:250], "fields": [{"name": "성장 요약", "value": "\n".join(lines), "inline": False}]}
     return embed, todos
@@ -137,7 +211,9 @@ def _weekly_summary_with_todos(summary: str, todos: list[str], shown_todos: set[
     return summary[:limit]
 
 
-def build_weekly(chars: list[dict], guides: dict, events: list[dict], now: datetime) -> dict | None:
+def build_weekly(chars: list[dict], guides: dict, events: list[dict], now: datetime,
+                 challengers_path: Path | str | None = None) -> dict | None:
+    challengers = load_challengers(challengers_path)
     ending = []
     cutoff = now + timedelta(days=7)
     for ev in events:
@@ -152,7 +228,7 @@ def build_weekly(chars: list[dict], guides: dict, events: list[dict], now: datet
     for char in chars:
         if len(embeds) == MAX_EMBEDS - bool(ending):
             break
-        character = _weekly_character_embed(char, guides)
+        character = _weekly_character_embed(char, guides, challengers, now)
         if character is not None:
             embed, todos = character
             field = embed["fields"][0]
