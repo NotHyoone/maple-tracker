@@ -7,6 +7,7 @@ import {
 } from "./render.js";
 import { bindPower } from "./power.js";
 import { bindHyperStat } from "./hyperstat.js";
+import { bindChallengers } from "./challengers.js";
 import { bindUpgrade } from "./upgrade.js";
 import { bindEventValue } from "./eventvalue.js";
 import { renderGoalsTab } from "./goals.js";
@@ -22,11 +23,13 @@ async function getJSON(url) {
 }
 
 async function loadData() {
-  const [app, level, hexa, symbol, starforce, potential, potentialMeta, setups, addOption, hyperStat, starforceStats, flame] = await Promise.all(
-    ["data/app.json", "rules/level.json", "rules/hexa.json", "rules/symbol.json", "rules/starforce.json",
+  const [app, level, hexa, symbol, starforce, potential, potentialMeta, setups, addOption, hyperStat, starforceStats, flame, challengers] = await Promise.all([
+    ...["data/app.json", "rules/level.json", "rules/hexa.json", "rules/symbol.json", "rules/starforce.json",
       "rules/potential.json", "rules/potential_meta.json", "rules/setups.json", "rules/add_option.json",
-      "rules/hyperstat.json", "rules/starforce_stats.json", "rules/flame.json"].map(getJSON));
-  app.rules = { level, hexa, symbol, starforce, potential, potentialMeta, setups, addOption, hyperStat, starforceStats, flame };
+      "rules/hyperstat.json", "rules/starforce_stats.json", "rules/flame.json"].map(getJSON),
+    // 챌린저스 시즌 카드 전용 규칙: 못 읽어도 다른 화면은 그대로 그린다(카드만 빠짐)
+    getJSON("rules/challengers.json").catch((err) => { console.warn(err); return null; })]);
+  app.rules = { level, hexa, symbol, starforce, potential, potentialMeta, setups, addOption, hyperStat, starforceStats, flame, challengers };
   return app;
 }
 
@@ -130,6 +133,7 @@ function render(d) {
   bindFolds($("#app"));
   const charsByGroup = new Map(chars.map((c, i) => [`c${i}`, c]));
   bindHyperStat(app, charsByGroup, d.rules.hyperStat);
+  bindChallengers(app);
   bindUpgrade(app, charsByGroup, d.rules, d.events, d.account);
   bindEventValue(app, charsByGroup, d.rules, d.events, d.account);
   bindPower(app, charsByGroup, (c, state) => heroInnerHtml(c, d.guides[c.basic.character_name], state));

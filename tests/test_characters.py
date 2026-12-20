@@ -3,7 +3,7 @@ import io
 import json
 import tempfile
 import unittest
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 from pathlib import Path
 from unittest import mock
 
@@ -210,6 +210,73 @@ class SlimTest(unittest.TestCase):
             self.assertNotIn(key, characters.DAILY)
             self.assertEqual(characters.ENDPOINTS[key], characters.EVERY_RUN[key])
         self.assertEqual(set(characters.ENDPOINTS), set(characters.EVERY_RUN) | set(characters.DAILY))
+
+
+class PickTargetsTest(unittest.TestCase):
+    def roster(self):
+        def entry(name, world, level):
+            return {"ocid": f"ocid-{name}", "character_name": name, "world_name": world,
+                    "character_class": "직업", "character_level": level}
+        # fetch_roster처럼 레벨 내림차순
+        return [entry("본캐", "스카니아", 290), entry("부캐", "루나", 280), entry("챌캐A", "챌린저스1", 265),
+                entry("챌캐B", "챌린저스2", 270), entry("저렙", "스카니아", 100)]
+
+    def names(self, targets):
+        return [t["character_name"] for t in targets]
+
+    def test_without_flag_or_with_false_keeps_existing_selection(self):
+        for cfg in ({"names": ["본캐", "부캐"]}, {"names": ["본캐", "부캐"], "challengers": False},
+                    {"auto_top": 2}, {"auto_top": 2, "challengers": False}):
+            with self.subTest(cfg=cfg):
+                self.assertEqual(self.names(characters.pick_targets(self.roster(), cfg)), ["본캐", "부캐"])
+
+    def test_names_mode_appends_highest_level_challengers_character_at_end(self):
+        targets = characters.pick_targets(self.roster(), {"names": ["부캐", "본캐"], "challengers": True})
+        self.assertEqual(self.names(targets), ["부캐", "본캐", "챌캐B"])
+
+    def test_auto_top_mode_appends_challengers_character_and_keeps_first(self):
+        targets = characters.pick_targets(self.roster(), {"auto_top": 2, "challengers": True})
+        self.assertEqual(self.names(targets), ["본캐", "부캐", "챌캐B"])
+
+    def test_highest_level_does_not_depend_on_roster_order(self):
+        roster = list(reversed(self.roster()))
+        targets = characters.pick_targets(roster, {"names": ["본캐"], "challengers": True})
+        self.assertEqual(self.names(targets), ["본캐", "챌캐B"])
+
+    def test_no_duplicate_when_challengers_character_is_already_selected(self):
+        for cfg in ({"names": ["본캐", "챌캐A"], "challengers": True}, {"auto_top": 3, "challengers": True}):
+            with self.subTest(cfg=cfg):
+                targets = characters.pick_targets(self.roster(), cfg)
+                self.assertEqual(len(targets), len({t["ocid"] for t in targets}))
+                self.assertEqual(sum(t["world_name"].startswith("챌린저스") for t in targets), 1)
+        self.assertEqual(self.names(characters.pick_targets(
+            self.roster(), {"names": ["본캐", "챌캐A"], "challengers": True})), ["본캐", "챌캐A"])
+
+    def test_only_logs_when_account_has_no_challengers_character(self):
+        roster = [c for c in self.roster() if not c["world_name"].startswith("챌린저스")]
+        with mock.patch("sys.stdout", new_callable=io.StringIO) as output:
+            targets = characters.pick_targets(roster, {"auto_top": 2, "challengers": True})
+        self.assertEqual(self.names(targets), ["본캐", "부캐"])
+        self.assertIn("챌린저스", output.getvalue())
+
+    def test_world_name_missing_or_not_prefix_is_not_challengers(self):
+        roster = self.roster()
+        roster[2]["world_name"], roster[3]["world_name"] = None, "루나챌린저스"
+        del roster[4]["world_name"]
+        with mock.patch("sys.stdout", new_callable=io.StringIO):
+            targets = characters.pick_targets(roster, {"auto_top": 1, "challengers": True})
+        self.assertEqual(self.names(targets), ["본캐"])
+
+    def test_empty_selection_is_not_filled_with_challengers_character(self):
+        with mock.patch("sys.stdout", new_callable=io.StringIO):
+            targets = characters.pick_targets(self.roster(), {"names": ["없는 캐릭터"], "challengers": True})
+        self.assertEqual(targets, [])
+
+    def test_non_true_values_do_not_enable(self):
+        for value in ("false", 0, None):
+            with self.subTest(value=value):
+                self.assertEqual(self.names(characters.pick_targets(
+                    self.roster(), {"auto_top": 1, "challengers": value})), ["본캐"])
 
 
 class CollectionTest(unittest.TestCase):
@@ -440,6 +507,54 @@ class CollectionTest(unittest.TestCase):
         result = characters.collect(self.client, {})
         self.assertIsNone(result["account"]["world_name"])
 
+    def test_union_is_not_attached_to_character_of_other_world(self):
+        self.targets[0]["world_name"] = "스카니아"
+        self.targets[1]["world_name"] = "챌린저스1"
+        result = characters.collect(self.client, {})
+        first, second = result["characters"]
+        self.assertEqual(first["union"]["union_level"], 9000)
+        self.assertNotIn("union", second)
+        saved = util.read_json(characters.CHAR_DIR / util.safe_name("캐릭터1") / "latest.json")
+        self.assertNotIn("union", saved)
+        self.assertIsNone(characters.snapshot(second, "2026-11-29")["union_level"])
+
+    def test_previous_union_is_reused_only_in_same_world(self):
+        self.seed(self.now.isoformat(), union={"union_level": 1234})
+        util.write_json(characters.CHAR_DIR / "account.json", {"collected_at": self.now.isoformat(), "world_name": "스카니아"})
+        self.targets[0]["world_name"] = "스카니아"
+        self.targets[1]["world_name"] = "챌린저스1"
+        first, second = characters.collect(self.client, {})["characters"]
+        self.assertEqual(first["union"], {"union_level": 1234})
+        self.assertNotIn("union", second)
+
+    def test_union_is_attached_when_account_world_is_unknown(self):
+        for account_world in ("missing", None):
+            with self.subTest(account_world=account_world):
+                self.seed(self.now.isoformat(), union={"union_level": 1234})
+                account = {"collected_at": self.now.isoformat()}
+                if account_world == "missing":
+                    account["union"] = {"level": 7000}
+                else:
+                    account.update(union={"level": 7000}, world_name=None)
+                util.write_json(characters.CHAR_DIR / "account.json", account)
+                self.targets[0]["world_name"] = "스카니아"
+                self.targets[1]["world_name"] = "챌린저스1"
+                for c in characters.collect(self.client, {})["characters"]:
+                    self.assertEqual(c["union"], {"union_level": 7000})
+
+    def test_collect_adds_challengers_character_without_changing_account_character(self):
+        self.targets[0]["world_name"] = "스카니아"
+        self.targets[1]["world_name"] = "스카니아"
+        self.targets.append({"ocid": "secret-2", "character_name": "챌린저스캐", "world_name": "챌린저스1",
+                             "character_class": "직업", "character_level": 261})
+        result = characters.collect(self.client, {"names": ["캐릭터0", "캐릭터1"], "challengers": True})
+        self.assertEqual([call.kwargs for call in self.calls("user/union")], [{"ocid": "secret-0"}])
+        self.assertEqual(len(self.calls("character/stat")), 3)
+        self.assertEqual(len(result["characters"]), 3)
+        self.assertEqual(result["account"]["world_name"], "스카니아")
+        self.assertNotIn("union", result["characters"][2])
+        self.assertEqual(result["characters"][0]["union"]["union_level"], 9000)
+
     def test_account_old_or_missing_timestamp_refreshes(self):
         for timestamp in (None, (self.now - timedelta(days=1)).isoformat()):
             self.client.reset_mock()
@@ -653,6 +768,7 @@ class FillHistoryTest(unittest.TestCase):
         self.targets = [{"ocid": f"secret-{i}", "character_name": f"캐릭터{i}", "world_name": "세계",
                          "character_class": "직업", "character_level": 280} for i in range(2)]
         self.dated_override = None  # (path, ocid, date) -> 응답 또는 예외를 돌려주는 함수
+        self.created = None  # 오늘 basic 응답에 넣을 character_date_create
 
     def response(self, path, **params):
         if path == "character/list":
@@ -668,7 +784,8 @@ class FillHistoryTest(unittest.TestCase):
                 return {"character_level": 270, "character_exp": 5000, "character_exp_rate": "12.5"}
             return self.STAT
         if path == "character/basic":
-            return {"character_level": 280, "character_exp": 9000, "character_exp_rate": "50.0"}
+            return {"character_level": 280, "character_exp": 9000, "character_exp_rate": "50.0",
+                    **({"character_date_create": self.created} if self.created is not None else {})}
         return {}
 
     def folder(self, index=0):
@@ -719,6 +836,64 @@ class FillHistoryTest(unittest.TestCase):
         self.assertEqual(result["characters"][0]["history"], saved)
         self.assertEqual(next(h for h in saved if h["date"] == "2026-11-29")["level"], 280)
         self.assertIn("[characters] 캐릭터0 빠진 기록 10일 채움", self.log)
+
+    def test_days_before_creation_date_are_not_queried(self):
+        for created in ("2026-11-25T00:00+09:00", "2026-11-24T16:00:00+00:00"):  # 두 번째는 UTC 표기의 KST 11-25
+            with self.subTest(created=created):
+                self.setUp()
+                self.created = created
+                self.collect()
+                for path in ("character/basic", "character/stat"):
+                    self.assertEqual([c.kwargs["date"] for c in self.dated(path, "secret-0")],
+                                     ["2026-11-28", "2026-11-27", "2026-11-26", "2026-11-25"])  # 생성일 당일은 조회
+                self.assertEqual(self.saved_dates(), ["2026-11-25", "2026-11-26", "2026-11-27", "2026-11-28", "2026-11-29"])
+                # 다음 실행은 더 조회할 날이 없다
+                self.client.reset_mock()
+                self.client.get.side_effect = self.response
+                self.collect()
+                self.assertEqual(self.dated(), [])
+
+    def test_character_created_on_collection_day_or_yesterday(self):
+        self.created = "2026-11-29T00:00+09:00"
+        self.collect()
+        self.assertEqual(self.dated(), [])
+        self.assertEqual(self.saved_dates(), ["2026-11-29"])
+        self.setUp()
+        self.created = "2026-11-28T00:00+09:00"
+        self.collect()
+        self.assertEqual([c.kwargs["date"] for c in self.dated("character/basic", "secret-0")], ["2026-11-28"])
+
+    def test_unknown_creation_date_keeps_existing_behavior(self):
+        for created in (None, "", "garbage", 20261125, "2026-13-45T00:00+09:00"):
+            with self.subTest(created=created):
+                self.setUp()
+                self.created = created
+                self.collect()
+                self.assertEqual([c.kwargs["date"] for c in self.dated("character/basic", "secret-0")],
+                                 self.days("2026-11-28", 10))
+
+    def test_created_date_parsing(self):
+        for value, expected in (("2026-08-31T00:00+09:00", date(2026, 8, 31)),
+                                ("2026-08-30T15:00:00+00:00", date(2026, 8, 31)),
+                                ("2026-08-31T00:00", date(2026, 8, 31)), ("2026-08-31", date(2026, 8, 31)),
+                                (None, None), ("", None), ("garbage", None), (123, None)):
+            with self.subTest(value=value):
+                self.assertEqual(characters.created_date({"character_date_create": value}), expected)
+        for basic in (None, [], {}, "x"):
+            self.assertIsNone(characters.created_date(basic))
+
+    def test_fill_history_entries_without_creation_date_still_work(self):
+        history = [{"date": "2026-11-28"}]
+        client = mock.Mock()
+        client.remaining.return_value = 10**9
+        client.get.side_effect = lambda path, **params: (
+            {"character_level": 270, "character_exp": 5000, "character_exp_rate": "12.5"}
+            if path == "character/basic" else self.STAT)
+        with mock.patch("sys.stdout", new_callable=io.StringIO):
+            characters.fill_history(client, [("o", "캐", history, self.root / "h.json")], date(2026, 11, 29), 0)
+            characters.fill_history(client, [("o", "캐", history, self.root / "h.json", date(2026, 11, 28))],
+                                    date(2026, 11, 29), 0)
+        self.assertEqual(len(history), 11)
 
     def test_today_is_never_a_fill_target_and_complete_history_costs_nothing(self):
         self.seed_history(self.days("2026-11-28", 30))

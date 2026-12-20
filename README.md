@@ -43,7 +43,7 @@
 1. **API 키 등록**: 저장소 `Settings → Secrets and variables → Actions → New repository secret`
    - Name: `NEXON_API_KEY`, Secret: 넥슨 Open API 키
 2. **Pages**: `Settings → Pages → Source: GitHub Actions`
-3. **수집할 캐릭터**: `config.toml`의 `names` 수정 (비우면 레벨 상위 `auto_top`명 자동)
+3. **수집할 캐릭터**: `config.toml`의 `names` 수정 (비우면 레벨 상위 `auto_top`명 자동). `challengers = true`이면 선택된 캐릭터에 챌린저스 월드 캐릭터가 없을 때 계정의 챌린저스 최고 레벨 캐릭터 1명을 더 수집합니다(API 호출 하루 약 +29회).
 4. **이벤트 추천의 PC방 설정(선택)**: 프리미엄 PC방을 이용하지 않으면 `config.toml`의 `[guide]`에서 `pcroom = false`로 바꿉니다(기본 `true`). false이면 "프리미엄 PC방 전용" 이벤트를 모든 캐릭터의 "이벤트로 성장하기" 추천에서 빼고, 이벤트 탭에 "대상 캐릭터 없음 (프리미엄 PC방 전용)"으로 표시합니다.
 5. **보스 세팅 기준 전투력(선택)**: 사냥 세팅과 보스 세팅을 오가면 전투력이 섞여 추이가 성장을 보여 주지 못합니다. `config.toml`의 `[characters.boss_presets."캐릭터 이름"]`에 보스 때 쓰는 프리셋 번호를 적으면, 그 프리셋이 모두 적용 중일 때의 전투력만 `보스 세팅 기준` 추이와 주간 리포트에 씁니다.
    - `hyper_stat`(하이퍼스탯)·`ability`(어빌리티)·`item`(장비) 중 확인할 항목만 적고, 값은 번호 목록입니다. 같은 내용의 프리셋이 여럿이면 모두 적습니다(예: `item = [1, 3]`). 이 표가 없고 `boss_combat_power` 기록도 없는 캐릭터는 지금처럼 표시됩니다. 표를 지워도 `history.json`에 이미 기록된 `boss_combat_power`가 있으면 그래프와 주간 리포트는 계속 보스 세팅 기준으로 표시되며, 전체 기록으로 되돌리려면 `history.json`에서 그 필드를 지워야 합니다.
