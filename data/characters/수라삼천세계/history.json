@@ -51,17 +51,17 @@
  {
   "date": "2026-12-21",
   "level": 276,
-  "exp": 4534849727732,
-  "exp_rate": 36.236,
-  "combat_power": 27873206,
+  "exp": 6569835303939,
+  "exp_rate": 52.496,
+  "combat_power": 23165157,
   "arcane_force": 1210,
   "authentic_force": 330,
   "union_level": null,
   "dojang_floor": 0,
   "presets": {
-   "item": 1,
-   "ability": 2,
-   "hyper_stat": 2
+   "item": 2,
+   "ability": 1,
+   "hyper_stat": 1
   }
  }
 ]
