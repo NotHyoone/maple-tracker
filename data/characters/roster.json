@@ -1,5 +1,5 @@
 {
- "collected_at": "2026-12-21T02:56:15.101986+09:00",
+ "collected_at": "2026-12-21T10:33:03.726488+09:00",
  "characters": [
   {
    "character_name": "loss기억",
@@ -326,6 +326,12 @@
    "character_level": 137
   },
   {
+   "character_name": "엔카닉스타뚜",
+   "world_name": "챌린저스3",
+   "character_class": "메카닉",
+   "character_level": 135
+  },
+  {
    "character_name": "이곡동모지리",
    "world_name": "루나",
    "character_class": "데몬어벤져",
@@ -336,12 +342,6 @@
    "world_name": "챌린저스3",
    "character_class": "섀도어",
    "character_level": 131
-  },
-  {
-   "character_name": "엔카닉스타뚜",
-   "world_name": "챌린저스3",
-   "character_class": "메카닉",
-   "character_level": 123
   },
   {
    "character_name": "hw1111",

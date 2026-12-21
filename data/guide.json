@@ -2,9 +2,9 @@
  "loss기억": {
   "analysis": {
    "level": 287,
-   "exp_rate": 69.661,
-   "exp_per_day": 3.0118571428571426,
-   "days_to_next": 10.073186927856568,
+   "exp_rate": 70.439,
+   "exp_per_day": 3.1229999999999984,
+   "days_to_next": 9.465577969900744,
    "symbol_todo": [
     {
      "name": "어센틱심볼 : 세르니움",
@@ -80,6 +80,22 @@
   },
   "recommendations": [
    {
+    "notice_id": 1430,
+    "title": "골드리치의 비밀금고",
+    "url": "https://maplestory.nexon.com/News/Event/1430",
+    "score": 5,
+    "category": "헥사/6차 전직",
+    "reason": "솔 에르다/솔 에르다 조각 선택권 외 3종 → 솔 에르다 또는 조각을 골라 HEXA 코어 강화. HEXA 코어 평균 Lv.7.2/30. 낮은 코어: 오버로드 : 템플러 온슬로트 Lv.1, 오버로드 : 바르가르 트라이던트 Lv.1, 인보크/오버로드 : 아즈라스 Lv.1.",
+    "rewards": [
+     "솔 에르다/솔 에르다 조각 선택권",
+     "상급 EXP 교환권",
+     "카르마 블랙 큐브",
+     "카르마 화이트 에디셔널 큐브"
+    ],
+    "days_left": 30.6,
+    "upcoming": false
+   },
+   {
     "notice_id": 1436,
     "title": "[출석 이벤트] - 화이트 아르크스",
     "url": "https://maplestory.nexon.com/News/Event/1436",
@@ -93,7 +109,7 @@
      "상급 EXP 교환권",
      "성장의 비약"
     ],
-    "days_left": 58.9,
+    "days_left": 58.6,
     "upcoming": false
    },
    {
@@ -108,7 +124,7 @@
      "솔 에르다",
      "솔 에르다 조각 교환권"
     ],
-    "days_left": 58.9,
+    "days_left": 58.6,
     "upcoming": false
    },
    {
@@ -122,7 +138,7 @@
      "솔 에르다",
      "아케인심볼"
     ],
-    "days_left": 58.9,
+    "days_left": 58.6,
     "upcoming": false
    },
    {
@@ -131,14 +147,14 @@
     "url": "https://maplestory.nexon.com/News/Event/1433",
     "score": 5,
     "category": "경험치/레벨업",
-    "reason": "Lv.287 (69.7%) — 지금 속도면 다음 레벨까지 약 10일. 경험치 이벤트를 챙기면 레벨업이 빨라집니다. (본문이 이미지라 공지에서 보상 확인 필요)",
+    "reason": "Lv.287 (70.4%) — 지금 속도면 다음 레벨까지 약 9일. 경험치 이벤트를 챙기면 레벨업이 빨라집니다. (본문이 이미지라 공지에서 보상 확인 필요)",
     "rewards": [
      "카르마 브론즈 에디셔널 큐브",
      "카르마 실버 큐브",
      "에픽 잠재능력 부여 스크롤 100%",
      "스페셜 에디셔널 잠재능력 부여스크롤 100%"
     ],
-    "days_left": 58.9,
+    "days_left": 58.6,
     "upcoming": false
    },
    {
@@ -147,14 +163,14 @@
     "url": "https://maplestory.nexon.com/News/Event/1443",
     "score": 5,
     "category": "경험치/레벨업",
-    "reason": "성장의 비약 외 3종 → 레벨업용 경험치 아이템 (사용 가능 레벨은 공지 확인). Lv.287 (69.7%) — 지금 속도면 다음 레벨까지 약 10일. (본문이 이미지라 공지에서 보상 확인 필요)",
+    "reason": "성장의 비약 외 3종 → 레벨업용 경험치 아이템 (사용 가능 레벨은 공지 확인). Lv.287 (70.4%) — 지금 속도면 다음 레벨까지 약 9일. (본문이 이미지라 공지에서 보상 확인 필요)",
     "rewards": [
      "성장의 비약",
      "아케인심볼",
      "선택 심볼 교환권",
      "어센틱심볼"
     ],
-    "days_left": 86.9,
+    "days_left": 86.6,
     "upcoming": false
    },
    {
@@ -171,7 +187,7 @@
      "어센틱심볼",
      "선택 심볼 교환권"
     ],
-    "days_left": 86.9,
+    "days_left": 86.6,
     "upcoming": false
    },
    {
@@ -188,7 +204,7 @@
      "VIP 부스터",
      "VIP 사우나 이용권"
     ],
-    "days_left": 86.9,
+    "days_left": 86.6,
     "upcoming": false
    },
    {
@@ -201,7 +217,7 @@
     "rewards": [
      "격파 미션 조건"
     ],
-    "days_left": 86.9,
+    "days_left": 86.6,
     "upcoming": false
    }
   ]
@@ -278,6 +294,22 @@
   },
   "recommendations": [
    {
+    "notice_id": 1430,
+    "title": "골드리치의 비밀금고",
+    "url": "https://maplestory.nexon.com/News/Event/1430",
+    "score": 5,
+    "category": "헥사/6차 전직",
+    "reason": "솔 에르다/솔 에르다 조각 선택권 외 3종 → 솔 에르다 또는 조각을 골라 HEXA 코어 강화. HEXA 코어 평균 Lv.1.0/30. 낮은 코어: 언페이딩 글로리 Lv.1.",
+    "rewards": [
+     "솔 에르다/솔 에르다 조각 선택권",
+     "상급 EXP 교환권",
+     "카르마 블랙 큐브",
+     "카르마 화이트 에디셔널 큐브"
+    ],
+    "days_left": 30.6,
+    "upcoming": false
+   },
+   {
     "notice_id": 1436,
     "title": "[출석 이벤트] - 화이트 아르크스",
     "url": "https://maplestory.nexon.com/News/Event/1436",
@@ -291,7 +323,7 @@
      "상급 EXP 교환권",
      "성장의 비약 (200~269)"
     ],
-    "days_left": 58.9,
+    "days_left": 58.6,
     "upcoming": false
    },
    {
@@ -306,7 +338,7 @@
      "솔 에르다",
      "솔 에르다 조각 교환권"
     ],
-    "days_left": 58.9,
+    "days_left": 58.6,
     "upcoming": false
    },
    {
@@ -320,7 +352,7 @@
      "솔 에르다",
      "아케인심볼"
     ],
-    "days_left": 58.9,
+    "days_left": 58.6,
     "upcoming": false
    },
    {
@@ -336,7 +368,7 @@
      "에픽 잠재능력 부여 스크롤 100%",
      "스페셜 에디셔널 잠재능력 부여스크롤 100%"
     ],
-    "days_left": 58.9,
+    "days_left": 58.6,
     "upcoming": false
    },
    {
@@ -352,7 +384,7 @@
      "선택 심볼 교환권",
      "어센틱심볼"
     ],
-    "days_left": 86.9,
+    "days_left": 86.6,
     "upcoming": false
    },
    {
@@ -369,7 +401,7 @@
      "어센틱심볼",
      "선택 심볼 교환권"
     ],
-    "days_left": 86.9,
+    "days_left": 86.6,
     "upcoming": false
    },
    {
@@ -386,7 +418,7 @@
      "VIP 부스터",
      "VIP 사우나 이용권"
     ],
-    "days_left": 86.9,
+    "days_left": 86.6,
     "upcoming": false
    },
    {
@@ -399,7 +431,7 @@
     "rewards": [
      "격파 미션 조건"
     ],
-    "days_left": 86.9,
+    "days_left": 86.6,
     "upcoming": false
    }
   ]
@@ -495,6 +527,22 @@
   },
   "recommendations": [
    {
+    "notice_id": 1430,
+    "title": "골드리치의 비밀금고",
+    "url": "https://maplestory.nexon.com/News/Event/1430",
+    "score": 4,
+    "category": "경험치/레벨업",
+    "reason": "상급 EXP 교환권 외 3종 → 경험치로 교환. Lv.250 (7.2%).",
+    "rewards": [
+     "상급 EXP 교환권",
+     "카르마 블랙 큐브",
+     "카르마 화이트 에디셔널 큐브",
+     "솔 에르다/솔 에르다 조각 선택권"
+    ],
+    "days_left": 30.6,
+    "upcoming": false
+   },
+   {
     "notice_id": 1436,
     "title": "[출석 이벤트] - 화이트 아르크스",
     "url": "https://maplestory.nexon.com/News/Event/1436",
@@ -508,7 +556,7 @@
      "상급 EXP 교환권",
      "성장의 비약 (200~269)"
     ],
-    "days_left": 58.9,
+    "days_left": 58.6,
     "upcoming": false
    },
    {
@@ -522,7 +570,7 @@
      "아케인심볼",
      "솔 에르다"
     ],
-    "days_left": 58.9,
+    "days_left": 58.6,
     "upcoming": false
    },
    {
@@ -538,7 +586,7 @@
      "에픽 잠재능력 부여 스크롤 100%",
      "스페셜 에디셔널 잠재능력 부여스크롤 100%"
     ],
-    "days_left": 58.9,
+    "days_left": 58.6,
     "upcoming": false
    },
    {
@@ -554,7 +602,7 @@
      "어센틱심볼",
      "성장의 비약"
     ],
-    "days_left": 86.9,
+    "days_left": 86.6,
     "upcoming": false
    },
    {
@@ -571,7 +619,7 @@
      "솔 에르다",
      "솔 에르다 조각"
     ],
-    "days_left": 86.9,
+    "days_left": 86.6,
     "upcoming": false
    },
    {
@@ -588,7 +636,7 @@
      "VIP 부스터",
      "VIP 사우나 이용권"
     ],
-    "days_left": 86.9,
+    "days_left": 86.6,
     "upcoming": false
    },
    {
@@ -601,7 +649,7 @@
     "rewards": [
      "격파 미션 조건"
     ],
-    "days_left": 86.9,
+    "days_left": 86.6,
     "upcoming": false
    },
    {
@@ -616,7 +664,7 @@
      "솔 에르다",
      "솔 에르다 조각 교환권"
     ],
-    "days_left": 58.9,
+    "days_left": 58.6,
     "upcoming": false
    }
   ]
@@ -699,7 +747,7 @@
     }
    ],
    "starforce_avg": 15.466666666666667,
-   "potential_summary": "윗잠 레전드리 4·유니크 10·에픽 4·레어 1 / 에디 유니크 1·에픽 8·레어 2",
+   "potential_summary": "윗잠 레전드리 4·유니크 10·에픽 6 / 에디 유니크 1·에픽 8·레어 3",
    "union_level": null,
    "artifact_ap": null,
    "artifact_crystals_low": 0,
@@ -722,7 +770,23 @@
      "HEXA 스탯 메인 스탯 강화권",
      "경험치 배수 쿠폰"
     ],
-    "days_left": 87.0,
+    "days_left": 86.7,
+    "upcoming": false
+   },
+   {
+    "notice_id": 1430,
+    "title": "골드리치의 비밀금고",
+    "url": "https://maplestory.nexon.com/News/Event/1430",
+    "score": 5,
+    "category": "헥사/6차 전직",
+    "reason": "솔 에르다/솔 에르다 조각 선택권 외 3종 → 솔 에르다 또는 조각을 골라 HEXA 코어 강화. HEXA 코어 평균 Lv.3.2/30. 낮은 코어: 솔 야누스 Lv.0, 카르마 블레이드 Lv.1, 블레이드 스톰 Lv.1.",
+    "rewards": [
+     "솔 에르다/솔 에르다 조각 선택권",
+     "상급 EXP 교환권",
+     "카르마 블랙 큐브",
+     "카르마 화이트 에디셔널 큐브"
+    ],
+    "days_left": 30.6,
     "upcoming": false
    },
    {
@@ -739,7 +803,7 @@
      "상급 EXP 교환권",
      "성장의 비약"
     ],
-    "days_left": 58.9,
+    "days_left": 58.6,
     "upcoming": false
    },
    {
@@ -754,7 +818,7 @@
      "솔 에르다",
      "솔 에르다 조각 교환권"
     ],
-    "days_left": 58.9,
+    "days_left": 58.6,
     "upcoming": false
    },
    {
@@ -768,7 +832,7 @@
      "솔 에르다",
      "아케인심볼"
     ],
-    "days_left": 58.9,
+    "days_left": 58.6,
     "upcoming": false
    },
    {
@@ -784,7 +848,7 @@
      "에픽 잠재능력 부여 스크롤 100%",
      "스페셜 에디셔널 잠재능력 부여스크롤 100%"
     ],
-    "days_left": 58.9,
+    "days_left": 58.6,
     "upcoming": false
    },
    {
@@ -798,7 +862,7 @@
      "솔 에르다",
      "솔 에르다 조각"
     ],
-    "days_left": 86.9,
+    "days_left": 86.6,
     "upcoming": false
    },
    {
@@ -815,7 +879,7 @@
      "경험치 4배 쿠폰 (30분)",
      "VIP 사우나 이용권"
     ],
-    "days_left": 86.9,
+    "days_left": 86.6,
     "upcoming": false
    },
    {
@@ -831,7 +895,7 @@
      "선택 심볼 교환권",
      "어센틱심볼"
     ],
-    "days_left": 86.9,
+    "days_left": 86.6,
     "upcoming": false
    },
    {
@@ -848,7 +912,7 @@
      "어센틱심볼",
      "선택 심볼 교환권"
     ],
-    "days_left": 86.9,
+    "days_left": 86.6,
     "upcoming": false
    },
    {
@@ -865,7 +929,7 @@
      "VIP 부스터",
      "VIP 사우나 이용권"
     ],
-    "days_left": 86.9,
+    "days_left": 86.6,
     "upcoming": false
    },
    {
@@ -878,7 +942,7 @@
     "rewards": [
      "강화 재화 필드 드롭"
     ],
-    "days_left": 55.9,
+    "days_left": 55.6,
     "upcoming": false
    },
    {
@@ -891,7 +955,7 @@
     "rewards": [
      "격파 미션 조건"
     ],
-    "days_left": 86.9,
+    "days_left": 86.6,
     "upcoming": false
    },
    {
@@ -902,7 +966,7 @@
     "category": "보스",
     "reason": "보스 관련 보상으로 장비·재화를 얻을 수 있습니다.",
     "rewards": [],
-    "days_left": 86.9,
+    "days_left": 86.6,
     "upcoming": false
    },
    {
@@ -915,7 +979,7 @@
     "rewards": [
      "챌린저스 아티팩트 레벨별 능력치"
     ],
-    "days_left": 86.9,
+    "days_left": 86.6,
     "upcoming": false
    }
   ]

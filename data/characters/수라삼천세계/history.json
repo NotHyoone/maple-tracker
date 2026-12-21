@@ -53,15 +53,15 @@
   "level": 276,
   "exp": 4534849727732,
   "exp_rate": 36.236,
-  "combat_power": 23425537,
+  "combat_power": 27873206,
   "arcane_force": 1210,
   "authentic_force": 330,
   "union_level": null,
   "dojang_floor": 0,
   "presets": {
    "item": 1,
-   "ability": 1,
-   "hyper_stat": 1
+   "ability": 2,
+   "hyper_stat": 2
   }
  }
 ]
