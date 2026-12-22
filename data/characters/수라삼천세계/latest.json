@@ -6,59 +6,59 @@
   "character_gender": "여",
   "character_class": "듀얼블레이더",
   "character_class_level": "6",
-  "character_level": 276,
-  "character_exp": 11880533261869,
-  "character_exp_rate": "94.932",
+  "character_level": 278,
+  "character_exp": 855504139406,
+  "character_exp_rate": "5.650",
   "character_guild_name": "도로시",
-  "character_image": "https://open.api.nexon.com/static/maplestory/character/look/JKBKHEIIBHPBIEOLLBIHLILIPHAIEJPGKLHFHBEPIMLKLEPHIMFNEAFCNPNLMBMKLBKCHGHANPBKJAABDEINLLGJIEILGGBHPJBKBHFOPPAAMILGDPBEIGBDNKCPJHCJMJEMCEFAOLACLJHLJNJBGEDIMEMCGEGOEGFBDIMEOFDLMKBPNHHPFKMFGMPJLCGDIDIKNEAAJIMNABNOJPMJCIGIJGAGIOBJEGPNEKPKAEKDLMHBFBLOPOCBMMDDGFOIAMPFLPAOPHBLOBKNPJAKFCGMLEJDJBBPEGFEEPAKMPCGPPHAAKAMMMOKJNFOGKABAAILJHLBGMHJACKGIGPMLPHIFGJJCKIFDFNAONJIMLBAGBLIHBAHJIIABLIMEAJAEMKNLNPBHCDFHACAAPMBEEGBFFPKPEFKHJBDGJEJMILOCFDCLAACEMMDCJNDNJHGCHKMONKFEBBMDFABMGBBKDDCMDACNJNNCIGBPFEPAOEDFPELIHKEJICCLOHEHFMCFKDEDGHEIGPPJMNGEAAPKFIIDMEIBEFFACDGAKPPHJGPKGELLCJKKCEGDCOPPOGGJPLHBHNPIOAIJMEBIDOLPDPPPFMGIJJCCDFNJFDKMAOMMFOLOALNILIIAFIMDADJIOLCLFGHKPDCJKEHNJKCBMFMLMAJPPHOFGEPNOANIGGDKOIAGKAPNCBMLADEPDDNAMGDGANIMGKJIDKJDBBAOJBNCLCDDIDMODCMJCFKGDOFBECFDHGJLEAEDKKCCPHMJMFLHAIJFLCCBJNPCJLNBHMCFFAGKJMMBILGIOFHKBFCEJKJOBGGKFNAFJMCKKAEDKMHILBNCBLHHDHFEAFMPOBPIDMDJOBLHFFHKNHKEMANFKKIMAIHLBFBLBLJDEFMBMHOLKJBKCGNKDGEACFMIIECCBGLHDGINEFOIIOCAAEEIKFPJOGFNKJLNOANKFCKLJGIMGHEIPCONEHMKMJJFBIOPMDPDIMEFGJBHBOKEFOIBDPDAFDCGMHABDMFLOJM?wmotion=W00",
+  "character_image": "https://open.api.nexon.com/static/maplestory/character/look/OLAJGHELHPGOBHGCHOHDODGLDKIAFMBIHFBNOJAANEGECKNLFFFBBKCBAKMPDODMCJACIKMBHLIBEGACKJMFMFDNPHODAOOJOMFCEPMGIFFPBLOJJHPAHHBKELFPPMBNNCKKLGEHAGPNFDPJKNCLIHNIACMLAEJMILKCILDAAODKJFGJHJKGHHCDOKIJBADLFHKGJELELLFCKLABDMHIMAKGHBGFPAPOOPLFDEKCFPFKIPELKOLFHPGJPFBDLFBHMHNGOBFCMBFKMCHIKMLPEENLFFKEDNLNHJHLOEDELAHLKCNGGPMNCKHKGLELABDCMEHMIJPAPOFNGIMDEOMBIGFDCPHMLJAPAGOGNGPIICIAHKAKNEAGMDNOPFCAHCGHEEJEDIHJIEHDIJHADOEEPLLPCIMEFACHKEGHNCOEIGBJKNMKFGLBDGCFKHPDBLHOFAPHAFEPOLCANMBDGOAFFOMLIHNANHNEBGPCEMCCENONAHEIMPNPBEGNNNGFPOHFIPBOLAPEFOPHOFNLCJFEMONPAHKFDOCPGJAKHJPIFCFJCPODILMGDLGLNGEIFJIFPEHMAFKFNNKBINFJEKKJALEGKAHCALPMDBIEFGIAMKKFNPHNLLGANFHOFAGFEMFMLMMEKIOEKOFHECMPCLACEEMCLOONHNEGEIAEJCJGPHMAMBAABLDEIKOJOBKBBMHGHGDGKFJAHGOKGJIJLMGEOHAEMAFHOKMMLJCCAKHHAMIJGAKENMANFLPLIGDBDHGPAACDFLNHPFAFHCEOEGIAOICJIAOCIHMBPGAPPECMNHHCIGENKJAOIFBJNPHFBMGGCLNKOBEDBGDDJGOOKELONJGMNAKEAAOAMJJAAFFGKLNKEDPKNNINGFJCPBHCEBJLLANICHJGIJDBKDJMMNBCBJMPECDHBHEHLCKJPIFAGNHNHODMGPPPINGDCHKNFLFGEIAFLOOFJNKKIKKBHEHKPAALJEPIJCPLACBLHLOFJFCOOLBNDBDFHBFBEIDDBJNG?wmotion=W00",
   "character_date_create": "2026-12-17T00:00+09:00",
   "access_flag": "true",
   "liberation_quest_clear": "0"
  },
  "stat": {
-  "최소 스탯공격력": "22740030",
-  "최대 스탯공격력": "24989041",
-  "데미지": "83.00",
-  "보스 몬스터 데미지": "251.00",
-  "최종 데미지": "133.04",
-  "방어율 무시": "92.18",
-  "크리티컬 확률": "114",
-  "크리티컬 데미지": "75.00",
+  "최소 스탯공격력": "17135574",
+  "최대 스탯공격력": "18830300",
+  "데미지": "70.00",
+  "보스 몬스터 데미지": "358.00",
+  "최종 데미지": "41.26",
+  "방어율 무시": "96.33",
+  "크리티컬 확률": "120",
+  "크리티컬 데미지": "85.10",
   "상태이상 내성": "51",
   "스탠스": "100",
-  "방어력": "42382",
+  "방어력": "44984",
   "이동속도": "160",
   "점프력": "123",
-  "스타포스": "254",
+  "스타포스": "287",
   "아케인포스": "1210",
   "어센틱포스": "330",
-  "STR": "2260",
-  "DEX": "3420",
-  "INT": "1719",
-  "LUK": "35659",
-  "HP": "90057",
-  "MP": "66520",
+  "STR": "2322",
+  "DEX": "3767",
+  "INT": "1935",
+  "LUK": "37931",
+  "HP": "93850",
+  "MP": "63489",
   "AP 배분 STR": "4",
   "AP 배분 DEX": "4",
   "AP 배분 INT": "4",
-  "AP 배분 LUK": "1398",
+  "AP 배분 LUK": "1408",
   "AP 배분 HP": "-16",
   "AP 배분 MP": "-8",
-  "아이템 드롭률": "93",
-  "메소 획득량": "44",
-  "버프 지속시간": "40",
+  "아이템 드롭률": "44",
+  "메소 획득량": "20",
+  "버프 지속시간": "70",
   "공격 속도": "8",
-  "일반 몬스터 데미지": "417.00",
+  "일반 몬스터 데미지": "382.00",
   "재사용 대기시간 감소 (초)": "2",
   "재사용 대기시간 감소 (%)": "5",
   "재사용 대기시간 미적용": "0",
   "속성 내성 무시": "5.00",
-  "상태이상 추가 데미지": "0.00",
+  "상태이상 추가 데미지": "8.00",
   "무기 숙련도": "91",
-  "추가 경험치 획득": "440.00",
-  "공격력": "3039",
-  "마력": "1002",
-  "전투력": "26125947",
+  "추가 경험치 획득": "235.00",
+  "공격력": "3822",
+  "마력": "1172",
+  "전투력": "44284947",
   "소환수 지속시간 증가": "10"
  },
  "item": [
@@ -281,7 +281,7 @@
    "item_equipment_slot": "신발",
    "item_name": "도전자의 신발",
    "item_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEPFIONH",
-   "starforce": "19",
+   "starforce": "20",
    "potential_option_grade": "유니크",
    "potential_option_1": "LUK +9%",
    "potential_option_2": "LUK +6%",
@@ -300,10 +300,10 @@
     "all_stat": 5
    },
    "starforce_option": {
-    "dex": 92,
-    "luk": 92,
-    "attack_power": 46,
-    "magic_power": 46
+    "dex": 105,
+    "luk": 105,
+    "attack_power": 60,
+    "magic_power": 60
    },
    "base_attack": {
     "attack_power": 5
@@ -317,7 +317,7 @@
    "item_equipment_slot": "장갑",
    "item_name": "도전자의 장갑",
    "item_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEPKJPPG",
-   "starforce": "19",
+   "starforce": "20",
    "potential_option_grade": "유니크",
    "potential_option_1": "LUK +9%",
    "potential_option_2": "LUK +6%",
@@ -336,10 +336,10 @@
     "all_stat": 5
    },
    "starforce_option": {
-    "dex": 92,
-    "luk": 92,
-    "attack_power": 53,
-    "magic_power": 46
+    "dex": 105,
+    "luk": 105,
+    "attack_power": 67,
+    "magic_power": 60
    },
    "base_attack": {
     "attack_power": 5
@@ -353,7 +353,7 @@
    "item_equipment_slot": "망토",
    "item_name": "도전자의 망토",
    "item_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEOCIAMJ",
-   "starforce": "19",
+   "starforce": "20",
    "potential_option_grade": "유니크",
    "potential_option_1": "LUK +9%",
    "potential_option_2": "LUK +6%",
@@ -372,12 +372,12 @@
     "all_stat": 5
    },
    "starforce_option": {
-    "str": 52,
-    "dex": 92,
-    "int": 52,
-    "luk": 92,
-    "attack_power": 46,
-    "magic_power": 46
+    "str": 65,
+    "dex": 105,
+    "int": 65,
+    "luk": 105,
+    "attack_power": 60,
+    "magic_power": 60
    },
    "base_attack": {
     "attack_power": 2,
@@ -392,20 +392,24 @@
    "item_equipment_slot": "보조무기",
    "item_name": "아케인셰이드 블레이드",
    "item_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEMGJGOF",
-   "starforce": "0",
-   "potential_option_grade": "에픽",
-   "potential_option_1": "STR +6%",
-   "potential_option_2": "크리티컬 확률 +4%",
-   "potential_option_3": "공격 시 10% 확률로 2레벨 슬로우효과 적용",
+   "starforce": "13",
+   "potential_option_grade": "레전드리",
+   "potential_option_1": "공격력 +12%",
+   "potential_option_2": "피격 시 5% 확률로 데미지의 40% 무시",
+   "potential_option_3": "데미지 +9%",
    "additional_potential_option_grade": "레어",
-   "additional_potential_option_1": "이동속도 +6",
-   "additional_potential_option_2": "이동속도 +4",
-   "additional_potential_option_3": "최대 HP +60",
+   "additional_potential_option_1": "STR +12",
+   "additional_potential_option_2": "공격력 +6",
+   "additional_potential_option_3": "방어력 +60",
    "scroll_upgrade": "9",
    "starforce_scroll_flag": "미사용",
    "item_level": 200,
    "add_option": {},
-   "starforce_option": {},
+   "starforce_option": {
+    "dex": 34,
+    "luk": 34,
+    "attack_power": 72
+   },
    "base_attack": {
     "attack_power": 140
    },
@@ -451,25 +455,25 @@
   {
    "item_equipment_part": "반지",
    "item_equipment_slot": "반지1",
-   "item_name": "이터널 플레임 링",
-   "item_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEODPEMF",
+   "item_name": "챌린저스 리스트레인트 링",
+   "item_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEODIEKF",
    "starforce": "0",
-   "potential_option_grade": "유니크",
-   "potential_option_1": "LUK +9%",
-   "potential_option_2": "LUK +6%",
-   "potential_option_3": "STR +6%",
+   "potential_option_grade": null,
+   "potential_option_1": null,
+   "potential_option_2": null,
+   "potential_option_3": null,
    "additional_potential_option_grade": null,
    "additional_potential_option_1": null,
    "additional_potential_option_2": null,
    "additional_potential_option_3": null,
    "scroll_upgrade": "0",
    "starforce_scroll_flag": "미사용",
-   "item_level": 120,
+   "item_level": 110,
    "add_option": {},
    "starforce_option": {},
    "base_attack": {
-    "attack_power": 25,
-    "magic_power": 25
+    "attack_power": 4,
+    "magic_power": 4
    },
    "etc_attack": {}
   },
@@ -483,10 +487,10 @@
    "potential_option_1": "LUK +9%",
    "potential_option_2": "최대 MP +6%",
    "potential_option_3": "올스탯 +3%",
-   "additional_potential_option_grade": null,
-   "additional_potential_option_1": null,
-   "additional_potential_option_2": null,
-   "additional_potential_option_3": null,
+   "additional_potential_option_grade": "레어",
+   "additional_potential_option_1": "LUK +10",
+   "additional_potential_option_2": "DEX +6",
+   "additional_potential_option_3": "최대 MP +60",
    "scroll_upgrade": "3",
    "starforce_scroll_flag": "미사용",
    "item_level": 160,
@@ -518,9 +522,9 @@
    "potential_option_2": "최대 MP +9%",
    "potential_option_3": "LUK +9%",
    "additional_potential_option_grade": "레어",
-   "additional_potential_option_1": "점프력 +6",
-   "additional_potential_option_2": "공격력 +3",
-   "additional_potential_option_3": "최대 MP +60",
+   "additional_potential_option_1": "LUK +2%",
+   "additional_potential_option_2": "최대 MP +60",
+   "additional_potential_option_3": "STR +6",
    "scroll_upgrade": "0",
    "starforce_scroll_flag": "미사용",
    "item_level": 120,
@@ -563,8 +567,47 @@
   {
    "item_equipment_part": "펜던트",
    "item_equipment_slot": "펜던트",
-   "item_name": "정령의 펜던트",
-   "item_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEOAJENF",
+   "item_name": "데이브레이크 펜던트",
+   "item_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEOAJDKC",
+   "starforce": "17",
+   "potential_option_grade": "유니크",
+   "potential_option_1": "LUK +9%",
+   "potential_option_2": "LUK +6%",
+   "potential_option_3": "LUK +6%",
+   "additional_potential_option_grade": "레어",
+   "additional_potential_option_1": "STR +2%",
+   "additional_potential_option_2": "방어력 +60",
+   "additional_potential_option_3": "LUK +6",
+   "scroll_upgrade": "6",
+   "starforce_scroll_flag": "미사용",
+   "item_level": 140,
+   "add_option": {
+    "int": 24,
+    "luk": 64,
+    "speed": 5,
+    "all_stat": 5
+   },
+   "starforce_option": {
+    "str": 58,
+    "dex": 58,
+    "int": 58,
+    "luk": 58,
+    "attack_power": 17,
+    "magic_power": 17
+   },
+   "base_attack": {
+    "attack_power": 2,
+    "magic_power": 2
+   },
+   "etc_attack": {
+    "attack_power": 24
+   }
+  },
+  {
+   "item_equipment_part": "훈장",
+   "item_equipment_slot": "훈장",
+   "item_name": "챌린저스 월드의 도전자",
+   "item_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEOGIBHD",
    "starforce": "0",
    "potential_option_grade": null,
    "potential_option_1": null,
@@ -580,31 +623,6 @@
    "add_option": {},
    "starforce_option": {},
    "base_attack": {},
-   "etc_attack": {}
-  },
-  {
-   "item_equipment_part": "훈장",
-   "item_equipment_slot": "훈장",
-   "item_name": "HYPER BURNING MAX",
-   "item_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEOGIDOG",
-   "starforce": "0",
-   "potential_option_grade": null,
-   "potential_option_1": null,
-   "potential_option_2": null,
-   "potential_option_3": null,
-   "additional_potential_option_grade": null,
-   "additional_potential_option_1": null,
-   "additional_potential_option_2": null,
-   "additional_potential_option_3": null,
-   "scroll_upgrade": "0",
-   "starforce_scroll_flag": "미사용",
-   "item_level": 200,
-   "add_option": {},
-   "starforce_option": {},
-   "base_attack": {
-    "attack_power": 6,
-    "magic_power": 6
-   },
    "etc_attack": {}
   },
   {
@@ -817,14 +835,39 @@
     "magic_power": 3
    },
    "etc_attack": {}
+  },
+  {
+   "item_equipment_part": "반지",
+   "item_equipment_slot": "예비 특수 반지",
+   "item_name": "챌린저스 컨티뉴어스 링",
+   "item_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEODIEKE",
+   "starforce": "0",
+   "potential_option_grade": null,
+   "potential_option_1": null,
+   "potential_option_2": null,
+   "potential_option_3": null,
+   "additional_potential_option_grade": null,
+   "additional_potential_option_1": null,
+   "additional_potential_option_2": null,
+   "additional_potential_option_3": null,
+   "scroll_upgrade": "0",
+   "starforce_scroll_flag": "미사용",
+   "item_level": 110,
+   "add_option": {},
+   "starforce_option": {},
+   "base_attack": {
+    "attack_power": 4,
+    "magic_power": 4
+   },
+   "etc_attack": {}
   }
  ],
  "ability": {
   "grade": "레전드리",
   "lines": [
-   "아이템 드롭률 19% 증가",
-   "INT 17 증가, STR 9 증가",
-   "STR 16 증가, LUK 8 증가"
+   "보스 몬스터 공격 시 데미지 16% 증가",
+   "상태 이상에 걸린 대상 공격 시 데미지 8% 증가",
+   "INT 15 증가, DEX 8 증가"
   ],
   "presets": [
    {
@@ -852,10 +895,10 @@
     ]
    }
   ],
-  "preset_no": 1
+  "preset_no": 2
  },
  "hyper_stat": {
-  "preset_no": 1,
+  "preset_no": 2,
   "presets": [
    [
     {
@@ -959,9 +1002,9 @@
    []
   ],
   "remain_points": [
-   30,
-   1,
-   1282
+   62,
+   33,
+   1314
   ]
  },
  "item_presets": [
@@ -1185,7 +1228,7 @@
     "item_equipment_slot": "신발",
     "item_name": "도전자의 신발",
     "item_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEPFIONH",
-    "starforce": "19",
+    "starforce": "20",
     "potential_option_grade": "유니크",
     "potential_option_1": "LUK +9%",
     "potential_option_2": "LUK +6%",
@@ -1204,10 +1247,10 @@
      "all_stat": 5
     },
     "starforce_option": {
-     "dex": 92,
-     "luk": 92,
-     "attack_power": 46,
-     "magic_power": 46
+     "dex": 105,
+     "luk": 105,
+     "attack_power": 60,
+     "magic_power": 60
     },
     "base_attack": {
      "attack_power": 5
@@ -1221,7 +1264,7 @@
     "item_equipment_slot": "장갑",
     "item_name": "도전자의 장갑",
     "item_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEPKJPPG",
-    "starforce": "19",
+    "starforce": "20",
     "potential_option_grade": "유니크",
     "potential_option_1": "LUK +9%",
     "potential_option_2": "LUK +6%",
@@ -1240,10 +1283,10 @@
      "all_stat": 5
     },
     "starforce_option": {
-     "dex": 92,
-     "luk": 92,
-     "attack_power": 53,
-     "magic_power": 46
+     "dex": 105,
+     "luk": 105,
+     "attack_power": 67,
+     "magic_power": 60
     },
     "base_attack": {
      "attack_power": 5
@@ -1257,7 +1300,7 @@
     "item_equipment_slot": "망토",
     "item_name": "도전자의 망토",
     "item_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEOCIAMJ",
-    "starforce": "19",
+    "starforce": "20",
     "potential_option_grade": "유니크",
     "potential_option_1": "LUK +9%",
     "potential_option_2": "LUK +6%",
@@ -1276,12 +1319,12 @@
      "all_stat": 5
     },
     "starforce_option": {
-     "str": 52,
-     "dex": 92,
-     "int": 52,
-     "luk": 92,
-     "attack_power": 46,
-     "magic_power": 46
+     "str": 65,
+     "dex": 105,
+     "int": 65,
+     "luk": 105,
+     "attack_power": 60,
+     "magic_power": 60
     },
     "base_attack": {
      "attack_power": 2,
@@ -1296,20 +1339,24 @@
     "item_equipment_slot": "보조무기",
     "item_name": "아케인셰이드 블레이드",
     "item_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEMGJGOF",
-    "starforce": "0",
-    "potential_option_grade": "에픽",
-    "potential_option_1": "STR +6%",
-    "potential_option_2": "크리티컬 확률 +4%",
-    "potential_option_3": "공격 시 10% 확률로 2레벨 슬로우효과 적용",
+    "starforce": "13",
+    "potential_option_grade": "레전드리",
+    "potential_option_1": "공격력 +12%",
+    "potential_option_2": "피격 시 5% 확률로 데미지의 40% 무시",
+    "potential_option_3": "데미지 +9%",
     "additional_potential_option_grade": "레어",
-    "additional_potential_option_1": "이동속도 +6",
-    "additional_potential_option_2": "이동속도 +4",
-    "additional_potential_option_3": "최대 HP +60",
+    "additional_potential_option_1": "STR +12",
+    "additional_potential_option_2": "공격력 +6",
+    "additional_potential_option_3": "방어력 +60",
     "scroll_upgrade": "9",
     "starforce_scroll_flag": "미사용",
     "item_level": 200,
     "add_option": {},
-    "starforce_option": {},
+    "starforce_option": {
+     "dex": 34,
+     "luk": 34,
+     "attack_power": 72
+    },
     "base_attack": {
      "attack_power": 140
     },
@@ -1354,6 +1401,31 @@
    },
    {
     "item_equipment_part": "반지",
+    "item_equipment_slot": "반지1",
+    "item_name": "챌린저스 리스트레인트 링",
+    "item_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEODIEKF",
+    "starforce": "0",
+    "potential_option_grade": null,
+    "potential_option_1": null,
+    "potential_option_2": null,
+    "potential_option_3": null,
+    "additional_potential_option_grade": null,
+    "additional_potential_option_1": null,
+    "additional_potential_option_2": null,
+    "additional_potential_option_3": null,
+    "scroll_upgrade": "0",
+    "starforce_scroll_flag": "미사용",
+    "item_level": 110,
+    "add_option": {},
+    "starforce_option": {},
+    "base_attack": {
+     "attack_power": 4,
+     "magic_power": 4
+    },
+    "etc_attack": {}
+   },
+   {
+    "item_equipment_part": "반지",
     "item_equipment_slot": "반지2",
     "item_name": "여명의 가디언 엔젤 링",
     "item_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEODIEPH",
@@ -1362,10 +1434,10 @@
     "potential_option_1": "LUK +9%",
     "potential_option_2": "최대 MP +6%",
     "potential_option_3": "올스탯 +3%",
-    "additional_potential_option_grade": null,
-    "additional_potential_option_1": null,
-    "additional_potential_option_2": null,
-    "additional_potential_option_3": null,
+    "additional_potential_option_grade": "레어",
+    "additional_potential_option_1": "LUK +10",
+    "additional_potential_option_2": "DEX +6",
+    "additional_potential_option_3": "최대 MP +60",
     "scroll_upgrade": "3",
     "starforce_scroll_flag": "미사용",
     "item_level": 160,
@@ -1397,9 +1469,9 @@
     "potential_option_2": "최대 MP +9%",
     "potential_option_3": "LUK +9%",
     "additional_potential_option_grade": "레어",
-    "additional_potential_option_1": "점프력 +6",
-    "additional_potential_option_2": "공격력 +3",
-    "additional_potential_option_3": "최대 MP +60",
+    "additional_potential_option_1": "LUK +2%",
+    "additional_potential_option_2": "최대 MP +60",
+    "additional_potential_option_3": "STR +6",
     "scroll_upgrade": "0",
     "starforce_scroll_flag": "미사용",
     "item_level": 120,
@@ -1438,6 +1510,67 @@
      "attack_power": 15,
      "magic_power": 15
     }
+   },
+   {
+    "item_equipment_part": "펜던트",
+    "item_equipment_slot": "펜던트",
+    "item_name": "데이브레이크 펜던트",
+    "item_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEOAJDKC",
+    "starforce": "17",
+    "potential_option_grade": "유니크",
+    "potential_option_1": "LUK +9%",
+    "potential_option_2": "LUK +6%",
+    "potential_option_3": "LUK +6%",
+    "additional_potential_option_grade": "레어",
+    "additional_potential_option_1": "STR +2%",
+    "additional_potential_option_2": "방어력 +60",
+    "additional_potential_option_3": "LUK +6",
+    "scroll_upgrade": "6",
+    "starforce_scroll_flag": "미사용",
+    "item_level": 140,
+    "add_option": {
+     "int": 24,
+     "luk": 64,
+     "speed": 5,
+     "all_stat": 5
+    },
+    "starforce_option": {
+     "str": 58,
+     "dex": 58,
+     "int": 58,
+     "luk": 58,
+     "attack_power": 17,
+     "magic_power": 17
+    },
+    "base_attack": {
+     "attack_power": 2,
+     "magic_power": 2
+    },
+    "etc_attack": {
+     "attack_power": 24
+    }
+   },
+   {
+    "item_equipment_part": "훈장",
+    "item_equipment_slot": "훈장",
+    "item_name": "챌린저스 월드의 도전자",
+    "item_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEOGIBHD",
+    "starforce": "0",
+    "potential_option_grade": null,
+    "potential_option_1": null,
+    "potential_option_2": null,
+    "potential_option_3": null,
+    "additional_potential_option_grade": null,
+    "additional_potential_option_1": null,
+    "additional_potential_option_2": null,
+    "additional_potential_option_3": null,
+    "scroll_upgrade": "0",
+    "starforce_scroll_flag": "미사용",
+    "item_level": 0,
+    "add_option": {},
+    "starforce_option": {},
+    "base_attack": {},
+    "etc_attack": {}
    },
    {
     "item_equipment_part": "벨트",
@@ -1648,92 +1781,6 @@
      "attack_power": 3,
      "magic_power": 3
     },
-    "etc_attack": {}
-   },
-   {
-    "item_equipment_part": "반지",
-    "item_equipment_slot": "반지1",
-    "item_name": "챌린저스 리스트레인트 링",
-    "item_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEODIEKF",
-    "starforce": "0",
-    "potential_option_grade": null,
-    "potential_option_1": null,
-    "potential_option_2": null,
-    "potential_option_3": null,
-    "additional_potential_option_grade": null,
-    "additional_potential_option_1": null,
-    "additional_potential_option_2": null,
-    "additional_potential_option_3": null,
-    "scroll_upgrade": "0",
-    "starforce_scroll_flag": "미사용",
-    "item_level": 110,
-    "add_option": {},
-    "starforce_option": {},
-    "base_attack": {
-     "attack_power": 4,
-     "magic_power": 4
-    },
-    "etc_attack": {}
-   },
-   {
-    "item_equipment_part": "펜던트",
-    "item_equipment_slot": "펜던트",
-    "item_name": "데이브레이크 펜던트",
-    "item_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEOAJDKC",
-    "starforce": "17",
-    "potential_option_grade": "유니크",
-    "potential_option_1": "LUK +9%",
-    "potential_option_2": "LUK +6%",
-    "potential_option_3": "LUK +6%",
-    "additional_potential_option_grade": null,
-    "additional_potential_option_1": null,
-    "additional_potential_option_2": null,
-    "additional_potential_option_3": null,
-    "scroll_upgrade": "6",
-    "starforce_scroll_flag": "미사용",
-    "item_level": 140,
-    "add_option": {
-     "int": 24,
-     "luk": 64,
-     "speed": 5,
-     "all_stat": 5
-    },
-    "starforce_option": {
-     "str": 58,
-     "dex": 58,
-     "int": 58,
-     "luk": 58,
-     "attack_power": 17,
-     "magic_power": 17
-    },
-    "base_attack": {
-     "attack_power": 2,
-     "magic_power": 2
-    },
-    "etc_attack": {
-     "attack_power": 24
-    }
-   },
-   {
-    "item_equipment_part": "훈장",
-    "item_equipment_slot": "훈장",
-    "item_name": "챌린저스 월드의 도전자",
-    "item_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEOGIBHD",
-    "starforce": "0",
-    "potential_option_grade": null,
-    "potential_option_1": null,
-    "potential_option_2": null,
-    "potential_option_3": null,
-    "additional_potential_option_grade": null,
-    "additional_potential_option_1": null,
-    "additional_potential_option_2": null,
-    "additional_potential_option_3": null,
-    "scroll_upgrade": "0",
-    "starforce_scroll_flag": "미사용",
-    "item_level": 0,
-    "add_option": {},
-    "starforce_option": {},
-    "base_attack": {},
     "etc_attack": {}
    },
    {
@@ -2054,7 +2101,7 @@
     "item_equipment_slot": "신발",
     "item_name": "도전자의 신발",
     "item_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEPFIONH",
-    "starforce": "19",
+    "starforce": "20",
     "potential_option_grade": "유니크",
     "potential_option_1": "LUK +9%",
     "potential_option_2": "LUK +6%",
@@ -2073,10 +2120,10 @@
      "all_stat": 5
     },
     "starforce_option": {
-     "dex": 92,
-     "luk": 92,
-     "attack_power": 46,
-     "magic_power": 46
+     "dex": 105,
+     "luk": 105,
+     "attack_power": 60,
+     "magic_power": 60
     },
     "base_attack": {
      "attack_power": 5
@@ -2090,7 +2137,7 @@
     "item_equipment_slot": "장갑",
     "item_name": "도전자의 장갑",
     "item_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEPKJPPG",
-    "starforce": "19",
+    "starforce": "20",
     "potential_option_grade": "유니크",
     "potential_option_1": "LUK +9%",
     "potential_option_2": "LUK +6%",
@@ -2109,10 +2156,10 @@
      "all_stat": 5
     },
     "starforce_option": {
-     "dex": 92,
-     "luk": 92,
-     "attack_power": 53,
-     "magic_power": 46
+     "dex": 105,
+     "luk": 105,
+     "attack_power": 67,
+     "magic_power": 60
     },
     "base_attack": {
      "attack_power": 5
@@ -2126,7 +2173,7 @@
     "item_equipment_slot": "망토",
     "item_name": "도전자의 망토",
     "item_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEOCIAMJ",
-    "starforce": "19",
+    "starforce": "20",
     "potential_option_grade": "유니크",
     "potential_option_1": "LUK +9%",
     "potential_option_2": "LUK +6%",
@@ -2145,12 +2192,12 @@
      "all_stat": 5
     },
     "starforce_option": {
-     "str": 52,
-     "dex": 92,
-     "int": 52,
-     "luk": 92,
-     "attack_power": 46,
-     "magic_power": 46
+     "str": 65,
+     "dex": 105,
+     "int": 65,
+     "luk": 105,
+     "attack_power": 60,
+     "magic_power": 60
     },
     "base_attack": {
      "attack_power": 2,
@@ -2165,20 +2212,24 @@
     "item_equipment_slot": "보조무기",
     "item_name": "아케인셰이드 블레이드",
     "item_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEMGJGOF",
-    "starforce": "0",
-    "potential_option_grade": "에픽",
-    "potential_option_1": "STR +6%",
-    "potential_option_2": "크리티컬 확률 +4%",
-    "potential_option_3": "공격 시 10% 확률로 2레벨 슬로우효과 적용",
+    "starforce": "13",
+    "potential_option_grade": "레전드리",
+    "potential_option_1": "공격력 +12%",
+    "potential_option_2": "피격 시 5% 확률로 데미지의 40% 무시",
+    "potential_option_3": "데미지 +9%",
     "additional_potential_option_grade": "레어",
-    "additional_potential_option_1": "이동속도 +6",
-    "additional_potential_option_2": "이동속도 +4",
-    "additional_potential_option_3": "최대 HP +60",
+    "additional_potential_option_1": "STR +12",
+    "additional_potential_option_2": "공격력 +6",
+    "additional_potential_option_3": "방어력 +60",
     "scroll_upgrade": "9",
     "starforce_scroll_flag": "미사용",
     "item_level": 200,
     "add_option": {},
-    "starforce_option": {},
+    "starforce_option": {
+     "dex": 34,
+     "luk": 34,
+     "attack_power": 72
+    },
     "base_attack": {
      "attack_power": 140
     },
@@ -2231,10 +2282,10 @@
     "potential_option_1": "LUK +9%",
     "potential_option_2": "최대 MP +6%",
     "potential_option_3": "올스탯 +3%",
-    "additional_potential_option_grade": null,
-    "additional_potential_option_1": null,
-    "additional_potential_option_2": null,
-    "additional_potential_option_3": null,
+    "additional_potential_option_grade": "레어",
+    "additional_potential_option_1": "LUK +10",
+    "additional_potential_option_2": "DEX +6",
+    "additional_potential_option_3": "최대 MP +60",
     "scroll_upgrade": "3",
     "starforce_scroll_flag": "미사용",
     "item_level": 160,
@@ -2266,9 +2317,9 @@
     "potential_option_2": "최대 MP +9%",
     "potential_option_3": "LUK +9%",
     "additional_potential_option_grade": "레어",
-    "additional_potential_option_1": "점프력 +6",
-    "additional_potential_option_2": "공격력 +3",
-    "additional_potential_option_3": "최대 MP +60",
+    "additional_potential_option_1": "LUK +2%",
+    "additional_potential_option_2": "최대 MP +60",
+    "additional_potential_option_3": "STR +6",
     "scroll_upgrade": "0",
     "starforce_scroll_flag": "미사용",
     "item_level": 120,
@@ -2516,6 +2567,31 @@
     "base_attack": {
      "attack_power": 3,
      "magic_power": 3
+    },
+    "etc_attack": {}
+   },
+   {
+    "item_equipment_part": "반지",
+    "item_equipment_slot": "예비 특수 반지",
+    "item_name": "챌린저스 컨티뉴어스 링",
+    "item_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEODIEKE",
+    "starforce": "0",
+    "potential_option_grade": null,
+    "potential_option_1": null,
+    "potential_option_2": null,
+    "potential_option_3": null,
+    "additional_potential_option_grade": null,
+    "additional_potential_option_1": null,
+    "additional_potential_option_2": null,
+    "additional_potential_option_3": null,
+    "scroll_upgrade": "0",
+    "starforce_scroll_flag": "미사용",
+    "item_level": 110,
+    "add_option": {},
+    "starforce_option": {},
+    "base_attack": {
+     "attack_power": 4,
+     "magic_power": 4
     },
     "etc_attack": {}
    }
@@ -2740,7 +2816,7 @@
     "item_equipment_slot": "신발",
     "item_name": "도전자의 신발",
     "item_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEPFIONH",
-    "starforce": "19",
+    "starforce": "20",
     "potential_option_grade": "유니크",
     "potential_option_1": "LUK +9%",
     "potential_option_2": "LUK +6%",
@@ -2759,10 +2835,10 @@
      "all_stat": 5
     },
     "starforce_option": {
-     "dex": 92,
-     "luk": 92,
-     "attack_power": 46,
-     "magic_power": 46
+     "dex": 105,
+     "luk": 105,
+     "attack_power": 60,
+     "magic_power": 60
     },
     "base_attack": {
      "attack_power": 5
@@ -2776,7 +2852,7 @@
     "item_equipment_slot": "장갑",
     "item_name": "도전자의 장갑",
     "item_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEPKJPPG",
-    "starforce": "19",
+    "starforce": "20",
     "potential_option_grade": "유니크",
     "potential_option_1": "LUK +9%",
     "potential_option_2": "LUK +6%",
@@ -2795,10 +2871,10 @@
      "all_stat": 5
     },
     "starforce_option": {
-     "dex": 92,
-     "luk": 92,
-     "attack_power": 53,
-     "magic_power": 46
+     "dex": 105,
+     "luk": 105,
+     "attack_power": 67,
+     "magic_power": 60
     },
     "base_attack": {
      "attack_power": 5
@@ -2812,7 +2888,7 @@
     "item_equipment_slot": "망토",
     "item_name": "도전자의 망토",
     "item_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEOCIAMJ",
-    "starforce": "19",
+    "starforce": "20",
     "potential_option_grade": "유니크",
     "potential_option_1": "LUK +9%",
     "potential_option_2": "LUK +6%",
@@ -2831,12 +2907,12 @@
      "all_stat": 5
     },
     "starforce_option": {
-     "str": 52,
-     "dex": 92,
-     "int": 52,
-     "luk": 92,
-     "attack_power": 46,
-     "magic_power": 46
+     "str": 65,
+     "dex": 105,
+     "int": 65,
+     "luk": 105,
+     "attack_power": 60,
+     "magic_power": 60
     },
     "base_attack": {
      "attack_power": 2,
@@ -2851,20 +2927,24 @@
     "item_equipment_slot": "보조무기",
     "item_name": "아케인셰이드 블레이드",
     "item_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEMGJGOF",
-    "starforce": "0",
-    "potential_option_grade": "에픽",
-    "potential_option_1": "STR +6%",
-    "potential_option_2": "크리티컬 확률 +4%",
-    "potential_option_3": "공격 시 10% 확률로 2레벨 슬로우효과 적용",
+    "starforce": "13",
+    "potential_option_grade": "레전드리",
+    "potential_option_1": "공격력 +12%",
+    "potential_option_2": "피격 시 5% 확률로 데미지의 40% 무시",
+    "potential_option_3": "데미지 +9%",
     "additional_potential_option_grade": "레어",
-    "additional_potential_option_1": "이동속도 +6",
-    "additional_potential_option_2": "이동속도 +4",
-    "additional_potential_option_3": "최대 HP +60",
+    "additional_potential_option_1": "STR +12",
+    "additional_potential_option_2": "공격력 +6",
+    "additional_potential_option_3": "방어력 +60",
     "scroll_upgrade": "9",
     "starforce_scroll_flag": "미사용",
     "item_level": 200,
     "add_option": {},
-    "starforce_option": {},
+    "starforce_option": {
+     "dex": 34,
+     "luk": 34,
+     "attack_power": 72
+    },
     "base_attack": {
      "attack_power": 140
     },
@@ -2909,6 +2989,31 @@
    },
    {
     "item_equipment_part": "반지",
+    "item_equipment_slot": "반지1",
+    "item_name": "챌린저스 리스트레인트 링",
+    "item_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEODIEKF",
+    "starforce": "0",
+    "potential_option_grade": null,
+    "potential_option_1": null,
+    "potential_option_2": null,
+    "potential_option_3": null,
+    "additional_potential_option_grade": null,
+    "additional_potential_option_1": null,
+    "additional_potential_option_2": null,
+    "additional_potential_option_3": null,
+    "scroll_upgrade": "0",
+    "starforce_scroll_flag": "미사용",
+    "item_level": 110,
+    "add_option": {},
+    "starforce_option": {},
+    "base_attack": {
+     "attack_power": 4,
+     "magic_power": 4
+    },
+    "etc_attack": {}
+   },
+   {
+    "item_equipment_part": "반지",
     "item_equipment_slot": "반지2",
     "item_name": "여명의 가디언 엔젤 링",
     "item_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEODIEPH",
@@ -2917,10 +3022,10 @@
     "potential_option_1": "LUK +9%",
     "potential_option_2": "최대 MP +6%",
     "potential_option_3": "올스탯 +3%",
-    "additional_potential_option_grade": null,
-    "additional_potential_option_1": null,
-    "additional_potential_option_2": null,
-    "additional_potential_option_3": null,
+    "additional_potential_option_grade": "레어",
+    "additional_potential_option_1": "LUK +10",
+    "additional_potential_option_2": "DEX +6",
+    "additional_potential_option_3": "최대 MP +60",
     "scroll_upgrade": "3",
     "starforce_scroll_flag": "미사용",
     "item_level": 160,
@@ -2952,9 +3057,9 @@
     "potential_option_2": "최대 MP +9%",
     "potential_option_3": "LUK +9%",
     "additional_potential_option_grade": "레어",
-    "additional_potential_option_1": "점프력 +6",
-    "additional_potential_option_2": "공격력 +3",
-    "additional_potential_option_3": "최대 MP +60",
+    "additional_potential_option_1": "LUK +2%",
+    "additional_potential_option_2": "최대 MP +60",
+    "additional_potential_option_3": "STR +6",
     "scroll_upgrade": "0",
     "starforce_scroll_flag": "미사용",
     "item_level": 120,
@@ -2993,6 +3098,67 @@
      "attack_power": 15,
      "magic_power": 15
     }
+   },
+   {
+    "item_equipment_part": "펜던트",
+    "item_equipment_slot": "펜던트",
+    "item_name": "데이브레이크 펜던트",
+    "item_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEOAJDKC",
+    "starforce": "17",
+    "potential_option_grade": "유니크",
+    "potential_option_1": "LUK +9%",
+    "potential_option_2": "LUK +6%",
+    "potential_option_3": "LUK +6%",
+    "additional_potential_option_grade": "레어",
+    "additional_potential_option_1": "STR +2%",
+    "additional_potential_option_2": "방어력 +60",
+    "additional_potential_option_3": "LUK +6",
+    "scroll_upgrade": "6",
+    "starforce_scroll_flag": "미사용",
+    "item_level": 140,
+    "add_option": {
+     "int": 24,
+     "luk": 64,
+     "speed": 5,
+     "all_stat": 5
+    },
+    "starforce_option": {
+     "str": 58,
+     "dex": 58,
+     "int": 58,
+     "luk": 58,
+     "attack_power": 17,
+     "magic_power": 17
+    },
+    "base_attack": {
+     "attack_power": 2,
+     "magic_power": 2
+    },
+    "etc_attack": {
+     "attack_power": 24
+    }
+   },
+   {
+    "item_equipment_part": "훈장",
+    "item_equipment_slot": "훈장",
+    "item_name": "챌린저스 월드의 도전자",
+    "item_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEOGIBHD",
+    "starforce": "0",
+    "potential_option_grade": null,
+    "potential_option_1": null,
+    "potential_option_2": null,
+    "potential_option_3": null,
+    "additional_potential_option_grade": null,
+    "additional_potential_option_1": null,
+    "additional_potential_option_2": null,
+    "additional_potential_option_3": null,
+    "scroll_upgrade": "0",
+    "starforce_scroll_flag": "미사용",
+    "item_level": 0,
+    "add_option": {},
+    "starforce_option": {},
+    "base_attack": {},
+    "etc_attack": {}
    },
    {
     "item_equipment_part": "벨트",
@@ -3207,92 +3373,6 @@
    },
    {
     "item_equipment_part": "반지",
-    "item_equipment_slot": "반지1",
-    "item_name": "챌린저스 리스트레인트 링",
-    "item_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEODIEKF",
-    "starforce": "0",
-    "potential_option_grade": null,
-    "potential_option_1": null,
-    "potential_option_2": null,
-    "potential_option_3": null,
-    "additional_potential_option_grade": null,
-    "additional_potential_option_1": null,
-    "additional_potential_option_2": null,
-    "additional_potential_option_3": null,
-    "scroll_upgrade": "0",
-    "starforce_scroll_flag": "미사용",
-    "item_level": 110,
-    "add_option": {},
-    "starforce_option": {},
-    "base_attack": {
-     "attack_power": 4,
-     "magic_power": 4
-    },
-    "etc_attack": {}
-   },
-   {
-    "item_equipment_part": "펜던트",
-    "item_equipment_slot": "펜던트",
-    "item_name": "데이브레이크 펜던트",
-    "item_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEOAJDKC",
-    "starforce": "17",
-    "potential_option_grade": "유니크",
-    "potential_option_1": "LUK +9%",
-    "potential_option_2": "LUK +6%",
-    "potential_option_3": "LUK +6%",
-    "additional_potential_option_grade": null,
-    "additional_potential_option_1": null,
-    "additional_potential_option_2": null,
-    "additional_potential_option_3": null,
-    "scroll_upgrade": "6",
-    "starforce_scroll_flag": "미사용",
-    "item_level": 140,
-    "add_option": {
-     "int": 24,
-     "luk": 64,
-     "speed": 5,
-     "all_stat": 5
-    },
-    "starforce_option": {
-     "str": 58,
-     "dex": 58,
-     "int": 58,
-     "luk": 58,
-     "attack_power": 17,
-     "magic_power": 17
-    },
-    "base_attack": {
-     "attack_power": 2,
-     "magic_power": 2
-    },
-    "etc_attack": {
-     "attack_power": 24
-    }
-   },
-   {
-    "item_equipment_part": "훈장",
-    "item_equipment_slot": "훈장",
-    "item_name": "챌린저스 월드의 도전자",
-    "item_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEOGIBHD",
-    "starforce": "0",
-    "potential_option_grade": null,
-    "potential_option_1": null,
-    "potential_option_2": null,
-    "potential_option_3": null,
-    "additional_potential_option_grade": null,
-    "additional_potential_option_1": null,
-    "additional_potential_option_2": null,
-    "additional_potential_option_3": null,
-    "scroll_upgrade": "0",
-    "starforce_scroll_flag": "미사용",
-    "item_level": 0,
-    "add_option": {},
-    "starforce_option": {},
-    "base_attack": {},
-    "etc_attack": {}
-   },
-   {
-    "item_equipment_part": "반지",
     "item_equipment_slot": "예비 특수 반지",
     "item_name": "챌린저스 컨티뉴어스 링",
     "item_icon": "https://open.api.nexon.com/static/maplestory/item/icon/KEODIEKE",
@@ -3318,7 +3398,7 @@
    }
   ]
  ],
- "item_preset_no": 2,
+ "item_preset_no": 1,
  "hexamatrix": [
   {
    "hexa_core_name": "카르마 블레이드",
@@ -3747,7 +3827,7 @@
    ]
   }
  ],
- "collected_at": "2026-12-22T12:30:29.109709+09:00",
+ "collected_at": "2026-12-22T19:47:00.555543+09:00",
  "daily_collected_at": "2026-12-22T06:50:57.802666+09:00",
  "errors": []
 }
