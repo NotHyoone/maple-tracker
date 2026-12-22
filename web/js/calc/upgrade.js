@@ -269,9 +269,11 @@ export function optionEffect(name, job, charLevel) {
     const suffix = m[3] ? "Pct" : "Flat", amount = Number(m[2]);
     if (m[1] === "올스탯" || m[1] === job.main) v[`main${suffix}`] += amount;
     if (m[1] === "올스탯" || m[1] === job.sub) v[`sub${suffix}`] += amount;
-  } else if ((m = s.match(/^캐릭터 기준 (\d+)레벨 당 (STR|DEX|INT|LUK) \+(\d+)$/))) {
+  } else if ((m = s.match(/^캐릭터 기준 (\d+)레벨 당 (STR|DEX|INT|LUK) \+(\d+)(?: \(최대 (\d+)레벨\))?$/))) {
+    // 공식 확률표는 2026-12부터 "(최대 300레벨)" 꼬리표를 붙인다: 그 레벨을 넘는 캐릭터는 최대 레벨로 계산
     const per = Number(m[1]);
-    const amount = per > 0 && Number.isFinite(charLevel) ? Math.floor(charLevel / per) * Number(m[3]) : 0;
+    const level = m[4] && Number.isFinite(charLevel) ? Math.min(charLevel, Number(m[4])) : charLevel;
+    const amount = per > 0 && Number.isFinite(level) ? Math.floor(level / per) * Number(m[3]) : 0;
     if (m[2] === job.main) v.mainFlat += amount;
     if (m[2] === job.sub) v.subFlat += amount;
   } else if ((m = s.match(/^(공격력|마력) \+(\d+)(%?)$/))) {

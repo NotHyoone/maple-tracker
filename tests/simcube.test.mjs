@@ -759,8 +759,8 @@ test("종류·부위를 바꾸면 레벨 목록이 갱신되고 새 표로 다�
   s.inputs.kind.value = "additional"; s.inputs.part.value = "무기"; s.inputs.level.value = "200";
   s.change("kind");
   assert.equal(s.out.msg.className, "muted");
-  assert.deepEqual(s.inputs.level.children.map((o) => o.value), ["150", "200"]);
-  assert.deepEqual(s.inputs.level.children.map((o) => o.textContent), ["Lv.150", "Lv.200"]);
+  assert.deepEqual(s.inputs.level.children.map((o) => o.value), ["150", "160", "200"]);
+  assert.deepEqual(s.inputs.level.children.map((o) => o.textContent), ["Lv.150", "Lv.160", "Lv.200"]);
   assert.equal(s.inputs.level.value, "200");
   assert.match(s.html("status"), /<span>천장까지 남은 횟수<\/span><b>152회<\/b>/);
   s.click("step");

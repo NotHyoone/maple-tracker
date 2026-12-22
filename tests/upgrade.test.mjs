@@ -1111,6 +1111,12 @@ test("optionEffect: 주스탯·올스탯 %, 고정, 레벨당 줄, 직업 공마
   assert.equal(E("캐릭터 기준 9레벨 당 LUK +1").subFlat, 31);
   assert.equal(E("캐릭터 기준 9레벨 당 STR +2").mainFlat, 0);
   assert.equal(E("캐릭터 기준 9레벨 당 INT +2", MAGE, NaN).mainFlat, 0, "캐릭터 레벨을 모르면 0");
+  // 공식 확률표의 "(최대 N레벨)" 꼬리표: 같은 효과로 읽고, N레벨을 넘으면 N레벨로 계산
+  assert.equal(E("캐릭터 기준 9레벨 당 INT +2 (최대 300레벨)").mainFlat, 31 * 2);
+  assert.equal(E("캐릭터 기준 9레벨 당 LUK +1 (최대 300레벨)").subFlat, 31);
+  assert.equal(E("캐릭터 기준 9레벨 당 INT +2 (최대 300레벨)", MAGE, 340).mainFlat, 33 * 2, "300레벨로 계산");
+  assert.equal(E("캐릭터 기준 9레벨 당 INT +2", MAGE, 340).mainFlat, 37 * 2, "꼬리표가 없으면 상한 없음");
+  assert.equal(E("캐릭터 기준 9레벨 당 INT +2 (최대 300레벨)", MAGE, NaN).mainFlat, 0);
   // 공마는 직업의 공마 종류만 (% 와 고정)
   assert.deepEqual([E("마력 +9%").atkPct, E("공격력 +9%").atkPct, E("마력 +30").atkFlat, E("공격력 +30").atkFlat], [9, 0, 30, 0]);
   assert.deepEqual([E("마력 +9%", ARCHER).atkPct, E("공격력 +9%", ARCHER).atkPct, E("공격력 +30", ARCHER).atkFlat], [0, 9, 30]);
