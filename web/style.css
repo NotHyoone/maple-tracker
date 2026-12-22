@@ -149,3 +149,14 @@ nav button{padding:8px 6px;font-size:14px}
 .power-row b{min-width:2.5em}
 .power-row label{display:flex;align-items:center;gap:4px;font-size:13px}
 .power-row select{font:inherit;font-size:16px;color:var(--fg);background:var(--chip);border:1px solid var(--line);border-radius:8px;padding:4px 6px;max-width:100%}
+
+/* PC 넓은 화면: 1100px 이상에서만 본문을 넓히고 카드를 여러 단으로 놓는다(그보다 좁으면 위의 모바일 배치 그대로).
+   카드의 margin-bottom이 세로 간격을 맡으므로 row-gap은 0, align-items:start로 옆 카드가 같이 늘어나지 않게 한다. */
+@media (min-width:1100px){
+  .top,nav,main{max-width:1280px}
+  .pane.on,#t-event.on,.gpane.on,#t-sim.on,#t-more.on{display:grid;column-gap:12px;row-gap:0;align-items:start}
+  .pane.on{grid-template-columns:minmax(380px,440px) minmax(0,1fr)}
+  #t-event.on{grid-template-columns:repeat(auto-fill,minmax(440px,1fr))}
+  .gpane.on,#t-sim.on,#t-more.on{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .span-all,#t-event.on > p,.gpane.on > :first-child,.gpane.on > :last-child,#t-sim.on > p,#t-more.on > p{grid-column:1/-1}
+}
