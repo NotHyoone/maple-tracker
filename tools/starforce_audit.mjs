@@ -116,20 +116,30 @@ function analyzeItem(item, ref, table, job, id) {
     }
   };
 
-  // 스탯: 장비가 주는 스탯 종류마다 같은 값이다
+  // 스탯: 장비가 주는 스탯 종류마다 같은 값이다. 다만 1~15성은 직업 스탯에만, 16성 이상은 네 스탯에 붙는 장비가 있어,
+  // 네 스탯이 모두 있고 값이 두 종류이며 그 차이가 1~15성 합과 같으면 큰 값은 1성부터, 작은 값은 16성부터 더한 것으로 비교한다.
   const statVals = [...new Set(STAT_KEYS.map((k) => num0(sf[k])).filter((v) => v > 0))];
-  if (statVals.length > 1) {
-    out.compared++;
-    out.mismatches.push({ ...ref, part: "스탯", note: `스탯 종류마다 값이 다름 (${statVals.join(", ")})` });
-  } else if (statVals.length === 1) {
+  const compareStat = (part, from, observed) => {
     let known = 0;
     const unknowns = [];
-    for (let s = 1; s <= star; s++) {
+    for (let s = from; s <= star; s++) {
       const v = statPerStar(table, level, s);
       if (v == null) unknowns.push(`stat:${bk}:${s}`);
       else known += v;
     }
-    compare("스탯", known, unknowns, statVals[0]);
+    compare(part, known, unknowns, observed);
+  };
+  const lowStats = Array.from({ length: LOW_MAX }, (_, i) => statPerStar(table, level, i + 1));
+  const split = statVals.length === 2 && STAT_KEYS.every((k) => num0(sf[k]) > 0) && star > LOW_MAX && lowStats.every((v) => v != null)
+    && Math.abs(statVals[0] - statVals[1]) === lowStats.reduce((sum, v) => sum + v, 0);
+  if (split) {
+    compareStat("스탯", 1, Math.max(...statVals));
+    compareStat("스탯(16성 이상 몫)", LOW_MAX + 1, Math.min(...statVals));
+  } else if (statVals.length > 1) {
+    out.compared++;
+    out.mismatches.push({ ...ref, part: "스탯", note: `스탯 종류마다 값이 다름 (${statVals.join(", ")})` });
+  } else if (statVals.length === 1) {
+    compareStat("스탯", 1, statVals[0]);
   }
 
   // 공격력/마력

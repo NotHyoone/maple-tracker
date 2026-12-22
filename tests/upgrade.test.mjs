@@ -63,6 +63,8 @@ test("실측 회귀: 방어구·장신구 누적값이 starforce_option 과 같�
     ["펜던트", 75, 5, 10, null], ["망토", 100, 8, 19, null], ["반지1", 130, 18, 61, 24],
     ["펜던트", 140, 17, 58, 17], ["얼굴장식", 140, 18, 67, 27], ["반지1", 160, 17, 66, 21],
     ["귀고리", 160, 18, 79, 33], ["신발", 200, 13, 34, null], ["모자", 250, 12, 31, null],
+    // 아래 160 구간 19·20성은 네 스탯 값이 모두 같지는 않은 장비가 있어, 스탯 값은 직업 스탯의 누적값이다
+    ["어깨장식", 160, 19, 92, 46], ["신발", 160, 20, 105, 60], ["망토", 160, 20, 105, 60],
   ];
   for (const [slot, level, star, stat, atk] of cases) {
     const it = measured(slot, level, star, stat, atk);
@@ -116,7 +118,7 @@ test("실측 회귀: 심볼 스탯", () => {
 });
 
 test("표 파일: source 문구와 구간 규칙", () => {
-  assert.equal(TABLE.source, "넥슨 Open API item_starforce_option 실측, 2026-12-09, 3캐릭터 장비로 누적값 일치 확인");
+  assert.equal(TABLE.source, "넥슨 Open API item_starforce_option 실측, 2026-12-09, 3캐릭터 장비로 누적값 일치 확인. 160 구간 19·20성은 2026-12-22 수집분 장비로 확인");
   assert.ok(TABLE._doc);
   assert.deepEqual([[165, 160], [199, 160], [230, 200], [130, 130], [250, 250], [129, null], [300, 250]].map(([l]) => bracketOf(TABLE, l)),
     [160, 160, 200, 130, 250, null, 250]);
@@ -136,9 +138,12 @@ const mage = (slot, level, star, over = {}) => ({
   starforce_option: star === 0 ? {} : { int: 1, luk: 1 }, base_attack: {}, etc_attack: {}, ...over,
 });
 
-test("미확인: 19성 이상 방어구, 150 구간 16성, 200 구간 방어구 공마, 16성 이상 무기·장갑, 250 구간", () => {
+test("미확인: 160 구간 21성 이상 방어구, 150 구간 16성, 200 구간 방어구 공마, 16성 이상 무기·장갑, 250 구간", () => {
   const reasonOf = (item, job = MAGE) => starforceGain(item, job, TABLE).reason;
-  assert.match(reasonOf(mage("귀고리", 160, 18, { starforce_option: { int: 79, luk: 79 } })), /160 구간\) 19성의 스탯/);
+  assert.match(reasonOf(mage("귀고리", 160, 20, { starforce_option: { int: 105, luk: 105 } })), /160 구간\) 21성의 스탯/);
+  // 160 구간 18→19, 19→20 은 계산한다
+  assert.deepEqual(starforceGain(mage("귀고리", 160, 18), MAGE, TABLE).delta, { main: 13, sub: 13, atk: 13 });
+  assert.deepEqual(starforceGain(mage("귀고리", 160, 19), MAGE, TABLE).delta, { main: 13, sub: 13, atk: 14 });
   assert.match(reasonOf(mage("모자", 150, 15)), /150 구간\) 16성의 스탯/);
   assert.match(reasonOf(mage("신발", 200, 15)), /200 구간\) 16성의 공격력\/마력/);
   assert.match(reasonOf(mage("모자", 250, 15)), /250 구간\) 16성의 스탯/);

@@ -72,6 +72,66 @@ test("스탯 종류마다 값이 다르면 불일치", () => {
   assert.match(r.mismatches[0].note, /스탯 종류마다 값이 다름/);
 });
 
+// 1~15성 스탯은 직업 스탯(dex·luk)에만, 16성 이상은 네 스탯에 붙는 장비. 1~15성 합은 2×5 + 3×10 = 40
+const split = (hi, lo, a) => ({ str: lo, dex: hi, int: lo, luk: hi, attack_power: a, magic_power: a });
+
+test("16성 이상에서 두 스탯 값의 차이가 1~15성 합이면 일치로 센다", () => {
+  const r = audit([item("망토", 200, 18, split(85, 45, 33))]);
+  assert.equal(r.summary.checked, 1);
+  assert.equal(r.summary.matched, 1);
+  assert.equal(r.summary.mismatched, 0);
+  assert.equal(r.mismatches.length, 0);
+  // 경계: 16성 (작은 값은 16성 한 칸)
+  const edge = audit([item("망토", 200, 16, split(55, 15, 10))]);
+  assert.equal(edge.summary.matched, 1);
+  assert.equal(edge.mismatches.length, 0);
+});
+
+test("두 스탯 값 장비의 미지수는 한 번만 근거로 삼아 확정한다", () => {
+  const r = audit([item("망토", 200, 19, split(100, 60, 46))]);
+  assert.equal(r.summary.withUnknown, 1);
+  assert.equal(r.summary.mismatched, 0);
+  assert.equal(value(r, "stat:200:19"), 15);
+  assert.equal(value(r, "armor_atk:200:19"), 13);
+  assert.equal(r.confirmed.find((c) => c.key === "stat:200:19").evidence.length, 1);
+  assert.equal(r.conflicts.length, 0);
+  // 풀리지 않을 때도 스탯 방정식은 하나
+  const open = audit([item("망토", 200, 20, split(115, 75, 58))]);
+  assert.equal(open.unsolved.filter((u) => u.unknowns[0].startsWith("stat:")).length, 1);
+  assert.equal(open.unsolved.find((u) => u.unknowns[0].startsWith("stat:")).evidence.length, 1);
+});
+
+test("두 스탯 값의 차이가 1~15성 합이 아니면 불일치", () => {
+  for (const lo of [44, 46]) {
+    const r = audit([item("망토", 200, 18, split(85, lo, 33))]);
+    assert.equal(r.summary.mismatched, 1, `작은 값 ${lo}`);
+    assert.equal(r.mismatches.length, 1);
+    assert.match(r.mismatches[0].note, /스탯 종류마다 값이 다름/);
+  }
+  // 값이 세 종류면 큰 값과 작은 값의 차이가 40 이어도 불일치
+  const three = audit([item("망토", 200, 18, { str: 45, dex: 85, int: 60, attack_power: 33, magic_power: 33 })]);
+  assert.match(three.mismatches[0].note, /스탯 종류마다 값이 다름/);
+});
+
+test("네 스탯 중 빠진 스탯이 있으면 두 값의 차이가 1~15성 합이어도 불일치", () => {
+  const r = audit([item("망토", 200, 18, { dex: 85, luk: 45, attack_power: 33, magic_power: 33 })]);
+  assert.equal(r.summary.mismatched, 1);
+  assert.match(r.mismatches[0].note, /스탯 종류마다 값이 다름/);
+});
+
+test("15성 이하는 두 스탯 값의 차이가 40이어도 불일치", () => {
+  const r = audit([item("망토", 200, 15, split(50, 10, 0))]);
+  assert.equal(r.summary.mismatched, 1);
+  assert.match(r.mismatches[0].note, /스탯 종류마다 값이 다름/);
+});
+
+test("두 스탯 값의 차이는 40이지만 16성 이상 합이 표와 다르면 불일치", () => {
+  const r = audit([item("망토", 200, 18, split(86, 46, 33))]);
+  assert.equal(r.summary.mismatched, 1);
+  assert.equal(r.summary.matched, 0);
+  assert.deepEqual(r.mismatches.map((m) => [m.part, m.predicted, m.observed]), [["스탯", 85, 86], ["스탯(16성 이상 몫)", 45, 46]]);
+});
+
 test("미지수가 하나뿐이면 값을 확정하고 표에 넣을 곳을 적는다", () => {
   const r = audit([item("상의", 200, 19, both(100, 46))], "A캐릭");
   assert.equal(r.summary.withUnknown, 1);
