@@ -308,11 +308,13 @@ export function characterPane(c, guide, eventsById, now, group = JSON.stringify(
   const a = guide?.analysis || DEFAULT_ANALYSIS;
   const prefix = `char:${c.basic.character_name}`;
   const errors = c.errors?.length ? `<p class="muted">일부 정보 조회 실패: ${esc(c.errors.join("; ").slice(0, 300))}</p>` : "";
-  return heroCard(c, guide, group) + challengersCard(c, guide, rules?.challengers, now, undefined, rules?.level) + guideCard(guide, eventsById, now, prefix, group) + statCard(c.stat || {}, `${prefix}:stat`) +
+  // col-side·col-main: PC 넓은 화면(style.css의 min-width:1100px)에서 2단으로 나누는 래퍼. 모바일에서는 스타일이 없어 순서·모양 그대로
+  return '<div class="col-side">' + heroCard(c, guide, group) + challengersCard(c, guide, rules?.challengers, now, undefined, rules?.level) +
+    guideCard(guide, eventsById, now, prefix, group) + '</div><div class="col-main">' + statCard(c.stat || {}, `${prefix}:stat`) +
     hexaCard(c.hexamatrix, a, `${prefix}:hexa`) + symbolCard(c.symbol, `${prefix}:symbol`) + itemCard(c, a, `${group}:item`, `${prefix}:item`, addOptionRules) +
     abilityCard(c.ability, `${group}:ability`, `${prefix}:ability`) + hyperStatCard(c.hyper_stat, `${group}:hyper`, `${prefix}:hyper`, { c, rules: hyperRules, charKey: group }) +
     upgradeCardHtml({ id: `${prefix}:upgrade`, charKey: group, c, rules, events, now }) +
-    innerGrowthCard(c, `${prefix}:inner`) + errors;
+    innerGrowthCard(c, `${prefix}:inner`) + errors + "</div>";
 }
 
 const REWARD_AREAS = [["hexa", "HEXA"], ["potential", "잠재능력"], ["starforce", "스타포스"], ["symbol", "심볼"],
@@ -372,7 +374,7 @@ export function eventCard(ev, now) {
 export function endingSoonCard(events, now) {
   const ending = events.filter((ev) => isEndingSoon(ev, now));
   if (!ending.length) return "";
-  return `<div class="card"><h2>곧 끝나는 이벤트</h2><ul class="list">` +
+  return `<div class="card span-all"><h2>곧 끝나는 이벤트</h2><ul class="list">` +
     ending.map((ev) => `<li>${link(ev.url, ev.title, "color:inherit")}<span class="r">${badge(ev, now)}</span></li>`).join("") +
     "</ul></div>";
 }
