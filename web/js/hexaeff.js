@@ -5,7 +5,7 @@ import { esc, fmtInt } from "./format.js";
 import { fold } from "./fold.js";
 import { load, save } from "./store.js";
 import { tiles } from "./tiles.js";
-import { loadPrices } from "./goals.js";
+import { loadPrices } from "./pricecard.js";
 import { analyzeHexa, effectTable, normalizeShares, parseShare } from "./calc/hexaeff.js";
 
 export const SHARE_KEY = "hexa:share"; // 캐릭터별 `${SHARE_KEY}:<캐릭터 이름>` = { 코어 이름: { share, level } }

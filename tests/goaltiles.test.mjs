@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { potentialResult } from "../web/js/potgoal.js";
-import { setupResult } from "../web/js/goals.js";
+import { setupResult } from "../web/js/goalresults.js";
 import { expectedPotential, GRADE_KO } from "../web/js/calc/potential.js";
 import { fmtNum, fmtInt } from "../web/js/format.js";
 

@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { matchSetup, setupPlan } from "../web/js/calc/setup.js";
 import { tableFor, partCode, makePredicate, conditionProbability, expectedPotential } from "../web/js/calc/potential.js";
-import { setupResult } from "../web/js/goals.js";
+import { setupResult } from "../web/js/goalresults.js";
 
 const read = (name) => JSON.parse(readFileSync(new URL(`../web/rules/${name}.json`, import.meta.url)));
 const tables = read("potential"), meta = read("potential_meta"), rules = read("setups");
