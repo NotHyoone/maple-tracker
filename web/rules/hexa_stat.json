@@ -1,0 +1,15 @@
+{
+ "_doc": "HEXA 스탯 강화 시뮬레이터 수치표. 확률(main_chance)·조각(fragment_cost)은 공식 값이 아닌 커뮤니티 수치이며 배열의 위치가 강화 전 메인 레벨(0~10)입니다. 코어 II~IV 의 개방·초기화 비용과 썬데이 메이플 혜택(sunday)은 공식 공지, 코어 I 의 비용은 커뮤니티 정리 기준입니다. 출처·확인일·불일치는 docs/rules-sources.md 의 'HEXA 스탯' 절 참고. 스탯 코어 I~IV 는 같은 확률·조각표를 씁니다. 개방 비용(open_*)은 화면 안내에만 쓰고 누적에 넣지 않습니다.",
+ "line_max": 10,
+ "core_max": 20,
+ "reset_min_level": 10,
+ "main_chance": [0.35, 0.35, 0.35, 0.2, 0.2, 0.2, 0.2, 0.15, 0.1, 0.05, 0],
+ "fragment_cost": [10, 10, 10, 20, 20, 20, 20, 30, 40, 50, 50],
+ "sunday": { "min_main_level": 5, "multiplier": 1.2 },
+ "cores": {
+  "1": { "label": "스탯 코어 I", "reset_meso": 10000000, "open_level": 260, "open_sol_erda": 5, "open_fragment": 10 },
+  "2": { "label": "스탯 코어 II", "reset_meso": 20000000, "open_level": 265, "open_sol_erda": 10, "open_fragment": 200 },
+  "3": { "label": "스탯 코어 III", "reset_meso": 35000000, "open_level": 270, "open_sol_erda": 15, "open_fragment": 350 },
+  "4": { "label": "스탯 코어 IV", "reset_meso": 55000000, "open_level": 275, "open_sol_erda": 20, "open_fragment": 550 }
+ }
+}
