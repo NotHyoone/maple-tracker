@@ -17,7 +17,7 @@ GitHub Actions (매일 07:41 / 12:41 / 17:41 / 22:41 KST)
 
 - `collector/`: 수집·분석 (Python 3.11+, 표준 라이브러리만)
 - `web/`: 화면. 브라우저가 `data/app.json`을 읽어 그립니다(빌드 도구 없는 바닐라 JS).
-  - `js/app.js` 진입점, `js/render.js` 캐릭터·이벤트·계정 탭, `js/goals.js` 목표 탭, `js/historytab.js` 기록 탭
+  - `js/app.js` 진입점, `js/tabs.js` 탭 선택·저장·키보드 이동(WAI-ARIA Tabs), `js/render.js` 캐릭터·이벤트·계정 탭, `js/goals.js` 목표 탭, `js/historytab.js` 기록 탭
   - `js/format.js` 숫자·날짜 포맷, `js/store.js` 브라우저 저장소
   - `js/tiles.js` "작은 제목 + 큰 숫자" 타일(`.kv`) 공통 헬퍼 (아래 "수치 표시 원칙")
   - `js/power.js` 캐릭터 첫 카드의 전투력 보스/사냥 보기(날짜 분류·저장값 검증·이벤트 연결, 아래 "전투력 보스/사냥 보기")

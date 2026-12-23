@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { starforceLuck, potentialLuck, luckPercentile, normCdf, luckText, tierRatesFor } from "../web/js/calc/luck.js";
+import { renderHistoryTab } from "../web/js/historytab.js";
 
 const SF = JSON.parse(readFileSync(new URL("../web/rules/starforce.json", import.meta.url)));
 const PM = JSON.parse(readFileSync(new URL("../web/rules/potential_meta.json", import.meta.url)));
@@ -101,4 +102,12 @@ test("메멘토·펄스 인핸서는 비교 제외, 이름이 정확한 큐브�
   assert.equal(tierRatesFor(PM, "main", "펄스 인핸서"), null);
   assert.equal(tierRatesFor(PM, "main", "카르마 블랙 큐브").unique, 0.014);
   assert.equal(tierRatesFor(PM, "additional", "카르마 화이트 에디셔널 큐브").epic, 0.019608);
+});
+
+test("기록 탭 성급별 표: 첫 줄은 thead 의 열 머리글, 값은 tbody", () => {
+  const root = { innerHTML: "" };
+  renderHistoryTab(root, { history: { "2026-03-18": noCatchResult }, history_state: { oldest: "2026-03-18" },
+    rules: { starforce: SF, potentialMeta: PM } });
+  assert.match(root.innerHTML, /<table><thead><tr><th scope="col">성급<\/th><th scope="col" class="r">시도<\/th><th scope="col" class="r">성공<\/th><th scope="col" class="r">파괴<\/th><\/tr><\/thead><tbody><tr><td>17→18<\/td>/);
+  assert.match(root.innerHTML, /<\/tr><\/tbody><\/table><\/details>/);
 });

@@ -1,5 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { availablePresets, pickPreset, diffItems } from "../web/js/presets.js";
 import { characterPane } from "../web/js/render.js";
 
@@ -162,4 +163,13 @@ test("신규 데이터와 그룹 식별자의 HTML 특수문자를 이스케이�
   }));
   assert.doesNotMatch(html, /<img src=x/);
   assert.match(html, /&lt;img src=x onerror=&quot;bad&quot;&gt;/);
+});
+
+test("장비 표: 화면에 숨긴 표 이름이 있다", () => {
+  const html = render(character());
+  assert.match(html, /<table><caption class="sr">장비 표\. 열: [^<]+<\/caption><tr/);
+  // display:none 이나 visibility:hidden 이면 스크린리더도 읽지 못한다
+  const rule = readFileSync(new URL("../web/style.css", import.meta.url), "utf8").match(/^\.sr\{([^}]*)\}/m)[1];
+  assert.match(rule, /clip-path:inset\(50%\)/);
+  assert.doesNotMatch(rule, /display:none|visibility:hidden/);
 });

@@ -40,7 +40,7 @@ function starforceCard(r, since, alwaysFrom) {
 <p><b>성공:</b> ${esc(luckText(r.successLuck))}</p>${luckBar(r.successLuck)}
 <p><b>파괴:</b> ${esc(luckText(r.destroyLuck))}</p>${luckBar(r.destroyLuck)}
 <details class="steps" data-fold="${stepsId}"${foldState(stepsId, false) ? " open" : ""}><summary>성급별 (시도 · 성공 실제/기대 · 파괴 실제/기대)</summary>
-<table><tr><td>성급</td><td class="r">시도</td><td class="r">성공</td><td class="r">파괴</td></tr>${rows}</table></details>
+<table><thead><tr><th scope="col">성급</th><th scope="col" class="r">시도</th><th scope="col" class="r">성공</th><th scope="col" class="r">파괴</th></tr></thead><tbody>${rows}</tbody></table></details>
 ${fold({ id: "hist:sf-notes", title: "계산 방법·제외한 기록", body: notes })}</div>`;
 }
 

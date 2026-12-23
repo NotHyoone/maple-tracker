@@ -405,3 +405,8 @@ test("분석: 부스탯이 둘인 직업은 현재 배분이 최적이면 DEX·S
   const swapped = { ...best, DEX: best.STR, STR: best.DEX };
   for (const levels of [best, swapped]) assert.deepEqual(run(levels).rec.levels, levels);
 });
+
+test("직접 조정 표에 화면에 숨긴 표 이름이 있다", () => {
+  const h = html(character(hyper()));
+  assert.match(h, /③ 직접 조정해 보기<\/h4><table><caption class="sr">하이퍼스탯 직접 조정 표\. 열: [^<]+<\/caption><tbody>/);
+});
