@@ -12,7 +12,7 @@
 | `symbol.json` (어센틱) | 성장치·강화 메소·일일 지급량 | 성장치: API 실측 일치. 강화 메소: 인벤 강화표, 지역 합계 일치. 일일 지급량: 넥슨 공식 가이드 | — |
 | `symbol.json` (그랜드 어센틱) | 성장치·강화 메소 | 어센틱과 같은 식이며 정리표(레벨별 29~1,100, 누적 4,565)와 일치. API 실측은 아직 없음 | [grand-authentic-symbol.md](grand-authentic-symbol.md) |
 | `symbol.json` (심볼 스탯) | 종류별 `stat: {base, per_level}` (base는 Lv.1 값, 스탯 = base + per_level × (Lv − 1)) | 아케인: Lv.1 300, 레벨당 +100 (API `symbol_stat` 실측 Lv.3=500, Lv.19=2100, Lv.20=2200 일치). 어센틱: Lv.1 500, 레벨당 +200 (실측 Lv.5~8 = 1300·1500·1700·1900 일치). 그랜드 어센틱은 실측이 없어 `null`(미확인)이며 강화 효율에서 제외. 주스탯에 % 미적용으로 더해지고 아케인·어센틱 포스 효과는 포함하지 않음 | — |
-| `hexa.json` | HEXA 코어 솔 에르다·조각 | 모든 직업의 슬롯 구성·요구량이 같아 슬롯으로 표를 고름. 마스터리·강화·오리진: 누적·돌파 조각이 정리표와 모두 일치. 세 번째 스킬 코어: 레벨별 표(출처 1곳). 솔 야누스·솔 헤카테: devcomma 계산기 표. 직업군 공용 코어: MapleStory Wiki 레벨별 표(출처 1곳) | [hexa-core-costs.md](hexa-core-costs.md) |
+| `hexa.json` | HEXA 코어 솔 에르다·조각 | 모든 직업의 슬롯 구성·요구량이 같음. 세 번째 스킬 코어는 이름 목록(`names`)으로 고름. 마스터리·강화·오리진: 누적·돌파 조각이 정리표와 모두 일치. 세 번째 스킬 코어: 레벨별 표(테스트월드 공식 공지의 "변경 후" 열과 일치). 솔 야누스·솔 헤카테: devcomma 계산기 표. 직업군 공용 코어: MapleStory Wiki 레벨별 표(출처 1곳) | [hexa-core-costs.md](hexa-core-costs.md) |
 
 ## HEXA 코어 효과 (`hexa_effect.json`)
 

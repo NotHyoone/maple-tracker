@@ -102,9 +102,7 @@ function unknownHtml(rows, foldId) {
   if (!rows.length) return "";
   const items = rows.map((r) => `<li><span>${esc(r.name)}<br><span class="sub">${esc(r.type)} · Lv.${esc(r.level)}→${esc(r.steps[0].to)}</span></span>` +
     `<span class="r">${esc(costText(r.steps[0])).replace(" · ", "<br>")}</span></li>`).join("");
-  const why = rows.some((r) => r.slotUnknown)
-    ? '<p class="muted">스킬 코어 3개를 모두 열기 전에는 어느 재료표인지 알 수 없어 비용 미확인으로 둡니다.</p>' : "";
-  return fold({ id: `${foldId}:hexaunknown`, title: `효과 미확인 코어 ${rows.length}개`, cls: "more", body: `<ul class="list">${items}</ul>${why}` });
+  return fold({ id: `${foldId}:hexaunknown`, title: `효과 미확인 코어 ${rows.length}개`, cls: "more", body: `<ul class="list">${items}</ul>` });
 }
 
 const analyze = (c, rules, shares, prices) =>
