@@ -1,9 +1,9 @@
-// 챌린저스 월드 "시즌 스펙업" 카드. 규칙은 rules/challengers.json, 여기서는 HTML 생성과 주간 체크 저장만 합니다.
+// 챌린저스 월드 "시즌 스펙업" 카드. 규칙은 rules/challengers.json, 여기서는 HTML 생성과 체크(단계별·주간 할 일) 저장만 합니다.
 // HTML 생성(challengersCard)은 DOM 없이 테스트할 수 있는 순수 함수입니다(저장소는 인자로 주입).
 import { esc, DAY } from "./format.js";
 import { foldCard, fold } from "./fold.js";
 import { load, save } from "./store.js";
-import { buildExpTable, remainingExp } from "./calc/level.js";
+import { buildExpTable, remainingExp, dailyExpGain } from "./calc/level.js";
 
 const KST_OFFSET = 9 * 36e5;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
@@ -29,6 +29,11 @@ export function weekStart(now) {
 /** 주간 체크 저장 키. 캐릭터 이름과 주 시작 날짜가 들어가 주가 바뀌면 자동으로 빈 상태가 된다 */
 export function weeklyKey(name, now) {
   return `challengers:weekly:${name}:${weekStart(now)}`;
+}
+
+/** 단계별 할 일 체크 저장 키. 시즌 시작 날짜와 단계 시작 날짜가 들어가 시즌·단계가 바뀌면 빈 상태가 된다 */
+export function phaseKey(name, seasonStart, from) {
+  return `challengers:phase:${name}:${kstDate(seasonStart)}:${from}`;
 }
 
 const loadChecked = (key, storage) => {
@@ -59,31 +64,62 @@ function missionHtml(season, today) {
   return `<p><b>${name}</b> · 미션이 끝났습니다.${claim}</p>`;
 }
 
-function phaseHtml(phases, today) {
-  const phase = arr(phases).find((p) => DATE_RE.test(str(p?.from)) && DATE_RE.test(str(p?.to)) && p.from <= today && today <= p.to);
-  if (!phase) return "";
-  const goal = Number.isFinite(phase.level_goal) ? ` · 목표 <b>Lv.${esc(phase.level_goal)}</b>` : "";
-  const todos = arr(phase.todos).filter((t) => typeof t === "string" && t);
-  return `<h3>지금 단계 <span class="sub">${esc(phase.name)} (${esc(phase.from)} ~ ${esc(phase.to)})${goal}</span></h3>` +
-    (todos.length ? `<ul class="hl">${todos.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>` : "");
+// 할 일 한 줄. level 항목은 캐릭터 레벨로 자동 판정(저장하지 않음), id가 있으면 수동 체크, 그 밖(예전 문자열 형식)은 문구만
+function todoHtml(t, level, done) {
+  const text = typeof t === "string" ? t : str(t?.text);
+  if (!text) return "";
+  const id = str(t?.id);
+  const box = (attrs, note = "") => `<li><label><input type="checkbox" ${attrs}> ${esc(text)}${note}</label></li>`;
+  if (Number.isInteger(t?.level)) {
+    return box(`data-chal-auto="${esc(id)}"${level !== null && level >= t.level ? " checked" : ""} disabled`,
+      ' <span class="sub">(레벨로 자동 체크)</span>');
+  }
+  if (!id) return `<li><span>${esc(text)}</span></li>`;
+  return box(`data-chal-phase="${esc(id)}"${done.has(id) ? " checked" : ""}`);
 }
 
-// 힐데 예상 일수: 하루 평균 경험치(%)를 현재 레벨의 경험치량으로 환산해 남은 경험치를 나눈다. 계산할 수 없으면 null
-function estimateDays(c, guide, levelRules, target) {
-  const perDayPct = guide?.analysis?.exp_per_day;
-  if (!(typeof perDayPct === "number" && perDayPct > 0) || !levelRules?.exp) return null;
-  const level = Number(c.basic.character_level);
-  const table = buildExpTable(levelRules);
-  const row = table.get(level);
-  if (!row) return null;
-  const rate = Math.max(0, Number(c.basic.character_exp_rate) || 0);
-  const { remaining } = remainingExp({ level, exp: (rate / 100) * row.exp }, target, table);
-  const perDay = (perDayPct / 100) * row.exp;
+// level = 캐릭터 레벨(숫자가 아니면 null: 달성 판정 없음), season = { name, start }는 체크 저장 키용
+function phaseHtml(phases, today, level, season, storage) {
+  const dated = arr(phases).filter((p) => DATE_RE.test(str(p?.from)) && DATE_RE.test(str(p?.to)));
+  const phase = dated.find((p) => p.from <= today && today <= p.to);
+  if (!phase) return "";
+  let goal = "";
+  if (Number.isFinite(phase.level_goal)) {
+    goal = ` · 목표 <b>Lv.${esc(phase.level_goal)}</b>`;
+    if (level !== null && level >= phase.level_goal) {
+      goal += ' <span class="good">달성</span>';
+      const next = dated.find((p) => p.from > phase.to && Number.isFinite(p.level_goal) && p.level_goal > level);
+      if (next) goal += ` · 다음 목표 Lv.${esc(next.level_goal)}${str(next.name) ? ` (${esc(next.name)})` : ""}`;
+    }
+  }
+  const key = phaseKey(season.name, season.start, phase.from);
+  const done = loadChecked(key, storage);
+  const items = arr(phase.todos).map((t) => todoHtml(t, level, done)).join("");
+  return `<h3>지금 단계 <span class="sub">${esc(phase.name)} (${esc(phase.from)} ~ ${esc(phase.to)})${goal}</span></h3>` +
+    (items ? `<div data-chal-box data-chal-key="${esc(key)}"><ul class="list">${items}</ul></div>` : "");
+}
+
+// 힐데 예상 일수: 목표 탭(goals.js)과 같은 계산. 남은 경험치를 최근 기록의 하루 평균 획득 경험치(절대값)로 나눈다. 계산할 수 없으면 null
+function estimateDays(c, levelRules, observed, target) {
+  if (!levelRules?.exp) return null;
+  const table = buildExpTable(levelRules, observed);
+  const { remaining } = remainingExp({ level: c.basic.character_level, exp: c.basic.character_exp }, target, table);
+  const perDay = dailyExpGain(c.history, table);
   if (remaining == null || !(perDay > 0)) return null;
   return Math.ceil(remaining / perDay);
 }
 
-function bossHtml(c, guide, boss, levelRules) {
+// 예상 일수를 미션 마감(KST 날짜)까지 남은 날과 비교한 한 줄. 마감 날짜가 없거나 지났으면 빈 문자열
+function seasonFitHtml(days, level, missionEnd, today) {
+  const end = Date.parse(str(missionEnd));
+  if (Number.isNaN(end)) return "";
+  const left = Math.round((Date.parse(kstDate(end)) - Date.parse(today)) / DAY);
+  if (left < 0) return "";
+  return days <= left ? `<p><span class="good">지금 속도면 시즌 안에 Lv.${esc(level)} 도달 가능(대략)</span></p>`
+    : `<p class="err">지금 속도로는 시즌 안에 Lv.${esc(level)} 도달이 어려움(대략)</p>`;
+}
+
+function bossHtml(c, boss, levelRules, observed, missionEnd, today) {
   const levels = arr(boss?.levels).filter((l) => Number.isFinite(l?.level));
   if (!levels.length) return "";
   const level = Number(c.basic.character_level);
@@ -91,9 +127,10 @@ function bossHtml(c, guide, boss, levelRules) {
   const next = Number.isFinite(level) ? levels.find((l) => l.level > level) : null;
   if (!Number.isFinite(level)) return "";
   if (!next) return `${title}<p><span class="good">모든 난이도 도전 가능</span></p>`;
-  const days = estimateDays(c, guide, levelRules, next.level);
+  const days = estimateDays(c, levelRules, observed, next.level);
   const eta = days == null ? "" : ` · 지금 속도로 약 ${esc(days)}일 <span class="sub">(대략)</span>`;
-  return `${title}<p>다음 목표 <b>${esc(next.difficulty)} Lv.${esc(next.level)}</b> · 남은 레벨 ${esc(next.level - level)}${eta}</p>`;
+  return `${title}<p>다음 목표 <b>${esc(next.difficulty)} Lv.${esc(next.level)}</b> · 남은 레벨 ${esc(next.level - level)}${eta}</p>` +
+    (days == null ? "" : seasonFitHtml(days, next.level, missionEnd, today));
 }
 
 function tiersHtml(tiers, goalTier, foldId) {
@@ -143,10 +180,11 @@ function unverifiedHtml(list) {
 
 /**
  * 챌린저스 월드 캐릭터의 시즌 스펙업 카드 HTML. 해당 없으면(규칙 없음·형식 오류·다른 월드·시즌 밖) 빈 문자열.
- * c = 캐릭터, guide = 그 캐릭터의 가이드(하루 평균 경험치), rules = rules/challengers.json, now = 시각(ms·Date·ISO 문자열),
- * storage = store.js 에 넘기는 저장소(없으면 localStorage), levelRules = rules/level.json(힐데 예상 일수 계산용, 없으면 남은 레벨만)
+ * c = 캐릭터(history는 힐데 예상 일수 계산용), rules = rules/challengers.json, now = 시각(ms·Date·ISO 문자열),
+ * storage = store.js 에 넘기는 저장소(없으면 localStorage), levelRules = rules/level.json(힐데 예상 일수 계산용, 없으면 남은 레벨만),
+ * observed = app.json의 observed_exp(목표 탭과 같은 경험치 표를 만들기 위한 실측값)
  */
-export function challengersCard(c, guide, rules, now, storage, levelRules = null) {
+export function challengersCard(c, rules, now, storage, levelRules = null, observed = null) {
   const info = validSeason(rules);
   const world = c?.basic?.world_name, name = c?.basic?.character_name;
   const t = stamp(now);
@@ -154,7 +192,9 @@ export function challengersCard(c, guide, rules, now, storage, levelRules = null
   if (t < info.start || t > info.end) return "";
   const today = kstDate(t);
   const id = `char:${name}:challengers`;
-  const body = missionHtml(info.season, today) + phaseHtml(rules.phases, today) + bossHtml(c, guide, rules.boss, levelRules) +
+  const level = Number.isFinite(c.basic.character_level) ? c.basic.character_level : null;
+  const body = missionHtml(info.season, today) + phaseHtml(rules.phases, today, level, { name, start: info.start }, storage) +
+    bossHtml(c, rules.boss, levelRules, observed, info.season.mission_end, today) +
     tiersHtml(rules.tiers, rules.goal_tier, `${id}:tiers-more`) + weeklyHtml(rules.weekly, name, t, storage) +
     shopHtml(rules.shop_priority) + noticesHtml(rules.notices) + unverifiedHtml(rules.unverified);
   const meta = rules.goal_tier ? `목표 ${esc(rules.goal_tier)}` : "";
@@ -163,19 +203,20 @@ export function challengersCard(c, guide, rules, now, storage, levelRules = null
 
 const bound = new WeakMap();
 
-/** 주간 체크박스 변경을 root 에 한 번만 건다(다시 부르면 이전 리스너를 떼고 새로 건다). 체크 상태는 카드가 그려질 때의 주 키에 저장한다 */
+/** 단계별·주간 체크박스 변경을 root 에 한 번만 건다(다시 부르면 이전 리스너를 떼고 새로 건다). 체크 상태는 카드가 그려질 때의 키(data-chal-key)에 저장한다 */
 export function bindChallengers(root, storage) {
   if (!root) return;
   const old = bound.get(root);
   if (old) root.removeEventListener("change", old);
   const onChange = (event) => {
-    const input = event.target?.closest?.("[data-chal-weekly]");
+    const input = event.target?.closest?.("[data-chal-weekly]") || event.target?.closest?.("[data-chal-phase]");
     const box = input?.closest("[data-chal-box]");
     if (!input || !box || !root.contains(box)) return;
     const key = box.dataset.chalKey;
     if (!key) return;
+    const id = input.dataset.chalWeekly ?? input.dataset.chalPhase;
     const done = loadChecked(key, storage);
-    if (input.checked) done.add(input.dataset.chalWeekly); else done.delete(input.dataset.chalWeekly);
+    if (input.checked) done.add(id); else done.delete(id);
     save(key, [...done], storage);
   };
   root.addEventListener("change", onChange);

@@ -304,12 +304,12 @@ export function accountCard(account) {
   return rows.length || details ? `<div class="card"><h2>계정 공통 내실</h2>${summaryRows(rows)}${details}</div>` : "";
 }
 
-export function characterPane(c, guide, eventsById, now, group = JSON.stringify([c.basic.world_name, c.basic.character_name]), addOptionRules = null, hyperRules = null, rules = null, events = null) {
+export function characterPane(c, guide, eventsById, now, group = JSON.stringify([c.basic.world_name, c.basic.character_name]), addOptionRules = null, hyperRules = null, rules = null, events = null, observed = null) {
   const a = guide?.analysis || DEFAULT_ANALYSIS;
   const prefix = `char:${c.basic.character_name}`;
   const errors = c.errors?.length ? `<p class="muted">일부 정보 조회 실패: ${esc(c.errors.join("; ").slice(0, 300))}</p>` : "";
   // col-side·col-main: PC 넓은 화면(style.css의 min-width:1100px)에서 2단으로 나누는 래퍼. 모바일에서는 스타일이 없어 순서·모양 그대로
-  return '<div class="col-side">' + heroCard(c, guide, group) + challengersCard(c, guide, rules?.challengers, now, undefined, rules?.level) +
+  return '<div class="col-side">' + heroCard(c, guide, group) + challengersCard(c, rules?.challengers, now, undefined, rules?.level, observed) +
     guideCard(guide, eventsById, now, prefix, group) + '</div><div class="col-main">' + statCard(c.stat || {}, `${prefix}:stat`) +
     hexaCard(c.hexamatrix, a, `${prefix}:hexa`) + symbolCard(c.symbol, `${prefix}:symbol`) + itemCard(c, a, `${group}:item`, `${prefix}:item`, addOptionRules) +
     abilityCard(c.ability, `${group}:ability`, `${prefix}:ability`) + hyperStatCard(c.hyper_stat, `${group}:hyper`, `${prefix}:hyper`, { c, rules: hyperRules, charKey: group }) +
