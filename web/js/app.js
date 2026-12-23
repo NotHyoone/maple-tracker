@@ -23,15 +23,17 @@ async function getJSON(url) {
 }
 
 async function loadData() {
-  const [app, level, hexa, symbol, starforce, potential, potentialMeta, setups, addOption, hyperStat, starforceStats, flame, challengers, hexaEffect] = await Promise.all([
+  const [app, level, hexa, symbol, starforce, potential, potentialMeta, setups, addOption, hyperStat, starforceStats, flame, challengers, hexaEffect, hexaStat] = await Promise.all([
     ...["data/app.json", "rules/level.json", "rules/hexa.json", "rules/symbol.json", "rules/starforce.json",
       "rules/potential.json", "rules/potential_meta.json", "rules/setups.json", "rules/add_option.json",
       "rules/hyperstat.json", "rules/starforce_stats.json", "rules/flame.json"].map(getJSON),
     // 챌린저스 시즌 카드 전용 규칙: 못 읽어도 다른 화면은 그대로 그린다(카드만 빠짐)
     getJSON("rules/challengers.json").catch((err) => { console.warn(err); return null; }),
     // HEXA 효과 표: 못 읽으면 강화 효율 카드의 HEXA 절은 비용만 보여 준다
-    getJSON("rules/hexa_effect.json").catch((err) => { console.warn(err); return null; })]);
-  app.rules = { level, hexa, symbol, starforce, potential, potentialMeta, setups, addOption, hyperStat, starforceStats, flame, challengers, hexaEffect };
+    getJSON("rules/hexa_effect.json").catch((err) => { console.warn(err); return null; }),
+    // 시뮬 탭 헥사 스탯 카드 전용 규칙: 못 읽으면 그 카드만 안내 한 줄을 보인다
+    getJSON("rules/hexa_stat.json").catch((err) => { console.warn(err); return null; })]);
+  app.rules = { level, hexa, symbol, starforce, potential, potentialMeta, setups, addOption, hyperStat, starforceStats, flame, challengers, hexaEffect, hexaStat };
   return app;
 }
 

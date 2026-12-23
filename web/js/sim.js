@@ -1,4 +1,4 @@
-// 시뮬 탭: 직접 눌러 보는 시뮬레이터 카드 모음. 스타포스 강화·잠재능력 큐브·환생의 불꽃 카드.
+// 시뮬 탭: 직접 눌러 보는 시뮬레이터 카드 모음. 스타포스 강화·잠재능력 큐브·환생의 불꽃·헥사 스탯 카드.
 // 카드는 { id, title, body(ctx), bind(root, ctx) } 모양이고 CARDS 에 추가하면 탭에 붙는다.
 //   - body(ctx): 접이식 카드 안쪽 HTML. 버튼은 data-sim-act="<카드id>:<동작>", 입력은 data-sim-in="<카드id>:<이름>"
 //   - bind(root, ctx): HTML 이 그려진 뒤 호출. { act(동작), change(), dispose() } 를 돌려준다
@@ -7,8 +7,9 @@ import { foldCard } from "./fold.js";
 import { starforceCard } from "./simsf.js";
 import { cubeCard } from "./simcube.js";
 import { flameCard } from "./simflame.js";
+import { hexaStatCard } from "./simhexastat.js";
 
-export const CARDS = [starforceCard, cubeCard, flameCard];
+export const CARDS = [starforceCard, cubeCard, flameCard, hexaStatCard];
 
 const bound = new WeakMap();
 

@@ -34,6 +34,23 @@
 - 곡선이 다른 코어와 추가 효과는 반영하지 않습니다(이름별 표를 확인하면 `cores_by_name`에 넣습니다).
 - 마스터리·스킬·공용 코어는 미확인으로 두고 비용만 보여 줍니다. 버전마다 수치가 다른 자료가 있습니다(예: 팬텀 블로우 VI가 Fandom은 350+6x, maplestorywiki.net GMS v268은 335+5x).
 
+## HEXA 스탯 (`hexa_stat.json`)
+
+시뮬 탭의 "헥사 스탯" 카드에서 씁니다. 확인일 2026-12-23. 구조, 코어 II~IV 개방·초기화 비용, 썬데이 혜택은 공식 공지이고, 코어 I 비용은 커뮤니티 정리(공지 712에는 금액이 없음), 확률·조각표는 커뮤니티 수치입니다.
+
+| 항목 | 값 | 출처·검증 |
+|---|---|---|
+| 구조 | 메인 1줄 + 에디셔널 2줄, 줄마다 최대 10, 합계 최대 20. 합계 10 이상이면 메소로 초기화(쓴 조각은 안 돌려받음), 20에서 저장 | [공식 공지 712](https://maplestory.nexon.com/news/update/712) |
+| 초기화 비용 | 코어 I 1,000만 · II 2,000만 · III 3,500만 · IV 5,500만 메소 | I(커뮤니티, 공식 공지 712에는 금액 없음): orangemushroom KMS 1.2.379 정리(orangemushroom.net). II: [공식 공지 749](https://maplestory.nexon.com/news/update/749). III: [공식 공지 767](https://maplestory.nexon.com/news/update/767). IV: [공식 공지 818](https://maplestory.nexon.com/news/update/818)(1.2.422) |
+| 개방 비용 (솔 에르다/조각, 안내만) | I 5/10 · II 10/200 · III 15/350 · IV 20/550 (Lv.260/265/270/275) | I: orangemushroom KMS 1.2.379 정리(커뮤니티). II~IV: 위 초기화 비용과 같은 공식 공지 |
+| 썬데이 메이플 (HEXA 스탯 혜택) | 강화 전 메인 레벨 5 이상이면 메인 확률 ×1.2 | [공식 공지 749](https://maplestory.nexon.com/news/update/749) |
+| 메인 상승 확률 (강화 전 메인 레벨) | 0~2: 35%, 3~6: 20%, 7: 15%, 8: 10%, 9: 5%, 10: 0%. 나머지는 10 미만인 에디셔널 줄이 나눠 가짐 | 공식 자료를 찾지 못한 커뮤니티 수치: [MapleStory Wiki HEXA Matrix](https://maplestorywiki.net/w/HEXA_Matrix), orangemushroom KMS 1.2.379 정리, 계산기 [memoday](https://memoday.github.io/hexaStat_Simulator/)·[mochachai](https://maple.mochachai.com/hexa-stat/), [인벤](https://www.inven.co.kr/board/maple/2304/34906) |
+| 조각 (강화 전 메인 레벨) | 0~2: 10, 3~6: 20, 7: 30, 8: 40, 9: 50, 10: 50 | 위와 같음. 10레벨 뒤 50개는 계산기들의 값 |
+
+- 불일치: 메인 8레벨 조각을 [인벤 기사](https://m.inven.co.kr/webzine/wznews.php?idx=286498)만 30개로 적었습니다. [인벤 계산 글](https://www.inven.co.kr/board/maple/2304/34995)이 공개한 "초기화 없이 20회 평균 323.1개"를 역산하면 40개일 때 323.111, 30개일 때 321.69라 40개를 채택했습니다.
+- 초기화한 뒤에도 같은 표를 쓰고, 코어 I~IV의 확률·조각표는 같다고 봅니다(MapleStory Wiki 기준).
+- 검증: 이 표로 계산한 초기화 없이 20회의 평균은 조각 323.111·메인 5.2374, 썬데이는 조각 325.88·메인 5.363입니다(`tests/simhexastat.test.mjs`).
+
 ## 스타포스 (`starforce.json`)
 
 | 항목 | 출처·검증 |
