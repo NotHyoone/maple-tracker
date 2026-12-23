@@ -5,10 +5,6 @@ import { withSlots, hexaCost } from "./hexa.js";
 
 export const MAX_LEVEL = 30;
 
-// 재료표를 API 순번으로 고르는 종류(rules/hexa.json 의 cores_by_slot)와 그 종류의 전체 코어 수.
-// 순번표는 코어가 모두 있을 때의 순서를 전제하므로, 덜 연 캐릭터는 어느 표인지 알 수 없다.
-const SLOT_COUNTS = { "스킬 코어": 3 };
-
 const isTable = (t) => Array.isArray(t) && t.length === MAX_LEVEL &&
   t.every((v, i) => Number.isFinite(v) && v >= 0 && (i === 0 || v >= t[i - 1]));
 const own = (obj, key) => obj != null && typeof obj === "object" && Object.hasOwn(obj, key);
@@ -72,7 +68,6 @@ export function analyzeHexa(hexamatrix, rules, shares, prices) {
   const list = Array.isArray(hexamatrix) ? hexamatrix.filter((c) => c && typeof c === "object") : [];
   const cores = [], unknown = [];
   let maxed = 0;
-  const count = (type) => list.filter((c) => c.hexa_core_type === type).length;
   // 재료표를 슬롯으로 고르므로 걸러 내기 전에 전체 목록에 withSlots 를 적용한다
   for (const c of withSlots(list)) {
     const level = coreLevel(c.hexa_core_level);
@@ -81,9 +76,8 @@ export function analyzeHexa(hexamatrix, rules, shares, prices) {
     const name = String(c.hexa_core_name ?? ""), type = String(c.hexa_core_type ?? "");
     const table = effectTable(rules?.effect, { name, type });
     const entry = table && own(saved, name) ? saved[name] : null;
-    const slotUnknown = own(SLOT_COUNTS, type) && !own(rules?.cost?.cores_by_name, name) && count(type) < SLOT_COUNTS[type];
     const steps = (table ? stepTargets(level) : [level + 1]).map((to) => {
-      const cost = slotUnknown ? null : hexaCost(rules?.cost, { name, type, slot: c.slot }, level, to);
+      const cost = hexaCost(rules?.cost, { name, type, slot: c.slot }, level, to);
       const gain = entry ? shareGain(table, entry.share, level, to) : null;
       const fragment = cost ? cost.fragment : null;
       const meso = price != null && fragment > 0 ? fragment * price : null;
@@ -93,7 +87,7 @@ export function analyzeHexa(hexamatrix, rules, shares, prices) {
         per100m: gain != null && meso != null ? (gain / meso) * 1e8 : null,
       };
     });
-    const row = { name, type, level, steps, slotUnknown, share: entry?.share ?? null, stale: !!entry && entry.level !== level };
+    const row = { name, type, level, steps, share: entry?.share ?? null, stale: !!entry && entry.level !== level };
     (table ? cores : unknown).push(row);
   }
   const ranked = cores.filter((r) => r.share != null)

@@ -1,5 +1,7 @@
 // HEXA 코어 목표 계산. rules = web/rules/hexa.json
-// 표는 이름별(cores_by_name) → 종류 안 API 순서별(cores_by_slot, 0부터) → 종류별(cores) 순서로 찾습니다.
+// 표는 이름별(cores_by_name) → cores_by_slot 의 names 에 이름이 있는 항목 → 종류 안 API 순서별(cores_by_slot, 0부터)
+// → 종류별(cores) 순서로 찾습니다. API 순서는 안 연 코어만큼 당겨지므로 세 번째 스킬 코어는 이름으로 고릅니다.
+// 순번 "2"는 names 목록에 없는 새 직업을 위한 보조 규칙입니다.
 // 전체 API 목록에 withSlots를 적용한 뒤 목표 코어를 필터링해야 슬롯이 유지됩니다.
 
 /** 원본을 변경하지 않고 같은 종류 안에서의 API 순번을 붙입니다. */
@@ -12,12 +14,23 @@ export function withSlots(cores) {
   });
 }
 
+const squash = (s) => s.replace(/\s+/g, "");
+
+// names 에 이름이 있는 항목(공백 무시). API 이름은 "A/B"처럼 묶여 올 수 있어 조각 하나만 맞아도 일치
+function listedEntry(entries, name) {
+  if (typeof name !== "string") return null;
+  const parts = name.split("/").map(squash);
+  return Object.values(entries ?? {}).find((e) => Array.isArray(e?.names) &&
+    e.names.some((n) => typeof n === "string" && parts.includes(squash(n)))) ?? null;
+}
+
 /** 코어의 재료표 {table, source} 또는 null */
 export function tableFor(rules, { name, type, slot }) {
   const max = rules?.max_level ?? 30;
   const byName = rules?.cores_by_name?.[name];
   if (Array.isArray(byName?.table) && byName.table.length >= max) return { table: byName.table, source: byName.source };
-  const bySlot = Number.isInteger(slot) ? rules?.cores_by_slot?.[type]?.[String(slot)] : null;
+  const slots = rules?.cores_by_slot?.[type];
+  const bySlot = listedEntry(slots, name) ?? (Number.isInteger(slot) ? slots?.[String(slot)] : null);
   if (Array.isArray(bySlot?.table) && bySlot.table.length >= max) return { table: bySlot.table, source: bySlot.source };
   const byType = rules?.cores?.[type];
   if (Array.isArray(byType) && byType.length >= max) return { table: byType, source: rules.cores_source?.[type] ?? rules.source ?? null };

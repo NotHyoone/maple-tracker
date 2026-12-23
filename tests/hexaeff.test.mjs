@@ -445,34 +445,35 @@ test("강화 효율 카드: 지원 직업에서도 HEXA 절이 있다", (t) => {
   assert.match(html, /<div data-hexa><h4>HEXA 강화 코어<\/h4>[\s\S]*data-hexa-share="강화A"/);
 });
 
-test("스킬 코어 비용: 3개 모두면 순번별 표를 쓰고, 3개 미만이면 비용 미확인 (강화·마스터리·공용은 그대로)", () => {
+test("스킬 코어 비용: 세 번째 코어는 이름으로 고르고, 안 연 코어가 있어도 비용을 보여 준다", () => {
   const skill = (name, level) => core(name, level, "스킬 코어");
   const others = [core("마", 1, "마스터리 코어"), core("강", 1), core("솔 야누스", 1, "공용 코어"), core("공용 가상", 1, "공용 코어")];
   const fragments = (a) => Object.fromEntries([...a.cores, ...a.unknown].map((r) => [r.name, r.steps[0].fragment]));
   const rest = { 마: 15, 강: 23, "솔 야누스": 38, "공용 가상": 25 };
-  // 순번 0 = 세 번째 스킬 코어(1→2 조각 21), 나머지 = 오리진·어센트(30). 순번(withSlots·slot)이 빠지면 모두 30
-  assert.deepEqual(fragments(analyzeHexa([skill("셋", 1), skill("어", 1), skill("오", 1), ...others], CALC, {}, {})),
-    { 셋: 21, 어: 30, 오: 30, ...rest });
-  // 첫 번째가 만렙이라 빠져도 뒤 코어의 순번은 밀리지 않는다
-  assert.deepEqual(fragments(analyzeHexa([skill("셋", 30), skill("어", 1), skill("오", 1)], CALC, {}, {})), { 어: 30, 오: 30 });
-  for (const list of [[skill("오", 1)], [skill("오", 1), skill("어", 1)]]) {
-    const a = analyzeHexa([...list, ...others], CALC, {}, {});
-    const skills = a.unknown.filter((r) => r.type === "스킬 코어");
-    assert.equal(skills.length, list.length);
-    assert.ok(skills.every((r) => r.slotUnknown && r.steps[0].fragment == null && r.steps[0].sol_erda == null));
-    assert.deepEqual(fragments(a), { ...Object.fromEntries(list.map((c) => [c.hexa_core_name, null])), ...rest });
+  // 1→2 조각: 세 번째 스킬 코어 21, 오리진·어센트 30
+  for (const [names, expected] of [
+    [["오버로드 : 이터널 게이즈", "앱솔루트 레인", "보이드 오리진"], [30, 30, 21]],
+    [["카르마 블레이드", "암영난참"], [30, 21]],
+    [["언페이딩 글로리"], [30]],
+  ]) {
+    const a = analyzeHexa([...names.map((n) => skill(n, 1)), ...others], CALC, {}, {});
+    assert.deepEqual(fragments(a), { ...Object.fromEntries(names.map((n, i) => [n, expected[i]])), ...rest });
+    assert.ok(a.unknown.every((r) => r.steps[0].sol_erda != null));
   }
+  // 목록에 없는 이름은 순번 2 = 세 번째 표. 순번(withSlots·slot)이 빠지면 30
+  assert.deepEqual(fragments(analyzeHexa([skill("셋", 1), skill("어", 1), skill("새", 1)], CALC, {}, {})), { 셋: 30, 어: 30, 새: 21 });
+  // 첫 번째가 만렙이라 빠져도 뒤 코어의 순번은 밀리지 않는다
+  assert.deepEqual(fragments(analyzeHexa([skill("셋", 30), skill("어", 1), skill("새", 1)], CALC, {}, {})), { 어: 30, 새: 21 });
 });
 
-test("HEXA 절: 스킬 코어가 3개 미만이면 이유를 적고, 안내 id 는 겹치지 않으며 입력칸과 이어진다", (t) => {
+test("HEXA 절: 스킬 코어가 3개 미만이어도 비용을 적고, 안내 id 는 겹치지 않으며 입력칸과 이어진다", (t) => {
   mockStorage(t);
   const list = [core("강화A", 1), core("강화B", 1), core("오", 1, "스킬 코어")];
   const html = hexaSectionHtml(chara(list), RULES, "f") + hexaSectionHtml(chara(list), RULES, "f");
-  assert.match(html, /비용 미확인[\s\S]*스킬 코어 3개를 모두 열기 전에는/);
+  assert.match(html, /스킬 코어 · Lv\.1→2<\/span><\/span><span class="r">솔 에르다 1<br>조각 30</);
+  assert.doesNotMatch(html, /비용 미확인|3개를 모두 열기 전/);
   const ids = [...html.matchAll(/ id="(hexa-note-\d+)" role="status"/g)].map((m) => m[1]);
   assert.equal(ids.length, 4);
   assert.equal(new Set(ids).size, 4);
   assert.deepEqual([...html.matchAll(/aria-describedby="([^"]+)"/g)].map((m) => m[1]), ids);
-  const full = [core("a", 1, "스킬 코어"), core("b", 1, "스킬 코어"), core("c", 1, "스킬 코어")];
-  assert.doesNotMatch(hexaSectionHtml(chara(full), RULES, "f"), /3개를 모두 열기 전/);
 });
