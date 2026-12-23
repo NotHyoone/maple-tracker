@@ -740,10 +740,10 @@ test("bindUpgrade: 다시 불러도 리스너가 중복되지 않고, 규칙·ro
   const root = fakeRoot();
   const chars = new Map([["c0", character()]]);
   bindUpgrade(root, chars, RULES, []);
-  assert.deepEqual(root.listeners.map((l) => l.type).sort(), ["change", "toggle"]);
+  assert.deepEqual(root.listeners.map((l) => l.type).sort(), ["change", "click", "toggle"]);
   bindUpgrade(root, chars, RULES, []);
   bindUpgrade(root, chars, RULES, []);
-  assert.equal(root.listeners.length, 2);
+  assert.equal(root.listeners.length, 3);
   bindUpgrade(null, chars, RULES);
   bindUpgrade({ addEventListener: () => assert.fail("호출되면 안 됨") }, chars, null);
   bindUpgrade({ addEventListener: () => assert.fail("호출되면 안 됨") }, chars, { ...RULES, starforceStats: undefined });

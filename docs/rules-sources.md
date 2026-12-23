@@ -14,6 +14,26 @@
 | `symbol.json` (심볼 스탯) | 종류별 `stat: {base, per_level}` (base는 Lv.1 값, 스탯 = base + per_level × (Lv − 1)) | 아케인: Lv.1 300, 레벨당 +100 (API `symbol_stat` 실측 Lv.3=500, Lv.19=2100, Lv.20=2200 일치). 어센틱: Lv.1 500, 레벨당 +200 (실측 Lv.5~8 = 1300·1500·1700·1900 일치). 그랜드 어센틱은 실측이 없어 `null`(미확인)이며 강화 효율에서 제외. 주스탯에 % 미적용으로 더해지고 아케인·어센틱 포스 효과는 포함하지 않음 | — |
 | `hexa.json` | HEXA 코어 솔 에르다·조각 | 모든 직업의 슬롯 구성·요구량이 같아 슬롯으로 표를 고름. 마스터리·강화·오리진: 누적·돌파 조각이 정리표와 모두 일치. 세 번째 스킬 코어: 레벨별 표(출처 1곳). 솔 야누스·솔 헤카테: devcomma 계산기 표. 직업군 공용 코어: MapleStory Wiki 레벨별 표(출처 1곳) | [hexa-core-costs.md](hexa-core-costs.md) |
 
+## HEXA 코어 효과 (`hexa_effect.json`)
+
+캐릭터 탭 강화 효율의 HEXA 절에서 씁니다. 확인일 2026-12-23. 공식 표가 아니라 커뮤니티 자료 기준입니다.
+
+강화 코어 레벨 x(1~30)의 해당 스킬 최종 데미지 증가(%) = 10 + x + (x≥10이면 5) + (x≥20이면 5) + (x≥30이면 10). 즉 1: 11, 9: 19, 10: 25, 19: 34, 20: 40, 29: 49, 30: 60이며 레벨 0은 0입니다.
+
+| 출처 | 내용 |
+|---|---|
+| Maplestory Fandom [Hero/Skills](https://maplestory.fandom.com/wiki/Hero/Skills)·Dual Blade/Skills·Mercedes/Skills | Enhancements 식 `10+x+5*log10(x)+5*log20(x)+10*log30(x)` |
+| GitHub bijyon332/MapleManager `public/hexa_data.js` (GMS 노드 표에서 생성) | 강화 코어 199개 중 184개가 이 식과 같은 증가 곡선. 나머지 15개는 곡선이 다름(일부 강화 코어에는 최종 데미지 외 추가 효과가 있음) |
+| orangemushroom KMS 1.2.379 (2023-07-17) | 1레벨 11%, 30레벨 60% |
+| [공식 공지](https://maplestory.nexon.com/News/Update/712) | "처음 습득 시점과 10레벨 마다 높게 책정" (수치 없음) |
+
+한계:
+
+- 최신 KMS 게임 화면으로 대조하지 못했습니다.
+- 레테의 강화 코어는 직접 확인한 자료가 없어 공통식을 적용합니다.
+- 곡선이 다른 코어와 추가 효과는 반영하지 않습니다(이름별 표를 확인하면 `cores_by_name`에 넣습니다).
+- 마스터리·스킬·공용 코어는 미확인으로 두고 비용만 보여 줍니다. 버전마다 수치가 다른 자료가 있습니다(예: 팬텀 블로우 VI가 Fandom은 350+6x, maplestorywiki.net GMS v268은 335+5x).
+
 ## 스타포스 (`starforce.json`)
 
 | 항목 | 출처·검증 |
