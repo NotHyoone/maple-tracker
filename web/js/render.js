@@ -12,6 +12,7 @@ import { upgradeCardHtml } from "./upgrade.js";
 import { valuePlaceholder, VALUE_NOTE } from "./eventvalue.js";
 import { tiles } from "./tiles.js";
 import { challengersCard } from "./challengers.js";
+import { videosHtml } from "./guidevideos.js";
 
 const GRADE = { 레전드리: "L", 유니크: "U", 에픽: "E", 레어: "R" };
 const STAT_ROWS = ["보스 몬스터 데미지", "방어율 무시", "최종 데미지", "크리티컬 데미지", "데미지",
@@ -136,7 +137,7 @@ function heroCard(c, guide, group) {
 }
 
 // group 을 주면 보상 가치 타일의 빈 자리를 둔다(bindEventValue 가 화면을 그린 뒤 채움). 없으면 예전 출력 그대로
-function guideCard(guide, eventsById, now, prefix, group = null) {
+function guideCard(guide, eventsById, now, prefix, group = null, videos = "") {
   const todos = guide?.analysis?.inner_todo;
   const inner = Array.isArray(todos) && todos.length
     ? `<h3>내실 할 일</h3><ul class="list">${todos.map((todo) => `<li>${esc(todo)}</li>`).join("")}</ul>` : "";
@@ -153,7 +154,7 @@ function guideCard(guide, eventsById, now, prefix, group = null) {
   const more = recs.length > 4 ? fold({ id: `${prefix}:recs-more`, title: `추천 ${recs.length - 3}개 더 보기`, body: recs.slice(3).join("") }) : "";
   const body = recs.length ? recs.slice(0, more ? 3 : recs.length).join("") + more
     : '<p class="muted">지금 이 캐릭터에게 특별히 필요한 이벤트가 없습니다.</p>';
-  return foldCard({ id: `${prefix}:guide`, title: "이벤트로 성장하기", open: true, body: inner + body + valueNote });
+  return foldCard({ id: `${prefix}:guide`, title: "이벤트로 성장하기", open: true, body: inner + body + valueNote + videos });
 }
 
 function statCard(st, id) {
@@ -163,20 +164,20 @@ function statCard(st, id) {
   return foldCard({ id, title: "주요 스탯", meta: `${STAT_ROWS.length}개`, body });
 }
 
-function hexaCard(hexa, a, id) {
+function hexaCard(hexa, a, id, videos = "") {
   if (!hexa?.length) return "";
   const body = '<ul class="list">' +
     hexa.map((h) => `<li><span>${esc(h.hexa_core_name)}<br><span class="sub">${esc(h.hexa_core_type)}</span></span>` +
-      `<span class="r">Lv.${esc(h.hexa_core_level)}/30</span></li>`).join("") + "</ul>";
+      `<span class="r">Lv.${esc(h.hexa_core_level)}/30</span></li>`).join("") + "</ul>" + videos;
   return foldCard({ id, title: "HEXA 코어", meta: `평균 Lv.${a.hexa_avg.toFixed(1)} · ${hexa.length}개`, body });
 }
 
-function symbolCard(sym, id) {
+function symbolCard(sym, id, videos = "") {
   if (!sym?.length) return "";
   const body = '<ul class="list">' + sym.map((s) => {
     const growth = s.symbol_require_growth_count ? ` (${esc(s.symbol_growth_count)}/${esc(s.symbol_require_growth_count)})` : "";
     return `<li><span>${esc(s.symbol_name)}</span><span class="r">Lv.${esc(s.symbol_level)}${growth}</span></li>`;
-  }).join("") + "</ul>";
+  }).join("") + "</ul>" + videos;
   return foldCard({ id, title: "심볼", meta: `${sym.length}개`, body });
 }
 
@@ -222,7 +223,7 @@ function itemTable(items, changed = new Set(), coef = null) {
 const hasAddOption = (c) => [c.item, ...(c.item_presets || [])].some((items) =>
   Array.isArray(items) && items.some((it) => addOptionText(it?.add_option, null)));
 
-function itemCard(c, a, group, id, addOptionRules) {
+function itemCard(c, a, group, id, addOptionRules, videos = "") {
   const coef = addOptionCoefficients(addOptionRules, c.basic?.character_class, guessMainStat(c));
   const base = availablePresets(c.item_presets).includes(Number(c.item_preset_no)) ?
     pickPreset(c.item_presets, c.item_preset_no) : c.item || [];
@@ -230,20 +231,20 @@ function itemCard(c, a, group, id, addOptionRules) {
     presets: c.item_presets, current: c.item_preset_no, renderBody: (items) => itemTable(items, diffItems(base, items), coef),
     fallback: c.item?.length ? itemTable(c.item, new Set(), coef) : "",
     footer: '<p class="muted">오른쪽 글자: 잠재 / 에디셔널 등급 (L 레전드리 · U 유니크 · E 에픽 · R 레어)</p>' +
-      (hasAddOption(c) ? '<p class="muted">추옵 환산은 주스탯 기준 커뮤니티 계산식이며, 보스 데미지·데미지와 부스탯은 넣지 않았습니다.</p>' : "") });
+      (hasAddOption(c) ? '<p class="muted">추옵 환산은 주스탯 기준 커뮤니티 계산식이며, 보스 데미지·데미지와 부스탯은 넣지 않았습니다.</p>' : "") + videos });
 }
 
-function abilityCard(ability, group, id) {
+function abilityCard(ability, group, id, videos = "") {
   if (!ability) return "";
   const body = (value) => `<p class="g-${esc(value.grade)}">${esc(value.grade)}</p><ul class="list">` +
     (value.lines || []).map((line) => `<li>${esc(line)}</li>`).join("") + "</ul>";
   const grade = pickPreset(ability.presets, ability.preset_no)?.grade || ability.grade;
   return presetCard({ id, title: "어빌리티", meta: esc(grade), group, presets: ability.presets,
-    current: ability.preset_no, renderBody: body, fallback: ability.grade || ability.lines?.length ? body(ability) : "" });
+    current: ability.preset_no, renderBody: body, fallback: ability.grade || ability.lines?.length ? body(ability) : "", footer: videos });
 }
 
 // analysis = { c, rules, charKey }. rules 가 없으면(null) 포인트 줄·분석 없이 예전과 같은 화면
-function hyperStatCard(hyper, group, id, analysis = null) {
+function hyperStatCard(hyper, group, id, analysis = null, videos = "") {
   if (!hyper) return "";
   const current = Number(hyper.preset_no);
   const meta = [1, 2, 3].includes(current) ? `프리셋 ${current} 적용 중` : "";
@@ -254,7 +255,7 @@ function hyperStatCard(hyper, group, id, analysis = null) {
         `<li><span>${esc(stat.stat_type)}<br><span class="sub">${esc(stat.stat_increase)}</span></span>` +
         `<span class="r">Lv.${esc(stat.stat_level)}</span></li>`).join("") + "</ul>" +
       (rules ? analysisFoldHtml({ foldId: `${id}:analysis:${no}`, charKey: analysis.charKey, no,
-        ctx: analysisCtx(analysis.c, no, rules) }) : "") });
+        ctx: analysisCtx(analysis.c, no, rules) }) : ""), footer: videos });
 }
 
 function summaryRows(rows) {
@@ -262,7 +263,7 @@ function summaryRows(rows) {
     rows.map(([label, value]) => `<li><span>${esc(label)}</span><span class="r">${esc(value)}</span></li>`).join("") + "</ul>" : "";
 }
 
-function innerGrowthCard(c, id) {
+function innerGrowthCard(c, id, videos = "") {
   const rows = [];
   const labels = { charisma: "카리스마", sensibility: "감성", insight: "통찰력", willingness: "의지", handicraft: "손재주", charm: "매력" };
   for (const [key, label] of Object.entries(labels)) {
@@ -280,7 +281,7 @@ function innerGrowthCard(c, id) {
   for (const stat of c.other_stat || []) {
     if (stat.stats?.length) rows.push([stat.type, stat.stats.join(" · ")]);
   }
-  return rows.length ? foldCard({ id, title: "내실", meta: `${rows.length}개 항목`, body: summaryRows(rows) }) : "";
+  return rows.length ? foldCard({ id, title: "내실", meta: `${rows.length}개 항목`, body: summaryRows(rows) + videos }) : "";
 }
 
 export function accountCard(account) {
@@ -308,13 +309,18 @@ export function characterPane(c, guide, eventsById, now, group = JSON.stringify(
   const a = guide?.analysis || DEFAULT_ANALYSIS;
   const prefix = `char:${c.basic.character_name}`;
   const errors = c.errors?.length ? `<p class="muted">일부 정보 조회 실패: ${esc(c.errors.join("; ").slice(0, 300))}</p>` : "";
+  // 카드별 가이드 영상(목록에 없으면 빈 문자열이라 화면은 그대로다)
+  const video = (topic) => videosHtml(rules?.guideVideos, topic, c.basic.character_class);
   // col-side·col-main: PC 넓은 화면(style.css의 min-width:1100px)에서 2단으로 나누는 래퍼. 모바일에서는 스타일이 없어 순서·모양 그대로
-  return '<div class="col-side">' + heroCard(c, guide, group) + challengersCard(c, rules?.challengers, now, undefined, rules?.level, observed) +
-    guideCard(guide, eventsById, now, prefix, group) + '</div><div class="col-main">' + statCard(c.stat || {}, `${prefix}:stat`) +
-    hexaCard(c.hexamatrix, a, `${prefix}:hexa`) + symbolCard(c.symbol, `${prefix}:symbol`) + itemCard(c, a, `${group}:item`, `${prefix}:item`, addOptionRules) +
-    abilityCard(c.ability, `${group}:ability`, `${prefix}:ability`) + hyperStatCard(c.hyper_stat, `${group}:hyper`, `${prefix}:hyper`, { c, rules: hyperRules, charKey: group }) +
-    upgradeCardHtml({ id: `${prefix}:upgrade`, charKey: group, c, rules, events, now }) +
-    innerGrowthCard(c, `${prefix}:inner`) + errors + "</div>";
+  return '<div class="col-side">' + heroCard(c, guide, group) +
+    challengersCard(c, rules?.challengers, now, undefined, rules?.level, observed, video("challengers")) +
+    guideCard(guide, eventsById, now, prefix, group, video("event")) + '</div><div class="col-main">' + statCard(c.stat || {}, `${prefix}:stat`) +
+    hexaCard(c.hexamatrix, a, `${prefix}:hexa`, video("hexa")) + symbolCard(c.symbol, `${prefix}:symbol`, video("symbol")) +
+    itemCard(c, a, `${group}:item`, `${prefix}:item`, addOptionRules, video("item")) +
+    abilityCard(c.ability, `${group}:ability`, `${prefix}:ability`, video("ability")) +
+    hyperStatCard(c.hyper_stat, `${group}:hyper`, `${prefix}:hyper`, { c, rules: hyperRules, charKey: group }, video("hyper")) +
+    upgradeCardHtml({ id: `${prefix}:upgrade`, charKey: group, c, rules, events, now, videos: video("upgrade") }) +
+    innerGrowthCard(c, `${prefix}:inner`, video("inner")) + errors + "</div>";
 }
 
 const REWARD_AREAS = [["hexa", "HEXA"], ["potential", "잠재능력"], ["starforce", "스타포스"], ["symbol", "심볼"],

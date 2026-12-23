@@ -1,0 +1,4 @@
+{
+ "_doc": "캐릭터 탭 카드 본문 맨 아래에 보이는 유튜브 가이드 영상 목록(web/js/guidevideos.js). videos의 항목은 {topic, title, url, channel?, classes?} 객체다. topic(필수)은 영상을 넣을 카드로 event(이벤트로 성장하기)·challengers(챌린저스 시즌 스펙업)·hexa(HEXA 코어)·symbol(심볼)·item(장비)·ability(어빌리티)·hyper(하이퍼스탯)·upgrade(강화 효율)·inner(내실) 중 하나다. title(필수)은 화면에 보일 제목, url(필수)은 https 유튜브 주소(watch?v=, youtu.be/, shorts/, live/)이고 t=90, t=1m30s 같은 시작 시각을 붙일 수 있다. channel(선택)은 채널 이름, classes(선택)는 직업 이름 목록으로 적으면 그 직업 캐릭터에게만 보인다. 같은 영상을 여러 카드에 넣으려면 항목을 나눠 적고, 화면 순서는 파일 순서다. 저장소가 공개면 이 목록도 공개되므로 일부 공개 영상 주소는 넣지 않는다.",
+ "videos": []
+}

@@ -182,9 +182,9 @@ function unverifiedHtml(list) {
  * 챌린저스 월드 캐릭터의 시즌 스펙업 카드 HTML. 해당 없으면(규칙 없음·형식 오류·다른 월드·시즌 밖) 빈 문자열.
  * c = 캐릭터(history는 힐데 예상 일수 계산용), rules = rules/challengers.json, now = 시각(ms·Date·ISO 문자열),
  * storage = store.js 에 넘기는 저장소(없으면 localStorage), levelRules = rules/level.json(힐데 예상 일수 계산용, 없으면 남은 레벨만),
- * observed = app.json의 observed_exp(목표 탭과 같은 경험치 표를 만들기 위한 실측값)
+ * observed = app.json의 observed_exp(목표 탭과 같은 경험치 표를 만들기 위한 실측값), videos = 본문 맨 아래에 붙일 가이드 영상 HTML
  */
-export function challengersCard(c, rules, now, storage, levelRules = null, observed = null) {
+export function challengersCard(c, rules, now, storage, levelRules = null, observed = null, videos = "") {
   const info = validSeason(rules);
   const world = c?.basic?.world_name, name = c?.basic?.character_name;
   const t = stamp(now);
@@ -196,7 +196,7 @@ export function challengersCard(c, rules, now, storage, levelRules = null, obser
   const body = missionHtml(info.season, today) + phaseHtml(rules.phases, today, level, { name, start: info.start }, storage) +
     bossHtml(c, rules.boss, levelRules, observed, info.season.mission_end, today) +
     tiersHtml(rules.tiers, rules.goal_tier, `${id}:tiers-more`) + weeklyHtml(rules.weekly, name, t, storage) +
-    shopHtml(rules.shop_priority) + noticesHtml(rules.notices) + unverifiedHtml(rules.unverified);
+    shopHtml(rules.shop_priority) + noticesHtml(rules.notices) + unverifiedHtml(rules.unverified) + videos;
   const meta = rules.goal_tier ? `목표 ${esc(rules.goal_tier)}` : "";
   return foldCard({ id, title: "챌린저스 시즌 스펙업", meta, open: true, body });
 }

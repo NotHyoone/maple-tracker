@@ -147,6 +147,15 @@ nav button{padding:8px 6px;font-size:14px}
 .hyper-analysis input[type=number],.upgrade-box input[type=number]{width:72px;font:inherit}
 .hyper-analysis label,.upgrade-box label{font-size:13px}
 .btn:disabled{opacity:.4;cursor:default}
+/* 카드 안 가이드 영상: 썸네일(16:9) + 제목·채널 */
+.gv{list-style:none;margin:0;padding:0}
+.gv li{margin-top:8px}
+.gv a{display:flex;gap:10px;align-items:flex-start;color:var(--fg);text-decoration:none;border-radius:8px}
+.gv a:focus-visible{outline:2px solid var(--acc2);outline-offset:2px}
+.gv img{flex:none;width:120px;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:8px;background:var(--chip)}
+.gv a>span{min-width:0;overflow-wrap:anywhere}
+.gv b{display:block;font-size:14px}
+.gv .sub{display:block}
 .power-seg{display:flex;gap:4px;margin-top:10px}
 .power-seg button{border:1px solid var(--line);border-radius:8px;padding:4px 14px;background:var(--chip);color:var(--fg);font:inherit;font-size:13px;cursor:pointer}
 .power-seg button.on{border-color:var(--acc);color:var(--acc);font-weight:600}
