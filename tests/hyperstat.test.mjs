@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import {
-  UNSUPPORTED_CLASSES, pickJob, effectAt, cumulativeCost, nextCost, parseLevels, pointsInfo,
+  UNSUPPORTED_CLASSES, DUAL_SUB_CLASSES, relevantStats, pickJob, effectAt, cumulativeCost, nextCost, parseLevels, pointsInfo,
   baseWithoutHyper, applyLevels, damageFactor, efficiencyTable, optimize,
 } from "../web/js/calc/hyperstat.js";
 
@@ -120,8 +120,8 @@ test("pickJob: 주스탯과 부스탯·공격 스탯", () => {
 test("pickJob: 미지원 직업(공백 무시)·AP 동률·AP 없음", () => {
   const ap = { "AP 배분 STR": "4", "AP 배분 DEX": "999", "AP 배분 INT": "4", "AP 배분 LUK": "4" };
   assert.equal(pickJob("제논", ap).reason, UNSUPPORTED_CLASSES.제논);
-  assert.equal(pickJob(" 듀얼 블레이드 ", ap).reason, UNSUPPORTED_CLASSES.듀얼블레이드);
-  for (const name of ["데몬어벤져", "섀도어", "듀얼블레이더", "카데나"]) assert.equal(pickJob(name, ap).reason, UNSUPPORTED_CLASSES[name]);
+  assert.equal(pickJob(" 데몬 어벤져 ", ap).reason, UNSUPPORTED_CLASSES.데몬어벤져);
+  assert.deepEqual(Object.keys(UNSUPPORTED_CLASSES), ["제논", "데몬어벤져"]);
   assert.match(pickJob("보우마스터", { ...ap, "AP 배분 STR": "999" }).reason, /AP 배분/);
   assert.match(pickJob("보우마스터", { "AP 배분 STR": "0", "AP 배분 DEX": "0", "AP 배분 INT": "0", "AP 배분 LUK": "0" }).reason, /AP 배분/);
   assert.match(pickJob("보우마스터", { "AP 배분 DEX": "abc" }).reason, /AP 배분/);
@@ -302,9 +302,9 @@ test("efficiencyTable: 빈 입력", () => {
   assert.deepEqual(efficiencyTable(BASE, {}, INT_JOB, null), []);
 });
 
-/** 전수 탐색: 크확을 뺀 7개 스탯의 모든 레벨 조합 (비용이 예산 이하) 중 최대 factor */
+/** 전수 탐색: 크확을 뺀 7개(부스탯이 둘이면 8개) 스탯의 모든 레벨 조합 (비용이 예산 이하) 중 최대 factor */
 function bruteForce(base, job, budget, defense, fixed = {}) {
-  const types = [job.main, job.sub, "공격력/마력", "데미지", "보스 몬스터 공격 시 데미지 증가", "크리티컬 데미지", "방어율 무시"];
+  const types = [job.main, job.sub, ...(job.sub2 ? [job.sub2] : []), "공격력/마력", "데미지", "보스 몬스터 공격 시 데미지 증가", "크리티컬 데미지", "방어율 무시"];
   let best = -1;
   const levels = { ...fixed };
   const go = (i, left) => {
@@ -443,4 +443,127 @@ test("전체 흐름: 저장된 형태의 데이터에서 계산", () => {
   // 같은 예산에서 최적해는 현재 배분보다 나쁘지 않다 (현재 배분은 크확 3레벨이라 예약 조건이 달라 같은 조건으로 비교)
   const same = optimize(base, job, R, { budget: info.total, reserveCrit: false });
   assert.ok(same.factor >= current - 1e-6);
+});
+
+// ---------- 부스탯이 둘인 직업 (주 LUK, 부 DEX·STR) ----------
+
+const DUAL_JOB = { main: "LUK", sub: "DEX", sub2: "STR", atk: "공격력" };
+const DUAL_AP = { "AP 배분 STR": "4", "AP 배분 DEX": "4", "AP 배분 INT": "4", "AP 배분 LUK": "999" };
+const DUAL_STAT = {
+  LUK: "30,000", DEX: "3,000", STR: "1,000", 공격력: "5,000", 데미지: "100", "보스 몬스터 데미지": "250", "크리티컬 데미지": "65",
+  "방어율 무시": "92", "크리티컬 확률": "100", ...DUAL_AP,
+};
+const DUAL_BASE = { main: 500, sub: 100, sub2: 50, atk: 3000, dmg: 100, boss: 200, crit: 50, ied: 80, critRate: 100 };
+
+test("pickJob: 부스탯이 둘인 직업은 sub2 까지 (공백 무시), 다른 직업에는 sub2 가 없다", () => {
+  assert.deepEqual([...DUAL_SUB_CLASSES], ["섀도어", "듀얼블레이드", "듀얼블레이더", "카데나"]);
+  for (const name of [...DUAL_SUB_CLASSES, " 듀얼 블레이더 "]) assert.deepEqual(pickJob(name, DUAL_AP), { job: DUAL_JOB }, name);
+  const other = pickJob("나이트로드", DUAL_AP).job;
+  assert.deepEqual(other, { main: "LUK", sub: "DEX", atk: "공격력" });
+  assert.equal("sub2" in other, false);
+});
+
+test("pickJob: 부스탯이 둘인 직업인데 AP 최댓값이 LUK 가 아니거나 정할 수 없으면 reason", () => {
+  for (const name of DUAL_SUB_CLASSES) {
+    for (const top of ["STR", "DEX", "INT"]) {
+      const r = pickJob(name, { ...DUAL_AP, "AP 배분 LUK": "4", [`AP 배분 ${top}`]: "999" });
+      assert.equal(r.job, undefined);
+      assert.match(r.reason, new RegExp(`${name}.*LUK.*${top}`), `${name} ${top}`);
+    }
+    assert.match(pickJob(name, { ...DUAL_AP, "AP 배분 DEX": "999" }).reason, /AP 배분으로 주스탯을 정할 수 없음/);
+    assert.match(pickJob(name, null).reason, /상태창/);
+  }
+});
+
+test("damageFactor: 부스탯은 sub + sub2", () => {
+  const s = { main: 1000, sub: 100, sub2: 40, atk: 50, dmg: 10, boss: 20, crit: 5, ied: 100, critRate: 0 };
+  near(damageFactor(s, {}), 4140 * 50 * 130 * 140);
+});
+
+test("relevantStats: 부스탯이 둘이면 STR·DEX·LUK, INT 는 뺀다", () => {
+  const types = relevantStats(DUAL_JOB, R);
+  assert.deepEqual(types.filter((t) => ["STR", "DEX", "INT", "LUK"].includes(t)), ["STR", "DEX", "LUK"]);
+  assert.equal(types.length, 9);
+  const table = efficiencyTable(DUAL_BASE, {}, DUAL_JOB, R);
+  assert.deepEqual(table.map((r) => r.statType), types);
+  const by = Object.fromEntries(table.map((r) => [r.statType, r]));
+  assert.ok(by.STR.gainPct > 0);
+  near(by.STR.gainPct, by.DEX.gainPct);
+});
+
+test("baseWithoutHyper → applyLevels: 부스탯 둘 모두에서 하이퍼 몫을 빼고 되돌린다", () => {
+  const levels = { LUK: 5, DEX: 2, STR: 3 };
+  const base = baseWithoutHyper(DUAL_STAT, levels, DUAL_JOB, R);
+  assert.deepEqual([base.main, base.sub, base.sub2, base.atk], [30000 - 150, 3000 - 60, 1000 - 90, 5000]);
+  const back = applyLevels(base, levels, DUAL_JOB, R);
+  assert.deepEqual([back.main, back.sub, back.sub2], [30000, 3000, 1000]);
+  // 단일 부스탯 직업의 결과에는 sub2 키가 없다
+  const single = baseWithoutHyper(STAT, {}, INT_JOB, R);
+  assert.equal("sub2" in single, false);
+  assert.equal("sub2" in applyLevels(single, {}, INT_JOB, R), false);
+});
+
+test("baseWithoutHyper: STR 누락·숫자 아님 → reason, 곱 항 검사는 부스탯 합으로", () => {
+  for (const bad of [undefined, "", "abc"]) {
+    assert.match(baseWithoutHyper({ ...DUAL_STAT, STR: bad }, {}, DUAL_JOB, R).reason, /'STR'/, String(bad));
+  }
+  // 4×(10−150) + 500 + 100 > 0: STR 이 있어 통과, STR 이 0 이면 0 이하
+  const stat = { ...DUAL_STAT, LUK: "10", DEX: "500", STR: "100" };
+  assert.equal(baseWithoutHyper(stat, { LUK: 5 }, DUAL_JOB, R).reason, undefined);
+  assert.match(baseWithoutHyper({ ...stat, STR: "0" }, { LUK: 5 }, DUAL_JOB, R).reason, /항목: 4×주스탯\+부스탯/);
+});
+
+test("optimize: 부스탯이 둘이어도 작은 예산에서 전수 탐색과 같은 factor", () => {
+  for (const budget of [0, 1, 7, 30, 42]) {
+    const res = optimize(DUAL_BASE, DUAL_JOB, R, { budget, defense: 300, reserveCrit: false });
+    assert.equal(res.reason, undefined);
+    assert.ok(res.used <= budget);
+    near(res.factor, bruteForce(DUAL_BASE, DUAL_JOB, budget, 300), `budget ${budget}`);
+    assert.equal(res.used, Object.values(res.levels).reduce((a, lv) => a + cumulativeCost(R, lv), 0));
+  }
+  // 부스탯만 남기고 모두 고정하면 DEX·STR 에 나눠 담는다 (3+3 레벨 = 14포인트가 한쪽 4레벨 15포인트보다 낫다)
+  const fixed = { LUK: 0, "공격력/마력": 0, 데미지: 0, "보스 몬스터 공격 시 데미지 증가": 0, "크리티컬 데미지": 0, "방어율 무시": 0 };
+  const res = optimize(DUAL_BASE, DUAL_JOB, R, { budget: 14, reserveCrit: false, fixed });
+  assert.deepEqual(res.levels, { DEX: 3, STR: 3 });
+  near(res.factor, bruteForce(DUAL_BASE, DUAL_JOB, 14, 300, fixed));
+});
+
+test("optimize: 부스탯이 둘인 직업도 실제 규모(예산 2000)가 빠르게 끝난다", () => {
+  const t0 = Date.now();
+  const res = optimize({ ...DUAL_BASE, main: 20000, critRate: 92 }, DUAL_JOB, R, { budget: 2000 });
+  assert.ok(res.used <= 2000 && res.factor > 0);
+  assert.ok(Date.now() - t0 < 5000, "느림");
+});
+
+test("optimize: current 를 주면 두 부스탯은 현재 배분에 가까운 쪽으로 (지표·포인트는 그대로)", () => {
+  // 부스탯 말고는 0으로 고정하면 10포인트는 3+2 레벨(7+3)로 나뉜다
+  const fixed = { LUK: 0, "공격력/마력": 0, 데미지: 0, "보스 몬스터 공격 시 데미지 증가": 0, "크리티컬 데미지": 0, "방어율 무시": 0 };
+  const opts = { budget: 10, reserveCrit: false, fixed };
+  const run = (over) => optimize(DUAL_BASE, DUAL_JOB, R, { ...opts, ...over });
+  const plain = run();
+  assert.deepEqual(plain.levels, { DEX: 2, STR: 3 });
+  // 이미 최적인 배분을 current 로 주면 그대로 추천한다
+  for (const current of [{ DEX: 3, STR: 2 }, { DEX: 2, STR: 3 }]) {
+    assert.deepEqual(run({ current }), { ...plain, levels: current });
+  }
+  // 현재와 차이 합이 작은 쪽, 같으면 맞바꾸지 않는다
+  assert.deepEqual(run({ current: { DEX: 5 } }).levels, { DEX: 3, STR: 2 });
+  assert.deepEqual(run({ current: { STR: 5 } }).levels, { DEX: 2, STR: 3 });
+  assert.deepEqual(run({ current: { DEX: 4, STR: 4 } }).levels, { DEX: 2, STR: 3 });
+  for (const current of [undefined, null, {}]) assert.deepEqual(run({ current }), plain);
+  // 0레벨이 되는 쪽의 키는 생략한다
+  assert.deepEqual(run({ budget: 1 }).levels, { STR: 1 });
+  assert.deepEqual(run({ budget: 1, current: { DEX: 1 } }).levels, { DEX: 1 });
+});
+
+test("optimize: 부스탯 하나라도 fixed 면 맞바꾸지 않고, 단일 부스탯 직업은 current 와 무관하다", () => {
+  const rest = { LUK: 0, "공격력/마력": 0, 데미지: 0, "보스 몬스터 공격 시 데미지 증가": 0, "크리티컬 데미지": 0, "방어율 무시": 0 };
+  for (const [stat, other] of [["DEX", "STR"], ["STR", "DEX"]]) {
+    const res = optimize(DUAL_BASE, DUAL_JOB, R, {
+      budget: 10, reserveCrit: false, fixed: { ...rest, [stat]: 2 }, current: { [stat]: 3, [other]: 2 },
+    });
+    assert.deepEqual(res.levels, { [stat]: 2, [other]: 3 }, stat);
+  }
+  const single = { budget: 300, defense: 300 };
+  assert.deepEqual(optimize(BASE, INT_JOB, R, { ...single, current: { LUK: 15, INT: 0, DEX: 3 } }), optimize(BASE, INT_JOB, R, single));
 });

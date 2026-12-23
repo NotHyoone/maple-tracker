@@ -2265,3 +2265,150 @@ test("카드: 표가 비면 요약 타일도 없고, 평균 손해가 1위면 wa
   assert.doesNotMatch(note, /기대/);
   assert.match(note, /^윗잠 \S+ · 1회 /);
 });
+
+// ---------- 부스탯이 둘인 직업 (주 LUK, 부 DEX·STR) ----------
+
+const DUAL = { main: "LUK", sub: "DEX", sub2: "STR", atk: "공격력" };
+const DUAL_STAT = {
+  LUK: "30,000", DEX: "3,000", STR: "1,000", 공격력: "5,000", 데미지: "100", "보스 몬스터 데미지": "250", "크리티컬 데미지": "65",
+  "방어율 무시": "92", "크리티컬 확률": "100",
+  "AP 배분 STR": "4", "AP 배분 DEX": "4", "AP 배분 INT": "4", "AP 배분 LUK": "999",
+};
+// 잠재·에디 %: LUK 9+6, DEX 6+6, STR 4+6, 공격력 9
+const DUAL_POT = { potential_option_1: "LUK +9%", potential_option_2: "올스탯 +6%", potential_option_3: "DEX +6%",
+  additional_potential_option_1: "STR +4%", additional_potential_option_2: "공격력 +9%", additional_potential_option_3: null };
+const dualCharacter = (over = {}) => character({
+  basic: { character_name: "테스트", world_name: "스카니아", character_level: 287, character_class: "듀얼블레이더" },
+  stat: DUAL_STAT, ...over,
+});
+const dualItem = (slot, level, star, keys, over = {}) =>
+  mage(slot, level, star, { starforce_option: Object.fromEntries(keys.map((k) => [k, 40])), ...over });
+const DUAL_BASE = { main: 30000, sub: 3000, sub2: 1000, atk: 5000 };
+// 방어율 0 에서 (4×LUK + DEX + STR) × 공격력 의 증가율
+const dualGain = (main, sub, sub2, atk = DUAL_BASE.atk) =>
+  (((4 * main + sub + sub2) * atk) / ((4 * 30000 + 3000 + 1000) * 5000) - 1) * 100;
+
+test("부스탯 둘: statScale·baseState·starforceGain 은 STR 을 sub2 로 따로 센다", () => {
+  assert.deepEqual(statScale([DUAL_POT], DUAL), { main: 15, sub: 12, sub2: 10, atk: 9 });
+  assert.deepEqual(baseState(DUAL_STAT, DUAL), { ...DUAL_BASE, dmg: 100, boss: 250, crit: 65, ied: 92 });
+  assert.match(baseState({ ...DUAL_STAT, STR: undefined }, DUAL).reason, /'STR'/);
+  const gain = (keys) => starforceGain(dualItem("반지1", 160, 15, keys), DUAL, TABLE).delta;
+  assert.deepEqual(gain(["str", "dex", "int", "luk"]), { main: 13, sub: 13, sub2: 13, atk: 10 });
+  assert.deepEqual(gain(["dex", "luk"]), { main: 13, sub: 13, sub2: 0, atk: 10 });
+  assert.deepEqual(gain(["str"]), { main: 0, sub: 0, sub2: 13, atk: 10 });
+  assert.deepEqual(starforceGain(mage("모자", 200, 0), DUAL, TABLE).delta, { main: 2, sub: 2, sub2: 2, atk: 0 });
+});
+
+test("부스탯 둘: increasePct 는 DEX %와 STR %를 따로 곱한다", () => {
+  const base = baseState(DUAL_STAT, DUAL);
+  const scale = { main: 50, sub: 20, sub2: 10, atk: 9 };
+  const got = increasePct(base, { main: 13, sub: 13, sub2: 13, atk: 10 }, scale, DMG);
+  close(got, dualGain(30000 + 13 * 1.5, 3000 + 13 * 1.2, 1000 + 13 * 1.1, 5000 + 10 * 1.09));
+  // 심볼처럼 주스탯만 있는 delta 는 부스탯을 건드리지 않는다
+  close(increasePct(base, { main: 100 }, null, DMG), dualGain(30100, 3000, 1000));
+});
+
+test("단일 부스탯 직업의 job·base·scale·delta·효과·고정치에는 sub2 키가 없다", () => {
+  const { job } = pickJob("아크메이지(불,독)", STAT);
+  const delta = starforceGain(mage("모자", 200, 12), job, TABLE).delta;
+  const flat = flatStatSources(character(), job);
+  for (const obj of [job, baseState(STAT, job), statScale([DUAL_POT], job), delta, optionEffect("올스탯 +6%", job, 287), flat, flat.union, flat.ability]) {
+    assert.equal(Object.keys(obj).some((k) => k.startsWith("sub2")), false, JSON.stringify(obj));
+  }
+});
+
+test("부스탯 둘: optionEffect 는 STR·DEX 를 따로, 올스탯은 셋 모두, 레벨당 STR 줄", () => {
+  const E = (name) => optionEffect(name, DUAL, 287);
+  const pick = (v) => [v.mainPct, v.subPct, v.sub2Pct, v.mainFlat, v.subFlat, v.sub2Flat];
+  assert.deepEqual(pick(E("STR +9%")), [0, 0, 9, 0, 0, 0]);
+  assert.deepEqual(pick(E("DEX +9%")), [0, 9, 0, 0, 0, 0]);
+  assert.deepEqual(pick(E("올스탯 +7%")), [7, 7, 7, 0, 0, 0]);
+  assert.deepEqual(pick(E("올스탯 +20")), [0, 0, 0, 20, 20, 20]);
+  assert.deepEqual(pick(E("STR +14")), [0, 0, 0, 0, 0, 14]);
+  assert.deepEqual(pick(E("캐릭터 기준 9레벨 당 STR +2")), [0, 0, 0, 0, 0, 31 * 2]);
+  assert.deepEqual(pick(E("INT +9%")), [0, 0, 0, 0, 0, 0]);
+  assert.deepEqual(pick(E("없음")), [0, 0, 0, 0, 0, 0]);
+});
+
+const DUAL_ACCOUNT = { union_raider: { stats: ["STR, DEX, LUK 40 증가", "STR 80 증가", "DEX 60 증가", "ALLSTAT 50, 최대 HP 2500 증가", "STR 5% 증가"] } };
+const DUAL_ABILITY = { lines: ["AP를 직접 투자한 LUK의 2% 만큼 STR 증가", "LUK 9 증가, DEX 5 증가"] };
+
+test("부스탯 둘: 유니온·어빌리티 고정치는 STR 을 sub2 로 센다", () => {
+  const c = dualCharacter({ ability: DUAL_ABILITY });
+  const got = flatStatSources(c, DUAL, DUAL_ACCOUNT);
+  assert.deepEqual(got.union, { main: 90, sub: 150, sub2: 170 });
+  assert.deepEqual(got.ability, { main: 9, sub: 5, sub2: 19 });
+  assert.deepEqual([got.main, got.sub, got.sub2], [99, 155, 189]);
+  // 다른 월드의 유니온·account 없음은 0
+  assert.deepEqual(flatStatSources(c, DUAL, { ...DUAL_ACCOUNT, world_name: "다른월드" }).union, { main: 0, sub: 0, sub2: 0 });
+  assert.equal(flatStatSources(c, DUAL).sub2, 19);
+  // potentialModel: B.sub2 = 하이퍼 STR 2레벨(60) + 고정치, A 는 STR % 로 따로 역산
+  const hyper = { preset_no: 1, presets: [[{ stat_type: "STR", stat_level: 2, stat_increase: "" }]] };
+  const model = potentialModel(dualCharacter({ ability: DUAL_ABILITY, hyper_stat: hyper }), DUAL, DUAL_BASE,
+    { main: 15, sub: 12, sub2: 10, atk: 9 }, { hyperStat: HYPER }, DUAL_ACCOUNT);
+  assert.equal(model.B.sub2, 249);
+  close(model.A.sub2, (1000 - 249) / 1.1);
+  close(model.A.sub, (3000 - 155) / 1.12);
+  // STR 이 % 미적용 고정치 이하면 STR 을 알려 주는 reason
+  assert.match(potentialModel(dualCharacter(), DUAL, { ...DUAL_BASE, sub2: 40 }, { main: 0, sub: 0, sub2: 0, atk: 0 }, {}, DUAL_ACCOUNT).reason,
+    /STR 상태창 값 40/);
+});
+
+test("부스탯 둘: 잠재 재설정은 STR·DEX 줄을 각자의 % 로 계산한다", () => {
+  const other = { item_equipment_slot: "신발", item_name: "다른템", item_level: 200, potential_option_1: "DEX +20%", potential_option_2: "STR +10%" };
+  const gainOf = (line) => {
+    const table = synth({ "main|legendary|6|200": [[[line, 1]], [[HP, 1]], [[HP, 1]]] });
+    return potOf(dualCharacter({ item: [potItem(), other] }), { ...SYN, potential: table }).potential[0].gainPct;
+  };
+  close(gainOf("STR +10%"), dualGain(30000, 3000, (1000 / 1.1) * 1.2), 1e-9);
+  close(gainOf("DEX +10%"), dualGain(30000, (3000 / 1.2) * 1.3, 1000), 1e-9);
+  close(gainOf("올스탯 +10%"), dualGain(33000, (3000 / 1.2) * 1.3, (1000 / 1.1) * 1.2), 1e-9);
+  close(gainOf("캐릭터 기준 9레벨 당 STR +2"), dualGain(30000, 3000, (1000 / 1.1 + 62) * 1.1), 1e-9);
+  // 현재 줄의 STR 몫은 sub2 에서 빼고 새 DEX 줄은 sub 에 더한다
+  const table = synth({ "main|legendary|6|200": [[["DEX +10%", 1]], [[HP, 1]], [[HP, 1]]] });
+  const swapped = potOf(dualCharacter({ item: [potItem({ potential_option_1: "STR +10%" })] }), { ...SYN, potential: table }).potential[0];
+  close(swapped.gainPct, dualGain(30000, 3000 * 1.1, 1000 / 1.1), 1e-9);
+});
+
+test("부스탯 둘: analyzeUpgrades 가 듀얼블레이더의 순위표를 돌려준다", () => {
+  const items = [
+    potItem({ starforce: "12", starforce_option: { dex: 30, luk: 30 }, base_attack: {}, etc_attack: {} }),
+    dualItem("반지1", 160, 15, ["str", "dex", "int", "luk"], DUAL_POT),
+  ];
+  const a = potOf(dualCharacter({ item: items, symbol: [sym("아케인심볼 : 소멸의 여로", 19, 318, 372)] }));
+  assert.equal(a.reason, undefined);
+  assert.deepEqual(a.job, DUAL);
+  assert.deepEqual(a.scale, { main: 15, sub: 12, sub2: 10, atk: 9 });
+  assert.deepEqual(a.starforce.map((r) => r.rank), [1, 2]);
+  const ring = a.starforce.find((r) => r.slot === "반지1");
+  close(ring.gainPct, dualGain(30000 + 13 * 1.15, 3000 + 13 * 1.12, 1000 + 13 * 1.1, 5000 + 10 * 1.09));
+  close(a.symbol[0].gainPct, dualGain(30100, 3000, 1000));
+  assert.equal(a.potentialReason, null);
+  assert.equal(a.potential.length, 1);
+  assert.ok(a.potential[0].chance > 0 && a.potential[0].rank === 1);
+  // AP 최댓값이 LUK 가 아니면 이유만
+  assert.match(potOf(dualCharacter({ stat: { ...DUAL_STAT, "AP 배분 LUK": "4", "AP 배분 DEX": "999" } })).reason, /주스탯이 LUK/);
+});
+
+test("부스탯 둘: 잠재 재설정의 % 미적용 STR 고정치(하이퍼·유니온·어빌리티)에는 STR % 가 붙지 않는다", () => {
+  const table = synth({ "main|legendary|6|200": [[["STR +10%", 1]], [[HP, 1]], [[HP, 1]]] });
+  const gain = (over, account = null) =>
+    analyzeUpgrades(dualCharacter({ item: [potItem()], ...over }), { ...SYN, potential: table }, OPTS, null, account).potential[0].gainPct;
+  // 하이퍼 STR 2레벨(60)
+  const hyper = { preset_no: 1, presets: [[{ stat_type: "STR", stat_level: 2, stat_increase: "" }]] };
+  close(gain({ hyper_stat: hyper }), dualGain(30000, 3000, 1000 + 0.1 * (1000 - 60)), 1e-9);
+  // 유니온 170 + 어빌리티 19
+  close(gain({ ability: DUAL_ABILITY }, DUAL_ACCOUNT), dualGain(30000, 3000, 1000 + 0.1 * (1000 - 189)), 1e-9);
+});
+
+test("부스탯 둘: 잠재 재설정은 현재 줄의 STR 고정·레벨당 STR 몫을 빼고 새 줄을 더한다", () => {
+  const other = { item_equipment_slot: "신발", item_name: "다른템", item_level: 200, potential_option_1: "STR +10%" };
+  const gain = (current, offered) => {
+    const table = synth({ "main|legendary|6|200": [[[offered, 1]], [[HP, 1]], [[HP, 1]]] });
+    const c = dualCharacter({ item: [potItem({ potential_option_1: current }), other] });
+    return potOf(c, { ...SYN, potential: table }).potential[0].gainPct;
+  };
+  // STR % 10: STR' = (1000 / 1.1 − 현재 고정 + 새 고정) × 1.1
+  close(gain("STR +14", "STR +20"), dualGain(30000, 3000, 1000 + (20 - 14) * 1.1), 1e-9);
+  close(gain("캐릭터 기준 9레벨 당 STR +2", "STR +100"), dualGain(30000, 3000, 1000 + (100 - 62) * 1.1), 1e-9);
+});

@@ -88,7 +88,7 @@ export function analyze(ctx, rawOpts) {
   if (opts.keepOthers) {
     for (const [type, lv] of Object.entries(levels)) if (!relevant.includes(type)) fixed[type] = lv;
   }
-  const rec = optimize(base, job.job, rules, { budget, defense: opts.defense, reserveCrit: opts.reserveCrit, fixed });
+  const rec = optimize(base, job.job, rules, { budget, defense: opts.defense, reserveCrit: opts.reserveCrit, fixed, current: levels });
   const current = damageFactor(applyLevels(base, levels, job.job, rules), { defense: opts.defense });
   return { rules, job: job.job, base, opts, levels, info, budget, budgetIsTotal, relevant, rec, current };
 }
