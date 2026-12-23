@@ -96,6 +96,7 @@ export function starforceResult(goal, c, ctx) {
     `<div class="sim" data-sim="${esc(goal.id)}" data-incl="${params.replacementPrice ? 1 : 0}"><p class="muted">운에 따른 비용 구간 계산 중…</p></div>` +
     `<p class="muted">조건: ${esc(opts.join(" · "))}</p>${autoNote}` +
     `<details class="steps"><summary>성급별 확률·1회 비용</summary><table>` +
+    '<caption class="sr">성급별 확률·1회 비용 표. 열: 성급 구간, 성공 확률, 파괴 확률, 1회 비용</caption>' +
     r.steps.map((s) => `<tr><td>${s.star}→${s.star + 1}</td><td>성공 ${fmtPct(s.success, 2, PCT_OPTIONS)}</td><td>파괴 ${fmtPct(s.destroy, 2, PCT_OPTIONS)}</td><td class="r">${fmtNum(s.cost)} 메소</td></tr>`).join("") +
     "</table></details>";
   return {

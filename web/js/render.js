@@ -216,7 +216,7 @@ function itemTable(items, changed = new Set(), coef = null) {
       `<td>${esc(it.item_name)}<br>${lv}<span class="sub">${esc(opts)}</span>${addOptionLine(it, coef)}</td>` +
       `<td class="r">${sf}<br><span class="g-${esc(pot)}">${GRADE[pot] || ""}</span> <span class="g-${esc(add)}">${GRADE[add] || ""}</span></td></tr>`;
   }).join("");
-  return `<table>${rows}</table>`;
+  return `<table><caption class="sr">장비 표. 열: 아이콘, 이름·레벨·옵션, 스타포스와 잠재·에디셔널 등급</caption>${rows}</table>`;
 }
 
 const hasAddOption = (c) => [c.item, ...(c.item_presets || [])].some((items) =>

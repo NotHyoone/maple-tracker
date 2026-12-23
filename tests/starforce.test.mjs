@@ -157,3 +157,7 @@ test("스타포스 목표 결과: 파괴 없이 성공할 확률이 1% 미만이
   assert.equal(tile(html, "파괴 없이 성공할 확률")[1], "warn");
   assert.match(html, /<p class="err">⚠ 파괴 없이 성공할 확률이 1% 미만/);
 });
+
+test("스타포스 목표 결과: 성급별 표에 화면에 숨긴 표 이름이 있다", () => {
+  assert.match(sfHtml({ target: 18 }), /<table><caption class="sr">성급별 확률·1회 비용 표\. 열: [^<]+<\/caption><tr><td>17→18<\/td>/);
+});

@@ -99,6 +99,8 @@ test("목표 카드: 레벨 진행률·페이스, 이벤트 배지·보상 이�
     events: [{ title: '<보상&이벤트>', categories: ["exp"], date_event_start: "2020-01-01", date_event_end: "2099-12-31",
       highlights: ['<쿠폰>', '조각&메소', '세 번째 보상'] }] };
     renderGoalsTab(root, ctx);
+    assert.match(root.innerHTML, /<div class="goal-h"><h2 class="chip">레벨<\/h2>/);
+    assert.match(root.innerHTML, /data-del="level" aria-label="레벨 목표 삭제">/);
     assert.match(root.innerHTML, /<progress max="1" value="0.5"/);
     assert.match(root.innerHTML, /시작 Lv.250 → 현재 Lv.251 → 목표 Lv.252/);
     assert.match(root.innerHTML, /하루 필요 경험치/);

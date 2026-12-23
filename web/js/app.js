@@ -13,6 +13,7 @@ import { bindEventValue } from "./eventvalue.js";
 import { renderGoalsTab } from "./goals.js";
 import { renderHistoryTab } from "./historytab.js";
 import { renderSimTab } from "./sim.js";
+import { setupTabs } from "./tabs.js";
 
 const $ = (sel, root = document) => root.querySelector(sel);
 
@@ -35,19 +36,6 @@ async function loadData() {
     getJSON("rules/hexa_stat.json").catch((err) => { console.warn(err); return null; })]);
   app.rules = { level, hexa, symbol, starforce, potential, potentialMeta, setups, addOption, hyperStat, starforceStats, flame, challengers, hexaEffect, hexaStat };
   return app;
-}
-
-function setupTabs(group, panes, key) {
-  const btns = [...group.querySelectorAll("[data-t]")];
-  const show = (id) => {
-    if (!btns.some((b) => b.dataset.t === id)) return;
-    btns.forEach((b) => b.classList.toggle("on", b.dataset.t === id));
-    panes.forEach((p) => p.classList.toggle("on", p.id === id));
-    store.save(key, id);
-  };
-  btns.forEach((b) => b.addEventListener("click", () => show(b.dataset.t)));
-  const saved = store.load(key, null);
-  show(btns.some((b) => b.dataset.t === saved) ? saved : btns[0]?.dataset.t);
 }
 
 function setupBackup() {
@@ -128,8 +116,8 @@ function render(d) {
   try { renderSimTab($("#t-sim"), { rules: d.rules, events: d.events }); } catch (err) {
     $("#t-sim").innerHTML = `<div class="card"><p class="err">시뮬레이터를 표시하지 못했습니다: ${esc(err.message)}</p></div>`;
   }
-  setupTabs($("#tabs"), [...document.querySelectorAll("main > section")], "tab:main");
-  setupTabs($(".charsel"), [...document.querySelectorAll(".pane")], "tab:character");
+  setupTabs($("#tabs"), [...document.querySelectorAll("main > section")], "tab:main", "화면");
+  setupTabs($(".charsel"), [...document.querySelectorAll(".pane")], "tab:character", "캐릭터 선택");
   setupBackup();
   const app = $("#app");
   app.removeEventListener("click", onPresetClick);

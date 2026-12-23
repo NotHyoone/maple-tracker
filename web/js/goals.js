@@ -234,8 +234,8 @@ function goalEventsBlock(goal, res, events, now) {
 }
 
 function goalCard(goal, res, prices, c, ctx, now) {
-  return `<div class="card goal"><div class="goal-h"><span class="chip">${esc(TYPES[goal.type])}</span>` +
-    `<button class="btn small" data-del="${esc(goal.id)}" aria-label="목표 삭제">삭제</button></div>${res.html}${mesoBlock(res, prices)}${progressBlock(goal, res, c, ctx, now)}${roadmapBlock(goal, res.steps)}${goalEventsBlock(goal, res, ctx.events, now)}</div>`;
+  return `<div class="card goal"><div class="goal-h"><h2 class="chip">${esc(TYPES[goal.type])}</h2>` +
+    `<button class="btn small" data-del="${esc(goal.id)}" aria-label="${esc(TYPES[goal.type])} 목표 삭제">삭제</button></div>${res.html}${mesoBlock(res, prices)}${progressBlock(goal, res, c, ctx, now)}${roadmapBlock(goal, res.steps)}${goalEventsBlock(goal, res, ctx.events, now)}</div>`;
 }
 
 function summaryCard(results, prices) {
@@ -469,7 +469,7 @@ export function renderGoalsTab(root, ctx) {
     saveGoals(loadGoals().filter((g) => g.id !== b.dataset.del));
     renderGoalsTab(root, ctx);
   }));
-  ctx.setupTabs(root.querySelector("#goal-sel"), [...root.querySelectorAll(".gpane")], "tab:goalchar");
+  ctx.setupTabs(root.querySelector("#goal-sel"), [...root.querySelectorAll(".gpane")], "tab:goalchar", "목표를 볼 캐릭터");
   runSimulations(root, simJobs, ctx.rules.starforce);
 }
 

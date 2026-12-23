@@ -178,7 +178,7 @@ function simHtml(a, sim) {
       `Lv.${esc(lv)} ${btn(stat, 1, "+", stepSim(sim, stat, 1, a) === sim)}</td></tr>`;
   }).join("");
   return "<h4>③ 직접 조정해 보기</h4>" +
-    `<table><tbody>${rows}</tbody></table>` +
+    `<table><caption class="sr">하이퍼스탯 직접 조정 표. 열: 스탯, 레벨과 내리기·올리기 버튼</caption><tbody>${rows}</tbody></table>` +
     tiles([gain, { label: "사용 포인트", value: fmtInt(used) }, { label: "예산", value: fmtInt(a.budget) }]) +
     '<div class="row"><button type="button" class="btn small" data-hyper-act="reset">현재로</button>' +
     `<button type="button" class="btn small" data-hyper-act="apply"${a.rec.reason ? " disabled" : ""}>추천 적용</button></div>`;
