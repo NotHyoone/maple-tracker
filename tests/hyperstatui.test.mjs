@@ -385,3 +385,23 @@ test("bindHyperStat: 다시 불러도 리스너가 중복되지 않는다", () =
   bindHyperStat(null, chars, R);
   bindHyperStat({ addEventListener: () => assert.fail("호출되면 안 됨") }, chars, null);
 });
+
+test("분석: 부스탯이 둘인 직업은 현재 배분이 최적이면 DEX·STR 을 맞바꾸라고 추천하지 않는다", () => {
+  const stat = {
+    LUK: "30,000", DEX: "3,000", STR: "1,000", 공격력: "5,000", 데미지: "100", "보스 몬스터 데미지": "250", "크리티컬 데미지": "65",
+    "방어율 무시": "92", "크리티컬 확률": "100", "AP 배분 STR": "4", "AP 배분 DEX": "4", "AP 배분 INT": "4", "AP 배분 LUK": "999",
+  };
+  const run = (levels) => {
+    const preset = Object.entries(levels).map(([type, lv]) => row(type, lv));
+    const used = parseLevels(preset, R);
+    const remain = 3310 - Object.values(used).reduce((sum, lv) => sum + R.cost.slice(0, lv).reduce((a, b) => a + b, 0), 0);
+    const c = character({ preset_no: 1, presets: [preset, [], []], remain_points: [remain, null, null] },
+      { stat, basic: { character_name: "테스트", character_level: 287, character_class: "듀얼블레이더" } });
+    return analyze(ctxOf(c), null);
+  };
+  // 첫 추천을 적용한 배분과, 거기서 DEX·STR 만 맞바꾼 배분을 각각 다시 분석하면 그 배분 그대로 추천한다
+  const best = run({ LUK: 15, DEX: 8, STR: 9 }).rec.levels;
+  assert.notEqual(best.DEX, best.STR);
+  const swapped = { ...best, DEX: best.STR, STR: best.DEX };
+  for (const levels of [best, swapped]) assert.deepEqual(run(levels).rec.levels, levels);
+});

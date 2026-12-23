@@ -134,7 +134,7 @@ export const starOf = (item) => Math.max(0, Math.trunc(num0(item?.starforce)));
 
 /**
  * 현재 성급에서 to 성(기본 다음 1성, 1+1 이벤트면 2성)까지 오를 때 최종 스탯에 더해지는 고정 수치 (% 적용 전).
- * 사이의 성급 중 하나라도 표에 없으면 미확인. 반환 { from, to, delta: { main, sub, atk } } 또는 { reason }.
+ * 사이의 성급 중 하나라도 표에 없으면 미확인. 반환 { from, to, delta: { main, sub, atk } } 또는 { reason } (부스탯이 둘이면 delta.sub2 도).
  */
 export function starforceGain(item, job, table, to = null) {
   const star = starOf(item);
@@ -156,6 +156,7 @@ export function starforceGain(item, job, table, to = null) {
     delta: {
       main: kinds.includes(job.main.toLowerCase()) ? stat : 0,
       sub: kinds.includes(job.sub.toLowerCase()) ? stat : 0,
+      ...(job.sub2 ? { sub2: kinds.includes(job.sub2.toLowerCase()) ? stat : 0 } : {}),
       atk,
     },
   };
@@ -183,16 +184,18 @@ export function symbolGain(sym, rules) {
 
 // ---------- 증가율 ----------
 
-/** 장착 장비의 잠재·에디 문구에서 주스탯%·부스탯%(각각 올스탯% 포함)·공마%를 더한 값 */
+/** 장착 장비의 잠재·에디 문구에서 주스탯%·부스탯%(각각 올스탯% 포함)·공마%를 더한 값. 부스탯이 둘이면 sub2 를 따로 더한다 */
 export function statScale(items, job) {
   const main = { stat: job.main }, sub = { stat: job.sub }, atk = { atk: job.atk };
-  const out = { main: 0, sub: 0, atk: 0 };
+  const sub2 = job.sub2 ? { stat: job.sub2 } : null;
+  const out = { main: 0, sub: 0, ...(sub2 ? { sub2: 0 } : {}), atk: 0 };
   for (const item of items ?? []) {
     for (const key of POTENTIAL_KEYS) {
       const name = item?.[key];
       if (typeof name !== "string") continue;
       out.main += KINDS.stat.value(name, main);
       out.sub += KINDS.stat.value(name, sub);
+      if (sub2) out.sub2 += KINDS.stat.value(name, sub2);
       out.atk += KINDS.atk.value(name, atk);
     }
   }
@@ -203,7 +206,7 @@ export function statScale(items, job) {
 export function baseState(stat, job) {
   if (stat == null || typeof stat !== "object") return { reason: "상태창 정보가 없음" };
   const keys = {
-    main: job.main, sub: job.sub, atk: job.atk,
+    main: job.main, sub: job.sub, ...(job.sub2 ? { sub2: job.sub2 } : {}), atk: job.atk,
     dmg: "데미지", boss: "보스 몬스터 데미지", crit: "크리티컬 데미지", ied: "방어율 무시",
   };
   const out = {};
@@ -229,6 +232,8 @@ export function increasePct(base, delta, scale, opts) {
     sub: base.sub + (delta.sub ?? 0) * k(scale?.sub),
     atk: base.atk + (delta.atk ?? 0) * k(scale?.atk),
   };
+  // 부스탯 둘은 % 가 서로 달라 각각 따로 곱해 더한다
+  if (base.sub2 !== undefined) after.sub2 = base.sub2 + (delta.sub2 ?? 0) * k(scale?.sub2);
   return (damageFactor(after, opts) / f0 - 1) * 100;
 }
 
@@ -252,16 +257,19 @@ export function rankUpgrades(rows) {
 const ZERO_EFFECT = Object.freeze({
   mainPct: 0, subPct: 0, atkPct: 0, mainFlat: 0, subFlat: 0, atkFlat: 0, boss: 0, dmg: 0, crit: 0, keep: 1,
 });
+const ZERO_EFFECT_SUB2 = Object.freeze({ ...ZERO_EFFECT, sub2Pct: 0, sub2Flat: 0 });
+const zeroEffect = (job) => (job.sub2 ? ZERO_EFFECT_SUB2 : ZERO_EFFECT);
 
 /**
  * 잠재·에디 옵션 문구 하나 → 효과 벡터.
  *   mainPct·subPct·atkPct: 주스탯·부스탯·공마 % (올스탯 %는 주·부스탯 모두),
  *   mainFlat·subFlat·atkFlat: 고정 수치 (레벨당 줄은 floor(캐릭터 레벨/N)×값),
+ *   sub2Pct·sub2Flat: 부스탯이 둘인 직업에만 있는 두 번째 부스탯 몫 (올스탯은 셋 모두),
  *   boss·dmg·crit: 더해지는 %, keep: 방어율 무시를 곱연산으로 합치기 위한 (1 − 방무/100).
  * 공마는 직업의 공마 종류(job.atk)만 센다. 해석하지 못하는 문구(쿨감, 드롭, HP 등)는 모두 0.
  */
 export function optionEffect(name, job, charLevel) {
-  const v = { ...ZERO_EFFECT };
+  const v = { ...zeroEffect(job) };
   if (typeof name !== "string") return v;
   const s = name.replace(/\s*:\s*/g, " ").trim(); // API 의 "옵션 : +수치" 표기를 "옵션 +수치" 로
   let m;
@@ -269,6 +277,7 @@ export function optionEffect(name, job, charLevel) {
     const suffix = m[3] ? "Pct" : "Flat", amount = Number(m[2]);
     if (m[1] === "올스탯" || m[1] === job.main) v[`main${suffix}`] += amount;
     if (m[1] === "올스탯" || m[1] === job.sub) v[`sub${suffix}`] += amount;
+    if (job.sub2 && (m[1] === "올스탯" || m[1] === job.sub2)) v[`sub2${suffix}`] += amount;
   } else if ((m = s.match(/^캐릭터 기준 (\d+)레벨 당 (STR|DEX|INT|LUK) \+(\d+)(?: \(최대 (\d+)레벨\))?$/))) {
     // 공식 확률표는 2026-12부터 "(최대 300레벨)" 꼬리표를 붙인다: 그 레벨을 넘는 캐릭터는 최대 레벨로 계산
     const per = Number(m[1]);
@@ -276,6 +285,7 @@ export function optionEffect(name, job, charLevel) {
     const amount = per > 0 && Number.isFinite(level) ? Math.floor(level / per) * Number(m[3]) : 0;
     if (m[2] === job.main) v.mainFlat += amount;
     if (m[2] === job.sub) v.subFlat += amount;
+    if (job.sub2 && m[2] === job.sub2) v.sub2Flat += amount;
   } else if ((m = s.match(/^(공격력|마력) \+(\d+)(%?)$/))) {
     if (m[1] === job.atk) v[m[3] ? "atkPct" : "atkFlat"] += Number(m[2]);
   } else if ((m = s.match(/^(보스 몬스터 데미지|데미지|크리티컬 데미지|몬스터 방어율 무시) \+(\d+)%$/))) {
@@ -288,9 +298,9 @@ export function optionEffect(name, job, charLevel) {
   return v;
 }
 
-/** 효과 벡터들의 합 (방무는 곱) */
-function addEffects(list) {
-  const out = { ...ZERO_EFFECT };
+/** 효과 벡터들의 합 (방무는 곱). zero = 그 직업의 빈 효과 벡터 */
+function addEffects(list, zero) {
+  const out = { ...zero };
   for (const v of list) {
     for (const k of Object.keys(out)) {
       if (k === "keep") out.keep *= v.keep;
@@ -311,14 +321,17 @@ const FLAT_CLAUSE = new RegExp(
 // "AP를 직접 투자한 INT의 2% 만큼 LUK 증가"
 const AP_CLAUSE = new RegExp(`AP를 직접 투자한 (${STAT_NAME})의 (\\d+(?:\\.\\d+)?)%\\s*만큼 (${STAT_NAME}) 증가`, "g");
 
-/** 문구 하나의 고정 스탯 → { main, sub } (job.main·job.sub 에 해당하는 것만). 여러 절은 모두 더하고 %·HP·MP 등은 0 */
+const zeroFlat = (job) => (job.sub2 ? { main: 0, sub: 0, sub2: 0 } : { main: 0, sub: 0 });
+
+/** 문구 하나의 고정 스탯 → { main, sub[, sub2] } (직업의 주·부스탯에 해당하는 것만). 여러 절은 모두 더하고 %·HP·MP 등은 0 */
 function flatStatOf(text, job, stat) {
-  const out = { main: 0, sub: 0 };
+  const out = zeroFlat(job);
   if (typeof text !== "string") return out;
   const add = (name, amount) => {
     const all = ALL_STAT_NAMES.has(name);
     if (all || name === job.main) out.main += amount;
     if (all || name === job.sub) out.sub += amount;
+    if (job.sub2 && (all || name === job.sub2)) out.sub2 += amount;
   };
   const rest = text.replace(AP_CLAUSE, (_, from, pct, to) => {
     const ap = Math.max(0, num0(stat?.[`AP 배분 ${from}`]));
@@ -335,11 +348,12 @@ function flatStatOf(text, job, stat) {
 
 /** 문구 목록의 flatStatOf 합 */
 function flatStatSum(lines, job, stat) {
-  const out = { main: 0, sub: 0 };
+  const out = zeroFlat(job);
   for (const line of Array.isArray(lines) ? lines : []) {
     const v = flatStatOf(line, job, stat);
     out.main += v.main;
     out.sub += v.sub;
+    if (job.sub2) out.sub2 += v.sub2;
   }
   return out;
 }
@@ -351,13 +365,18 @@ function flatStatSum(lines, job, stat) {
  * 전체 스탯 표기(ALLSTAT·모든 능력치·올스탯)는 주·부스탯 모두에 더하고, job.main·job.sub 가 아닌 스탯과 %·HP·MP 문구는 0이다.
  * account.world_name 이 문자열이고 c.basic.world_name 과 다르면 다른 월드의 유니온이라 유니온 몫은 0이다 (world_name 이 없으면 적용).
  * account 가 없거나 모양이 깨져도 예외 없이 0. 반환 { main, sub, union: { main, sub }, ability: { main, sub } } (main·sub = 두 출처의 합)
+ * 부스탯이 둘인 직업은 세 곳 모두에 sub2 가 더 있다.
  */
 export function flatStatSources(c, job, account = null) {
   const raider = account?.union_raider?.stats;
   const otherWorld = typeof account?.world_name === "string" && account.world_name !== c?.basic?.world_name;
-  const union = Array.isArray(raider) && !otherWorld ? flatStatSum(raider, job, c?.stat) : { main: 0, sub: 0 };
+  const union = Array.isArray(raider) && !otherWorld ? flatStatSum(raider, job, c?.stat) : zeroFlat(job);
   const ability = flatStatSum(c?.ability?.lines, job, c?.stat);
-  return { main: union.main + ability.main, sub: union.sub + ability.sub, union, ability };
+  return {
+    main: union.main + ability.main, sub: union.sub + ability.sub,
+    ...(job.sub2 ? { sub2: union.sub2 + ability.sub2 } : {}),
+    union, ability,
+  };
 }
 
 /**
@@ -377,11 +396,12 @@ export function potentialModel(c, job, base, scale, rules, account = null) {
   const B = {
     main: symbols.reduce((sum, sym) => sum + num0(sym?.symbol_stat), 0) + eff(job.main) + flat.main,
     sub: eff(job.sub) + flat.sub,
+    ...(job.sub2 ? { sub2: eff(job.sub2) + flat.sub2 } : {}),
     atk: eff(HYPER_ATK),
   };
-  const names = { main: job.main, sub: job.sub, atk: job.atk };
+  const names = { main: job.main, sub: job.sub, sub2: job.sub2, atk: job.atk };
   const A = {};
-  for (const k of ["main", "sub", "atk"]) {
+  for (const k of job.sub2 ? ["main", "sub", "sub2", "atk"] : ["main", "sub", "atk"]) {
     A[k] = (base[k] - B[k]) / (1 + scale[k] / 100);
     if (!(A[k] > 0)) {
       return { reason: `${names[k]} 상태창 값 ${base[k]}에서 % 미적용 고정치 ${B[k]}를 빼면 0 이하라 최종 스탯을 근사할 수 없음` };
@@ -393,11 +413,13 @@ export function potentialModel(c, job, base, scale, rules, account = null) {
 /**
  * 현재 줄(cur = 효과 벡터 합)을 새 줄 조합으로 바꿨을 때 보스 데미지 지표의 증가율(%)을 돌려주는 함수를 만든다.
  * 주스탯 M' = (A + Δ고정) × (1 + (p + Δ%)/100) + B (고정은 % 적용 대상으로 본다), 부스탯·공마도 같다.
+ * 부스탯이 둘이면 각각 이 식으로 따로 구한다 (% 가 서로 다르다).
  * 보공·데미지·크뎀은 더하고, 방무는 현재 줄의 몫을 빼고(1 − (1 − 방무)/현재 줄 곱) 새 줄을 곱한다.
  * 반환 함수는 (효과 벡터 3개) → 증가율(%). 효과 벡터를 한 번 더하고 damageFactor 를 한 번 부른다.
  */
 function makeEvaluator({ A, B }, base, scale, cur, dmgOpts, f0) {
   const iedWithout = cur.keep > 0 ? Math.max(0, 100 * (1 - (1 - base.ied / 100) / cur.keep)) : base.ied;
+  const dual = A.sub2 !== undefined;
   return (x, y, z) => {
     const km = 1 + (scale.main + x.mainPct + y.mainPct + z.mainPct - cur.mainPct) / 100;
     const ks = 1 + (scale.sub + x.subPct + y.subPct + z.subPct - cur.subPct) / 100;
@@ -405,6 +427,8 @@ function makeEvaluator({ A, B }, base, scale, cur, dmgOpts, f0) {
     const after = {
       main: (A.main + x.mainFlat + y.mainFlat + z.mainFlat - cur.mainFlat) * km + B.main,
       sub: (A.sub + x.subFlat + y.subFlat + z.subFlat - cur.subFlat) * ks + B.sub,
+      sub2: dual ? (A.sub2 + x.sub2Flat + y.sub2Flat + z.sub2Flat - cur.sub2Flat) *
+        (1 + (scale.sub2 + x.sub2Pct + y.sub2Pct + z.sub2Pct - cur.sub2Pct) / 100) + B.sub2 : 0,
       atk: (A.atk + x.atkFlat + y.atkFlat + z.atkFlat - cur.atkFlat) * ka + B.atk,
       dmg: base.dmg + x.dmg + y.dmg + z.dmg - cur.dmg,
       boss: base.boss + x.boss + y.boss + z.boss - cur.boss,
@@ -668,7 +692,7 @@ function potentialRows(c, items, job, base, scale, rules, defense, keep, account
         if (!nextLines) { skip(`다음 등급(${meta.grade_names?.[next] ?? next}) 확률표가 없음`); continue; }
       }
       const curNames = [1, 2, 3].map((n) => it[`${prefix}_option_${n}`]);
-      const cur = addEffects(curNames.map(vecOf));
+      const cur = addEffects(curNames.map(vecOf), zeroEffect(job));
       const lostLines = curNames.filter(isIgnoredLine);
       const evaluate = makeEvaluator(model, base, scale, cur, dmgOpts, f0);
       const keepLines = keep ? keepRequirements(curNames, sumsOf) : [];
