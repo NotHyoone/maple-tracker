@@ -3,7 +3,7 @@
 import { esc } from "./format.js";
 import { loadOpts } from "./upgrade.js";
 import { detectStarforceEvents } from "./sfgoal.js";
-import { loadPrices } from "./goals.js";
+import { loadPrices } from "./pricecard.js";
 import { analyzeUpgrades } from "./calc/upgrade.js";
 import { fillTiles } from "./tiles.js";
 import { hasValuedReward, needsPotential, rewardValues, valueTiles } from "./calc/eventvalue.js";

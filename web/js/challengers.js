@@ -99,7 +99,7 @@ function phaseHtml(phases, today, level, season, storage) {
     (items ? `<div data-chal-box data-chal-key="${esc(key)}"><ul class="list">${items}</ul></div>` : "");
 }
 
-// 힐데 예상 일수: 목표 탭(goals.js)과 같은 계산. 남은 경험치를 최근 기록의 하루 평균 획득 경험치(절대값)로 나눈다. 계산할 수 없으면 null
+// 힐데 예상 일수: 목표 탭(goalresults.js)과 같은 계산. 남은 경험치를 최근 기록의 하루 평균 획득 경험치(절대값)로 나눈다. 계산할 수 없으면 null
 function estimateDays(c, levelRules, observed, target) {
   if (!levelRules?.exp) return null;
   const table = buildExpTable(levelRules, observed);
