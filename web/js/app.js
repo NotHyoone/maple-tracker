@@ -107,7 +107,7 @@ function render(d) {
 
   const sel = chars.map((c, i) => `<button data-t="c${i}">${esc(c.basic.character_name)}</button>`).join("");
   const panes = chars.map((c, i) =>
-    `<div class="pane" id="c${i}">${characterPane(c, d.guides[c.basic.character_name], eventsById, now, `c${i}`, d.rules.addOption, d.rules.hyperStat, d.rules, d.events)}</div>`).join("");
+    `<div class="pane" id="c${i}">${characterPane(c, d.guides[c.basic.character_name], eventsById, now, `c${i}`, d.rules.addOption, d.rules.hyperStat, d.rules, d.events, d.observed_exp)}</div>`).join("");
 
   $("#app").innerHTML = `
 <section id="t-char"><div class="charsel">${sel}</div>${panes || '<p class="muted">수집된 캐릭터가 없습니다.</p>'}</section>

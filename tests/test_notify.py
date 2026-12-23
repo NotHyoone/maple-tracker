@@ -347,6 +347,39 @@ class ChallengersWeeklyTest(unittest.TestCase):
         lines = self.summary(season_char(), self.rules_file(rules)).splitlines()
         self.assertEqual(lines[-3:], ["• " + "가" * 40, "• " + "나" * 39 + "…", "• 다"])
 
+    def phase_rules(self, todos):
+        return {**SEASON_RULES, "phases": [{"name": "1단계", "from": "2026-12-17", "to": "2026-12-31", "todos": todos}]}
+
+    def todo_lines(self, todos, c=None):
+        value = self.summary(c or season_char(), self.rules_file(self.phase_rules(todos)))
+        return [line[2:] for line in value.splitlines() if line.startswith("• ")]
+
+    def test_done_level_todos_are_removed_before_picking_three(self):
+        todos = [{"id": "a", "text": "Lv.270 달성", "level": 270}, "문자열 할 일", {"id": "b", "text": "객체 할 일"},
+                 {"id": "c", "text": "Lv.275 달성", "level": 275}, {"id": "d", "text": "Lv.276 달성", "level": 276},
+                 {"id": "e", "text": "넷째"}]
+        self.assertEqual(self.todo_lines(todos), ["문자열 할 일", "객체 할 일", "Lv.276 달성"])
+        self.assertEqual(self.todo_lines(todos, season_char(level=269)), ["Lv.270 달성", "문자열 할 일", "객체 할 일"])
+
+    def test_unknown_level_keeps_level_todos(self):
+        todos = [{"id": "a", "text": "Lv.270 달성", "level": 270}]
+        for level in (None, "278", True):
+            with self.subTest(level=level):
+                c = season_char()
+                c["basic"]["character_level"] = level
+                self.assertEqual(self.todo_lines(todos, c), ["Lv.270 달성"])
+
+    def test_non_integer_todo_level_is_ignored(self):
+        todos = [{"text": "참", "level": True}, {"text": "문자", "level": "270"}, {"text": "없음", "level": None}]
+        self.assertEqual(self.todo_lines(todos), ["참", "문자", "없음"])
+
+    def test_broken_todo_items_are_skipped(self):
+        todos = [None, 3, True, [], {}, "", {"id": "a"}, {"text": 5}, {"text": ""}, {"text": "정상"}]
+        self.assertEqual(self.todo_lines(todos), ["정상"])
+        for broken in ("x", {"text": "y"}, None):
+            with self.subTest(todos=broken):
+                self.assertEqual(self.todo_lines(broken), [])
+
     def test_field_stays_within_limit_with_season_text(self):
         rules = {**SEASON_RULES, "phases": [{"name": "1단계", "from": "2026-12-17", "to": "2026-12-31",
                                              "todos": ["할" * 500] * 3}]}
@@ -394,6 +427,19 @@ class ChallengersWeeklyTest(unittest.TestCase):
         rules = notify.load_challengers()
         self.assertIsNotNone(rules)
         self.assertEqual(rules["season"]["world_prefix"], "챌린저스")
+
+    def test_repo_rules_send_level_todo_first_until_reached(self):
+        def lines(level):
+            value = self.summary(season_char(level=level), notify.CHALLENGERS_PATH)
+            return [line[2:] for line in value.splitlines() if line.startswith("• ")]
+
+        before, after = lines(262), lines(278)
+        self.assertEqual(before[:2], ["Lv.270 달성", "힐데 노멀 격파"])
+        self.assertEqual(len(before), 3)
+        self.assertNotIn("Lv.270 달성", after)
+        self.assertEqual(after[0], "힐데 노멀 격파")
+        self.assertEqual(len(after), 3)
+        self.assertNotIn("자동 체크", "".join(before))
 
 
 class SendTest(unittest.TestCase):

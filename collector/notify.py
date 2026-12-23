@@ -97,6 +97,21 @@ def _short(text: str, limit: int = SEASON_TODO_LENGTH) -> str:
     return text if len(text) <= limit else text[: limit - 1] + "…"
 
 
+def _season_todos(todos, level) -> list[str]:
+    """할 일(문자열 또는 {id, text, level})의 문구 목록. level이 있고 캐릭터 레벨이 그 이상인 항목(달성)과
+    문구가 없는 항목은 뺍니다. 브라우저의 수동 체크는 알 수 없어 반영하지 않습니다."""
+    out = []
+    for todo in todos if isinstance(todos, list) else []:
+        if isinstance(todo, dict):
+            goal = todo.get("level")
+            if type(goal) is int and type(level) is int and level >= goal:
+                continue
+            todo = todo.get("text")
+        if isinstance(todo, str) and todo:
+            out.append(todo)
+    return out
+
+
 def _season_lines(char: dict, rules: dict | None, now: datetime) -> list[str]:
     """챌린저스 월드 캐릭터이고 시즌(start~mission_end) 중일 때만 시즌 요약 줄 목록, 아니면 빈 목록"""
     if not isinstance(rules, dict) or not isinstance(rules.get("season"), dict):
@@ -133,8 +148,8 @@ def _season_lines(char: dict, rules: dict | None, now: datetime) -> list[str]:
             head.append(f"{boss['name']} 다음 목표 {nxt['difficulty']} Lv.{nxt['level']}")
     lines = [" · ".join(head)]
 
-    todos = phase.get("todos") if phase and isinstance(phase.get("todos"), list) else []
-    lines.extend(f"• {_short(todo)}" for todo in [t for t in todos if isinstance(t, str) and t][:SEASON_TODO_COUNT])
+    todos = _season_todos(phase.get("todos") if phase else None, level)
+    lines.extend(f"• {_short(todo)}" for todo in todos[:SEASON_TODO_COUNT])
     return lines
 
 
