@@ -5,6 +5,7 @@ import { fold, foldCard, foldState } from "./fold.js";
 import { load, save } from "./store.js";
 import { detectStarforceEvents } from "./sfgoal.js";
 import { tiles } from "./tiles.js";
+import { hexaSectionHtml, handleHexaChange, handleHexaClick } from "./hexaeff.js";
 import { analyzeUpgrades, DEFAULT_DEFENSE } from "./calc/upgrade.js";
 
 export const OPTS_KEY = "upgrade:opts";
@@ -218,11 +219,12 @@ const NOTE = '<p class="muted">근사값입니다. 상태창 값에 소비 버�
   "주스탯 %는 잠재·에디 %만 쓰므로 잠재 % 줄의 가치는 실제보다 높게, 스타포스 고정치의 가치는 낮게 나올 수 있어 스타포스와 비교할 때 감안하세요. " +
   "최종 스탯은 상태창 값에서 % 미적용 고정치(심볼·하이퍼스탯·유니온 공격대원 효과·어빌리티)를 빼 역산한 근사입니다. " +
   "유니온 점령 효과·아티팩트·챔피언 휘장의 스탯과 잠재·에디 밖의 주스탯 %는 아직 보지 않습니다. " +
-  "잠재능력 확률표를 받지 않은 부위·레벨의 장비는 미확인으로 둡니다. HEXA는 계산하지 않습니다.</p>";
+  "잠재능력 확률표를 받지 않은 부위·레벨의 장비는 미확인으로 둡니다. " +
+  "HEXA는 강화 코어만 위의 HEXA 절에서 입력한 비중으로 따로 계산하며, 다른 표의 증가율과 기준이 달라 바로 비교하지 않습니다.</p>";
 
 /**
  * 카드 본문(옵션 + 표 + 안내). 순수 함수.
- * c = 캐릭터, rules = { starforce, starforceStats, symbol }, rawOpts = 저장된 옵션, sfEvents = detectStarforceEvents 결과, foldId = 카드 id
+ * c = 캐릭터, rules = { starforce, starforceStats, symbol, hexa, hexaEffect }, rawOpts = 저장된 옵션, sfEvents = detectStarforceEvents 결과, foldId = 카드 id
  */
 export function upgradeInnerHtml(c, rules, rawOpts, sfEvents, foldId, account = null) {
   if (!hasRules(rules)) return "";
@@ -232,11 +234,12 @@ export function upgradeInnerHtml(c, rules, rawOpts, sfEvents, foldId, account = 
   try { a = analyzeUpgrades(c, rules, opts, sfEvents, account); } catch (err) {
     a = { reason: `강화 효율을 계산하지 못했습니다: ${err.message}` }; // 한 캐릭터의 계산 오류로 화면 전체가 멈추지 않게 한다
   }
-  if (a.reason) return `${head}<p class="muted">${esc(a.reason)}</p>`;
+  const hexa = hexaSectionHtml(c, rules, foldId); // 직업 미지원·계산 오류와 무관하게 보여 준다
+  if (a.reason) return `${head}<p class="muted">${esc(a.reason)}</p>${hexa}`;
   const titles = sfEvents?.titles ?? [];
   const eventNote = titles.length ? `진행 중 스타포스 이벤트 반영: ${titles.join(", ")}` : "진행 중인 스타포스 이벤트가 없어 이벤트 없이 계산했습니다.";
   return head + `<p class="muted">${esc(eventNote)}</p>` + starforceHtml(a.starforce, foldId) + symbolHtml(a.symbol) +
-    potentialHtml(a, foldId) + excludedHtml(a.excluded, foldId) + NOTE;
+    potentialHtml(a, foldId) + excludedHtml(a.excluded, foldId) + hexa + NOTE;
 }
 
 export const PENDING_HTML = '<p class="muted">계산 중…</p>';
@@ -250,7 +253,7 @@ export function upgradeCardHtml({ id, charKey, rules }) {
   if (!hasRules(rules)) return "";
   const open = foldState(id, false);
   return foldCard({
-    id, title: "강화 효율", meta: "스타포스·심볼·잠재능력 재설정",
+    id, title: "강화 효율", meta: "스타포스·심볼·잠재능력 재설정·HEXA",
     body: `<div class="upgrade-box" data-upgrade-char="${esc(charKey)}" data-upgrade-fold="${esc(id)}"${open ? " data-upgrade-pending" : ""}>` +
       `${open ? PENDING_HTML : ""}</div>`,
   });
@@ -261,7 +264,7 @@ const generations = new WeakMap(); // root → bind 회차. 다시 bind 하면 �
 
 /**
  * 카드 이벤트를 root 에 한 번만 건다 (다시 부르면 이전 리스너를 떼고 새로 건다).
- * charsByGroup: Map(data-upgrade-char 값 → 캐릭터). change: 옵션 저장 후 열려 있는 카드 모두 다시 그림 / toggle: 열 때 내용 채움.
+ * charsByGroup: Map(data-upgrade-char 값 → 캐릭터). change: 옵션 저장 후 열려 있는 카드 모두 다시 그림 / toggle: 열 때 내용 채움 / click: HEXA "이 비중 그대로 사용".
  */
 export function bindUpgrade(root, charsByGroup, rules, events = null, account = null) {
   if (!root || !hasRules(rules)) return;
@@ -280,6 +283,7 @@ export function bindUpgrade(root, charsByGroup, rules, events = null, account = 
     .sort((a, b) => Number(b.offsetParent != null) - Number(a.offsetParent != null));
 
   const onChange = (event) => {
+    if (handleHexaChange(event, root, charsByGroup, rules)) return; // HEXA 비중: HEXA 절만 다시 그림
     const input = event.target.closest?.("[data-upgrade-opt]");
     const box = input?.closest(".upgrade-box");
     if (!box || !root.contains(box)) return;
@@ -316,7 +320,9 @@ export function bindUpgrade(root, charsByGroup, rules, events = null, account = 
     setTimeout(() => { if (alive() && box.hasAttribute("data-upgrade-pending") && details.open) redraw(box); }, 0);
   };
 
-  const handlers = [["change", onChange, false], ["toggle", onToggle, true]];
+  const onClick = (event) => handleHexaClick(event, root, charsByGroup, rules);
+
+  const handlers = [["change", onChange, false], ["click", onClick, false], ["toggle", onToggle, true]];
   handlers.forEach(([type, fn, capture]) => root.addEventListener(type, fn, capture));
   // (옵션 변경 등으로 먼저 채워진 카드는 data-upgrade-pending 이 없어 건너뛴다)
   const fillNext = () => {

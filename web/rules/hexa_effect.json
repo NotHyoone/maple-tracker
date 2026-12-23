@@ -1,0 +1,14 @@
+{
+ "_doc": "HEXA 코어 효과(해당 스킬 최종 데미지 증가 %). 표[i] = 레벨 i+1의 값이고 레벨 0은 0. 조회 순서: cores_by_name(코어 이름별) → cores(종류별). 표가 없는 코어는 '효과 미확인'으로 비용만 보여 줌. 확인된 값만 넣을 것.",
+ "checked": "2026-12-23",
+ "sources": [
+  "Maplestory Fandom Hero/Skills·Dual Blade/Skills·Mercedes/Skills의 Enhancements 식 10+x+5*log10(x)+5*log20(x)+10*log30(x) (https://maplestory.fandom.com/wiki/Hero/Skills)",
+  "GitHub bijyon332/MapleManager public/hexa_data.js (GMS 노드 표에서 생성): 강화 코어 199개 중 184개가 같은 증가 곡선",
+  "orangemushroom KMS 1.2.379 (2023-07-17): 1레벨 11%, 30레벨 60%",
+  "공식 공지 https://maplestory.nexon.com/News/Update/712 : 처음 습득 시점과 10레벨마다 높게 책정 (수치 없음)"
+ ],
+ "cores": {
+  "강화 코어": [11, 12, 13, 14, 15, 16, 17, 18, 19, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 60]
+ },
+ "cores_by_name": {}
+}
