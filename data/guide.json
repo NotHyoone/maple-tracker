@@ -2,9 +2,9 @@
  "loss기억": {
   "analysis": {
    "level": 287,
-   "exp_rate": 71.985,
-   "exp_per_day": 2.4601428571428565,
-   "days_to_next": 11.387550084199527,
+   "exp_rate": 73.624,
+   "exp_per_day": 2.5022857142857142,
+   "days_to_next": 10.540762731217175,
    "symbol_todo": [
     {
      "name": "어센틱심볼 : 세르니움",
@@ -58,7 +58,7 @@
    ],
    "starforce_avg": 14.625,
    "potential_summary": "윗잠 레전드리 9·유니크 10·에픽 2 / 에디 레전드리 1·유니크 2·에픽 13·레어 3",
-   "union_level": 8608,
+   "union_level": 8609,
    "artifact_ap": 3,
    "artifact_crystals_low": 2,
    "champions_low": [
@@ -93,7 +93,7 @@
      "상급 EXP 교환권",
      "성장의 비약"
     ],
-    "days_left": 55.2,
+    "days_left": 54.8,
     "upcoming": false
    },
    {
@@ -108,7 +108,7 @@
      "솔 에르다",
      "솔 에르다 조각 교환권"
     ],
-    "days_left": 55.2,
+    "days_left": 54.8,
     "upcoming": false
    },
    {
@@ -122,7 +122,7 @@
      "솔 에르다",
      "아케인심볼"
     ],
-    "days_left": 55.2,
+    "days_left": 54.8,
     "upcoming": false
    },
    {
@@ -131,14 +131,14 @@
     "url": "https://maplestory.nexon.com/News/Event/1433",
     "score": 5,
     "category": "경험치/레벨업",
-    "reason": "Lv.287 (72.0%) — 지금 속도면 다음 레벨까지 약 11일. 경험치 이벤트를 챙기면 레벨업이 빨라집니다. (본문이 이미지라 공지에서 보상 확인 필요)",
+    "reason": "Lv.287 (73.6%) — 지금 속도면 다음 레벨까지 약 11일. 경험치 이벤트를 챙기면 레벨업이 빨라집니다. (본문이 이미지라 공지에서 보상 확인 필요)",
     "rewards": [
      "카르마 브론즈 에디셔널 큐브",
      "카르마 실버 큐브",
      "에픽 잠재능력 부여 스크롤 100%",
      "스페셜 에디셔널 잠재능력 부여스크롤 100%"
     ],
-    "days_left": 55.2,
+    "days_left": 54.8,
     "upcoming": false
    },
    {
@@ -147,14 +147,14 @@
     "url": "https://maplestory.nexon.com/News/Event/1443",
     "score": 5,
     "category": "경험치/레벨업",
-    "reason": "성장의 비약 외 3종 → 레벨업용 경험치 아이템 (사용 가능 레벨은 공지 확인). Lv.287 (72.0%) — 지금 속도면 다음 레벨까지 약 11일. (본문이 이미지라 공지에서 보상 확인 필요)",
+    "reason": "성장의 비약 외 3종 → 레벨업용 경험치 아이템 (사용 가능 레벨은 공지 확인). Lv.287 (73.6%) — 지금 속도면 다음 레벨까지 약 11일. (본문이 이미지라 공지에서 보상 확인 필요)",
     "rewards": [
      "성장의 비약",
      "아케인심볼",
      "선택 심볼 교환권",
      "어센틱심볼"
     ],
-    "days_left": 83.2,
+    "days_left": 82.8,
     "upcoming": false
    },
    {
@@ -171,7 +171,7 @@
      "어센틱심볼",
      "선택 심볼 교환권"
     ],
-    "days_left": 83.2,
+    "days_left": 82.8,
     "upcoming": false
    },
    {
@@ -188,7 +188,7 @@
      "VIP 부스터",
      "VIP 사우나 이용권"
     ],
-    "days_left": 83.2,
+    "days_left": 82.8,
     "upcoming": false
    },
    {
@@ -201,7 +201,7 @@
     "rewards": [
      "주문의 흔적 강화 비용 50% 할인"
     ],
-    "days_left": 3.2,
+    "days_left": 2.8,
     "upcoming": true
    },
    {
@@ -214,7 +214,7 @@
     "rewards": [
      "격파 미션 조건"
     ],
-    "days_left": 83.2,
+    "days_left": 82.8,
     "upcoming": false
    }
   ]
@@ -243,7 +243,7 @@
    ],
    "starforce_avg": 15.0,
    "potential_summary": "윗잠 유니크 2·에픽 4·레어 4",
-   "union_level": 8608,
+   "union_level": 8609,
    "artifact_ap": 3,
    "artifact_crystals_low": 2,
    "champions_low": [
@@ -304,7 +304,7 @@
      "상급 EXP 교환권",
      "성장의 비약 (200~269)"
     ],
-    "days_left": 55.2,
+    "days_left": 54.8,
     "upcoming": false
    },
    {
@@ -319,7 +319,7 @@
      "솔 에르다",
      "솔 에르다 조각 교환권"
     ],
-    "days_left": 55.2,
+    "days_left": 54.8,
     "upcoming": false
    },
    {
@@ -333,7 +333,7 @@
      "솔 에르다",
      "아케인심볼"
     ],
-    "days_left": 55.2,
+    "days_left": 54.8,
     "upcoming": false
    },
    {
@@ -349,7 +349,7 @@
      "에픽 잠재능력 부여 스크롤 100%",
      "스페셜 에디셔널 잠재능력 부여스크롤 100%"
     ],
-    "days_left": 55.2,
+    "days_left": 54.8,
     "upcoming": false
    },
    {
@@ -365,7 +365,7 @@
      "선택 심볼 교환권",
      "어센틱심볼"
     ],
-    "days_left": 83.2,
+    "days_left": 82.8,
     "upcoming": false
    },
    {
@@ -382,7 +382,7 @@
      "어센틱심볼",
      "선택 심볼 교환권"
     ],
-    "days_left": 83.2,
+    "days_left": 82.8,
     "upcoming": false
    },
    {
@@ -399,7 +399,7 @@
      "VIP 부스터",
      "VIP 사우나 이용권"
     ],
-    "days_left": 83.2,
+    "days_left": 82.8,
     "upcoming": false
    },
    {
@@ -412,7 +412,7 @@
     "rewards": [
      "주문의 흔적 강화 비용 50% 할인"
     ],
-    "days_left": 3.2,
+    "days_left": 2.8,
     "upcoming": true
    },
    {
@@ -425,7 +425,7 @@
     "rewards": [
      "격파 미션 조건"
     ],
-    "days_left": 83.2,
+    "days_left": 82.8,
     "upcoming": false
    }
   ]
@@ -473,7 +473,7 @@
    "low_cores": [],
    "starforce_avg": 11.384615384615385,
    "potential_summary": "윗잠 에픽 15 / 에디 레어 7",
-   "union_level": 8608,
+   "union_level": 8609,
    "artifact_ap": 3,
    "artifact_crystals_low": 2,
    "champions_low": [
@@ -534,7 +534,7 @@
      "상급 EXP 교환권",
      "성장의 비약 (200~269)"
     ],
-    "days_left": 55.2,
+    "days_left": 54.8,
     "upcoming": false
    },
    {
@@ -548,7 +548,7 @@
      "아케인심볼",
      "솔 에르다"
     ],
-    "days_left": 55.2,
+    "days_left": 54.8,
     "upcoming": false
    },
    {
@@ -564,7 +564,7 @@
      "에픽 잠재능력 부여 스크롤 100%",
      "스페셜 에디셔널 잠재능력 부여스크롤 100%"
     ],
-    "days_left": 55.2,
+    "days_left": 54.8,
     "upcoming": false
    },
    {
@@ -580,7 +580,7 @@
      "어센틱심볼",
      "성장의 비약"
     ],
-    "days_left": 83.2,
+    "days_left": 82.8,
     "upcoming": false
    },
    {
@@ -597,7 +597,7 @@
      "솔 에르다",
      "솔 에르다 조각"
     ],
-    "days_left": 83.2,
+    "days_left": 82.8,
     "upcoming": false
    },
    {
@@ -614,7 +614,7 @@
      "VIP 부스터",
      "VIP 사우나 이용권"
     ],
-    "days_left": 83.2,
+    "days_left": 82.8,
     "upcoming": false
    },
    {
@@ -627,7 +627,7 @@
     "rewards": [
      "주문의 흔적 강화 비용 50% 할인"
     ],
-    "days_left": 3.2,
+    "days_left": 2.8,
     "upcoming": true
    },
    {
@@ -640,7 +640,7 @@
     "rewards": [
      "격파 미션 조건"
     ],
-    "days_left": 83.2,
+    "days_left": 82.8,
     "upcoming": false
    },
    {
@@ -655,7 +655,7 @@
      "솔 에르다",
      "솔 에르다 조각 교환권"
     ],
-    "days_left": 55.2,
+    "days_left": 54.8,
     "upcoming": false
    }
   ]
@@ -663,38 +663,38 @@
  "수라삼천세계": {
   "analysis": {
    "level": 280,
-   "exp_rate": 35.359,
-   "exp_per_day": 255.24757142857138,
-   "days_to_next": 0.25324824694008563,
+   "exp_rate": 64.797,
+   "exp_per_day": 141.23442857142857,
+   "days_to_next": 0.24925225638022297,
    "symbol_todo": [
     {
      "name": "아케인심볼 : 소멸의 여로",
-     "level": 16,
+     "level": 18,
      "max": 20
     },
     {
      "name": "아케인심볼 : 츄츄 아일랜드",
-     "level": 16,
+     "level": 18,
      "max": 20
     },
     {
      "name": "아케인심볼 : 레헬른",
-     "level": 16,
+     "level": 18,
      "max": 20
     },
     {
      "name": "아케인심볼 : 아르카나",
-     "level": 16,
+     "level": 18,
      "max": 20
     },
     {
      "name": "아케인심볼 : 모라스",
-     "level": 16,
+     "level": 18,
      "max": 20
     },
     {
      "name": "아케인심볼 : 에스페라",
-     "level": 16,
+     "level": 18,
      "max": 20
     },
     {
@@ -723,7 +723,7 @@
      "max": 11
     }
    ],
-   "hexa_avg": 3.230769230769231,
+   "hexa_avg": 3.769230769230769,
    "hexa_count": 13,
    "low_cores": [
     {
@@ -742,8 +742,8 @@
      "hexa_core_level": 1
     }
    ],
-   "starforce_avg": 16.235294117647058,
-   "potential_summary": "윗잠 레전드리 5·유니크 10·에픽 5 / 에디 유니크 2·에픽 8·레어 4",
+   "starforce_avg": 16.133333333333333,
+   "potential_summary": "윗잠 레전드리 6·유니크 9·에픽 5 / 에디 유니크 2·에픽 8·레어 3",
    "union_level": null,
    "artifact_ap": null,
    "artifact_crystals_low": 0,
@@ -758,7 +758,7 @@
     "url": "https://maplestory.nexon.com/News/Event/1449",
     "score": 6,
     "category": "헥사/6차 전직",
-    "reason": "솔 에르다 조각 ×10 외 14종 → HEXA 코어 강화 재료. HEXA 코어 평균 Lv.3.2/30. 낮은 코어: 솔 야누스 Lv.0, 카르마 블레이드 Lv.1, 블레이드 스톰 Lv.1.",
+    "reason": "솔 에르다 조각 ×10 외 14종 → HEXA 코어 강화 재료. HEXA 코어 평균 Lv.3.8/30. 낮은 코어: 솔 야누스 Lv.0, 카르마 블레이드 Lv.1, 블레이드 스톰 Lv.1.",
     "rewards": [
      "솔 에르다 조각 ×10",
      "솔 에르다",
@@ -766,7 +766,7 @@
      "HEXA 스탯 메인 스탯 강화권",
      "경험치 배수 쿠폰"
     ],
-    "days_left": 83.3,
+    "days_left": 83.0,
     "upcoming": false
    },
    {
@@ -775,7 +775,7 @@
     "url": "https://maplestory.nexon.com/News/Event/1436",
     "score": 5,
     "category": "헥사/6차 전직",
-    "reason": "솔 에르다/솔 에르다 조각 선택권 외 7종 → 솔 에르다 또는 조각을 골라 HEXA 코어 강화. HEXA 코어 평균 Lv.3.2/30. 낮은 코어: 솔 야누스 Lv.0, 카르마 블레이드 Lv.1, 블레이드 스톰 Lv.1.",
+    "reason": "솔 에르다/솔 에르다 조각 선택권 외 7종 → 솔 에르다 또는 조각을 골라 HEXA 코어 강화. HEXA 코어 평균 Lv.3.8/30. 낮은 코어: 솔 야누스 Lv.0, 카르마 블레이드 Lv.1, 블레이드 스톰 Lv.1.",
     "rewards": [
      "솔 에르다/솔 에르다 조각 선택권",
      "VIP 사우나 이용권",
@@ -783,7 +783,7 @@
      "상급 EXP 교환권",
      "성장의 비약"
     ],
-    "days_left": 55.2,
+    "days_left": 54.8,
     "upcoming": false
    },
    {
@@ -792,13 +792,13 @@
     "url": "https://maplestory.nexon.com/News/Event/1435",
     "score": 5,
     "category": "헥사/6차 전직",
-    "reason": "솔 에르다 조각 외 2종 → HEXA 코어 강화 재료. HEXA 코어 평균 Lv.3.2/30. 낮은 코어: 솔 야누스 Lv.0, 카르마 블레이드 Lv.1, 블레이드 스톰 Lv.1.",
+    "reason": "솔 에르다 조각 외 2종 → HEXA 코어 강화 재료. HEXA 코어 평균 Lv.3.8/30. 낮은 코어: 솔 야누스 Lv.0, 카르마 블레이드 Lv.1, 블레이드 스톰 Lv.1.",
     "rewards": [
      "솔 에르다 조각",
      "솔 에르다",
      "솔 에르다 조각 교환권"
     ],
-    "days_left": 55.2,
+    "days_left": 54.8,
     "upcoming": false
    },
    {
@@ -807,12 +807,12 @@
     "url": "https://maplestory.nexon.com/News/Event/1434",
     "score": 5,
     "category": "헥사/6차 전직",
-    "reason": "솔 에르다 외 1종 → HEXA 코어 강화 재료. HEXA 코어 평균 Lv.3.2/30. 낮은 코어: 솔 야누스 Lv.0, 카르마 블레이드 Lv.1, 블레이드 스톰 Lv.1.",
+    "reason": "솔 에르다 외 1종 → HEXA 코어 강화 재료. HEXA 코어 평균 Lv.3.8/30. 낮은 코어: 솔 야누스 Lv.0, 카르마 블레이드 Lv.1, 블레이드 스톰 Lv.1.",
     "rewards": [
      "솔 에르다",
      "아케인심볼"
     ],
-    "days_left": 55.2,
+    "days_left": 54.8,
     "upcoming": false
    },
    {
@@ -821,14 +821,14 @@
     "url": "https://maplestory.nexon.com/News/Event/1433",
     "score": 5,
     "category": "경험치/레벨업",
-    "reason": "Lv.280 (35.4%) — 지금 속도면 다음 레벨까지 약 0일. 경험치 이벤트를 챙기면 레벨업이 빨라집니다. (본문이 이미지라 공지에서 보상 확인 필요)",
+    "reason": "Lv.280 (64.8%) — 지금 속도면 다음 레벨까지 약 0일. 경험치 이벤트를 챙기면 레벨업이 빨라집니다. (본문이 이미지라 공지에서 보상 확인 필요)",
     "rewards": [
      "카르마 브론즈 에디셔널 큐브",
      "카르마 실버 큐브",
      "에픽 잠재능력 부여 스크롤 100%",
      "스페셜 에디셔널 잠재능력 부여스크롤 100%"
     ],
-    "days_left": 55.2,
+    "days_left": 54.8,
     "upcoming": false
    },
    {
@@ -837,12 +837,12 @@
     "url": "https://maplestory.nexon.com/News/Event/1445",
     "score": 5,
     "category": "헥사/6차 전직",
-    "reason": "솔 에르다 외 1종 → HEXA 코어 강화 재료. HEXA 코어 평균 Lv.3.2/30. 낮은 코어: 솔 야누스 Lv.0, 카르마 블레이드 Lv.1, 블레이드 스톰 Lv.1.",
+    "reason": "솔 에르다 외 1종 → HEXA 코어 강화 재료. HEXA 코어 평균 Lv.3.8/30. 낮은 코어: 솔 야누스 Lv.0, 카르마 블레이드 Lv.1, 블레이드 스톰 Lv.1.",
     "rewards": [
      "솔 에르다",
      "솔 에르다 조각"
     ],
-    "days_left": 83.2,
+    "days_left": 82.8,
     "upcoming": false
    },
    {
@@ -851,7 +851,7 @@
     "url": "https://maplestory.nexon.com/News/Event/1444",
     "score": 5,
     "category": "헥사/6차 전직",
-    "reason": "솔 에르다 조각 외 8종 → HEXA 코어 강화 재료. HEXA 코어 평균 Lv.3.2/30. 낮은 코어: 솔 야누스 Lv.0, 카르마 블레이드 Lv.1, 블레이드 스톰 Lv.1.",
+    "reason": "솔 에르다 조각 외 8종 → HEXA 코어 강화 재료. HEXA 코어 평균 Lv.3.8/30. 낮은 코어: 솔 야누스 Lv.0, 카르마 블레이드 Lv.1, 블레이드 스톰 Lv.1.",
     "rewards": [
      "솔 에르다 조각",
      "솔 에르다/솔 에르다 조각 선택권",
@@ -859,7 +859,7 @@
      "경험치 4배 쿠폰 (30분)",
      "VIP 사우나 이용권"
     ],
-    "days_left": 83.2,
+    "days_left": 82.8,
     "upcoming": false
    },
    {
@@ -868,14 +868,14 @@
     "url": "https://maplestory.nexon.com/News/Event/1443",
     "score": 5,
     "category": "경험치/레벨업",
-    "reason": "성장의 비약 외 3종 → 레벨업용 경험치 아이템 (사용 가능 레벨은 공지 확인). Lv.280 (35.4%) — 지금 속도면 다음 레벨까지 약 0일. (본문이 이미지라 공지에서 보상 확인 필요)",
+    "reason": "성장의 비약 외 3종 → 레벨업용 경험치 아이템 (사용 가능 레벨은 공지 확인). Lv.280 (64.8%) — 지금 속도면 다음 레벨까지 약 0일. (본문이 이미지라 공지에서 보상 확인 필요)",
     "rewards": [
      "성장의 비약",
      "아케인심볼",
      "선택 심볼 교환권",
      "어센틱심볼"
     ],
-    "days_left": 83.2,
+    "days_left": 82.8,
     "upcoming": false
    },
    {
@@ -884,7 +884,7 @@
     "url": "https://maplestory.nexon.com/News/Event/1442",
     "score": 5,
     "category": "헥사/6차 전직",
-    "reason": "솔 에르다 외 4종 → HEXA 코어 강화 재료. HEXA 코어 평균 Lv.3.2/30. 낮은 코어: 솔 야누스 Lv.0, 카르마 블레이드 Lv.1, 블레이드 스톰 Lv.1. (본문이 이미지라 공지에서 보상 확인 필요)",
+    "reason": "솔 에르다 외 4종 → HEXA 코어 강화 재료. HEXA 코어 평균 Lv.3.8/30. 낮은 코어: 솔 야누스 Lv.0, 카르마 블레이드 Lv.1, 블레이드 스톰 Lv.1. (본문이 이미지라 공지에서 보상 확인 필요)",
     "rewards": [
      "솔 에르다",
      "솔 에르다 조각",
@@ -892,7 +892,7 @@
      "어센틱심볼",
      "선택 심볼 교환권"
     ],
-    "days_left": 83.2,
+    "days_left": 82.8,
     "upcoming": false
    },
    {
@@ -901,7 +901,7 @@
     "url": "https://maplestory.nexon.com/News/Event/1437",
     "score": 5,
     "category": "헥사/6차 전직",
-    "reason": "솔 에르다/솔 에르다 조각 선택권 외 5종 → 솔 에르다 또는 조각을 골라 HEXA 코어 강화. HEXA 코어 평균 Lv.3.2/30. 낮은 코어: 솔 야누스 Lv.0, 카르마 블레이드 Lv.1, 블레이드 스톰 Lv.1.",
+    "reason": "솔 에르다/솔 에르다 조각 선택권 외 5종 → 솔 에르다 또는 조각을 골라 HEXA 코어 강화. HEXA 코어 평균 Lv.3.8/30. 낮은 코어: 솔 야누스 Lv.0, 카르마 블레이드 Lv.1, 블레이드 스톰 Lv.1.",
     "rewards": [
      "솔 에르다/솔 에르다 조각 선택권",
      "경험치 4배 쿠폰 (30분)",
@@ -909,7 +909,7 @@
      "VIP 부스터",
      "VIP 사우나 이용권"
     ],
-    "days_left": 83.2,
+    "days_left": 82.8,
     "upcoming": false
    },
    {
@@ -918,11 +918,11 @@
     "url": "https://maplestory.nexon.com/News/Event/1453",
     "score": 3,
     "category": "장비 강화",
-    "reason": "장착 장비 평균 스타포스 16.2성. 강화 할인·확률 이벤트 때 몰아서 강화하세요. (본문이 이미지라 공지에서 보상 확인 필요)",
+    "reason": "장착 장비 평균 스타포스 16.1성. 강화 할인·확률 이벤트 때 몰아서 강화하세요. (본문이 이미지라 공지에서 보상 확인 필요)",
     "rewards": [
      "주문의 흔적 강화 비용 50% 할인"
     ],
-    "days_left": 3.2,
+    "days_left": 2.8,
     "upcoming": true
    },
    {
@@ -931,11 +931,11 @@
     "url": "https://maplestory.nexon.com/News/Event/1448",
     "score": 3,
     "category": "장비 강화",
-    "reason": "장착 장비 평균 스타포스 16.2성. 강화 할인·확률 이벤트 때 몰아서 강화하세요.",
+    "reason": "장착 장비 평균 스타포스 16.1성. 강화 할인·확률 이벤트 때 몰아서 강화하세요.",
     "rewards": [
      "강화 재화 필드 드롭"
     ],
-    "days_left": 52.2,
+    "days_left": 51.8,
     "upcoming": false
    },
    {
@@ -948,7 +948,7 @@
     "rewards": [
      "격파 미션 조건"
     ],
-    "days_left": 83.2,
+    "days_left": 82.8,
     "upcoming": false
    },
    {
@@ -959,7 +959,7 @@
     "category": "보스",
     "reason": "보스 관련 보상으로 장비·재화를 얻을 수 있습니다.",
     "rewards": [],
-    "days_left": 83.2,
+    "days_left": 82.8,
     "upcoming": false
    },
    {
@@ -972,7 +972,7 @@
     "rewards": [
      "챌린저스 아티팩트 레벨별 능력치"
     ],
-    "days_left": 83.2,
+    "days_left": 82.8,
     "upcoming": false
    }
   ]
