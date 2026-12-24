@@ -1,6 +1,16 @@
 {
- "collected_at": "2026-12-24T04:42:30.134229+09:00",
+ "collected_at": "2026-12-24T11:55:13.934441+09:00",
  "events": [
+  {
+   "notice_id": 1453,
+   "title": "스페셜 썬데이 메이플",
+   "url": "https://maplestory.nexon.com/News/Event/1453",
+   "thumbnail_url": "https://file.nexon.com/NxFile/download/FileDownloader.aspx?oidFile=4692843479934435957",
+   "date": "2026-12-24T10:00+09:00",
+   "date_event_start": "2026-12-27T00:00+09:00",
+   "date_event_end": "2026-12-27T23:59+09:00",
+   "text": "스페셜 썬데이 메이플\n이벤트 기간\n주문의 흔적 강화 비용 50% 할인"
+  },
   {
    "notice_id": 1452,
    "title": "뉴네임 옥션",
@@ -30,16 +40,6 @@
    "date_event_start": "2026-12-17T09:00+09:00",
    "date_event_end": "2027-01-20T23:59+09:00",
    "text": "닉네임익스프레스\n이벤트 기간 : 2026년 12월 17일(목) 점검 후 ~ 2027년 1월 20일(수) 오후 11시 59분\n이벤트 참여 대상\n이벤트 참여 방법\n꼭 확인해 주세요!"
-  },
-  {
-   "notice_id": 1431,
-   "title": "뷰티 익스프레스",
-   "url": "https://maplestory.nexon.com/News/Event/1431",
-   "thumbnail_url": "https://file.nexon.com/NxFile/download/FileDownloader.aspx?oidFile=4981073667107587681",
-   "date": "2026-12-17T09:00+09:00",
-   "date_event_start": "2026-12-17T09:00+09:00",
-   "date_event_end": "2027-01-20T23:59+09:00",
-   "text": "꼭 확인해 주세요!"
   },
   {
    "notice_id": 1448,
