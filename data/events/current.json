@@ -1,16 +1,6 @@
 {
- "collected_at": "2026-12-27T19:42:48.100533+09:00",
+ "collected_at": "2026-12-28T03:35:47.517075+09:00",
  "events": [
-  {
-   "notice_id": 1453,
-   "title": "스페셜 썬데이 메이플",
-   "url": "https://maplestory.nexon.com/News/Event/1453",
-   "thumbnail_url": "https://file.nexon.com/NxFile/download/FileDownloader.aspx?oidFile=4692843479934435957",
-   "date": "2026-12-24T10:00+09:00",
-   "date_event_start": "2026-12-27T00:00+09:00",
-   "date_event_end": "2026-12-27T23:59+09:00",
-   "text": "스페셜 썬데이 메이플\n이벤트 기간\n주문의 흔적 강화 비용 50% 할인"
-  },
   {
    "notice_id": 1452,
    "title": "뉴네임 옥션",
