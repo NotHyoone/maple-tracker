@@ -162,18 +162,18 @@
  },
  {
   "date": "2026-12-28",
-  "level": 280,
-  "exp": 32923945315945,
-  "exp_rate": 97.849,
-  "combat_power": 71298382,
+  "level": 282,
+  "exp": 1482722493098,
+  "exp_rate": 3.642,
+  "combat_power": 64229068,
   "arcane_force": 1390,
-  "authentic_force": 380,
+  "authentic_force": 400,
   "union_level": null,
   "dojang_floor": 0,
   "presets": {
    "item": 1,
-   "ability": 2,
-   "hyper_stat": 2
+   "ability": 1,
+   "hyper_stat": 1
   }
  }
 ]
