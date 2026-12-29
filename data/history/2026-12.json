@@ -850,5 +850,26 @@
     }
    }
   }
+ },
+ "2026-12-29": {
+  "starforce": {},
+  "potential": {
+   "additional|메멘토 브론즈 에디셔널 큐브 (200제)|rare|normal": {
+    "n": 3,
+    "up": 0,
+    "guaranteed": 0,
+    "levels": {
+     "160": 3
+    }
+   },
+   "main|메멘토 실버 큐브 (200제)|unique|normal": {
+    "n": 6,
+    "up": 0,
+    "guaranteed": 0,
+    "levels": {
+     "130": 6
+    }
+   }
+  }
  }
 }
