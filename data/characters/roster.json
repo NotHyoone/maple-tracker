@@ -1,5 +1,5 @@
 {
- "collected_at": "2026-12-30T11:59:44.242107+09:00",
+ "collected_at": "2026-12-30T20:15:29.844782+09:00",
  "characters": [
   {
    "character_name": "loss기억",
@@ -20,10 +20,22 @@
    "character_level": 260
   },
   {
+   "character_name": "hw0003",
+   "world_name": "스카니아",
+   "character_class": "데몬어벤져",
+   "character_level": 250
+  },
+  {
    "character_name": "SecCharacter",
    "world_name": "스카니아",
    "character_class": "은월",
    "character_level": 250
+  },
+  {
+   "character_name": "hw0004",
+   "world_name": "스카니아",
+   "character_class": "팬텀",
+   "character_level": 209
   },
   {
    "character_name": "hw0028",
@@ -32,16 +44,22 @@
    "character_level": 208
   },
   {
+   "character_name": "hw0031",
+   "world_name": "스카니아",
+   "character_class": "아델",
+   "character_level": 205
+  },
+  {
    "character_name": "hw0023",
    "world_name": "스카니아",
    "character_class": "칼리",
    "character_level": 202
   },
   {
-   "character_name": "hw0031",
-   "world_name": "스카니아",
-   "character_class": "아델",
-   "character_level": 202
+   "character_name": "엔카닉스타뚜",
+   "world_name": "챌린저스3",
+   "character_class": "메카닉",
+   "character_level": 201
   },
   {
    "character_name": "벌래들의모임",
@@ -59,18 +77,6 @@
    "character_name": "hw0002",
    "world_name": "스카니아",
    "character_class": "신궁",
-   "character_level": 200
-  },
-  {
-   "character_name": "hw0003",
-   "world_name": "스카니아",
-   "character_class": "데몬어벤져",
-   "character_level": 200
-  },
-  {
-   "character_name": "hw0004",
-   "world_name": "스카니아",
-   "character_class": "팬텀",
    "character_level": 200
   },
   {
@@ -306,12 +312,6 @@
    "world_name": "루나",
    "character_class": "아란",
    "character_level": 183
-  },
-  {
-   "character_name": "엔카닉스타뚜",
-   "world_name": "챌린저스3",
-   "character_class": "메카닉",
-   "character_level": 177
   },
   {
    "character_name": "GORYEO수련생",
