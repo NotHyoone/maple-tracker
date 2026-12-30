@@ -117,6 +117,84 @@ test("제목·채널을 이스케이프한다", () => {
   assert.equal(html.split("&lt;img src=x onerror=&quot;a()&quot;&gt;&amp;&#39;").length - 1, 2);
 });
 
+// --- 표시 기간 ----------------------------------------------------------------------------------
+
+const kst = (s) => Date.parse(`${s}+09:00`);
+const shown = (over, now) => videosHtml(list(video(over)), "hexa", "은월", now) !== "";
+
+test("from·until 당일은 보이고 전날·다음 날은 숨긴다", () => {
+  const period = { from: "2026-12-31", until: "2027-01-06" };
+  assert.equal(shown(period, kst("2026-12-30T12:00:00")), false);
+  assert.equal(shown(period, kst("2026-12-31T12:00:00")), true);
+  assert.equal(shown(period, kst("2027-01-03T12:00:00")), true);
+  assert.equal(shown(period, kst("2027-01-06T12:00:00")), true);
+  assert.equal(shown(period, kst("2027-01-07T12:00:00")), false);
+  // 하루짜리 기간
+  const oneDay = { from: "2027-01-06", until: "2027-01-06" };
+  assert.deepEqual(["05", "06", "07"].map((d) => shown(oneDay, kst(`2027-01-${d}T12:00:00`))), [false, true, false]);
+});
+
+test("날짜 경계는 한국 자정이다", () => {
+  const until = { until: "2027-01-06" };
+  assert.equal(shown(until, Date.parse("2027-01-06T14:59:59Z")), true);
+  assert.equal(shown(until, Date.parse("2027-01-06T15:00:00Z")), false);
+  const from = { from: "2027-01-07" };
+  assert.equal(shown(from, Date.parse("2027-01-06T14:59:59Z")), false);
+  assert.equal(shown(from, Date.parse("2027-01-06T15:00:00Z")), true);
+});
+
+test("now 는 ms·Date·ISO 문자열을 받고, 생략하면 현재 시각이다", () => {
+  const until = { until: "2027-01-06" };
+  for (const now of [Date.parse("2027-01-06T14:59:59Z"), new Date("2027-01-06T14:59:59Z"), "2027-01-06T23:59:59+09:00"]) {
+    assert.equal(shown(until, now), true, String(now));
+  }
+  for (const now of [Date.parse("2027-01-06T15:00:00Z"), new Date("2027-01-06T15:00:00Z"), "2027-01-07T00:00:00+09:00"]) {
+    assert.equal(shown(until, now), false, String(now));
+  }
+  // 오늘 날짜에 기대지 않도록 아주 먼 과거·미래로 확인한다
+  assert.equal(shown({ from: "2000-01-01", until: "9999-12-31" }), true);
+  assert.equal(shown({ until: "2000-01-01" }), false);
+  assert.equal(shown({ from: "9999-12-31" }), false);
+});
+
+test("from 만 또는 until 만 있으면 다른 쪽은 제한이 없다", () => {
+  assert.equal(shown({ from: "2027-01-01" }, kst("2099-01-01T12:00:00")), true);
+  assert.equal(shown({ from: "2027-01-01" }, kst("2026-12-31T12:00:00")), false);
+  assert.equal(shown({ until: "2027-01-01" }, kst("2000-01-01T12:00:00")), true);
+  assert.equal(shown({ until: "2027-01-01" }, kst("2027-01-02T12:00:00")), false);
+});
+
+test("from·until 형식이 잘못됐거나 from > until 인 항목만 건너뛴다", () => {
+  const now = kst("2027-02-15T12:00:00");
+  const bad = ["2027-02-30", "2027-13-01", "2027-00-10", "2027-2-15", "20270215", "2027/02/15", " 2027-02-15", "2027-02-15T00:00:00",
+    "", "내일", 20270215, null, false, {}, ["2027-02-15"]];
+  for (const value of bad) {
+    for (const key of ["from", "until"]) assert.equal(shown({ [key]: value }, now), false, `${key}=${JSON.stringify(value)}`);
+  }
+  assert.equal(shown({ from: "2027-02-15", until: "2027-02-14" }, now), false);
+  assert.equal(shown({ from: "2027-03-01", until: "2027-01-01" }, now), false);
+  // 윤일은 실제로 있는 날짜만 통과한다
+  assert.equal(shown({ until: "2028-02-29" }, now), true);
+  assert.equal(shown({ until: "2027-02-29" }, now), false);
+  const html = videosHtml(list(video({ title: "깨짐", until: "2027-02-30" }), video({ title: "정상" })), "hexa", "은월", now);
+  assert.deepEqual([...html.matchAll(/<b>(.*?)<\/b>/g)].map((m) => m[1]), ["정상"]);
+});
+
+test("기간이 없는 항목은 now 와 관계없이 같은 결과다", () => {
+  const rules = list(video());
+  const expected = videosHtml(rules, "hexa", "은월");
+  assert.ok(expected.includes("<li>"));
+  for (const now of [0, kst("2099-01-01T00:00:00"), NaN, null, "아님"]) assert.equal(videosHtml(rules, "hexa", "은월", now), expected, String(now));
+});
+
+test("now 가 잘못된 값이면 예외 없이 기간이 있는 항목만 숨긴다", () => {
+  const rules = list(video({ title: "상시" }), video({ title: "부터", from: "2000-01-01" }), video({ title: "까지", until: "9999-12-31" }));
+  for (const now of [NaN, Infinity, 1e20, null, "", "아님", new Date("아님"), {}]) {
+    const html = videosHtml(rules, "hexa", "은월", now);
+    assert.deepEqual([...html.matchAll(/<b>(.*?)<\/b>/g)].map((m) => m[1]), ["상시"], String(now));
+  }
+});
+
 // --- 카드 안 위치 -----------------------------------------------------------------------------
 
 const NOW = Date.parse("2026-12-20T12:00:00+09:00");
@@ -180,6 +258,17 @@ test("카드가 없는 캐릭터에게는 영상도 없다", () => {
   assert.deepEqual([...html.matchAll(/<b>영상-(\w+)<\/b>/g)].map((m) => m[1]), ["event"]);
 });
 
+test("characterPane 은 받은 now 로 표시 기간을 판단한다", () => {
+  const paneAt = (now, rules) => characterPane(CHARACTER, null, new Map(), now, "c0", null, null, { ...BASE_RULES, guideVideos: rules });
+  // 현재 시각을 쓰면 결과가 달라지는 과거·미래 날짜로 확인한다
+  const past = list(video({ title: "지난 영상", until: "2020-01-01" }));
+  assert.ok(paneAt(kst("2020-01-01T12:00:00"), past).includes("지난 영상"));
+  assert.ok(!paneAt(kst("2020-01-02T12:00:00"), past).includes("지난 영상"));
+  const future = list(video({ title: "예정 영상", from: "2099-01-01" }));
+  assert.ok(paneAt(kst("2099-01-01T12:00:00"), future).includes("예정 영상"));
+  assert.ok(!paneAt(kst("2098-12-31T12:00:00"), future).includes("예정 영상"));
+});
+
 test("보일 영상이 없으면 characterPane 출력이 기존과 같다", () => {
   const plain = pane(undefined);
   assert.ok(!plain.includes("가이드 영상"));
@@ -206,7 +295,15 @@ test("web/rules/guide_videos.json 의 모든 항목이 화면에 나올 수 있�
       assert.ok(Array.isArray(v.classes) && v.classes.length > 0 && v.classes.every((c) => typeof c === "string" && c.trim()),
         `${where} classes`);
     }
+    // 기간은 형식만 본다. 오늘과 비교하면 기간이 지난 항목 때문에 정기 수집이 멈춘다
+    for (const key of ["from", "until"]) {
+      if (v[key] === undefined) continue;
+      assert.match(String(v[key]), /^\d{4}-\d{2}-\d{2}$/, `${where} ${key}`);
+      const t = Date.parse(`${v[key]}T00:00:00Z`);
+      assert.ok(typeof v[key] === "string" && Number.isFinite(t) && new Date(t).toISOString().startsWith(v[key]), `${where} ${key}`);
+    }
+    if (v.from !== undefined && v.until !== undefined) assert.ok(v.from <= v.until, `${where} from <= until`);
     // 오타(모르는 필드 이름 등)를 배포 전에 드러낸다
-    for (const key of Object.keys(v)) assert.ok(["topic", "title", "url", "channel", "classes"].includes(key), `${where} ${key}`);
+    for (const key of Object.keys(v)) assert.ok(["topic", "title", "url", "channel", "classes", "from", "until"].includes(key), `${where} ${key}`);
   });
 });

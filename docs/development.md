@@ -231,10 +231,11 @@ node tools/starforce_audit.mjs [data/characters 경로]
 | `ability` / `hyper` | 어빌리티 / 하이퍼스탯 |
 | `upgrade` / `inner` | 강화 효율 / 내실 |
 
-- `js/guidevideos.js`: `TOPICS`, `youtubeId(url)`(`https`의 `youtu.be`·`youtube.com`·`www.`/`m.youtube.com`만, 사용자 정보·기본이 아닌 포트가 있으면 거부, 11자 ID가 아니면 `null`), `startSeconds(url)`(`t` 값 → 초, 알 수 없으면 0), `videosHtml(rules, topic, characterClass)`(잘못된 항목은 건너뛰고 보일 것이 없으면 `""`).
+- `js/guidevideos.js`: `TOPICS`, `youtubeId(url)`(`https`의 `youtu.be`·`youtube.com`·`www.`/`m.youtube.com`만, 사용자 정보·기본이 아닌 포트가 있으면 거부, 11자 ID가 아니면 `null`), `startSeconds(url)`(`t` 값 → 초, 알 수 없으면 0), `videosHtml(rules, topic, characterClass, now)`(잘못된 항목과 표시 기간 밖 항목은 건너뛰고 보일 것이 없으면 `""`).
+- 표시 기간: 항목의 `from`·`until`(`"YYYY-MM-DD"`, 양 끝 포함, 적지 않은 쪽은 제한 없음)을 `challengers.js`의 `kstDate(now)`로 구한 한국 날짜와 비교합니다. `now`는 ms·`Date`·ISO 문자열이고 생략하면 현재 시각입니다. 없는 날짜·문자열이 아닌 값·`from > until`인 항목은 잘못된 항목으로 건너뜁니다. `now`를 날짜로 읽을 수 없으면 기간이 있는 항목만 숨깁니다. 날짜는 화면을 그릴 때 한 번 판단하므로, 페이지를 열어 둔 채 자정을 넘기면 새로고침해야 반영됩니다.
 - 링크는 적어 둔 주소가 아니라 ID와 시작 시각으로 `https://www.youtube.com/watch?v=<ID>`를 다시 만듭니다. 썸네일은 `i.ytimg.com`에서 지연 로딩합니다(방문자 브라우저가 유튜브 이미지 서버에 접속).
 - `render.js`의 `characterPane`이 카드마다 HTML을 만들어 각 카드 함수의 마지막 선택 인자로 넘깁니다. 프리셋이 있는 카드는 `footer`에 붙여 프리셋을 바꿔도 남고, 강화 효율은 `bindUpgrade`가 `.upgrade-box` 안을 통째로 바꾸므로 박스 뒤에 둡니다.
-- 새 카드에 영상을 붙이려면 `TOPICS`, `characterPane`, `_doc`·README·위 표를 함께 고칩니다. `tests/guidevideos.test.mjs`가 실제 목록의 topic·제목·주소·시작 시각·직업 형식을 확인합니다. 이 테스트는 PR(`test.yml`)과 `collect.yml`의 수집 전 단계에서 돕니다. 잘못된 항목이 `main`에 있으면 정기 수집도 멈추므로 PR에서 통과를 확인하고 병합합니다(실패해도 병합을 막는 설정은 없음).
+- 새 카드에 영상을 붙이려면 `TOPICS`, `characterPane`, `_doc`·README·위 표를 함께 고칩니다. `tests/guidevideos.test.mjs`가 실제 목록의 topic·제목·주소·시작 시각·직업·표시 기간 형식을 확인합니다. 오늘 날짜와는 비교하지 않으므로 기간이 지난 항목이 남아 있어도 통과합니다. 이 테스트는 PR(`test.yml`)과 `collect.yml`의 수집 전 단계에서 돕니다. 잘못된 항목이 `main`에 있으면 정기 수집도 멈추므로 PR에서 통과를 확인하고 병합합니다(실패해도 병합을 막는 설정은 없음).
 
 ## 성장 가이드 규칙 바꾸기
 

@@ -310,7 +310,7 @@ export function characterPane(c, guide, eventsById, now, group = JSON.stringify(
   const prefix = `char:${c.basic.character_name}`;
   const errors = c.errors?.length ? `<p class="muted">일부 정보 조회 실패: ${esc(c.errors.join("; ").slice(0, 300))}</p>` : "";
   // 카드별 가이드 영상(목록에 없으면 빈 문자열이라 화면은 그대로다)
-  const video = (topic) => videosHtml(rules?.guideVideos, topic, c.basic.character_class);
+  const video = (topic) => videosHtml(rules?.guideVideos, topic, c.basic.character_class, now);
   // col-side·col-main: PC 넓은 화면(style.css의 min-width:1100px)에서 2단으로 나누는 래퍼. 모바일에서는 스타일이 없어 순서·모양 그대로
   return '<div class="col-side">' + heroCard(c, guide, group) +
     challengersCard(c, rules?.challengers, now, undefined, rules?.level, observed, video("challengers")) +
