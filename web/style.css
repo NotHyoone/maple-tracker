@@ -142,10 +142,17 @@ nav button{padding:8px 6px;font-size:14px}
 .fold-m{color:var(--mut);font-size:13px;margin-left:auto}
 .fold.more > summary{min-height:auto;font-size:13px;color:var(--mut)}
 .hyper-analysis h4,.upgrade-box h4{margin:12px 0 4px;font-size:13px}
-.hyper-analysis .n,.upgrade-box .n{text-align:right;white-space:nowrap}
-.upgrade-box th.n{padding-left:10px}
+.hyper-analysis .n,.upgrade-box .n,.union-box .n{text-align:right;white-space:nowrap}
+.upgrade-box th.n,.union-box th.n{padding-left:10px}
 .hyper-analysis input[type=number],.upgrade-box input[type=number]{width:72px;font:inherit}
-.hyper-analysis label,.upgrade-box label{font-size:13px}
+.hyper-analysis label,.upgrade-box label,.union-box label{font-size:13px}
+/* 유니온 육성 순서: 표·선택 상자·긴 효과 문구가 좁은 화면에서도 카드 안에 들어오게 한다 */
+.union-box .setup-table{margin-top:8px}
+.union-box .setup-table table{min-width:0}
+.union-box td:nth-child(2){word-break:keep-all}
+.union-box label{max-width:100%}
+.union-box select{font:inherit;font-size:16px;color:var(--fg);background:var(--chip);border:1px solid var(--line);border-radius:8px;padding:4px 6px;max-width:100%}
+.union-box .list .r{white-space:normal;text-align:right}
 .btn:disabled{opacity:.4;cursor:default}
 /* 카드 안 가이드 영상: 썸네일(16:9) + 제목·채널 */
 .gv{list-style:none;margin:0;padding:0}
