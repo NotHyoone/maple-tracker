@@ -51,6 +51,14 @@ section{display:none}section.on{display:block}
 nav button:focus-visible,.charsel button:focus-visible{outline:2px solid var(--acc2);outline-offset:-3px}
 .charsel button.on:focus-visible{outline-color:#1d2330}
 .pane{display:none}.pane.on{display:block}
+/* 강화 탭의 안쪽 탭 패널. 캐릭터 패널(.pane)의 2단 배치와 섞이지 않게 따로 둔다 */
+.toolpane{display:none}.toolpane.on{display:block}
+/* 안쪽 탭 5개가 375px에서 한 줄에 보이게 좁히고, 더 좁으면 줄바꿈(가려지는 탭이 없게) */
+#t-sim > .charsel{flex-wrap:wrap;gap:4px}
+#t-sim > .charsel button{padding:6px 10px}
+/* 계정·설정 탭의 소제목 */
+.grp{font-size:14px;color:var(--mut);margin:16px 0 8px}
+.grp:first-child{margin-top:0}
 .preset-heading{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 12px;margin-bottom:8px}
 .preset-heading h2{margin:0}
 .presets{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
@@ -178,9 +186,12 @@ nav button{padding:8px 6px;font-size:14px}
    카드의 margin-bottom이 세로 간격을 맡으므로 row-gap은 0, align-items:start로 옆 카드가 같이 늘어나지 않게 한다. */
 @media (min-width:1100px){
   .top,nav,main{max-width:1280px}
-  .pane.on,#t-event.on,.gpane.on,#t-sim.on,#t-more.on{display:grid;column-gap:12px;row-gap:0;align-items:start}
+  .pane.on,#t-event.on,.gpane.on,#tool-hist.on,#t-more.on{display:grid;column-gap:12px;row-gap:0;align-items:start}
   .pane.on{grid-template-columns:minmax(380px,440px) minmax(0,1fr)}
   #t-event.on{grid-template-columns:repeat(auto-fill,minmax(440px,1fr))}
-  .gpane.on,#t-sim.on,#t-more.on{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .span-all,#t-event.on > p,.gpane.on > :first-child,.gpane.on > :last-child,#t-sim.on > p,#t-more.on > p{grid-column:1/-1}
+  .gpane.on,#tool-hist.on,#t-more.on{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .span-all,#t-event.on > p,.gpane.on > :first-child,.gpane.on > :last-child,#tool-hist.on > :first-child,#t-more.on > p{grid-column:1/-1}
+  /* 강화 탭의 시뮬레이터는 한 번에 한 장이라 읽기 좋은 폭으로 가운데 둔다 */
+  #t-sim > .charsel{justify-content:center}
+  .sim-tools{max-width:760px;margin:0 auto}
 }

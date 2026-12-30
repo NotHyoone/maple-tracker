@@ -17,8 +17,8 @@ GitHub Actions (매일 07:41 / 12:41 / 17:41 / 22:41 KST)
 
 - `collector/`: 수집·분석 (Python 3.11+, 표준 라이브러리만)
 - `web/`: 화면. 브라우저가 `data/app.json`을 읽어 그립니다(빌드 도구 없는 바닐라 JS).
-  - `js/app.js` 진입점, `js/tabs.js` 탭 선택·저장·키보드 이동(WAI-ARIA Tabs), `js/render.js` 캐릭터·이벤트·계정 탭, `js/goals.js` 목표 탭(목표 저장·카드·추가 폼), `js/goalresults.js` 목표별 계산 + 표시, `js/pricecard.js` 목표 탭의 시세·설정 프리셋 카드, `js/historytab.js` 기록 탭
-  - `js/union.js` 계정 탭 "유니온 육성 순서" 카드(HTML·기준 캐릭터 선택), `js/calc/union.js` 그 계산(순수 함수, 아래 "유니온 육성 순서")
+  - `js/app.js` 진입점, `js/tabs.js` 탭 선택·저장·키보드 이동(WAI-ARIA Tabs, 아래 "탭 구조"), `js/render.js` 캐릭터·이벤트·계정·설정 탭, `js/goals.js` 목표 탭(목표 저장·카드·추가 폼), `js/goalresults.js` 목표별 계산 + 표시, `js/pricecard.js` 목표 탭의 시세·설정 프리셋 카드, `js/historytab.js` 강화 탭의 내 기록
+  - `js/union.js` 계정·설정 탭 "유니온 육성 순서" 카드(HTML·기준 캐릭터 선택), `js/calc/union.js` 그 계산(순수 함수, 아래 "유니온 육성 순서")
   - `js/guidevideos.js` 캐릭터 탭 카드의 가이드 영상(주소 해석·HTML, 순수 함수, 아래 "가이드 영상")
   - `js/format.js` 숫자·날짜 포맷, `js/store.js` 브라우저 저장소
   - `js/tiles.js` "작은 제목 + 큰 숫자" 타일(`.kv`) 공통 헬퍼 (아래 "수치 표시 원칙")
@@ -26,7 +26,7 @@ GitHub Actions (매일 07:41 / 12:41 / 17:41 / 22:41 KST)
   - `js/upgrade.js` 캐릭터 탭 "강화 효율" 카드(HTML 생성·옵션 저장·이벤트 연결), `js/calc/upgrade.js` 그 계산
   - `js/hexaeff.js` 강화 효율 카드의 HEXA 절(HTML·비중 저장·이벤트, `upgrade.js`는 연결만), `js/calc/hexaeff.js` 그 계산(순수 함수, 아래 "HEXA 강화 코어 효율")
   - `js/eventvalue.js` 이벤트 추천 행의 "보상 가치" 타일(빈 자리 HTML·지연 채우기), `js/calc/eventvalue.js` 그 환산(순수 함수)
-  - `js/sim.js` 시뮬 탭(카드 목록 `CARDS`, 클릭·변경 이벤트를 root 에 한 번만 위임), `js/simsf.js` 스타포스 시뮬레이터 카드(폼·표시), `js/calc/simstarforce.js` 그 순수 계산, `js/simcube.js` 큐브 시뮬레이터 카드, `js/calc/simcube.js` 그 순수 계산, `js/simflame.js` 환생의 불꽃 시뮬레이터 카드, `js/calc/simflame.js` 그 순수 계산, `js/simhexastat.js` 헥사 스탯 시뮬레이터 카드, `js/calc/simhexastat.js` 그 순수 계산 (아래 "시뮬 탭")
+  - `js/enhancetab.js` 강화 탭(안쪽 탭과 예전 저장값 연결), `js/sim.js` 강화 탭의 시뮬레이터(카드 목록 `CARDS`, 클릭·변경 이벤트를 root 에 한 번만 위임), `js/simsf.js` 스타포스 시뮬레이터 카드(폼·표시), `js/calc/simstarforce.js` 그 순수 계산, `js/simcube.js` 큐브 시뮬레이터 카드, `js/calc/simcube.js` 그 순수 계산, `js/simflame.js` 환생의 불꽃 시뮬레이터 카드, `js/calc/simflame.js` 그 순수 계산, `js/simhexastat.js` 헥사 스탯 시뮬레이터 카드, `js/calc/simhexastat.js` 그 순수 계산 (아래 "강화 탭")
   - `js/calc/` 계산 로직(레벨·HEXA·심볼·스타포스·잠재능력·운 비교·시세·추가옵션 환산·강화 효율)
   - `rules/` 게임 수치표 ([출처](rules-sources.md))
 - `tools/`: 개발용 점검 도구(사이트로 복사되지 않음). `starforce_audit.mjs`는 스타포스 증가표 점검(읽기 전용)
@@ -117,6 +117,13 @@ node tools/starforce_audit.mjs [data/characters 경로]
 - `Run workflow`(수동 실행)는 `--full`로 돌아 하루 1회 캐시를 무시하고 모두 다시 조회합니다.
 - 호출 한도를 넘으면(`NexonQuotaError`) 불완전한 데이터로 기존 데이터를 덮어쓰지 않습니다.
 
+## 탭 구조
+
+- 큰 탭은 `캐릭터`(`t-char`) · `이벤트 N`(`t-event`) · `목표`(`t-goal`) · `강화`(`t-sim`) · `계정·설정`(`t-more`) 순서입니다. 고른 탭은 `tab:main`에 id로 저장합니다. 큰 탭이던 "기록"(`t-hist`)의 저장값은 `enhancetab.js`의 `migrateTabs`가 강화 탭의 내 기록으로 한 번 연결합니다.
+- 안쪽 탭은 캐릭터 선택(`tab:character`), 목표를 볼 캐릭터(`tab:goalchar`), 강화 도구(`tab:sim`)입니다.
+- `setupTabs`의 선택 인자 `onChange`는 사용자가 클릭·키보드로 다른 탭을 고를 때만 부릅니다. 큰 탭만 이것으로 화면을 맨 위로 옮깁니다(첫 표시·저장값 복원·안쪽 탭은 옮기지 않음).
+- `계정·설정` 탭은 `render.js`의 `moreTabHtml`이 `계정`·`소식·설정` 소제목으로 묶고, 카드가 없는 묶음은 소제목을 만들지 않습니다.
+
 ## 전투력 보스/사냥 보기 (캐릭터 탭 첫 카드)
 
 첫 카드의 헤드라인 전투력과 추이 그래프를 보스 세팅 또는 사냥 세팅의 날만으로 보여 줍니다(나머지 지표는 그대로). 분류·검증은 `web/js/power.js`의 순수 함수(`powerDays` 등)이고 HTML은 `render.js`의 `heroInnerHtml`, 이벤트는 `bindPower`(앱 초기화에서 `bindUpgrade`처럼 root에 이벤트 위임)입니다.
@@ -132,7 +139,7 @@ node tools/starforce_audit.mjs [data/characters 경로]
   - 선택한 모드에 날이 하나도 없으면 헤드라인은 현재 상태창 전투력과 `(세팅 미확인)`, 그래프는 전체 기록을 그립니다(구분된 기록이 있었다면 그 안내 문구 포함).
 - **카드의 "지금 적용 중"**: 최신 기록의 `presets`를 쓰고, 항목이 없으면 `latest.json`의 `item_preset_no`·`ability.preset_no`·`hyper_stat.preset_no`입니다.
 
-## 유니온 육성 순서 (계정 탭)
+## 유니온 육성 순서 (계정·설정 탭)
 
 다음 등급까지 누구를 키우면 기준 캐릭터의 데미지가 필요 경험치당 가장 많이 오르는지 보여 줍니다. 저장된 `app.json`(`roster`, `account`, `characters`, `observed_exp`)과 `web/rules/union.json`·`level.json`만 쓰므로 수집기와 API 호출은 바뀌지 않습니다. 계산은 `web/js/calc/union.js`, 화면은 `web/js/union.js`이며, `union.json`을 못 읽으면 `null`이라 카드만 빠집니다. `roster`에 `account.world_name` 월드의 캐릭터가 없거나 규칙 형식이 깨져도(`parseRules`가 `null`) 카드가 없습니다. 수치 출처와 미확인 항목은 [rules-sources.md](rules-sources.md#유니온-unionjson).
 
@@ -197,7 +204,7 @@ node tools/starforce_audit.mjs [data/characters 경로]
 - 원본 사용 기록(아이템 이름, 시각, 기록 ID). `data/history/YYYY-MM.json`에는 날짜별 집계 숫자만 저장합니다(예: 17성 시도 12회 → 성공 2, 파괴 1).
 - 업적 이름·설명
 
-## 기록 탭의 비교 방법
+## 내 기록의 비교 방법
 
 - 스타포스는 2025-04-01 이후, 이벤트·찬스타임·슈페리얼을 뺀 기록만 비교합니다.
 - 잠재능력은 천장 확정·미라클 타임을 뺍니다(강화 효율의 잠재 재설정은 천장을 반영한 평균 상승 확률만 씁니다).
@@ -331,11 +338,11 @@ node tools/starforce_audit.mjs [data/characters 경로]
 - 세트 효과 응답(`set_effect[]`의 `set_name`, `total_set_count`, `set_effect_info[]`, `set_option_full[]`의 `set_count`·`set_option`)과 장비의 `item_total_option` 키는 문서 기준 추정이라, 로그에 실제 응답 구조(값은 제외)와 대응표 개수 불일치를 남깁니다.
 - 로그는 공개 저장소의 Actions에 남으므로 ocid·API 키·계정 정보는 출력하지 않고, 예외 문구의 ocid는 `***`로 가립니다. 로그에는 시작 시 보스 프리셋(링크·유니온 번호 포함), 날짜별 적용 프리셋(링크 0은 `프리셋과 다름`)·전투력·식 비율(버프 판별용)·재구성 식 비율(실제 전투력 ÷ f(적용 중 세팅의 재구성 상태창), 계산할 수 없으면 이유만), 기준일과 A·B 쌍마다 사냥·보스 세팅의 출처별 합계(장비/세트 효과/링크/어빌리티/하이퍼스탯/유니온/심볼의 주스탯·부스탯·공마 a·p·b와 데미지·보공·크뎀, 0은 생략하고 출처를 더하면 합계와 같음, 숫자만 출력), A·B 계산값·실제값과 실제값 출처(`날짜 조회`/`수집 기록`)·오차%, 재구성과 실제 상태창의 항목별 비교(보스 날짜가 보스 세팅일 때만, 아니면 생략 이유), 두 날의 보스 프리셋 장비 차이, 모르는 문구, 바뀐 세트의 효과 문구가 있습니다.
 
-## 시뮬 탭 (스타포스 강화·큐브·환생의 불꽃·헥사 스탯 시뮬레이터)
+## 강화 탭 (스타포스 강화·큐브·환생의 불꽃·헥사 스탯 시뮬레이터, 내 기록)
 
 화면만 있고 수집기·API는 바뀌지 않습니다(호출 변화 없음). 시작 상태는 수집 데이터가 아니라 폼에 직접 입력합니다.
 
-- **구조**: `js/sim.js`의 `renderSimTab(root, ctx)`가 `CARDS`의 카드를 접이식 카드(`foldCard`, id `sim:<카드id>`)로 그립니다. 카드는 `{ id, title, body(ctx), bind(root, ctx) }`이고 `bind`는 `{ act(동작), change(), dispose() }`를 돌려줍니다. 버튼은 `data-sim-act="<카드id>:<동작>"`, 입력은 `data-sim-in="<카드id>:<이름>"`, 출력 영역은 `data-sim-out`입니다. 클릭·변경은 root 에 한 번 위임하고, 다시 그리면 이전 리스너를 떼고 컨트롤러를 `dispose()`합니다(중복 바인딩·남은 자동 실행 방지). 카드를 더 붙일 때는 새 모듈을 만들어 `CARDS`에 넣습니다.
+- **구조**: `js/sim.js`의 `renderSimTab(root, ctx)`가 `CARDS`의 카드를 접기 없는 카드로 그리고 카드마다 패널(`.toolpane`, id `tool-<카드id>`)로 감쌉니다. `js/enhancetab.js`의 `renderEnhanceTab`이 이 패널들과 `내 기록`(`tool-hist`, `renderHistoryTab`)에 안쪽 탭을 붙여 하나만 보이게 합니다(저장 키 `tab:sim`). 패널은 숨겨도 남아 있어 다른 안쪽 탭을 다녀와도 입력·결과와 자동 실행이 유지되고, 시뮬레이터와 내 기록 중 한쪽 렌더링이 실패해도 다른 쪽은 보입니다. 카드는 `{ id, title, body(ctx), bind(root, ctx) }`이고 `bind`는 `{ act(동작), change(), dispose() }`를 돌려줍니다. 버튼은 `data-sim-act="<카드id>:<동작>"`, 입력은 `data-sim-in="<카드id>:<이름>"`, 출력 영역은 `data-sim-out`입니다. 클릭·변경은 root 에 한 번 위임하고, 다시 그리면 이전 리스너를 떼고 컨트롤러를 `dispose()`합니다(중복 바인딩·남은 자동 실행 방지). 카드를 더 붙일 때는 새 모듈을 만들어 `CARDS`에 넣습니다(안쪽 탭의 짧은 이름은 `sim.js`의 `TAB_LABELS`, 없으면 카드 제목).
 - **계산**(`js/calc/simstarforce.js`, DOM·전역 난수 없음): `starforceStep(rules, state, input, random)` → `{state, event}`(1회 시도, 원래 state는 바꾸지 않음), `runUntil(rules, state, input, random, {maxSteps})` → `{state, steps, reached, capped}`(목표 도달 또는 maxSteps에서 멈춤, 이어 부르면 이어서 진행해 청크 실행에 쓰임), `inputError(rules, {level, star, target})`(이유 문자열 또는 null), `normalizeInput`(저장값 정리), `newState(star)`. 난수 함수는 호출하는 쪽이 넘기고 테스트는 `rng32(seed)`를 씁니다. state 는 `{star, attempts, meso, destroys, itemsUsed, successes, fails, log}`(log 는 최근 20개), event 는 `{from, to, result: success|keep|destroy, cost}`입니다.
 - **규칙은 `calc/starforce.js`와 같습니다**: `random()` 한 번으로 `x < success`면 `nextStar`(1+1·목표 상한 포함), `x < success + destroy`면 파괴(`trace`의 흔적 성급으로, 같은 장비 n개 소모), 아니면 유지(15성 이상도 하락 없음). 확률·비용은 `odds`·`attemptCost`를 그대로 씁니다. 이는 `simulate()`의 판정 순서와 같고 `expected()`의 점화식과 같은 모델입니다. 사용 메소(`meso`)는 시도 비용만이고 복구용 장비는 `itemsUsed` 개수로 따로 세어 `expected().meso`·`items`와 같은 구분입니다.
 - **카드 동작**(`js/simsf.js`): 입력을 바꾸면(`change`) 값을 `store`(키 `sim:starforce`)에 저장하고 상태를 처음부터 다시 시작합니다. 시뮬 상태는 메모리에만 있습니다. 이벤트와 스타캐치는 저장하지 않습니다(예전 저장값이 있어도 무시): 이벤트는 화면을 열 때마다 `detectStarforceEvents`로 진행 중인 이벤트를 미리 체크하고(폼에 감지된 이벤트 한 줄 표시), 체크를 바꾸면 그 화면에서만 유효합니다. 스타캐치 배율은 2026-03-19부터 항상 적용이라 `starcatch: true`로 고정하고 체크박스를 두지 않습니다. 잘못된 입력은 이유만 표시하고 버튼은 동작하지 않습니다. 기대값 비교는 입력 변경·초기화 때 `expected()`를 한 번 계산해 둔 값(시작 성급→목표)을 씁니다.

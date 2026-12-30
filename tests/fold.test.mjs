@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { bindFolds, fold, foldCard, foldState } from "../web/js/fold.js";
 import { esc } from "../web/js/format.js";
 import { load, save } from "../web/js/store.js";
-import { accountCard, backupCard, characterPane, eventCard, rosterCard } from "../web/js/render.js";
+import { accountCard, backupCard, characterPane, eventCard, moreTabHtml, rosterCard, updatesCard } from "../web/js/render.js";
 import { renderGoalsTab } from "../web/js/goals.js";
 
 function mockStorage(t) {
@@ -293,4 +293,27 @@ test("목표 추가 접기는 이름별로 구분하고 한 캐릭터의 저장 
   renderGoalsTab(root, ctx);
   assert.match(root.innerHTML, /data-fold="goal:add:본캐"><summary>/);
   assert.match(root.innerHTML, /data-fold="goal:add:부캐" open><summary>/);
+});
+
+test("계정·설정 탭: 계정과 소식·설정 소제목 아래 카드를 순서대로 두고 출처 문구로 끝남", (t) => {
+  mockStorage(t);
+  const html = moreTabHtml([rosterCard([{ character_name: "본캐", character_level: 265 }]), "", accountCard({ achievement: { count: 1 } })],
+    [updatesCard([{ title: "공지", url: "https://example.com", date: "2026-12-01" }]), backupCard(true)]);
+  const positions = [">계정</h2>", "내 계정 캐릭터", "업적", ">소식·설정</h2>", "업데이트 공지", "내 설정 백업", "Data based on NEXON Open API"]
+    .map((s) => html.indexOf(s));
+  assert.ok(positions.every((pos, i) => pos >= 0 && (!i || pos > positions[i - 1])), String(positions));
+  assert.equal((html.match(/<h2 class="grp span-all">/g) ?? []).length, 2);
+  assert.match(html, /<p class="muted">Data based on NEXON Open API<\/p>$/);
+});
+
+test("계정·설정 탭: 카드가 없는 묶음은 소제목을 만들지 않음", (t) => {
+  mockStorage(t);
+  const noAccount = moreTabHtml([rosterCard([]), "", accountCard(undefined)], [updatesCard([]), backupCard(true)]);
+  assert.doesNotMatch(noAccount, />계정<\/h2>/);
+  assert.match(noAccount, />소식·설정<\/h2>/);
+  const none = moreTabHtml([rosterCard(undefined), ""], []);
+  assert.equal(none, '<p class="muted">Data based on NEXON Open API</p>');
+  const oneCard = moreTabHtml(["", "", "<div>카드</div>"], [""]);
+  assert.match(oneCard, /^<h2 class="grp span-all">계정<\/h2><div>카드<\/div><p/);
+  assert.doesNotMatch(oneCard, /소식·설정/);
 });

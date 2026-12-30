@@ -402,6 +402,15 @@ export function updatesCard(updates) {
   return foldCard({ id: "acct:updates", title: "업데이트 공지", body });
 }
 
+/** 계정·설정 탭: 소제목 아래 카드 묶음. 카드가 하나도 없는 묶음은 소제목도 만들지 않는다 */
+export function moreTabHtml(accountCards, settingCards) {
+  const group = (title, cards) => {
+    const body = cards.join("");
+    return body ? `<h2 class="grp span-all">${title}</h2>${body}` : "";
+  };
+  return group("계정", accountCards) + group("소식·설정", settingCards) + '<p class="muted">Data based on NEXON Open API</p>';
+}
+
 export function backupCard(storageOk) {
   const body = `<p class="muted">목표·시세 같은 설정은 이 기기의 브라우저에만 저장됩니다. 다른 기기로 옮기거나 브라우저 데이터를 지우기 전에 내보내 두세요.</p>
 ${storageOk ? "" : '<p class="err">이 브라우저에서는 저장이 차단되어 있어(사생활 보호 모드 등) 설정이 유지되지 않습니다.</p>'}

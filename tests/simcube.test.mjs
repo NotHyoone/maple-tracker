@@ -575,11 +575,11 @@ function setup({ stored, random, chunk, autoCap } = {}) {
 
 const savedOf = (s) => JSON.parse(s.values.get(`maple-tracker:${KEY}`));
 
-test("탭 HTML: 접이식 카드·버튼·입력이 그려지고 저장값은 이스케이프·검증된다", () => {
+test("탭 HTML: 카드·버튼·입력이 그려지고 저장값은 이스케이프·검증된다", () => {
   const s = setup({ stored: { kind: "additional", part: '"><img src=x onerror=1>', level: '"><script>1</script>', from: "unique", target: "<b>", cond: "boss", stat: "LUK", min: 30 } });
   s.render();
   const h = s.root.innerHTML;
-  assert.match(h, /<details class="card fold" data-fold="sim:cube" open>/);
+  assert.match(h, /<div class="toolpane" id="tool-cube"><div class="card"><h2>잠재능력·에디셔널 큐브<\/h2>/);
   assert.match(h, /<h2>잠재능력·에디셔널 큐브<\/h2>/);
   for (const act of ["step", "auto", "stop", "reset"]) assert.match(h, new RegExp(`data-sim-act="cube:${act}"`));
   assert.match(h, /1회 재설정/); assert.match(h, /조건까지 자동/); assert.match(h, /초기화/);
@@ -595,7 +595,7 @@ test("탭 HTML: 접이식 카드·버튼·입력이 그려지고 저장값은 �
   assert.match(h, /<option value="LUK" selected>/);
   assert.match(h, /확률표는 공식 확률 검색에서 받은 부위·레벨만 있습니다\(<code>python -m collector\.fetch_potential<\/code>로 추가\)/);
   // 스타포스 카드도 같은 탭에 함께 그려진다
-  assert.match(h, /data-fold="sim:sf"/);
+  assert.match(h, /id="tool-sf"/);
 });
 
 test("확률표가 없으면 카드는 안내만 보이고 아무 동작도 하지 않는다", () => {
