@@ -1,4 +1,10 @@
 {
  "_doc": "캐릭터 탭 카드 본문 맨 아래에 보이는 유튜브 가이드 영상 목록(web/js/guidevideos.js). videos의 항목은 {topic, title, url, channel?, classes?} 객체다. topic(필수)은 영상을 넣을 카드로 event(이벤트로 성장하기)·challengers(챌린저스 시즌 스펙업)·hexa(HEXA 코어)·symbol(심볼)·item(장비)·ability(어빌리티)·hyper(하이퍼스탯)·upgrade(강화 효율)·inner(내실) 중 하나다. title(필수)은 화면에 보일 제목, url(필수)은 https 유튜브 주소(watch?v=, youtu.be/, shorts/, live/)이고 t=90, t=1m30s 같은 시작 시각을 붙일 수 있다. channel(선택)은 채널 이름, classes(선택)는 직업 이름 목록으로 적으면 그 직업 캐릭터에게만 보인다. 같은 영상을 여러 카드에 넣으려면 항목을 나눠 적고, 화면 순서는 파일 순서다. 저장소가 공개면 이 목록도 공개되므로 일부 공개 영상 주소는 넣지 않는다.",
- "videos": []
+ "videos": [
+  {"topic": "challengers", "title": "시즌 5 그랜드마스터 세팅 완벽 공략", "url": "https://youtu.be/lOurogZM39s", "channel": "지명"},
+  {"topic": "challengers", "title": "로드 투 그랜드마스터 3주차 가이드", "url": "https://youtu.be/cm9xLIWe3tA", "channel": "지명"},
+  {"topic": "item", "title": "환산 4만부터 12만까지, 보스 구간별 세팅 총 공략", "url": "https://youtu.be/AWHJ7mvEoKQ", "channel": "지명"},
+  {"topic": "item", "title": "플라즈마 하트의 구간과 효율 분석", "url": "https://youtu.be/LyMGhqdNSUw", "channel": "지명", "classes": ["듀얼블레이더"]},
+  {"topic": "upgrade", "title": "23성 이상 스타포스 효율 공략 (2025년 3월)", "url": "https://youtu.be/6N8mSvp3WYs", "channel": "지명"}
+ ]
 }
