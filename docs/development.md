@@ -19,6 +19,7 @@ GitHub Actions (매일 07:41 / 12:41 / 17:41 / 22:41 KST)
 - `web/`: 화면. 브라우저가 `data/app.json`을 읽어 그립니다(빌드 도구 없는 바닐라 JS).
   - `js/app.js` 진입점, `js/tabs.js` 탭 선택·저장·키보드 이동(WAI-ARIA Tabs, 아래 "탭 구조"), `js/render.js` 캐릭터·이벤트·계정·설정 탭, `js/goals.js` 목표 탭(목표 저장·카드·추가 폼), `js/goalresults.js` 목표별 계산 + 표시, `js/pricecard.js` 목표 탭의 시세·설정 프리셋 카드, `js/historytab.js` 강화 탭의 내 기록
   - `js/union.js` 계정·설정 탭 "유니온 육성 순서" 카드(HTML·기준 캐릭터 선택), `js/calc/union.js` 그 계산(순수 함수, 아래 "유니온 육성 순서")
+  - `js/eventfilter.js` 이벤트 탭의 분류 필터(버튼 HTML·클릭 연결, 아래 "이벤트 탭 구성")
   - `js/charview.js` 캐릭터 탭의 `할 일`/`스펙` 전환(버튼·화면 HTML·저장·이벤트, 아래 "캐릭터 탭 구성")
   - `js/guidevideos.js` 캐릭터 탭 카드의 가이드 영상(주소 해석·HTML, 순수 함수, 아래 "가이드 영상")
   - `js/format.js` 숫자·날짜 포맷, `js/store.js` 브라우저 저장소
@@ -124,6 +125,12 @@ node tools/starforce_audit.mjs [data/characters 경로]
 - 안쪽 탭은 캐릭터 선택(`tab:character`), 목표를 볼 캐릭터(`tab:goalchar`), 강화 도구(`tab:sim`)입니다. 캐릭터 탭의 `할 일`/`스펙`은 탭이 아니라 누름 버튼입니다(아래 "캐릭터 탭 구성").
 - `setupTabs`의 선택 인자 `onChange`는 사용자가 클릭·키보드로 다른 탭을 고를 때만 부릅니다. 큰 탭만 이것으로 화면을 맨 위로 옮깁니다(첫 표시·저장값 복원·안쪽 탭은 옮기지 않음).
 - `계정·설정` 탭은 `render.js`의 `moreTabHtml`이 `계정`·`소식·설정` 소제목으로 묶고, 카드가 없는 묶음은 소제목을 만들지 않습니다.
+
+## 이벤트 탭 구성 (`web/js/eventfilter.js`, `web/js/render.js`의 `eventCard`)
+
+- **순서**: 곧 끝나는 이벤트(`endingSoonCard`, 필터와 관계없이 표시) → 분류 필터 버튼 → 이벤트 카드. 진행 중인 이벤트가 없으면 안내 한 줄만 둡니다.
+- **분류 필터**: `eventFilterHtml`이 `전체 N`과 현재 이벤트의 `category_names`에 있는 분류·개수를 많은 순(같으면 먼저 나온 순)으로 만들고, 분류가 하나도 없으면 빈 문자열입니다. 하나만 고르며 다시 누르면 전체입니다. 저장하지 않습니다(새로고침하면 전체). `bindEventFilter`(root에 click 위임, 다시 부르면 이전 리스너를 뗌)는 카드를 다시 그리지 않고 `data-ev-cats`(JSON 배열)를 보고 `hidden`만 바꿔 보상 펼침 상태를 유지하며, 결과 개수를 `aria-live` 문구로 알립니다.
+- **보상 접기**: 보상 타일·기타 보상 개수·`highlights` 목록은 `보상 보기` `details`(기본 접힘)에 넣고, 접힌 줄에 `REWARD_AREAS` 순서의 분야 이름을 보입니다. 넣을 것이 없으면 만들지 않습니다. 펼침 상태는 저장하지 않으므로 `data-fold`를 붙이지 않습니다.
 
 ## 캐릭터 탭 구성 (`web/js/render.js`의 `characterPane`, `web/js/charview.js`)
 

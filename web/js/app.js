@@ -7,6 +7,7 @@ import {
 } from "./render.js";
 import { bindPower } from "./power.js";
 import { bindCharView } from "./charview.js";
+import { eventFilterHtml, bindEventFilter } from "./eventfilter.js";
 import { bindHyperStat } from "./hyperstat.js";
 import { bindChallengers } from "./challengers.js";
 import { bindUpgrade } from "./upgrade.js";
@@ -107,7 +108,7 @@ function render(d) {
 
   $("#app").innerHTML = `
 <section id="t-char"><div class="charsel">${sel}</div>${panes || '<p class="muted">수집된 캐릭터가 없습니다.</p>'}</section>
-<section id="t-event">${endingSoonCard(d.events, now)}${d.events.map((ev) => eventCard(ev, now)).join("") || '<p class="muted">진행 중인 이벤트가 없습니다.</p>'}</section>
+<section id="t-event">${endingSoonCard(d.events, now)}${eventFilterHtml(d.events)}${d.events.map((ev) => eventCard(ev, now)).join("") || '<p class="muted">진행 중인 이벤트가 없습니다.</p>'}</section>
 <section id="t-goal"></section>
 <section id="t-sim"></section>
 <section id="t-more">${moreTabHtml([rosterCard(d.roster), unionCardHtml(d), accountCard(d.account)], [updatesCard(d.updates), backupCard(store.available())])}</section>`;
@@ -131,6 +132,7 @@ function render(d) {
   bindUnion(app, d);
   bindPower(app, charsByGroup, (c, state) => heroInnerHtml(c, d.guides[c.basic.character_name], state));
   bindCharView(app);
+  bindEventFilter(app);
 }
 
 loadData().then(render).catch((err) => {

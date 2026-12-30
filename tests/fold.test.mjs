@@ -162,9 +162,11 @@ test("계정 요약은 펼치고 공격대 효과는 묶음 제목에만 표시"
   assert.doesNotMatch(html, /점령 효과/);
 });
 
-test("이벤트 강조 5개는 앞 3개와 상태를 저장하지 않는 외 2개로 나뉨", () => {
+test("이벤트 강조 5개는 상태를 저장하지 않는 보상 접기 안에 한 번에 모두 보임", () => {
   const html = eventCard({ highlights: ["하나", "둘", "셋", "넷", "<다섯>"] }, 0);
-  assert.match(html, /<ul class="hl"><li>하나<\/li><li>둘<\/li><li>셋<\/li><\/ul><details class="fold more"><summary>외 2개<\/summary><ul class="hl"><li>넷<\/li><li>&lt;다섯&gt;<\/li><\/ul><\/details>/);
+  assert.match(html, /<div class="fold-b"><ul class="hl"><li>하나<\/li><li>둘<\/li><li>셋<\/li><li>넷<\/li><li>&lt;다섯&gt;<\/li><\/ul><\/div><\/details>/);
+  assert.equal((html.match(/<details/g) ?? []).length, 1);
+  assert.doesNotMatch(html, /fold more|외 2개/);
   assert.doesNotMatch(html, /data-fold/);
 });
 
