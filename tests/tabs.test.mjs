@@ -140,3 +140,41 @@ test("탭: 중첩된 두 묶음은 서로 간섭하지 않음", () => withStorag
   assert.equal(stored("tab:main"), "t-goal");
   assert.equal(stored("tab:character"), "c1");
 }));
+
+test("탭: 처음 표시와 저장된 탭 복원 때는 알리지 않고, 클릭·키보드로 다른 탭을 고를 때만 알림", () => {
+  for (const saved of [{}, { "tab:main": "c" }, { "tab:main": "gone" }]) {
+    withStorage(saved, () => {
+      const t = makeTabs(["a", "b", "c"]);
+      const changed = [];
+      setupTabs(t.group, t.panes, "tab:main", "화면", (id) => changed.push(id));
+      assert.deepEqual(changed, []);
+    });
+  }
+  withStorage({}, () => {
+    const t = makeTabs(["a", "b", "c"]);
+    const changed = [];
+    setupTabs(t.group, t.panes, "tab:main", "화면", (id) => changed.push(id));
+    t.btns[0].dispatch("click");               // 이미 고른 탭
+    press(t.btns[0], "Home");                  // 이미 첫 탭
+    press(t.btns[0], "ArrowDown");             // 다루지 않는 키
+    press(t.btns[0], "ArrowRight", { altKey: true });
+    assert.deepEqual(changed, []);
+    t.btns[1].dispatch("click");
+    press(t.btns[1], "ArrowRight");
+    press(t.btns[2], "Home");
+    t.btns[0].dispatch("click");
+    assert.deepEqual(changed, ["b", "c", "a"]);
+  });
+});
+
+test("탭: 안쪽 탭을 바꿔도 큰 탭의 알림은 울리지 않음", () => withStorage({}, () => {
+  const main = makeTabs(["t-char", "t-goal"]), sel = makeTabs(["c0", "c1"]);
+  let moved = 0;
+  setupTabs(main.group, main.panes, "tab:main", "화면", () => { moved += 1; });
+  setupTabs(sel.group, sel.panes, "tab:character", "캐릭터 선택");
+  sel.btns[1].dispatch("click");
+  press(sel.btns[1], "ArrowLeft");
+  assert.equal(moved, 0);
+  main.btns[1].dispatch("click");
+  assert.equal(moved, 1);
+}));

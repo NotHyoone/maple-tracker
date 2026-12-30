@@ -193,10 +193,13 @@ export function challengersCard(c, rules, now, storage, levelRules = null, obser
   const today = kstDate(t);
   const id = `char:${name}:challengers`;
   const level = Number.isFinite(c.basic.character_level) ? c.basic.character_level : null;
+  // 자주 보지 않는 내용은 "시즌 정보" 접기 하나에 모은다(넣을 것이 없으면 접기도 없다)
+  const seasonInfo = tiersHtml(rules.tiers, rules.goal_tier, `${id}:tiers-more`) + shopHtml(rules.shop_priority) +
+    noticesHtml(rules.notices) + unverifiedHtml(rules.unverified);
   const body = missionHtml(info.season, today) + phaseHtml(rules.phases, today, level, { name, start: info.start }, storage) +
+    weeklyHtml(rules.weekly, name, t, storage) +
     bossHtml(c, rules.boss, levelRules, observed, info.season.mission_end, today) +
-    tiersHtml(rules.tiers, rules.goal_tier, `${id}:tiers-more`) + weeklyHtml(rules.weekly, name, t, storage) +
-    shopHtml(rules.shop_priority) + noticesHtml(rules.notices) + unverifiedHtml(rules.unverified) + videos;
+    (seasonInfo ? fold({ id: `${id}:season-info`, title: "시즌 정보", body: seasonInfo }) : "") + videos;
   const meta = rules.goal_tier ? `목표 ${esc(rules.goal_tier)}` : "";
   return foldCard({ id, title: "챌린저스 시즌 스펙업", meta, open: true, body });
 }

@@ -1,4 +1,4 @@
-// 기록 탭: 스타포스·잠재능력 사용 기록을 기댓값과 비교 ("내 운")
+// 강화 탭의 내 기록: 스타포스·잠재능력 사용 기록을 기댓값과 비교 ("내 운")
 import { esc, fmtNum, fmtInt, fmtSmall } from "./format.js";
 import { fold, foldState } from "./fold.js";
 import { starforceLuck, potentialLuck, luckText } from "./calc/luck.js";

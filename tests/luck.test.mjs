@@ -104,7 +104,7 @@ test("메멘토·펄스 인핸서는 비교 제외, 이름이 정확한 큐브�
   assert.equal(tierRatesFor(PM, "additional", "카르마 화이트 에디셔널 큐브").epic, 0.019608);
 });
 
-test("기록 탭 성급별 표: 첫 줄은 thead 의 열 머리글, 값은 tbody", () => {
+test("내 기록 성급별 표: 첫 줄은 thead 의 열 머리글, 값은 tbody", () => {
   const root = { innerHTML: "" };
   renderHistoryTab(root, { history: { "2026-03-18": noCatchResult }, history_state: { oldest: "2026-03-18" },
     rules: { starforce: SF, potentialMeta: PM } });

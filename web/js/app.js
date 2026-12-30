@@ -3,17 +3,18 @@ import { esc } from "./format.js";
 import { bindFolds } from "./fold.js";
 import * as store from "./store.js";
 import {
-  characterPane, heroInnerHtml, eventCard, endingSoonCard, rosterCard, accountCard, updatesCard, backupCard,
+  characterPane, heroInnerHtml, eventCard, endingSoonCard, rosterCard, accountCard, updatesCard, backupCard, moreTabHtml,
 } from "./render.js";
 import { bindPower } from "./power.js";
+import { bindCharView } from "./charview.js";
+import { eventFilterHtml, bindEventFilter } from "./eventfilter.js";
 import { bindHyperStat } from "./hyperstat.js";
 import { bindChallengers } from "./challengers.js";
 import { bindUpgrade } from "./upgrade.js";
 import { bindEventValue } from "./eventvalue.js";
 import { unionCardHtml, bindUnion } from "./union.js";
 import { renderGoalsTab } from "./goals.js";
-import { renderHistoryTab } from "./historytab.js";
-import { renderSimTab } from "./sim.js";
+import { migrateTabs, renderEnhanceTab } from "./enhancetab.js";
 import { setupTabs } from "./tabs.js";
 
 const $ = (sel, root = document) => root.querySelector(sel);
@@ -33,11 +34,11 @@ async function loadData() {
     getJSON("rules/challengers.json").catch((err) => { console.warn(err); return null; }),
     // HEXA 효과 표: 못 읽으면 강화 효율 카드의 HEXA 절은 비용만 보여 준다
     getJSON("rules/hexa_effect.json").catch((err) => { console.warn(err); return null; }),
-    // 시뮬 탭 헥사 스탯 카드 전용 규칙: 못 읽으면 그 카드만 안내 한 줄을 보인다
+    // 강화 탭 헥사 스탯 카드 전용 규칙: 못 읽으면 그 카드만 안내 한 줄을 보인다
     getJSON("rules/hexa_stat.json").catch((err) => { console.warn(err); return null; }),
     // 카드의 가이드 영상 목록: 못 읽으면 영상만 빠진다
     getJSON("rules/guide_videos.json").catch((err) => { console.warn(err); return null; }),
-    // 계정 탭 유니온 육성 순서: 못 읽으면 그 카드만 빠진다
+    // 계정·설정 탭 유니온 육성 순서: 못 읽으면 그 카드만 빠진다
     getJSON("rules/union.json").catch((err) => { console.warn(err); return null; })]);
   app.rules = { level, hexa, symbol, starforce, potential, potentialMeta, setups, addOption, hyperStat, starforceStats, flame, challengers, hexaEffect, hexaStat, guideVideos, union };
   return app;
@@ -96,11 +97,10 @@ function render(d) {
 
   $("#tabs").innerHTML =
     '<button data-t="t-char">캐릭터</button>' +
-    '<button data-t="t-goal">목표</button>' +
-    '<button data-t="t-sim">시뮬</button>' +
-    '<button data-t="t-hist">기록</button>' +
     `<button data-t="t-event">이벤트 ${d.events.length}</button>` +
-    '<button data-t="t-more">계정</button>';
+    '<button data-t="t-goal">목표</button>' +
+    '<button data-t="t-sim">강화</button>' +
+    '<button data-t="t-more">계정·설정</button>';
 
   const sel = chars.map((c, i) => `<button data-t="c${i}">${esc(c.basic.character_name)}</button>`).join("");
   const panes = chars.map((c, i) =>
@@ -108,21 +108,17 @@ function render(d) {
 
   $("#app").innerHTML = `
 <section id="t-char"><div class="charsel">${sel}</div>${panes || '<p class="muted">수집된 캐릭터가 없습니다.</p>'}</section>
+<section id="t-event">${endingSoonCard(d.events, now)}${eventFilterHtml(d.events)}${d.events.map((ev) => eventCard(ev, now)).join("") || '<p class="muted">진행 중인 이벤트가 없습니다.</p>'}</section>
 <section id="t-goal"></section>
 <section id="t-sim"></section>
-<section id="t-hist"></section>
-<section id="t-event">${endingSoonCard(d.events, now)}${d.events.map((ev) => eventCard(ev, now)).join("") || '<p class="muted">진행 중인 이벤트가 없습니다.</p>'}</section>
-<section id="t-more">${rosterCard(d.roster)}${unionCardHtml(d)}${accountCard(d.account)}${updatesCard(d.updates)}${backupCard(store.available())}<p class="muted">Data based on NEXON Open API</p></section>`;
+<section id="t-more">${moreTabHtml([rosterCard(d.roster), unionCardHtml(d), accountCard(d.account)], [updatesCard(d.updates), backupCard(store.available())])}</section>`;
 
-  try { renderHistoryTab($("#t-hist"), d); } catch (err) {
-    $("#t-hist").innerHTML = `<div class="card"><p class="err">기록을 표시하지 못했습니다: ${esc(err.message)}</p></div>`;
-  }
+  migrateTabs();
+  renderEnhanceTab($("#t-sim"), d);
   renderGoalsTab($("#t-goal"), { chars, rules: d.rules, observed: d.observed_exp, events: d.events, setupTabs });
-  try { renderSimTab($("#t-sim"), { rules: d.rules, events: d.events }); } catch (err) {
-    $("#t-sim").innerHTML = `<div class="card"><p class="err">시뮬레이터를 표시하지 못했습니다: ${esc(err.message)}</p></div>`;
-  }
-  setupTabs($("#tabs"), [...document.querySelectorAll("main > section")], "tab:main", "화면");
-  setupTabs($(".charsel"), [...document.querySelectorAll(".pane")], "tab:character", "캐릭터 선택");
+  // 큰 탭을 바꾸면 맨 위부터 보여 준다(안쪽 탭은 보던 자리를 유지)
+  setupTabs($("#tabs"), [...document.querySelectorAll("main > section")], "tab:main", "화면", () => window.scrollTo(0, 0));
+  setupTabs($("#t-char .charsel"), [...document.querySelectorAll(".pane")], "tab:character", "캐릭터 선택");
   setupBackup();
   const app = $("#app");
   app.removeEventListener("click", onPresetClick);
@@ -135,6 +131,8 @@ function render(d) {
   bindEventValue(app, charsByGroup, d.rules, d.events, d.account);
   bindUnion(app, d);
   bindPower(app, charsByGroup, (c, state) => heroInnerHtml(c, d.guides[c.basic.character_name], state));
+  bindCharView(app);
+  bindEventFilter(app);
 }
 
 loadData().then(render).catch((err) => {

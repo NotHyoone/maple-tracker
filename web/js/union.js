@@ -1,4 +1,4 @@
-// 계정 탭 "유니온 육성 순서" 카드. 계산은 calc/union.js, 여기서는 HTML 생성과 기준 캐릭터 선택만 합니다.
+// 계정·설정 탭 "유니온 육성 순서" 카드. 계산은 calc/union.js, 여기서는 HTML 생성과 기준 캐릭터 선택만 합니다.
 // HTML 생성(unionCardHtml·unionRankHtml)은 DOM 없이 테스트합니다. data = app.json + rules (rules.union 이 없거나 깨지면 카드 없음).
 import { esc, fmtInt, fmtNum } from "./format.js";
 import { fold, foldCard } from "./fold.js";
@@ -104,7 +104,7 @@ const NOTE = '<p class="muted">유니온 레벨·점령 포인트 증가는 순�
   `<p class="muted">근사값입니다. 증가율은 기준 캐릭터의 현재 상태창에서 그 직업의 공격대원 효과만 다음 등급 값으로 바꿔 계산하며 보스 방어율은 ${DEFAULT_DEFENSE}%로 고정합니다. ` +
   "순위는 증가율 ÷ 필요 경험치가 큰 순입니다. 명단에 경험치가 없어 필요 경험치는 현재 레벨 0% 기준이고, \"약\"은 실측 근사값이 섞인 값입니다.</p>";
 
-/** 계정 탭 카드. 데이터·규칙이 없으면 "", 계산 오류는 카드 안에만 알린다(다른 화면은 그대로) */
+/** 계정·설정 탭 카드. 데이터·규칙이 없으면 "", 계산 오류는 카드 안에만 알린다(다른 화면은 그대로) */
 export function unionCardHtml(data) {
   try {
     const ctx = unionContext(data);

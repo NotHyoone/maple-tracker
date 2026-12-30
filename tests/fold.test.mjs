@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { bindFolds, fold, foldCard, foldState } from "../web/js/fold.js";
 import { esc } from "../web/js/format.js";
 import { load, save } from "../web/js/store.js";
-import { accountCard, backupCard, characterPane, eventCard, rosterCard } from "../web/js/render.js";
+import { accountCard, backupCard, characterPane, eventCard, moreTabHtml, rosterCard, updatesCard } from "../web/js/render.js";
 import { renderGoalsTab } from "../web/js/goals.js";
 
 function mockStorage(t) {
@@ -105,18 +105,21 @@ test("영웅 카드는 항상 펼쳐 표시하고, 캐릭터별 접기와 내실
   assert.equal((more.match(/class="rec"/g) ?? []).length, 2);
 });
 
-test("캐릭터 화면은 PC 2단용 래퍼로 나뉨: 왼쪽은 요약·가이드, 오른쪽은 스탯 이후 카드(순서 그대로)", () => {
+test("캐릭터 화면은 PC 2단용 래퍼로 나뉨: 왼쪽은 요약·오류 안내, 오른쪽은 전환 버튼과 화면", () => {
   const html = characterPane({ basic: { character_name: "테스트" }, hexamatrix: [{ hexa_core_name: "코어" }],
     item: [{ item_name: "아이템" }], errors: ["x"] }, { analysis: { hexa_avg: 10, starforce_avg: 15, inner_todo: [] }, recommendations: [] }, new Map(), 0, "c5");
   const m = html.match(/^<div class="col-side">([\s\S]*)<\/div><div class="col-main">([\s\S]*)<\/div>$/);
   assert.ok(m, "col-side 다음 col-main");
   const [, side, main] = m;
   assert.match(side, /data-power-card="c5"/);
-  assert.match(side, /data-fold="char:테스트:guide"/);
-  assert.doesNotMatch(side, /data-fold="char:테스트:(hexa|item)"/);
-  assert.ok(main.indexOf('data-fold="char:테스트:hexa"') < main.indexOf('data-fold="char:테스트:item"'));
-  assert.match(main, /일부 정보 조회 실패/);
-  assert.doesNotMatch(main, /data-power-card/);
+  assert.doesNotMatch(side, /data-fold="char:테스트:(guide|hexa|item)"|data-char-view/);
+  assert.match(side, /일부 정보 조회 실패: x/);
+  const [todo, spec] = main.split('<div data-char-panel="spec"');
+  assert.match(main, /^<div class="view-seg" role="group" aria-label="캐릭터 화면">/);
+  assert.match(todo, /data-fold="char:테스트:guide"/);
+  assert.doesNotMatch(todo, /data-fold="char:테스트:(hexa|item)"/);
+  assert.ok(spec.indexOf('data-fold="char:테스트:item"') < spec.indexOf('data-fold="char:테스트:hexa"'));
+  assert.doesNotMatch(main, /data-power-card|일부 정보 조회 실패/);
 });
 
 test("추천 10개 중 앞 3개를 기본 표시하고 다음 5개만 접기에 표시", () => {
@@ -159,9 +162,11 @@ test("계정 요약은 펼치고 공격대 효과는 묶음 제목에만 표시"
   assert.doesNotMatch(html, /점령 효과/);
 });
 
-test("이벤트 강조 5개는 앞 3개와 상태를 저장하지 않는 외 2개로 나뉨", () => {
+test("이벤트 강조 5개는 상태를 저장하지 않는 보상 접기 안에 한 번에 모두 보임", () => {
   const html = eventCard({ highlights: ["하나", "둘", "셋", "넷", "<다섯>"] }, 0);
-  assert.match(html, /<ul class="hl"><li>하나<\/li><li>둘<\/li><li>셋<\/li><\/ul><details class="fold more"><summary>외 2개<\/summary><ul class="hl"><li>넷<\/li><li>&lt;다섯&gt;<\/li><\/ul><\/details>/);
+  assert.match(html, /<div class="fold-b"><ul class="hl"><li>하나<\/li><li>둘<\/li><li>셋<\/li><li>넷<\/li><li>&lt;다섯&gt;<\/li><\/ul><\/div><\/details>/);
+  assert.equal((html.match(/<details/g) ?? []).length, 1);
+  assert.doesNotMatch(html, /fold more|외 2개/);
   assert.doesNotMatch(html, /data-fold/);
 });
 
@@ -293,4 +298,27 @@ test("목표 추가 접기는 이름별로 구분하고 한 캐릭터의 저장 
   renderGoalsTab(root, ctx);
   assert.match(root.innerHTML, /data-fold="goal:add:본캐"><summary>/);
   assert.match(root.innerHTML, /data-fold="goal:add:부캐" open><summary>/);
+});
+
+test("계정·설정 탭: 계정과 소식·설정 소제목 아래 카드를 순서대로 두고 출처 문구로 끝남", (t) => {
+  mockStorage(t);
+  const html = moreTabHtml([rosterCard([{ character_name: "본캐", character_level: 265 }]), "", accountCard({ achievement: { count: 1 } })],
+    [updatesCard([{ title: "공지", url: "https://example.com", date: "2026-12-01" }]), backupCard(true)]);
+  const positions = [">계정</h2>", "내 계정 캐릭터", "업적", ">소식·설정</h2>", "업데이트 공지", "내 설정 백업", "Data based on NEXON Open API"]
+    .map((s) => html.indexOf(s));
+  assert.ok(positions.every((pos, i) => pos >= 0 && (!i || pos > positions[i - 1])), String(positions));
+  assert.equal((html.match(/<h2 class="grp span-all">/g) ?? []).length, 2);
+  assert.match(html, /<p class="muted">Data based on NEXON Open API<\/p>$/);
+});
+
+test("계정·설정 탭: 카드가 없는 묶음은 소제목을 만들지 않음", (t) => {
+  mockStorage(t);
+  const noAccount = moreTabHtml([rosterCard([]), "", accountCard(undefined)], [updatesCard([]), backupCard(true)]);
+  assert.doesNotMatch(noAccount, />계정<\/h2>/);
+  assert.match(noAccount, />소식·설정<\/h2>/);
+  const none = moreTabHtml([rosterCard(undefined), ""], []);
+  assert.equal(none, '<p class="muted">Data based on NEXON Open API</p>');
+  const oneCard = moreTabHtml(["", "", "<div>카드</div>"], [""]);
+  assert.match(oneCard, /^<h2 class="grp span-all">계정<\/h2><div>카드<\/div><p/);
+  assert.doesNotMatch(oneCard, /소식·설정/);
 });

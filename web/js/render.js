@@ -13,6 +13,8 @@ import { valuePlaceholder, VALUE_NOTE } from "./eventvalue.js";
 import { tiles } from "./tiles.js";
 import { challengersCard } from "./challengers.js";
 import { videosHtml } from "./guidevideos.js";
+import { charViewHtml } from "./charview.js";
+import { eventCategories } from "./eventfilter.js";
 
 const GRADE = { 레전드리: "L", 유니크: "U", 에픽: "E", 레어: "R" };
 const STAT_ROWS = ["보스 몬스터 데미지", "방어율 무시", "최종 데미지", "크리티컬 데미지", "데미지",
@@ -311,16 +313,18 @@ export function characterPane(c, guide, eventsById, now, group = JSON.stringify(
   const errors = c.errors?.length ? `<p class="muted">일부 정보 조회 실패: ${esc(c.errors.join("; ").slice(0, 300))}</p>` : "";
   // 카드별 가이드 영상(목록에 없으면 빈 문자열이라 화면은 그대로다)
   const video = (topic) => videosHtml(rules?.guideVideos, topic, c.basic.character_class, now);
-  // col-side·col-main: PC 넓은 화면(style.css의 min-width:1100px)에서 2단으로 나누는 래퍼. 모바일에서는 스타일이 없어 순서·모양 그대로
-  return '<div class="col-side">' + heroCard(c, guide, group) +
-    challengersCard(c, rules?.challengers, now, undefined, rules?.level, observed, video("challengers")) +
-    guideCard(guide, eventsById, now, prefix, group, video("event")) + '</div><div class="col-main">' + statCard(c.stat || {}, `${prefix}:stat`) +
-    hexaCard(c.hexamatrix, a, `${prefix}:hexa`, video("hexa")) + symbolCard(c.symbol, `${prefix}:symbol`, video("symbol")) +
+  const todo = challengersCard(c, rules?.challengers, now, undefined, rules?.level, observed, video("challengers")) +
+    guideCard(guide, eventsById, now, prefix, group, video("event")) +
+    upgradeCardHtml({ id: `${prefix}:upgrade`, charKey: group, c, rules, events, now, videos: video("upgrade") });
+  const spec = statCard(c.stat || {}, `${prefix}:stat`) +
     itemCard(c, a, `${group}:item`, `${prefix}:item`, addOptionRules, video("item")) +
+    hexaCard(c.hexamatrix, a, `${prefix}:hexa`, video("hexa")) + symbolCard(c.symbol, `${prefix}:symbol`, video("symbol")) +
     abilityCard(c.ability, `${group}:ability`, `${prefix}:ability`, video("ability")) +
     hyperStatCard(c.hyper_stat, `${group}:hyper`, `${prefix}:hyper`, { c, rules: hyperRules, charKey: group }, video("hyper")) +
-    upgradeCardHtml({ id: `${prefix}:upgrade`, charKey: group, c, rules, events, now, videos: video("upgrade") }) +
-    innerGrowthCard(c, `${prefix}:inner`, video("inner")) + errors + "</div>";
+    innerGrowthCard(c, `${prefix}:inner`, video("inner"));
+  // col-side·col-main: PC 넓은 화면(style.css의 min-width:1100px)에서 2단으로 나누는 래퍼. 모바일에서는 스타일이 없어 순서대로 놓인다
+  return '<div class="col-side">' + heroCard(c, guide, group) + errors + '</div><div class="col-main">' +
+    charViewHtml({ todo, spec }) + "</div>";
 }
 
 const REWARD_AREAS = [["hexa", "HEXA"], ["potential", "잠재능력"], ["starforce", "스타포스"], ["symbol", "심볼"],
@@ -333,15 +337,28 @@ function rewardCountText(r) {
   return steps.length > 1 ? ` ${steps.map((c) => c.toLocaleString("ko-KR")).join("·")}개(단계별)` : "";
 }
 
+// 보상을 분야별로 묶는다(REWARD_AREAS 순서, 보상이 있는 분야만). 구조화 필드가 없거나 깨진 값은 건너뛴다.
+function rewardGroups(rewards) {
+  if (!Array.isArray(rewards)) return [];
+  return REWARD_AREAS.map(([area, label]) => ({
+    label,
+    names: rewards.filter((r) => r && typeof r.name === "string" && r.name && r.area === area)
+      .map((r) => r.name + rewardCountText(r)),
+  })).filter((g) => g.names.length);
+}
+
 // 보상 분야별 타일: 제목 = 분야, 값 = 첫 보상(이름 + 확인된 수량), 보상이 더 있으면 보조 줄에 "외 n종: 나머지".
-// 구조화 필드가 없거나 깨진 값은 건너뛴다.
-function rewardGroupsHtml(rewards) {
-  if (!Array.isArray(rewards)) return "";
-  return tiles(REWARD_AREAS.map(([area, label]) => {
-    const names = rewards.filter((r) => r && typeof r.name === "string" && r.name && r.area === area)
-      .map((r) => r.name + rewardCountText(r));
-    return names.length ? { label, value: names[0], note: names.length > 1 ? `외 ${names.length - 1}종: ${names.slice(1).join(" · ")}` : "" } : null;
-  }));
+function rewardGroupsHtml(groups) {
+  return tiles(groups.map(({ label, names }) =>
+    ({ label, value: names[0], note: names.length > 1 ? `외 ${names.length - 1}종: ${names.slice(1).join(" · ")}` : "" })));
+}
+
+// 이벤트 카드의 보상 접기(기본 접힘). 펼침 상태는 저장하지 않으므로 data-fold 를 붙이지 않는다
+function rewardFoldHtml(groups, body) {
+  if (!body) return "";
+  const summary = groups.map((g) => g.label).join(" · ");
+  return '<details class="fold ev-rw"><summary><span class="fold-t">보상 보기</span>' +
+    `${summary ? ` <span class="fold-m">${esc(summary)}</span>` : ""}</summary><div class="fold-b">${body}</div></details>`;
 }
 
 function conditionText(c) {
@@ -359,22 +376,25 @@ function conditionText(c) {
 
 export function eventCard(ev, now) {
   const typeChip = ev.type && typeof ev.type.name === "string" && ev.type.name ? `<span class="chip">${esc(ev.type.name)}</span>` : "";
-  const chips = (ev.category_names || []).map((n) => `<span class="chip">${esc(n)}</span>`).join("");
+  const categories = eventCategories(ev);
+  const chips = categories.map((n) => `<span class="chip">${esc(n)}</span>`).join("");
   const hasRewards = Array.isArray(ev.rewards) && ev.rewards.length > 0;
   // 사전에 맞은 보상이 있으면 영역별로 묶어 보여 주고, 없으면 예전처럼 본문에서 뽑은 줄을 보여 준다
   const hl = hasRewards ? [] : (ev.highlights || []).map((h) => `<li>${esc(h)}</li>`);
-  const more = hl.length > 3 ? `<details class="fold more"><summary>외 ${hl.length - 3}개</summary><ul class="hl">${hl.slice(3).join("")}</ul></details>` : "";
   const thumb = ev.thumbnail_url ? `<img src="${esc(ev.thumbnail_url)}" alt="" loading="lazy">` : "";
   const cond = conditionText(ev.conditions);
   const otherCount = Number.isInteger(ev.other_rewards) && ev.other_rewards > 0 ? `<div class="sub">기타 보상 ${esc(ev.other_rewards)}개</div>` : "";
   const poor = ev.text_poor === true ? '<div class="sub">본문이 이미지라 공지에서 확인</div>' : "";
   const noTarget = Array.isArray(ev.eligible_characters) && ev.eligible_characters.length === 0
     ? `<div class="sub err">대상 캐릭터 없음${ev.ineligible_reason ? ` (${esc(ev.ineligible_reason)})` : ""}</div>` : "";
-  return `<div class="card ev">${thumb}<div>${link(ev.url, ev.title)}` +
+  const groups = rewardGroups(ev.rewards);
+  const rewardBody = rewardGroupsHtml(groups) + otherCount + (hl.length ? `<ul class="hl">${hl.join("")}</ul>` : "");
+  // data-ev-cats: 이벤트 탭 분류 필터(eventfilter.js)가 읽는다
+  return `<div class="card ev" data-ev-cats="${esc(JSON.stringify(categories))}">${thumb}<div>${link(ev.url, ev.title)}` +
     `<div class="sub">${fmtDate(ev.date_event_start)} ~ ${fmtDate(ev.date_event_end)}</div>` +
     `<div class="chips">${badge(ev, now)}${typeChip}${chips}</div>` +
-    (cond ? `<div class="sub">${esc(cond)}</div>` : "") + noTarget + rewardGroupsHtml(ev.rewards) + otherCount + poor +
-    `${hl.length ? `<ul class="hl">${hl.slice(0, 3).join("")}</ul>${more}` : ""}</div></div>`;
+    (cond ? `<div class="sub">${esc(cond)}</div>` : "") + noTarget + poor +
+    `</div>${rewardFoldHtml(groups, rewardBody)}</div>`;
 }
 
 export function endingSoonCard(events, now) {
@@ -400,6 +420,15 @@ export function updatesCard(updates) {
     updates.map((u) => `<li>${link(u.url, u.title, "color:inherit")}<span class="r">${fmtDate(u.date)}</span></li>`).join("") +
     "</ul>";
   return foldCard({ id: "acct:updates", title: "업데이트 공지", body });
+}
+
+/** 계정·설정 탭: 소제목 아래 카드 묶음. 카드가 하나도 없는 묶음은 소제목도 만들지 않는다 */
+export function moreTabHtml(accountCards, settingCards) {
+  const group = (title, cards) => {
+    const body = cards.join("");
+    return body ? `<h2 class="grp span-all">${title}</h2>${body}` : "";
+  };
+  return group("계정", accountCards) + group("소식·설정", settingCards) + '<p class="muted">Data based on NEXON Open API</p>';
 }
 
 export function backupCard(storageOk) {

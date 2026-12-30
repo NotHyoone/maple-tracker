@@ -271,11 +271,11 @@ function setup({ stored, events = [], random } = {}) {
   return { root, ctx, out, inputs, groups, stop, listeners, queue, values, click, change, flush, render: () => renderSimTab(root, ctx), html: (n) => innerHtml(out[n]) };
 }
 
-test("탭 HTML: 접이식 카드·버튼·입력이 그려지고 저장값은 이스케이프·검증된다", () => {
+test("탭 HTML: 카드·버튼·입력이 그려지고 저장값은 이스케이프·검증된다", () => {
   const s = setup({ stored: { level: '"><img src=x onerror=1>', star: 3, target: 22, events: ["onePlusOne", "<script>"], starcatch: false, safeguard: [16], pcroom: true } });
   s.render();
   const h = s.root.innerHTML;
-  assert.match(h, /<details class="card fold" data-fold="sim:sf" open>/);
+  assert.match(h, /<div class="toolpane" id="tool-sf"><div class="card"><h2>스타포스 강화<\/h2>/);
   assert.match(h, /<h2>스타포스 강화<\/h2>/);
   for (const act of ["step", "auto", "stop", "reset"]) assert.match(h, new RegExp(`data-sim-act="sf:${act}"`));
   assert.match(h, /1회 강화/); assert.match(h, /목표까지 자동/); assert.match(h, /초기화/);

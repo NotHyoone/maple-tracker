@@ -713,10 +713,13 @@ test("characterPane: 기존 호출은 그대로 동작하고, 규칙·이벤트�
   assert.match(withCard, /data-fold="char:테스트:upgrade"/);
   assert.doesNotMatch(withCard, /<details[^>]*data-fold="char:테스트:upgrade"[^>]* open/);
   assert.doesNotThrow(() => characterPane(c, null, new Map(), 0, "c0", null, null, RULES));
-  // 하이퍼스탯 카드 뒤, 내실 카드 앞
+  // 강화 효율은 할 일 화면, 하이퍼스탯·내실 카드는 스펙 화면(하이퍼스탯 뒤에 내실)
   const c2 = { ...c, hyper_stat: { preset_no: 1, presets: [[{ stat_type: "INT", stat_level: 1, stat_increase: "" }], [], []] }, propensity: { charisma: 1 } };
   const full = characterPane(c2, null, new Map(), 0, "c0", null, null, RULES, null);
-  assert.ok(full.indexOf("하이퍼스탯") < full.indexOf("강화 효율") && full.indexOf("강화 효율") < full.indexOf("내실"));
+  const [todo, spec] = full.split('<div data-char-panel="spec"');
+  assert.match(todo, /<h2>강화 효율<\/h2>/);
+  assert.doesNotMatch(spec, /<h2>강화 효율<\/h2>/);
+  assert.ok(spec.indexOf("<h2>하이퍼스탯</h2>") >= 0 && spec.indexOf("<h2>하이퍼스탯</h2>") < spec.indexOf("<h2>내실</h2>"));
   // 열린 채 저장된 카드는 "계산 중…"으로 그려진다 (이벤트 반영은 bindUpgrade 테스트에서)
   save(`fold:char:테스트:upgrade`, true);
   assert.ok(characterPane(c, null, new Map(), 0, "c0", null, null, RULES, []).includes(PENDING_HTML));

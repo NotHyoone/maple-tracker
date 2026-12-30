@@ -1,6 +1,6 @@
-// 시뮬 탭의 "스타포스 강화" 카드: 입력 폼 + [1회 강화]·[목표까지 자동]·[초기화] + 상태·누적·기대값 비교·최근 기록.
+// 강화 탭의 "스타포스 강화" 카드: 입력 폼 + [1회 강화]·[목표까지 자동]·[초기화] + 상태·누적·기대값 비교·최근 기록.
 // 계산은 calc/simstarforce.js(순수), 여기는 폼 읽기·저장·화면 갱신만 한다. 시뮬 상태(state)는 메모리에만 두고 입력만 store 에 기억한다.
-// 이벤트는 시뮬 탭(sim.js)이 root 에 한 번 위임해 이 카드의 act(name)·change() 로 넘겨 준다.
+// 이벤트는 강화 탭(sim.js)이 root 에 한 번 위임해 이 카드의 act(name)·change() 로 넘겨 준다.
 import { esc, fmtNum, fmtInt, fmtPct, fmtSmall } from "./format.js";
 import { odds, attemptCost, nextStar, expected, has } from "./calc/starforce.js";
 import {
@@ -121,7 +121,7 @@ export function logLine(e) {
 }
 
 /**
- * 카드 동작을 만든다. root = 시뮬 탭 요소(안에 formHtml 이 그려져 있어야 함).
+ * 카드 동작을 만든다. root = 강화 탭의 시뮬레이터 영역(안에 formHtml 이 그려져 있어야 함).
  * ctx = { rules, events, storage?, random?, schedule? }  (random·schedule 은 테스트용으로 바꿀 수 있다)
  * 반환 { act(name), change(), dispose() }
  */

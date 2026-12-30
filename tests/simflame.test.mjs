@@ -569,11 +569,11 @@ function setup({ stored, random, chunk, autoCap, flame = F } = {}) {
 
 const savedOf = (s) => JSON.parse(s.values.get(`maple-tracker:${KEY}`));
 
-test("탭 HTML: 접이식 카드·버튼·입력이 그려지고 저장값은 이스케이프·검증된다", () => {
+test("탭 HTML: 카드·버튼·입력이 그려지고 저장값은 이스케이프·검증된다", () => {
   const s = setup({ stored: { kind: "weapon", flame: '"><img src=x onerror=1>', job: "<script>1</script>", level: '"><b>', price: "<i>", chu: 2, score: 77 } });
   s.render();
   const h = s.root.innerHTML;
-  assert.match(h, /<details class="card fold" data-fold="sim:flame" open>/);
+  assert.match(h, /<div class="toolpane" id="tool-flame"><div class="card"><h2>환생의 불꽃\(추가옵션\)<\/h2>/);
   assert.match(h, /<h2>환생의 불꽃\(추가옵션\)<\/h2>/);
   for (const act of ["step", "auto", "stop", "reset"]) assert.match(h, new RegExp(`data-sim-act="flame:${act}"`));
   assert.match(h, /1회 사용/); assert.match(h, /조건까지 자동/); assert.match(h, /초기화/);
@@ -591,7 +591,7 @@ test("탭 HTML: 접이식 카드·버튼·입력이 그려지고 저장값은 �
   assert.match(h, /제로 무기\(라피스·라즐리\)/);
   for (const k of ["strong", "eternal", "black", "abyss"]) assert.match(h, new RegExp(`<option value="${k}"`));
   // 다른 카드도 같은 탭에 그려진다
-  assert.match(h, /data-fold="sim:sf"/);
+  assert.match(h, /id="tool-sf"/);
 });
 
 test("수치표·환산 계수가 없으면 카드는 안내만 보이고 아무 동작도 하지 않는다", () => {

@@ -388,11 +388,11 @@ test("규칙 파일이 없으면 안내 한 줄만 그리고 동작해도 오류
   assert.match(s.root.innerHTML, /수치표를 불러오지 못해/);
   s.click("step"); s.click("auto"); s.change();
   assert.equal(s.queue.length, 0);
-  // 탭 전체 렌더에서 이 카드가 접이식 카드로 붙는다
+  // 탭 전체 렌더에서 이 카드가 자기 패널로 붙는다
   const tab = setup();
   const sf = JSON.parse(readFileSync(new URL("../web/rules/starforce.json", import.meta.url)));
   renderSimTab(tab.root, { ...tab.ctx, rules: { starforce: sf, hexaStat: R } });
-  assert.match(tab.root.innerHTML, /<details class="card fold" data-fold="sim:hs" open>/);
+  assert.match(tab.root.innerHTML, /<div class="toolpane" id="tool-hs"><div class="card"><h2>헥사 스탯<\/h2>/);
   const target = { closest: (sel) => (sel === "[data-sim-act]" ? { dataset: { simAct: "hs:step" } } : null) };
   tab.listeners.click.forEach((fn) => fn({ target }));
   assert.match(tab.html("total"), /<span>강화 횟수<\/span><b>1회<\/b>/);
@@ -584,11 +584,11 @@ test("목표 1: 성공 확률은 100% 로 반올림되지 않고 초기화 배�
   assert.match(s.html("compare"), /<span>평균 초기화 횟수<\/span><b>0\.00회<\/b><\/div>/);
 });
 
-test("선택 규칙 파일이 null 이어도 시뮬 탭은 카드 4개를 모두 그린다", () => {
+test("선택 규칙 파일이 null 이어도 강화 탭은 카드 4개를 모두 그린다", () => {
   const s = setup();
   const sf = JSON.parse(readFileSync(new URL("../web/rules/starforce.json", import.meta.url)));
   renderSimTab(s.root, { ...s.ctx, rules: { starforce: sf, potential: null, potentialMeta: null, flame: null, addOption: null, hexaStat: null } });
-  const cards = [...s.root.innerHTML.matchAll(/data-fold="sim:(\w+)"/g)].map((m) => m[1]);
+  const cards = [...s.root.innerHTML.matchAll(/class="toolpane" id="tool-(\w+)"/g)].map((m) => m[1]);
   assert.deepEqual(cards, ["sf", "cube", "flame", "hs"]);
   assert.match(s.root.innerHTML, /수치표를 불러오지 못해 헥사 스탯/);
 });
