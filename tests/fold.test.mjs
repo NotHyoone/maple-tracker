@@ -105,18 +105,21 @@ test("영웅 카드는 항상 펼쳐 표시하고, 캐릭터별 접기와 내실
   assert.equal((more.match(/class="rec"/g) ?? []).length, 2);
 });
 
-test("캐릭터 화면은 PC 2단용 래퍼로 나뉨: 왼쪽은 요약·가이드, 오른쪽은 스탯 이후 카드(순서 그대로)", () => {
+test("캐릭터 화면은 PC 2단용 래퍼로 나뉨: 왼쪽은 요약·오류 안내, 오른쪽은 전환 버튼과 화면", () => {
   const html = characterPane({ basic: { character_name: "테스트" }, hexamatrix: [{ hexa_core_name: "코어" }],
     item: [{ item_name: "아이템" }], errors: ["x"] }, { analysis: { hexa_avg: 10, starforce_avg: 15, inner_todo: [] }, recommendations: [] }, new Map(), 0, "c5");
   const m = html.match(/^<div class="col-side">([\s\S]*)<\/div><div class="col-main">([\s\S]*)<\/div>$/);
   assert.ok(m, "col-side 다음 col-main");
   const [, side, main] = m;
   assert.match(side, /data-power-card="c5"/);
-  assert.match(side, /data-fold="char:테스트:guide"/);
-  assert.doesNotMatch(side, /data-fold="char:테스트:(hexa|item)"/);
-  assert.ok(main.indexOf('data-fold="char:테스트:hexa"') < main.indexOf('data-fold="char:테스트:item"'));
-  assert.match(main, /일부 정보 조회 실패/);
-  assert.doesNotMatch(main, /data-power-card/);
+  assert.doesNotMatch(side, /data-fold="char:테스트:(guide|hexa|item)"|data-char-view/);
+  assert.match(side, /일부 정보 조회 실패: x/);
+  const [todo, spec] = main.split('<div data-char-panel="spec"');
+  assert.match(main, /^<div class="view-seg" role="group" aria-label="캐릭터 화면">/);
+  assert.match(todo, /data-fold="char:테스트:guide"/);
+  assert.doesNotMatch(todo, /data-fold="char:테스트:(hexa|item)"/);
+  assert.ok(spec.indexOf('data-fold="char:테스트:item"') < spec.indexOf('data-fold="char:테스트:hexa"'));
+  assert.doesNotMatch(main, /data-power-card|일부 정보 조회 실패/);
 });
 
 test("추천 10개 중 앞 3개를 기본 표시하고 다음 5개만 접기에 표시", () => {

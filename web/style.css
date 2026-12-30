@@ -51,6 +51,21 @@ section{display:none}section.on{display:block}
 nav button:focus-visible,.charsel button:focus-visible{outline:2px solid var(--acc2);outline-offset:-3px}
 .charsel button.on:focus-visible{outline-color:#1d2330}
 .pane{display:none}.pane.on{display:block}
+/* 캐릭터 탭의 할 일/스펙 전환: 폭 전체를 반씩 나눈 칸 모양이라 밑줄 큰 탭·알약 캐릭터 버튼과 구분된다 */
+.view-seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-bottom:12px;padding:4px;background:var(--chip);border:1px solid var(--line);border-radius:12px}
+.view-seg button{min-height:44px;border:2px solid transparent;border-radius:9px;background:none;color:var(--mut);font:inherit;font-weight:600;cursor:pointer}
+.view-seg button.on{background:var(--card);border-color:var(--acc);color:var(--fg)}
+.view-seg button:focus-visible{outline:2px solid var(--acc2);outline-offset:-4px}
+/* 휴대폰: 요약 카드를 낮춰 할 일/스펙 버튼이 첫 화면에 보이게 한다 */
+@media (max-width:480px){
+  /* 버튼이 화면 아래에 있으면 바닥에 붙는다. 래퍼를 풀어야 요약 카드 구간에서도 붙는다 */
+  #t-char .col-main{display:contents}
+  .view-seg{position:sticky;bottom:8px;z-index:4}
+  [data-power-card] .hero img{width:64px;height:64px}
+  [data-power-card] > .kv{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  [data-power-card] > .kv div{padding:6px 8px}
+  [data-power-card] > .kv b{font-size:14px;overflow-wrap:anywhere}
+}
 /* 강화 탭의 안쪽 탭 패널. 캐릭터 패널(.pane)의 2단 배치와 섞이지 않게 따로 둔다 */
 .toolpane{display:none}.toolpane.on{display:block}
 /* 안쪽 탭 5개가 375px에서 한 줄에 보이게 좁히고, 더 좁으면 줄바꿈(가려지는 탭이 없게) */

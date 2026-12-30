@@ -6,6 +6,7 @@ import {
   characterPane, heroInnerHtml, eventCard, endingSoonCard, rosterCard, accountCard, updatesCard, backupCard, moreTabHtml,
 } from "./render.js";
 import { bindPower } from "./power.js";
+import { bindCharView } from "./charview.js";
 import { bindHyperStat } from "./hyperstat.js";
 import { bindChallengers } from "./challengers.js";
 import { bindUpgrade } from "./upgrade.js";
@@ -129,6 +130,7 @@ function render(d) {
   bindEventValue(app, charsByGroup, d.rules, d.events, d.account);
   bindUnion(app, d);
   bindPower(app, charsByGroup, (c, state) => heroInnerHtml(c, d.guides[c.basic.character_name], state));
+  bindCharView(app);
 }
 
 loadData().then(render).catch((err) => {

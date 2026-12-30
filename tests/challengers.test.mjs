@@ -223,8 +223,8 @@ const DAY = 864e5;
 const P1 = "2026-12-20T12:00:00";
 const card = (over, now = P1, rules = RULES, s = memStorage()) =>
   challengersCard(char(over), rules, at(now), s, LEVEL);
-// "지금 단계" 구역만 잘라 낸다(보스·주간 구역의 문구와 섞이지 않게)
-const phaseSection = (html) => /<h3>지금 단계[\s\S]*?(?=<h3>)/.exec(html)?.[0] ?? "";
+// "지금 단계" 구역만 잘라 낸다(보스·주간 구역의 문구와 섞이지 않게). 바로 뒤는 주간 할 일 묶음이거나 보스 제목
+const phaseSection = (html) => /<h3>지금 단계[\s\S]*?(?=<div data-chal-box data-chal-key="challengers:weekly:|<h3>)/.exec(html)?.[0] ?? "";
 const SEASON_START = at("2026-12-17T09:00:00");
 
 test("단계 목표: 미달은 표시 없음, 같은 레벨·초과는 달성과 다음 목표", () => {

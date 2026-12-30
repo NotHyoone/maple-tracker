@@ -13,6 +13,7 @@ import { valuePlaceholder, VALUE_NOTE } from "./eventvalue.js";
 import { tiles } from "./tiles.js";
 import { challengersCard } from "./challengers.js";
 import { videosHtml } from "./guidevideos.js";
+import { charViewHtml } from "./charview.js";
 
 const GRADE = { 레전드리: "L", 유니크: "U", 에픽: "E", 레어: "R" };
 const STAT_ROWS = ["보스 몬스터 데미지", "방어율 무시", "최종 데미지", "크리티컬 데미지", "데미지",
@@ -311,16 +312,18 @@ export function characterPane(c, guide, eventsById, now, group = JSON.stringify(
   const errors = c.errors?.length ? `<p class="muted">일부 정보 조회 실패: ${esc(c.errors.join("; ").slice(0, 300))}</p>` : "";
   // 카드별 가이드 영상(목록에 없으면 빈 문자열이라 화면은 그대로다)
   const video = (topic) => videosHtml(rules?.guideVideos, topic, c.basic.character_class, now);
-  // col-side·col-main: PC 넓은 화면(style.css의 min-width:1100px)에서 2단으로 나누는 래퍼. 모바일에서는 스타일이 없어 순서·모양 그대로
-  return '<div class="col-side">' + heroCard(c, guide, group) +
-    challengersCard(c, rules?.challengers, now, undefined, rules?.level, observed, video("challengers")) +
-    guideCard(guide, eventsById, now, prefix, group, video("event")) + '</div><div class="col-main">' + statCard(c.stat || {}, `${prefix}:stat`) +
-    hexaCard(c.hexamatrix, a, `${prefix}:hexa`, video("hexa")) + symbolCard(c.symbol, `${prefix}:symbol`, video("symbol")) +
+  const todo = challengersCard(c, rules?.challengers, now, undefined, rules?.level, observed, video("challengers")) +
+    guideCard(guide, eventsById, now, prefix, group, video("event")) +
+    upgradeCardHtml({ id: `${prefix}:upgrade`, charKey: group, c, rules, events, now, videos: video("upgrade") });
+  const spec = statCard(c.stat || {}, `${prefix}:stat`) +
     itemCard(c, a, `${group}:item`, `${prefix}:item`, addOptionRules, video("item")) +
+    hexaCard(c.hexamatrix, a, `${prefix}:hexa`, video("hexa")) + symbolCard(c.symbol, `${prefix}:symbol`, video("symbol")) +
     abilityCard(c.ability, `${group}:ability`, `${prefix}:ability`, video("ability")) +
     hyperStatCard(c.hyper_stat, `${group}:hyper`, `${prefix}:hyper`, { c, rules: hyperRules, charKey: group }, video("hyper")) +
-    upgradeCardHtml({ id: `${prefix}:upgrade`, charKey: group, c, rules, events, now, videos: video("upgrade") }) +
-    innerGrowthCard(c, `${prefix}:inner`, video("inner")) + errors + "</div>";
+    innerGrowthCard(c, `${prefix}:inner`, video("inner"));
+  // col-side·col-main: PC 넓은 화면(style.css의 min-width:1100px)에서 2단으로 나누는 래퍼. 모바일에서는 스타일이 없어 순서대로 놓인다
+  return '<div class="col-side">' + heroCard(c, guide, group) + errors + '</div><div class="col-main">' +
+    charViewHtml({ todo, spec }) + "</div>";
 }
 
 const REWARD_AREAS = [["hexa", "HEXA"], ["potential", "잠재능력"], ["starforce", "스타포스"], ["symbol", "심볼"],
