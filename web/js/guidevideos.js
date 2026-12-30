@@ -1,5 +1,6 @@
 // 캐릭터 탭 카드 안의 "가이드 영상". 목록은 rules/guide_videos.json, 여기서는 주소 해석과 HTML 생성만 합니다(DOM 없이 테스트).
 import { esc } from "./format.js";
+import { kstDate } from "./challengers.js";
 
 /** 영상을 붙일 수 있는 카드 */
 export const TOPICS = ["event", "challengers", "hexa", "symbol", "item", "ability", "hyper", "upgrade", "inner"];
@@ -8,6 +9,7 @@ const SHORT_HOST = "youtu.be";
 const LONG_HOSTS = ["youtube.com", "www.youtube.com", "m.youtube.com"];
 const ID_RE = /^[A-Za-z0-9_-]{11}$/;
 const TIME_RE = /^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s?)?$/;
+const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
 const parseUrl = (url) => {
   if (typeof url !== "string") return null;
@@ -47,6 +49,26 @@ function matchesClass(classes, characterClass) {
   return Array.isArray(classes) && classes.length > 0 && classes.every(isText) && classes.includes(characterClass);
 }
 
+// 실제로 있는 날짜의 "YYYY-MM-DD" 인지(2027-02-30 처럼 다음 달로 넘어가는 값은 거른다)
+function isDate(v) {
+  if (typeof v !== "string" || !DATE_RE.test(v)) return false;
+  const t = Date.parse(`${v}T00:00:00Z`);
+  return Number.isFinite(t) && new Date(t).toISOString().startsWith(v);
+}
+
+// 시각 → 한국 날짜. 날짜로 읽을 수 없으면 null(kstDate 는 이때 예외를 던진다)
+function todayOf(now) {
+  if (now === null) return null;
+  try { return kstDate(now); } catch { return null; }
+}
+
+// from·until(양 끝 포함)이 없으면 제한 없음. 형식이 잘못됐으면 보이지 않고, from > until 이면 어떤 날도 들지 않는다
+function inPeriod({ from, until }, today) {
+  if (from === undefined && until === undefined) return true;
+  if (today === null || (from !== undefined && !isDate(from)) || (until !== undefined && !isDate(until))) return false;
+  return (from === undefined || from <= today) && (until === undefined || today <= until);
+}
+
 function itemHtml(video, id) {
   const start = startSeconds(video.url);
   const href = `https://www.youtube.com/watch?v=${id}${start ? `&t=${start}s` : ""}`;
@@ -56,13 +78,15 @@ function itemHtml(video, id) {
 }
 
 /**
- * 한 카드(topic)의 영상 목록 HTML. rules = rules/guide_videos.json 내용, characterClass = 캐릭터 직업 이름.
- * 잘못된 항목은 건너뛰고, 보일 영상이 없으면(규칙 없음·형식 오류 포함) 빈 문자열. 순서는 파일 순서
+ * 한 카드(topic)의 영상 목록 HTML. rules = rules/guide_videos.json 내용, characterClass = 캐릭터 직업 이름,
+ * now = 표시 기간(from·until, 한국 날짜)을 판단할 시각(ms·Date·ISO 문자열).
+ * 기간 밖이거나 잘못된 항목은 건너뛰고, 보일 영상이 없으면(규칙 없음·형식 오류 포함) 빈 문자열. 순서는 파일 순서
  */
-export function videosHtml(rules, topic, characterClass) {
+export function videosHtml(rules, topic, characterClass, now = Date.now()) {
   if (!TOPICS.includes(topic) || !Array.isArray(rules?.videos)) return "";
+  const today = todayOf(now);
   const items = rules.videos.map((video) => {
-    if (video?.topic !== topic || !isText(video.title) || !matchesClass(video.classes, characterClass)) return "";
+    if (video?.topic !== topic || !isText(video.title) || !matchesClass(video.classes, characterClass) || !inPeriod(video, today)) return "";
     const id = youtubeId(video.url);
     return id ? itemHtml(video, id) : "";
   }).join("");

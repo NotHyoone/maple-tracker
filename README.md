@@ -33,15 +33,16 @@
 
 ## 가이드 영상 추가
 
-캐릭터 탭의 카드 본문 맨 아래에 유튜브 가이드 영상(썸네일 + 새 창 링크)을 붙일 수 있습니다. [`web/rules/guide_videos.json`](web/rules/guide_videos.json)의 `videos`에 항목을 더하고 푸시하면 화면만 다시 배포됩니다(API 호출 없음). 처음에는 목록이 비어 있어 아무것도 보이지 않습니다.
+캐릭터 탭의 카드 본문 맨 아래에 유튜브 가이드 영상(썸네일 + 새 창 링크)을 붙일 수 있습니다. [`web/rules/guide_videos.json`](web/rules/guide_videos.json)의 `videos`에 항목을 더하고 푸시하면 화면만 다시 배포됩니다(API 호출 없음).
 
 ```json
-{ "topic": "hexa", "title": "영상 제목", "url": "https://youtu.be/<영상 ID>", "channel": "채널명", "classes": ["은월"] }
+{ "topic": "hexa", "title": "영상 제목", "url": "https://youtu.be/<영상 ID>", "channel": "채널명", "classes": ["은월"], "from": "2026-12-31", "until": "2027-01-06" }
 ```
 
 - `topic`(필수): `event` 이벤트로 성장하기, `challengers` 챌린저스 시즌 스펙업, `hexa` HEXA 코어, `symbol` 심볼, `item` 장비, `ability` 어빌리티, `hyper` 하이퍼스탯, `upgrade` 강화 효율, `inner` 내실
 - `title`(필수), `url`(필수): `https` 유튜브의 `watch?v=`·`youtu.be/`·`shorts/`·`live/` 주소. `t=90`, `t=1m30s`를 붙이면 그 시각부터 열립니다.
 - `channel`(선택), `classes`(선택): `classes`를 적으면 그 직업 캐릭터에게만 보입니다.
+- `from`(선택), `until`(선택): `"YYYY-MM-DD"` 형식의 한국 날짜로 영상을 보일 첫날과 마지막 날입니다(그날도 포함). 주차별 영상처럼 기한이 있으면 적어 두면 기간이 지난 뒤 저절로 사라집니다. 적지 않은 쪽은 제한이 없고, 없는 날짜이거나 `from`이 `until`보다 늦으면 영상이 보이지 않습니다(테스트도 실패합니다). 기간이 지난 항목은 지우지 않아도 테스트가 통과합니다.
 - 같은 영상을 여러 카드에 넣으려면 항목을 나눠 적습니다. 화면 순서는 파일 순서입니다.
 - 해당 카드가 없는 캐릭터에게는 영상도 보이지 않습니다.
 - **PR로 올리면 테스트가 자동으로 돕니다. 통과한 뒤 병합합니다.** `main`에 직접 푸시할 때는 먼저 `node --test tests/*.test.mjs`를 돌립니다. 잘못 적은 항목(topic·주소·시작 시각 등)이 `main`에 올라가면 테스트가 실패해, 고칠 때까지 배포와 정기 수집이 모두 멈춥니다. 직업 이름의 오타는 테스트가 잡지 못하니(영상이 보이지 않음) 화면의 직업 이름과 같은지 직접 확인합니다.
