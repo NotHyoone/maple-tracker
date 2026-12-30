@@ -69,6 +69,8 @@ nav button:focus-visible,.charsel button:focus-visible{outline:2px solid var(--a
   /* 버튼이 화면 아래에 있으면 바닥에 붙는다. 래퍼를 풀어야 요약 카드 구간에서도 붙는다 */
   #t-char .col-main{display:contents}
   .view-seg{position:sticky;bottom:8px;z-index:4}
+  /* 키보드 초점이 바닥에 붙은 버튼 뒤에 숨지 않게 한다 */
+  html{scroll-padding-bottom:78px}
   [data-power-card] .hero img{width:64px;height:64px}
   [data-power-card] > .kv{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
   [data-power-card] > .kv div{padding:6px 8px}
