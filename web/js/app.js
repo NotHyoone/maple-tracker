@@ -10,6 +10,7 @@ import { bindHyperStat } from "./hyperstat.js";
 import { bindChallengers } from "./challengers.js";
 import { bindUpgrade } from "./upgrade.js";
 import { bindEventValue } from "./eventvalue.js";
+import { unionCardHtml, bindUnion } from "./union.js";
 import { renderGoalsTab } from "./goals.js";
 import { renderHistoryTab } from "./historytab.js";
 import { renderSimTab } from "./sim.js";
@@ -24,7 +25,7 @@ async function getJSON(url) {
 }
 
 async function loadData() {
-  const [app, level, hexa, symbol, starforce, potential, potentialMeta, setups, addOption, hyperStat, starforceStats, flame, challengers, hexaEffect, hexaStat, guideVideos] = await Promise.all([
+  const [app, level, hexa, symbol, starforce, potential, potentialMeta, setups, addOption, hyperStat, starforceStats, flame, challengers, hexaEffect, hexaStat, guideVideos, union] = await Promise.all([
     ...["data/app.json", "rules/level.json", "rules/hexa.json", "rules/symbol.json", "rules/starforce.json",
       "rules/potential.json", "rules/potential_meta.json", "rules/setups.json", "rules/add_option.json",
       "rules/hyperstat.json", "rules/starforce_stats.json", "rules/flame.json"].map(getJSON),
@@ -35,8 +36,10 @@ async function loadData() {
     // 시뮬 탭 헥사 스탯 카드 전용 규칙: 못 읽으면 그 카드만 안내 한 줄을 보인다
     getJSON("rules/hexa_stat.json").catch((err) => { console.warn(err); return null; }),
     // 카드의 가이드 영상 목록: 못 읽으면 영상만 빠진다
-    getJSON("rules/guide_videos.json").catch((err) => { console.warn(err); return null; })]);
-  app.rules = { level, hexa, symbol, starforce, potential, potentialMeta, setups, addOption, hyperStat, starforceStats, flame, challengers, hexaEffect, hexaStat, guideVideos };
+    getJSON("rules/guide_videos.json").catch((err) => { console.warn(err); return null; }),
+    // 계정 탭 유니온 육성 순서: 못 읽으면 그 카드만 빠진다
+    getJSON("rules/union.json").catch((err) => { console.warn(err); return null; })]);
+  app.rules = { level, hexa, symbol, starforce, potential, potentialMeta, setups, addOption, hyperStat, starforceStats, flame, challengers, hexaEffect, hexaStat, guideVideos, union };
   return app;
 }
 
@@ -109,7 +112,7 @@ function render(d) {
 <section id="t-sim"></section>
 <section id="t-hist"></section>
 <section id="t-event">${endingSoonCard(d.events, now)}${d.events.map((ev) => eventCard(ev, now)).join("") || '<p class="muted">진행 중인 이벤트가 없습니다.</p>'}</section>
-<section id="t-more">${rosterCard(d.roster)}${accountCard(d.account)}${updatesCard(d.updates)}${backupCard(store.available())}<p class="muted">Data based on NEXON Open API</p></section>`;
+<section id="t-more">${rosterCard(d.roster)}${unionCardHtml(d)}${accountCard(d.account)}${updatesCard(d.updates)}${backupCard(store.available())}<p class="muted">Data based on NEXON Open API</p></section>`;
 
   try { renderHistoryTab($("#t-hist"), d); } catch (err) {
     $("#t-hist").innerHTML = `<div class="card"><p class="err">기록을 표시하지 못했습니다: ${esc(err.message)}</p></div>`;
@@ -130,6 +133,7 @@ function render(d) {
   bindChallengers(app);
   bindUpgrade(app, charsByGroup, d.rules, d.events, d.account);
   bindEventValue(app, charsByGroup, d.rules, d.events, d.account);
+  bindUnion(app, d);
   bindPower(app, charsByGroup, (c, state) => heroInnerHtml(c, d.guides[c.basic.character_name], state));
 }
 
