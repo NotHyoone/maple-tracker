@@ -18,6 +18,7 @@ GitHub Actions (매일 07:41 / 12:41 / 17:41 / 22:41 KST)
 - `collector/`: 수집·분석 (Python 3.11+, 표준 라이브러리만)
 - `web/`: 화면. 브라우저가 `data/app.json`을 읽어 그립니다(빌드 도구 없는 바닐라 JS).
   - `js/app.js` 진입점, `js/tabs.js` 탭 선택·저장·키보드 이동(WAI-ARIA Tabs), `js/render.js` 캐릭터·이벤트·계정 탭, `js/goals.js` 목표 탭(목표 저장·카드·추가 폼), `js/goalresults.js` 목표별 계산 + 표시, `js/pricecard.js` 목표 탭의 시세·설정 프리셋 카드, `js/historytab.js` 기록 탭
+  - `js/guidevideos.js` 캐릭터 탭 카드의 가이드 영상(주소 해석·HTML, 순수 함수, 아래 "가이드 영상")
   - `js/format.js` 숫자·날짜 포맷, `js/store.js` 브라우저 저장소
   - `js/tiles.js` "작은 제목 + 큰 숫자" 타일(`.kv`) 공통 헬퍼 (아래 "수치 표시 원칙")
   - `js/power.js` 캐릭터 첫 카드의 전투력 보스/사냥 보기(날짜 분류·저장값 검증·이벤트 연결, 아래 "전투력 보스/사냥 보기")
@@ -200,6 +201,23 @@ node tools/starforce_audit.mjs [data/characters 경로]
 - 예상 일수가 있으면 `mission_end`(KST 날짜)까지 남은 날과 비교해 "지금 속도면 시즌 안에 Lv.280 도달 가능(대략)" 또는 "지금 속도로는 시즌 안에 Lv.280 도달이 어려움(대략)"을 덧붙입니다. 힐데 격파가 아니라 레벨 도달 판정입니다(남은 날과 같으면 가능, 마감이 지났거나 마감 날짜가 없으면 생략).
 - 주간 알림(`notify.build_weekly`): 캐릭터의 `basic.world_name`이 `season.world_prefix`로 시작하고 지금이 `season.start`~`mission_end` 안이면 그 캐릭터의 성장 요약 끝에 `챌린저스 시즌 D-n · n단계 · 힐데 다음 목표 하드 Lv.280`과 현재 단계 할 일 앞 3개(40자 넘으면 줄임)를 붙입니다. 할 일은 문자열과 `{id, text, level}` 객체를 모두 읽고, `level`이 있고 캐릭터 레벨이 그 이상인 항목은 뺀 뒤 앞 3개를 고릅니다(레벨을 모르면 빼지 않음, 문구가 없는 항목은 건너뜀). 브라우저의 수동 체크는 알림이 알 수 없어 반영하지 않습니다. D-n은 `mission_end`(KST 날짜)까지 남은 날, 단계는 `phases`의 `from`~`to`에 오늘(KST)이 드는 것, 힐데 목표는 `boss.levels`에서 캐릭터 레벨보다 높은 첫 항목입니다(없으면 그 부분만 생략).
 - 파일이 없거나 JSON이 깨졌거나 `season` 형식이 이상하면 `load_challengers`가 `None`을 돌려 시즌 줄 없이 알림을 계속 보냅니다. 챌린저스 캐릭터가 아니거나 시즌 밖이면 출력은 예전과 같습니다.
+
+## 가이드 영상 (`web/rules/guide_videos.json`)
+
+캐릭터 탭 카드 본문 맨 아래에 붙는 유튜브 영상 목록입니다(필드 설명은 파일의 `_doc`, 추가 방법은 [README](../README.md#가이드-영상-추가)). 수집기와 API 호출은 관계없고, `app.js`의 `loadData`가 읽어 `rules.guideVideos`에 둡니다(못 읽으면 `null`이고 영상만 빠짐).
+
+| topic | 카드 |
+|---|---|
+| `event` | 이벤트로 성장하기 |
+| `challengers` | 챌린저스 시즌 스펙업 |
+| `hexa` / `symbol` / `item` | HEXA 코어 / 심볼 / 장비 |
+| `ability` / `hyper` | 어빌리티 / 하이퍼스탯 |
+| `upgrade` / `inner` | 강화 효율 / 내실 |
+
+- `js/guidevideos.js`: `TOPICS`, `youtubeId(url)`(`https`의 `youtu.be`·`youtube.com`·`www.`/`m.youtube.com`만, 사용자 정보·기본이 아닌 포트가 있으면 거부, 11자 ID가 아니면 `null`), `startSeconds(url)`(`t` 값 → 초, 알 수 없으면 0), `videosHtml(rules, topic, characterClass)`(잘못된 항목은 건너뛰고 보일 것이 없으면 `""`).
+- 링크는 적어 둔 주소가 아니라 ID와 시작 시각으로 `https://www.youtube.com/watch?v=<ID>`를 다시 만듭니다. 썸네일은 `i.ytimg.com`에서 지연 로딩합니다(방문자 브라우저가 유튜브 이미지 서버에 접속).
+- `render.js`의 `characterPane`이 카드마다 HTML을 만들어 각 카드 함수의 마지막 선택 인자로 넘깁니다. 프리셋이 있는 카드는 `footer`에 붙여 프리셋을 바꿔도 남고, 강화 효율은 `bindUpgrade`가 `.upgrade-box` 안을 통째로 바꾸므로 박스 뒤에 둡니다.
+- 새 카드에 영상을 붙이려면 `TOPICS`, `characterPane`, `_doc`·README·위 표를 함께 고칩니다. `tests/guidevideos.test.mjs`가 실제 목록의 topic·제목·주소·시작 시각·직업 형식을 확인합니다. 이 테스트는 `collect.yml`에서 수집 전에 돌므로 잘못된 항목이 `main`에 있으면 정기 수집도 멈춥니다.
 
 ## 성장 가이드 규칙 바꾸기
 

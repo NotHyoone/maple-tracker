@@ -248,14 +248,15 @@ export const PENDING_HTML = '<p class="muted">계산 중…</p>';
  * 캐릭터 탭의 접이식 카드. 기본은 접힘이다. 열린 채 저장된 카드도 페이지를 그릴 때는 계산하지 않고 "계산 중…"만 넣는다
  * (잠재 계산이 캐릭터당 수백 ms라 첫 화면이 멈추지 않게). 내용은 bindUpgrade 가 화면을 그린 뒤 채운다. rules 가 없으면 ""
  * (예전 호출의 c·events·now 인자는 받아도 무시한다. 캐릭터와 이벤트는 bindUpgrade 가 반영한다)
+ * videos = 가이드 영상 HTML. bindUpgrade 가 .upgrade-box 안을 통째로 바꾸므로 박스 뒤에 붙인다
  */
-export function upgradeCardHtml({ id, charKey, rules }) {
+export function upgradeCardHtml({ id, charKey, rules, videos = "" }) {
   if (!hasRules(rules)) return "";
   const open = foldState(id, false);
   return foldCard({
     id, title: "강화 효율", meta: "스타포스·심볼·잠재능력 재설정·HEXA",
     body: `<div class="upgrade-box" data-upgrade-char="${esc(charKey)}" data-upgrade-fold="${esc(id)}"${open ? " data-upgrade-pending" : ""}>` +
-      `${open ? PENDING_HTML : ""}</div>`,
+      `${open ? PENDING_HTML : ""}</div>${videos}`,
   });
 }
 
