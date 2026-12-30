@@ -1,0 +1,40 @@
+name: PR 테스트
+
+# 잘못된 변경이 main에 병합되면 collect.yml의 테스트가 실패해 정기 수집과 배포가 모두 멈추므로, 병합 전에 같은 테스트를 돌립니다.
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: test-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  web:
+    name: 화면 코드 테스트
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - run: node --test tests/*.test.mjs
+
+  collector:
+    name: 수집기 테스트
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - run: python -m unittest discover -s tests -p "test_*.py"
