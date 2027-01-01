@@ -2,9 +2,9 @@
  "loss기억": {
   "analysis": {
    "level": 287,
-   "exp_rate": 84.712,
-   "exp_per_day": 1.5840000000000012,
-   "days_to_next": 9.651515151515142,
+   "exp_rate": 86.235,
+   "exp_per_day": 1.8015714285714293,
+   "days_to_next": 7.640551899135673,
    "symbol_todo": [
     {
      "name": "어센틱심볼 : 세르니움",
@@ -37,7 +37,7 @@
      "max": 11
     }
    ],
-   "hexa_avg": 7.214285714285714,
+   "hexa_avg": 7.285714285714286,
    "hexa_count": 14,
    "low_cores": [
     {
@@ -56,8 +56,8 @@
      "hexa_core_level": 1
     }
    ],
-   "starforce_avg": 14.5625,
-   "potential_summary": "윗잠 레전드리 8·유니크 11·에픽 1 / 에디 레전드리 1·유니크 2·에픽 13·레어 2",
+   "starforce_avg": 14.625,
+   "potential_summary": "윗잠 레전드리 9·유니크 10·에픽 2 / 에디 레전드리 1·유니크 2·에픽 13·레어 3",
    "union_level": 8671,
    "artifact_ap": 3,
    "artifact_crystals_low": 2,
@@ -85,7 +85,7 @@
     "url": "https://maplestory.nexon.com/News/Event/1436",
     "score": 5,
     "category": "헥사/6차 전직",
-    "reason": "솔 에르다/솔 에르다 조각 선택권 외 7종 → 솔 에르다 또는 조각을 골라 HEXA 코어 강화. HEXA 코어 평균 Lv.7.2/30. 낮은 코어: 오버로드 : 템플러 온슬로트 Lv.1, 오버로드 : 바르가르 트라이던트 Lv.1, 인보크/오버로드 : 아즈라스 Lv.1.",
+    "reason": "솔 에르다/솔 에르다 조각 선택권 외 7종 → 솔 에르다 또는 조각을 골라 HEXA 코어 강화. HEXA 코어 평균 Lv.7.3/30. 낮은 코어: 오버로드 : 템플러 온슬로트 Lv.1, 오버로드 : 바르가르 트라이던트 Lv.1, 인보크/오버로드 : 아즈라스 Lv.1.",
     "rewards": [
      "솔 에르다/솔 에르다 조각 선택권",
      "VIP 사우나 이용권",
@@ -93,7 +93,7 @@
      "상급 EXP 교환권",
      "성장의 비약"
     ],
-    "days_left": 47.1,
+    "days_left": 46.7,
     "upcoming": false
    },
    {
@@ -102,13 +102,13 @@
     "url": "https://maplestory.nexon.com/News/Event/1435",
     "score": 5,
     "category": "헥사/6차 전직",
-    "reason": "솔 에르다 조각 외 2종 → HEXA 코어 강화 재료. HEXA 코어 평균 Lv.7.2/30. 낮은 코어: 오버로드 : 템플러 온슬로트 Lv.1, 오버로드 : 바르가르 트라이던트 Lv.1, 인보크/오버로드 : 아즈라스 Lv.1.",
+    "reason": "솔 에르다 조각 외 2종 → HEXA 코어 강화 재료. HEXA 코어 평균 Lv.7.3/30. 낮은 코어: 오버로드 : 템플러 온슬로트 Lv.1, 오버로드 : 바르가르 트라이던트 Lv.1, 인보크/오버로드 : 아즈라스 Lv.1.",
     "rewards": [
      "솔 에르다 조각",
      "솔 에르다",
      "솔 에르다 조각 교환권"
     ],
-    "days_left": 47.1,
+    "days_left": 46.7,
     "upcoming": false
    },
    {
@@ -117,12 +117,12 @@
     "url": "https://maplestory.nexon.com/News/Event/1434",
     "score": 5,
     "category": "헥사/6차 전직",
-    "reason": "솔 에르다 외 1종 → HEXA 코어 강화 재료. HEXA 코어 평균 Lv.7.2/30. 낮은 코어: 오버로드 : 템플러 온슬로트 Lv.1, 오버로드 : 바르가르 트라이던트 Lv.1, 인보크/오버로드 : 아즈라스 Lv.1.",
+    "reason": "솔 에르다 외 1종 → HEXA 코어 강화 재료. HEXA 코어 평균 Lv.7.3/30. 낮은 코어: 오버로드 : 템플러 온슬로트 Lv.1, 오버로드 : 바르가르 트라이던트 Lv.1, 인보크/오버로드 : 아즈라스 Lv.1.",
     "rewards": [
      "솔 에르다",
      "아케인심볼"
     ],
-    "days_left": 47.1,
+    "days_left": 46.7,
     "upcoming": false
    },
    {
@@ -131,14 +131,14 @@
     "url": "https://maplestory.nexon.com/News/Event/1433",
     "score": 5,
     "category": "경험치/레벨업",
-    "reason": "Lv.287 (84.7%) — 지금 속도면 다음 레벨까지 약 10일. 경험치 이벤트를 챙기면 레벨업이 빨라집니다. (본문이 이미지라 공지에서 보상 확인 필요)",
+    "reason": "Lv.287 (86.2%) — 지금 속도면 다음 레벨까지 약 8일. 경험치 이벤트를 챙기면 레벨업이 빨라집니다. (본문이 이미지라 공지에서 보상 확인 필요)",
     "rewards": [
      "카르마 브론즈 에디셔널 큐브",
      "카르마 실버 큐브",
      "에픽 잠재능력 부여 스크롤 100%",
      "스페셜 에디셔널 잠재능력 부여스크롤 100%"
     ],
-    "days_left": 47.1,
+    "days_left": 46.7,
     "upcoming": false
    },
    {
@@ -147,14 +147,14 @@
     "url": "https://maplestory.nexon.com/News/Event/1443",
     "score": 5,
     "category": "경험치/레벨업",
-    "reason": "성장의 비약 외 3종 → 레벨업용 경험치 아이템 (사용 가능 레벨은 공지 확인). Lv.287 (84.7%) — 지금 속도면 다음 레벨까지 약 10일. (본문이 이미지라 공지에서 보상 확인 필요)",
+    "reason": "성장의 비약 외 3종 → 레벨업용 경험치 아이템 (사용 가능 레벨은 공지 확인). Lv.287 (86.2%) — 지금 속도면 다음 레벨까지 약 8일. (본문이 이미지라 공지에서 보상 확인 필요)",
     "rewards": [
      "성장의 비약",
      "아케인심볼",
      "선택 심볼 교환권",
      "어센틱심볼"
     ],
-    "days_left": 75.1,
+    "days_left": 74.7,
     "upcoming": false
    },
    {
@@ -163,7 +163,7 @@
     "url": "https://maplestory.nexon.com/News/Event/1442",
     "score": 5,
     "category": "헥사/6차 전직",
-    "reason": "솔 에르다 외 4종 → HEXA 코어 강화 재료. HEXA 코어 평균 Lv.7.2/30. 낮은 코어: 오버로드 : 템플러 온슬로트 Lv.1, 오버로드 : 바르가르 트라이던트 Lv.1, 인보크/오버로드 : 아즈라스 Lv.1. (본문이 이미지라 공지에서 보상 확인 필요)",
+    "reason": "솔 에르다 외 4종 → HEXA 코어 강화 재료. HEXA 코어 평균 Lv.7.3/30. 낮은 코어: 오버로드 : 템플러 온슬로트 Lv.1, 오버로드 : 바르가르 트라이던트 Lv.1, 인보크/오버로드 : 아즈라스 Lv.1. (본문이 이미지라 공지에서 보상 확인 필요)",
     "rewards": [
      "솔 에르다",
      "솔 에르다 조각",
@@ -171,7 +171,7 @@
      "어센틱심볼",
      "선택 심볼 교환권"
     ],
-    "days_left": 75.1,
+    "days_left": 74.7,
     "upcoming": false
    },
    {
@@ -180,7 +180,7 @@
     "url": "https://maplestory.nexon.com/News/Event/1437",
     "score": 5,
     "category": "헥사/6차 전직",
-    "reason": "솔 에르다/솔 에르다 조각 선택권 외 5종 → 솔 에르다 또는 조각을 골라 HEXA 코어 강화. HEXA 코어 평균 Lv.7.2/30. 낮은 코어: 오버로드 : 템플러 온슬로트 Lv.1, 오버로드 : 바르가르 트라이던트 Lv.1, 인보크/오버로드 : 아즈라스 Lv.1.",
+    "reason": "솔 에르다/솔 에르다 조각 선택권 외 5종 → 솔 에르다 또는 조각을 골라 HEXA 코어 강화. HEXA 코어 평균 Lv.7.3/30. 낮은 코어: 오버로드 : 템플러 온슬로트 Lv.1, 오버로드 : 바르가르 트라이던트 Lv.1, 인보크/오버로드 : 아즈라스 Lv.1.",
     "rewards": [
      "솔 에르다/솔 에르다 조각 선택권",
      "경험치 4배 쿠폰 (30분)",
@@ -188,7 +188,7 @@
      "VIP 부스터",
      "VIP 사우나 이용권"
     ],
-    "days_left": 75.1,
+    "days_left": 74.7,
     "upcoming": false
    },
    {
@@ -204,7 +204,7 @@
      "레드 큐브",
      "화이트에디셔널큐브 /대적자의 화이트에디셔널큐브"
     ],
-    "days_left": 2.1,
+    "days_left": 1.7,
     "upcoming": true
    },
    {
@@ -217,7 +217,7 @@
     "rewards": [
      "격파 미션 조건"
     ],
-    "days_left": 75.1,
+    "days_left": 74.7,
     "upcoming": false
    }
   ]
@@ -307,7 +307,7 @@
      "상급 EXP 교환권",
      "성장의 비약 (200~269)"
     ],
-    "days_left": 47.1,
+    "days_left": 46.7,
     "upcoming": false
    },
    {
@@ -322,7 +322,7 @@
      "솔 에르다",
      "솔 에르다 조각 교환권"
     ],
-    "days_left": 47.1,
+    "days_left": 46.7,
     "upcoming": false
    },
    {
@@ -336,7 +336,7 @@
      "솔 에르다",
      "아케인심볼"
     ],
-    "days_left": 47.1,
+    "days_left": 46.7,
     "upcoming": false
    },
    {
@@ -352,7 +352,7 @@
      "에픽 잠재능력 부여 스크롤 100%",
      "스페셜 에디셔널 잠재능력 부여스크롤 100%"
     ],
-    "days_left": 47.1,
+    "days_left": 46.7,
     "upcoming": false
    },
    {
@@ -368,7 +368,7 @@
      "선택 심볼 교환권",
      "어센틱심볼"
     ],
-    "days_left": 75.1,
+    "days_left": 74.7,
     "upcoming": false
    },
    {
@@ -385,7 +385,7 @@
      "어센틱심볼",
      "선택 심볼 교환권"
     ],
-    "days_left": 75.1,
+    "days_left": 74.7,
     "upcoming": false
    },
    {
@@ -402,7 +402,7 @@
      "VIP 부스터",
      "VIP 사우나 이용권"
     ],
-    "days_left": 75.1,
+    "days_left": 74.7,
     "upcoming": false
    },
    {
@@ -418,7 +418,7 @@
      "레드 큐브",
      "화이트에디셔널큐브 /대적자의 화이트에디셔널큐브"
     ],
-    "days_left": 2.1,
+    "days_left": 1.7,
     "upcoming": true
    },
    {
@@ -431,7 +431,7 @@
     "rewards": [
      "격파 미션 조건"
     ],
-    "days_left": 75.1,
+    "days_left": 74.7,
     "upcoming": false
    }
   ]
@@ -540,7 +540,7 @@
      "상급 EXP 교환권",
      "성장의 비약 (200~269)"
     ],
-    "days_left": 47.1,
+    "days_left": 46.7,
     "upcoming": false
    },
    {
@@ -554,7 +554,7 @@
      "아케인심볼",
      "솔 에르다"
     ],
-    "days_left": 47.1,
+    "days_left": 46.7,
     "upcoming": false
    },
    {
@@ -570,7 +570,7 @@
      "에픽 잠재능력 부여 스크롤 100%",
      "스페셜 에디셔널 잠재능력 부여스크롤 100%"
     ],
-    "days_left": 47.1,
+    "days_left": 46.7,
     "upcoming": false
    },
    {
@@ -586,7 +586,7 @@
      "어센틱심볼",
      "성장의 비약"
     ],
-    "days_left": 75.1,
+    "days_left": 74.7,
     "upcoming": false
    },
    {
@@ -603,7 +603,7 @@
      "솔 에르다",
      "솔 에르다 조각"
     ],
-    "days_left": 75.1,
+    "days_left": 74.7,
     "upcoming": false
    },
    {
@@ -620,7 +620,7 @@
      "VIP 부스터",
      "VIP 사우나 이용권"
     ],
-    "days_left": 75.1,
+    "days_left": 74.7,
     "upcoming": false
    },
    {
@@ -636,7 +636,7 @@
      "레드 큐브",
      "화이트에디셔널큐브 /대적자의 화이트에디셔널큐브"
     ],
-    "days_left": 2.1,
+    "days_left": 1.7,
     "upcoming": true
    },
    {
@@ -649,7 +649,7 @@
     "rewards": [
      "격파 미션 조건"
     ],
-    "days_left": 75.1,
+    "days_left": 74.7,
     "upcoming": false
    },
    {
@@ -664,17 +664,17 @@
      "솔 에르다",
      "솔 에르다 조각 교환권"
     ],
-    "days_left": 47.1,
+    "days_left": 46.7,
     "upcoming": false
    }
   ]
  },
  "수라삼천세계": {
   "analysis": {
-   "level": 282,
-   "exp_rate": 84.635,
-   "exp_per_day": 31.350285714285715,
-   "days_to_next": 0.49010717605672294,
+   "level": 285,
+   "exp_rate": 1.733,
+   "exp_per_day": 62.36428571428571,
+   "days_to_next": 1.5756935058985226,
    "symbol_todo": [
     {
      "name": "아케인심볼 : 소멸의 여로",
@@ -688,22 +688,22 @@
     },
     {
      "name": "아케인심볼 : 레헬른",
-     "level": 18,
+     "level": 19,
      "max": 20
     },
     {
      "name": "아케인심볼 : 아르카나",
-     "level": 18,
+     "level": 19,
      "max": 20
     },
     {
      "name": "아케인심볼 : 모라스",
-     "level": 18,
+     "level": 19,
      "max": 20
     },
     {
      "name": "아케인심볼 : 에스페라",
-     "level": 18,
+     "level": 19,
      "max": 20
     },
     {
@@ -730,6 +730,11 @@
      "name": "어센틱심볼 : 아르테리아",
      "level": 5,
      "max": 11
+    },
+    {
+     "name": "어센틱심볼 : 카르시온",
+     "level": 5,
+     "max": 11
     }
    ],
    "hexa_avg": 3.857142857142857,
@@ -751,8 +756,8 @@
      "hexa_core_level": 1
     }
    ],
-   "starforce_avg": 17.0,
-   "potential_summary": "윗잠 레전드리 6·유니크 10·에픽 4 / 에디 유니크 2·에픽 9·레어 3",
+   "starforce_avg": 17.764705882352942,
+   "potential_summary": "윗잠 레전드리 4·유니크 14·에픽 2 / 에디 유니크 1·에픽 10·레어 5",
    "union_level": null,
    "artifact_ap": null,
    "artifact_crystals_low": 0,
@@ -775,7 +780,7 @@
      "HEXA 스탯 메인 스탯 강화권",
      "경험치 배수 쿠폰"
     ],
-    "days_left": 75.3,
+    "days_left": 74.9,
     "upcoming": false
    },
    {
@@ -792,7 +797,7 @@
      "상급 EXP 교환권",
      "성장의 비약"
     ],
-    "days_left": 47.1,
+    "days_left": 46.7,
     "upcoming": false
    },
    {
@@ -807,7 +812,7 @@
      "솔 에르다",
      "솔 에르다 조각 교환권"
     ],
-    "days_left": 47.1,
+    "days_left": 46.7,
     "upcoming": false
    },
    {
@@ -821,7 +826,7 @@
      "솔 에르다",
      "아케인심볼"
     ],
-    "days_left": 47.1,
+    "days_left": 46.7,
     "upcoming": false
    },
    {
@@ -830,14 +835,14 @@
     "url": "https://maplestory.nexon.com/News/Event/1433",
     "score": 5,
     "category": "경험치/레벨업",
-    "reason": "Lv.282 (84.6%) — 지금 속도면 다음 레벨까지 약 0일. 경험치 이벤트를 챙기면 레벨업이 빨라집니다. (본문이 이미지라 공지에서 보상 확인 필요)",
+    "reason": "Lv.285 (1.7%) — 지금 속도면 다음 레벨까지 약 2일. 경험치 이벤트를 챙기면 레벨업이 빨라집니다. (본문이 이미지라 공지에서 보상 확인 필요)",
     "rewards": [
      "카르마 브론즈 에디셔널 큐브",
      "카르마 실버 큐브",
      "에픽 잠재능력 부여 스크롤 100%",
      "스페셜 에디셔널 잠재능력 부여스크롤 100%"
     ],
-    "days_left": 47.1,
+    "days_left": 46.7,
     "upcoming": false
    },
    {
@@ -851,7 +856,7 @@
      "솔 에르다",
      "솔 에르다 조각"
     ],
-    "days_left": 75.1,
+    "days_left": 74.7,
     "upcoming": false
    },
    {
@@ -868,7 +873,7 @@
      "경험치 4배 쿠폰 (30분)",
      "VIP 사우나 이용권"
     ],
-    "days_left": 75.1,
+    "days_left": 74.7,
     "upcoming": false
    },
    {
@@ -877,14 +882,14 @@
     "url": "https://maplestory.nexon.com/News/Event/1443",
     "score": 5,
     "category": "경험치/레벨업",
-    "reason": "성장의 비약 외 3종 → 레벨업용 경험치 아이템 (사용 가능 레벨은 공지 확인). Lv.282 (84.6%) — 지금 속도면 다음 레벨까지 약 0일. (본문이 이미지라 공지에서 보상 확인 필요)",
+    "reason": "성장의 비약 외 3종 → 레벨업용 경험치 아이템 (사용 가능 레벨은 공지 확인). Lv.285 (1.7%) — 지금 속도면 다음 레벨까지 약 2일. (본문이 이미지라 공지에서 보상 확인 필요)",
     "rewards": [
      "성장의 비약",
      "아케인심볼",
      "선택 심볼 교환권",
      "어센틱심볼"
     ],
-    "days_left": 75.1,
+    "days_left": 74.7,
     "upcoming": false
    },
    {
@@ -901,7 +906,7 @@
      "어센틱심볼",
      "선택 심볼 교환권"
     ],
-    "days_left": 75.1,
+    "days_left": 74.7,
     "upcoming": false
    },
    {
@@ -918,7 +923,7 @@
      "VIP 부스터",
      "VIP 사우나 이용권"
     ],
-    "days_left": 75.1,
+    "days_left": 74.7,
     "upcoming": false
    },
    {
@@ -927,14 +932,14 @@
     "url": "https://maplestory.nexon.com/News/Event/1454",
     "score": 3,
     "category": "장비 강화",
-    "reason": "장착 장비 평균 스타포스 17.0성. 강화 할인·확률 이벤트 때 몰아서 강화하세요. (본문이 이미지라 공지에서 보상 확인 필요)",
+    "reason": "장착 장비 평균 스타포스 17.8성. 강화 할인·확률 이벤트 때 몰아서 강화하세요. (본문이 이미지라 공지에서 보상 확인 필요)",
     "rewards": [
      "블랙 큐브/대적자의블랙 큐브",
      "수상한 큐브",
      "레드 큐브",
      "화이트에디셔널큐브 /대적자의 화이트에디셔널큐브"
     ],
-    "days_left": 2.1,
+    "days_left": 1.7,
     "upcoming": true
    },
    {
@@ -943,11 +948,11 @@
     "url": "https://maplestory.nexon.com/News/Event/1448",
     "score": 3,
     "category": "장비 강화",
-    "reason": "장착 장비 평균 스타포스 17.0성. 강화 할인·확률 이벤트 때 몰아서 강화하세요.",
+    "reason": "장착 장비 평균 스타포스 17.8성. 강화 할인·확률 이벤트 때 몰아서 강화하세요.",
     "rewards": [
      "강화 재화 필드 드롭"
     ],
-    "days_left": 44.1,
+    "days_left": 43.7,
     "upcoming": false
    },
    {
@@ -960,7 +965,7 @@
     "rewards": [
      "격파 미션 조건"
     ],
-    "days_left": 75.1,
+    "days_left": 74.7,
     "upcoming": false
    },
    {
@@ -971,7 +976,7 @@
     "category": "보스",
     "reason": "보스 관련 보상으로 장비·재화를 얻을 수 있습니다.",
     "rewards": [],
-    "days_left": 75.1,
+    "days_left": 74.7,
     "upcoming": false
    },
    {
@@ -984,7 +989,7 @@
     "rewards": [
      "챌린저스 아티팩트 레벨별 능력치"
     ],
-    "days_left": 75.1,
+    "days_left": 74.7,
     "upcoming": false
    }
   ]
