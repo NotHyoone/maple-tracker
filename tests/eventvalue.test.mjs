@@ -265,10 +265,10 @@ test("추천 행: 환산 대상 보상이 있는 행에만 빈 자리와 안내�
   assert.equal(valuePlaceholder("", 1, [cube("karma_black_cube", 1)]), "");
 });
 
-// 빈 자리(:empty)는 display:none 이라 자기 offsetParent 는 항상 null 이다. 보이는지는 감싼 .rec 의 offsetParent 로만 판단한다
-function fakeEl(group, notice, visible = true) {
+// 할 일 화면이 숨어 있으면 offsetParent 는 모두 null 이다. 먼저 채울 캐릭터는 선택된 캐릭터 화면(.pane.on)인지로만 판단한다
+function fakeEl(group, notice, selected = true) {
   return Object.assign(fakeContainer(), { dataset: { valueChar: group, valueNotice: String(notice) }, offsetParent: null,
-    closest: (sel) => (sel === ".rec" ? { offsetParent: visible ? {} : null } : null) });
+    closest: (sel) => (sel === ".pane.on" && selected ? {} : null) });
 }
 // 채워진 타일 → [[제목, 값, 보조 줄?], ...]
 const tilesOf = (el) => el.children.map((box) => box.children.map((c) => c.textContent));
@@ -280,14 +280,14 @@ const EVENTS = [
   { notice_id: 3, rewards: [{ key: "growth_potion", count: 1 }] },
 ];
 
-test("bindEventValue: 화면을 그린 뒤 캐릭터 하나씩 채우고, 보이는 캐릭터(감싼 .rec 기준)와 큐브 없는 행은 계산을 아낀다", (t) => {
+test("bindEventValue: 화면을 그린 뒤 캐릭터 하나씩 채우고, 고른 캐릭터(.pane.on)를 먼저,  큐브 없는 행은 계산을 아낀다", (t) => {
   t.mock.timers.enable({ apis: ["setTimeout"] });
   const calls = [];
   const analyze = (c, rules, opts, sf, account) => { calls.push({ name: c.basic.character_name, opts, account }); return { potential: ROWS }; };
   const hiddenCube = fakeEl("c0", 1, false), hiddenFrag = fakeEl("c0", 2, false);
   const shownCube = fakeEl("c1", 1, true), noValue = fakeEl("c1", 3, true), ghost = fakeEl("없는키", 1, true);
   const onlyFrag = fakeEl("c2", 2, false);
-  for (const el of [hiddenCube, shownCube]) assert.equal(el.offsetParent, null, "빈 자리 자신은 항상 null");
+  for (const el of [hiddenCube, shownCube]) assert.equal(el.offsetParent, null, "숨은 화면이라 모두 null 이어도");
   const root = rootOf([hiddenCube, hiddenFrag, shownCube, noValue, ghost, onlyFrag]);
   const chars = new Map([["c0", char("에이")], ["c1", char("비")], ["c2", char("씨")]]);
   const account = { world_name: "스카니아" };
@@ -295,7 +295,7 @@ test("bindEventValue: 화면을 그린 뒤 캐릭터 하나씩 채우고, 보이
   assert.equal(shownCube.children.length, 0, "bind 하는 순간에는 계산하지 않는다");
   assert.equal(calls.length, 0);
   t.mock.timers.runAll();
-  assert.deepEqual(calls.map((x) => x.name), ["비", "에이"], "보이는 캐릭터(c1) 먼저, 큐브 없는 행만 있는 캐릭터는 analyzeUpgrades 를 부르지 않는다");
+  assert.deepEqual(calls.map((x) => x.name), ["비", "에이"], "고른 캐릭터(c1) 먼저, 큐브 없는 행만 있는 캐릭터는 analyzeUpgrades 를 부르지 않는다");
   assert.deepEqual(labelsOf(shownCube), ["보상 가치(메소 환산)", "블랙 큐브 30개", "조각 2개"]);
   assert.match(tilesOf(shownCube)[0][1], /^약 /);
   assert.ok(shownCube.classes.has("kv"));
@@ -309,16 +309,16 @@ test("bindEventValue: 화면을 그린 뒤 캐릭터 하나씩 채우고, 보이
   assert.equal(ghost.children.length, 0, "캐릭터를 못 찾으면 비워 둔다");
 });
 
-test("bindEventValue: 정렬은 감싼 행 기준이라 보이는 캐릭터가 뒤에 있어도 먼저 채운다", (t) => {
+test("bindEventValue: 고른 캐릭터가 뒤에 있어도 먼저 채우고, 나머지는 목록 순서", (t) => {
   t.mock.timers.enable({ apis: ["setTimeout"] });
   const order = [];
   const els = [fakeEl("c0", 1, false), fakeEl("c1", 1, false), fakeEl("c2", 1, true)];
-  // 부모(.rec)가 없는 DOM 은 parentElement 를 쓴다
-  const bare = Object.assign(fakeContainer(), { dataset: { valueChar: "c3", valueNotice: "1" }, offsetParent: null, parentElement: { offsetParent: {} } });
+  // closest 가 없는 요소는 고르지 않은 것으로 본다
+  const bare = Object.assign(fakeContainer(), { dataset: { valueChar: "c3", valueNotice: "1" }, offsetParent: {} });
   const chars = new Map([0, 1, 2, 3].map((i) => [`c${i}`, char(`캐${i}`)]));
   bindEventValue(rootOf([...els, bare]), chars, {}, EVENTS, null, { analyze: (c) => { order.push(c.basic.character_name); return { potential: ROWS }; }, getPrices: () => ({}) });
   t.mock.timers.runAll();
-  assert.deepEqual(order, ["캐2", "캐3", "캐0", "캐1"]);
+  assert.deepEqual(order, ["캐2", "캐0", "캐1", "캐3"]);
 });
 
 test("bindEventValue: 계산에 넘기는 옵션은 강화 효율 카드와 같은 loadOpts(undefined, 이름) (캐릭터별 방어율·keepLines)", (t) => {

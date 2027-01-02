@@ -891,12 +891,12 @@ test("bindUpgrade: 열린 채 그려진 카드는 화면을 그린 뒤 보이는
   t.mock.timers.enable({ apis: ["setTimeout", "Date"], now: Date.parse("2026-12-09T12:00:00+09:00") });
   saveDefense(125, undefined, "테스트");
   const order = [];
-  const box = (label, key, open, visible) => {
+  const box = (label, key, open, selected) => {
     const attrs = new Set(["data-upgrade-pending"]);
     let html = PENDING_HTML;
-    return { dataset: { upgradeChar: key, upgradeFold: ID }, offsetParent: visible ? {} : null,
+    return { dataset: { upgradeChar: key, upgradeFold: ID }, offsetParent: null,
       get innerHTML() { return html; }, set innerHTML(v) { order.push(label); html = v; },
-      hasAttribute: (a) => attrs.has(a), removeAttribute: (a) => attrs.delete(a), closest: (sel) => (sel === "details" ? { open } : null) };
+      hasAttribute: (a) => attrs.has(a), removeAttribute: (a) => attrs.delete(a), closest: (sel) => (sel === "details" ? { open } : sel === ".pane.on" && selected ? {} : null) };
   };
   const hidden = box("hidden", "c0", true, false), shown = box("shown", "c1", true, true);
   const closed = box("closed", "c0", false, false), filled = box("filled", "c1", true, false);
@@ -909,12 +909,12 @@ test("bindUpgrade: 열린 채 그려진 카드는 화면을 그린 뒤 보이는
   bindUpgrade(root, chars, RULES, ev);
   assert.equal(shown.innerHTML, PENDING_HTML, "bind 하는 순간에는 계산하지 않는다");
   t.mock.timers.tick(0);
-  assert.match(shown.innerHTML, /value="300" data-upgrade-opt="defense"/, "보이는 카드 먼저, 다른 캐릭터는 기본 방어율");
+  assert.match(shown.innerHTML, /value="300" data-upgrade-opt="defense"/, "고른 캐릭터 먼저, 다른 캐릭터는 기본 방어율");
   assert.match(shown.innerHTML, /진행 중 스타포스 이벤트 반영: 썬데이 메이플/);
   assert.equal(shown.hasAttribute("data-upgrade-pending"), false);
   t.mock.timers.runAll();
   assert.match(hidden.innerHTML, /value="125" data-upgrade-opt="defense"/, "그 캐릭터의 방어율");
-  assert.deepEqual(order, ["shown", "hidden"], "보이는 카드부터, 닫힌 카드·이미 채운 카드는 건너뜀");
+  assert.deepEqual(order, ["shown", "hidden"], "고른 캐릭터부터, 닫힌 카드·이미 채운 카드는 건너뜀");
   assert.equal(closed.innerHTML, PENDING_HTML, "닫힌 카드는 채우지 않는다");
   assert.equal(filled.innerHTML, PENDING_HTML, "이미 채워진 카드(pending 없음)는 다시 계산하지 않는다");
 });
@@ -945,12 +945,12 @@ test("bindUpgrade: 다시 bind 하면 이전 예약은 그리지 않고, 순서 
   mockStorage(t);
   t.mock.timers.enable({ apis: ["setTimeout"] });
   const order = [];
-  const box = (label, key, visible) => {
+  const box = (label, key, selected) => {
     const attrs = new Set(["data-upgrade-pending"]);
     let html = PENDING_HTML;
-    return { label, dataset: { upgradeChar: key, upgradeFold: ID }, offsetParent: visible ? {} : null,
+    return { label, dataset: { upgradeChar: key, upgradeFold: ID }, offsetParent: null,
       get innerHTML() { return html; }, set innerHTML(v) { order.push(label); html = v; },
-      hasAttribute: (a) => attrs.has(a), removeAttribute: (a) => attrs.delete(a), closest: () => ({ open: true }) };
+      hasAttribute: (a) => attrs.has(a), removeAttribute: (a) => attrs.delete(a), closest: (sel) => (sel === ".pane.on" ? (selected ? {} : null) : { open: true }) };
   };
   const first = box("first", "c0", false), second = box("second", "c0", true), ghost = box("ghost", "없는키", false);
   const root = fakeRoot();
@@ -964,7 +964,7 @@ test("bindUpgrade: 다시 bind 하면 이전 예약은 그리지 않고, 순서 
   toggle({ target: { open: true, matches: () => true, querySelector: () => first } });
   assert.deepEqual(order, []);
   t.mock.timers.runAll();
-  assert.deepEqual(order, ["second", "first", "ghost"], "보이는 카드 먼저, 각 카드는 한 번만");
+  assert.deepEqual(order, ["second", "first", "ghost"], "고른 캐릭터 먼저, 각 카드는 한 번만");
   assert.match(first.innerHTML, /<table/);
   assert.match(ghost.innerHTML, /데이터를 찾지 못했습니다/, "계산 중…으로 남지 않는다");
 });

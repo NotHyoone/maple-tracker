@@ -1,8 +1,14 @@
 // 탭 묶음(WAI-ARIA Tabs 패턴): 선택·저장·복원과 키보드 이동
 import * as store from "./store.js";
 
-// onChange(id): 사용자가 클릭·키보드로 다른 탭을 골랐을 때만 부른다(처음 표시·저장된 탭 복원 때는 아니다)
-export function setupTabs(group, panes, key, label, onChange) {
+/** 큰 탭을 바꾼 뒤의 세로 위치. 넓은 화면은 맨 위, 좁은 화면은 제목이 숨는 위치까지만 올린다(이미 더 위면 그대로) */
+export function tabScrollTop({ scrollY, titleHeight, wide }) {
+  return wide ? 0 : Math.min(scrollY, Math.ceil(titleHeight));
+}
+
+// onChange(id, measured): 사용자가 클릭·키보드로 다른 탭을 골랐을 때만 부른다(처음 표시·저장된 탭 복원 때는 아니다).
+// measure(): 화면을 바꾸기 전에 불러 그 값을 onChange 에 넘긴다
+export function setupTabs(group, panes, key, label, onChange, measure) {
   const btns = [...group.querySelectorAll("[data-t]")];
   // 탭이 하나도 없으면 빈 tablist 를 만들지 않는다
   if (!btns.length) return;
@@ -23,8 +29,9 @@ export function setupTabs(group, panes, key, label, onChange) {
   };
   const pick = (id) => {
     if (id === current) return;
+    const measured = measure?.();
     show(id);
-    onChange?.(id);
+    onChange?.(id, measured);
   };
   btns.forEach((b, i) => {
     b.setAttribute("type", "button");

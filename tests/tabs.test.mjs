@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { setupTabs } from "../web/js/tabs.js";
+import { setupTabs, tabScrollTop } from "../web/js/tabs.js";
 
 // setupTabs 가 쓰는 DOM 만 흉내 낸 요소
 function fakeEl(props = {}) {
@@ -177,4 +177,27 @@ test("탭: 안쪽 탭을 바꿔도 큰 탭의 알림은 울리지 않음", () =>
   assert.equal(moved, 0);
   main.btns[1].dispatch("click");
   assert.equal(moved, 1);
+}));
+
+test("큰 탭 이동: 좁은 화면은 제목이 숨는 위치까지만 올리고, 넓은 화면은 맨 위", () => {
+  const narrow = (scrollY) => tabScrollTop({ scrollY, titleHeight: 57, wide: false });
+  assert.equal(narrow(0), 0);
+  assert.equal(narrow(30), 30);
+  assert.equal(narrow(57), 57);
+  assert.equal(narrow(58), 57);
+  assert.equal(narrow(800), 57);
+  assert.equal(tabScrollTop({ scrollY: 800, titleHeight: 57.4, wide: false }), 58);
+  for (const scrollY of [0, 30, 800]) assert.equal(tabScrollTop({ scrollY, titleHeight: 57, wide: true }), 0, String(scrollY));
+});
+
+test("탭: measure 는 화면이 바뀌기 전에 부르고 그 값을 onChange 에 넘긴다", () => withStorage({}, () => {
+  const t = makeTabs(["a", "b"]);
+  const seen = [];
+  setupTabs(t.group, t.panes, "tab:main", "화면", (id, before) => seen.push([id, before]),
+    () => t.panes.findIndex((p) => p.classes.has("on")));
+  assert.deepEqual(seen, []);
+  t.btns[1].dispatch("click");
+  press(t.btns[1], "Home");
+  t.btns[0].dispatch("click"); // 이미 고른 탭
+  assert.deepEqual(seen, [["b", 0], ["a", 1]]);
 }));

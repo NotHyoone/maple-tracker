@@ -6,7 +6,7 @@ import {
   characterPane, heroInnerHtml, eventCard, endingSoonCard, rosterCard, accountCard, updatesCard, backupCard, moreTabHtml,
 } from "./render.js";
 import { bindPower } from "./power.js";
-import { bindCharView } from "./charview.js";
+import { bindCharView, wideScreen } from "./charview.js";
 import { eventFilterHtml, bindEventFilter } from "./eventfilter.js";
 import { bindHyperStat } from "./hyperstat.js";
 import { bindChallengers } from "./challengers.js";
@@ -15,7 +15,7 @@ import { bindEventValue } from "./eventvalue.js";
 import { unionCardHtml, bindUnion } from "./union.js";
 import { renderGoalsTab } from "./goals.js";
 import { migrateTabs, renderEnhanceTab } from "./enhancetab.js";
-import { setupTabs } from "./tabs.js";
+import { setupTabs, tabScrollTop } from "./tabs.js";
 
 const $ = (sel, root = document) => root.querySelector(sel);
 
@@ -86,6 +86,23 @@ function onPresetClick(event) {
   });
 }
 
+// 좁은 화면에서 제목(.top)은 밀려 올라가고 큰 탭만 고정되도록, 실제 높이를 style.css 의 변수로 넘긴다
+function trackHeaderHeight() {
+  const header = $("header"), top = $(".top", header);
+  const apply = () => {
+    const title = top.getBoundingClientRect().height;
+    const { style } = document.documentElement;
+    style.setProperty("--title-h", `${title}px`);
+    style.setProperty("--nav-h", `${header.getBoundingClientRect().height - title}px`);
+  };
+  apply();
+  if (typeof ResizeObserver === "function") {
+    const observer = new ResizeObserver(apply);
+    observer.observe(top);
+    observer.observe($("nav", header));
+  } else window.addEventListener("resize", apply);
+}
+
 function render(d) {
   const now = Date.now();
   document.title = d.title;
@@ -106,6 +123,8 @@ function render(d) {
   const panes = chars.map((c, i) =>
     `<div class="pane" id="c${i}">${characterPane(c, d.guides[c.basic.character_name], eventsById, now, `c${i}`, d.rules.addOption, d.rules.hyperStat, d.rules, d.events, d.observed_exp)}</div>`).join("");
 
+  trackHeaderHeight();
+
   $("#app").innerHTML = `
 <section id="t-char"><div class="charsel">${sel}</div>${panes || '<p class="muted">수집된 캐릭터가 없습니다.</p>'}</section>
 <section id="t-event">${endingSoonCard(d.events, now)}${eventFilterHtml(d.events)}${d.events.map((ev) => eventCard(ev, now)).join("") || '<p class="muted">진행 중인 이벤트가 없습니다.</p>'}</section>
@@ -116,8 +135,12 @@ function render(d) {
   migrateTabs();
   renderEnhanceTab($("#t-sim"), d);
   renderGoalsTab($("#t-goal"), { chars, rules: d.rules, observed: d.observed_exp, events: d.events, setupTabs });
-  // 큰 탭을 바꾸면 맨 위부터 보여 준다(안쪽 탭은 보던 자리를 유지)
-  setupTabs($("#tabs"), [...document.querySelectorAll("main > section")], "tab:main", "화면", () => window.scrollTo(0, 0));
+  // 큰 탭을 바꾸면 처음부터 보여 준다(안쪽 탭은 보던 자리를 유지). 좁은 화면은 큰 탭 줄이 움직이지 않게 제목이 숨는 위치까지만 올린다.
+  // 스크롤 위치는 화면이 바뀌기 전에 읽는다(짧은 화면으로 바뀌면 브라우저가 먼저 줄일 수 있다)
+  const title = $("header .top");
+  setupTabs($("#tabs"), [...document.querySelectorAll("main > section")], "tab:main", "화면",
+    (id, scrollY) => window.scrollTo(0, tabScrollTop({ scrollY, titleHeight: title.getBoundingClientRect().height, wide: wideScreen().matches() })),
+    () => window.scrollY);
   setupTabs($("#t-char .charsel"), [...document.querySelectorAll(".pane")], "tab:character", "캐릭터 선택");
   setupBackup();
   const app = $("#app");

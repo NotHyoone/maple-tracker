@@ -488,6 +488,22 @@ test("bindPower: 전환 버튼은 공통 키에 저장하고 모든 카드를 �
   assert.equal(draws.length, 0);
 });
 
+test("bindPower: 다시 그려 누른 버튼이 떨어져 나가도 같은 버튼으로 초점을 돌려주고 화면은 옮기지 않는다", () => {
+  let attached = true;
+  const focused = [];
+  const card = {
+    dataset: { powerCard: "c0" },
+    set innerHTML(html) { attached = false; }, // 안쪽을 갈면 누른 버튼은 카드 밖이 된다
+    querySelector: (sel) => (sel === "[data-power-presets]" ? { open: false } : { focus: (options) => focused.push([sel, options]) }),
+  };
+  const button = { dataset: { powerView: "hunt" }, closest: (sel) => (sel === "[data-power-card]" && attached ? card : null) };
+  const root = fakeRoot([card]);
+  bindPower(root, twoChars(), () => "", memStorage());
+  root.on("click")(clickOn({ "[data-power-view]": button }));
+  assert.equal(button.closest("[data-power-card]"), null);
+  assert.deepEqual(focused, [['[data-power-view="hunt"]', { preventScroll: true }]]);
+});
+
 test("bindPower: 저장된 보기 모드로 시작한다", () => {
   const { root, cards, draws } = setup(twoChars(), memStorage({ [VIEW_KEY]: '"hunt"' }));
   root.on("click")(clickOn({ "[data-power-view]": viewButton("boss", cards[0]) }));

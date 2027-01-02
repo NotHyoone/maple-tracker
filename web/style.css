@@ -1,8 +1,10 @@
+:root{--title-h:57px;--nav-h:49px} /* 제목 줄·큰 탭 높이. app.js 가 잰 값으로 덮어쓴다 */
 :root{--bg:#f6f7f9;--card:#fff;--fg:#1d2330;--mut:#6b7385;--line:#e3e6ec;--acc:#e8790c;--acc2:#3b6fd8;--good:#1f9d55;--warn:#d64545;--chip:#f0f2f6}
 @media (prefers-color-scheme:dark){:root{--bg:#12151b;--card:#1b1f27;--fg:#e8ebf1;--mut:#9aa3b5;--line:#2b313d;--acc:#ff9a3c;--acc2:#7aa2ff;--good:#4cc98a;--warn:#ff7676;--chip:#252b36}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif}
-header{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line)}
+/* 좁은 화면: 제목 줄 높이만큼 올려 붙여 큰 탭만 남긴다 (넓은 화면은 아래에서 top:0) */
+header{position:sticky;top:calc(-1 * var(--title-h));z-index:5;background:var(--card);border-bottom:1px solid var(--line)}
 .top{max-width:760px;margin:0 auto;padding:12px 16px 0}
 h1{font-size:18px;margin:0}
 .upd{color:var(--mut);font-size:12px}
@@ -59,18 +61,27 @@ section{display:none}section.on{display:block}
 nav button:focus-visible,.charsel button:focus-visible{outline:2px solid var(--acc2);outline-offset:-3px}
 .charsel button.on:focus-visible{outline-color:#1d2330}
 .pane{display:none}.pane.on{display:block}
-/* 캐릭터 탭의 할 일/스펙 전환: 폭 전체를 반씩 나눈 칸 모양이라 밑줄 큰 탭·알약 캐릭터 버튼과 구분된다 */
-.view-seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-bottom:12px;padding:4px;background:var(--chip);border:1px solid var(--line);border-radius:12px}
+/* 캐릭터 탭의 요약/할 일/스펙 전환: 폭 전체를 똑같이 나눈 칸 모양이라 밑줄 큰 탭·알약 캐릭터 버튼과 구분된다 */
+.view-seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin-bottom:12px;padding:4px;background:var(--chip);border:1px solid var(--line);border-radius:12px}
+/* 좁은 화면: 큰 탭 바로 아래에 붙는다. 바탕색 테두리는 둥근 모서리로 아래 내용이 비치지 않게 한다 */
+.view-seg{position:sticky;top:var(--nav-h);z-index:4;box-shadow:0 0 0 6px var(--bg)}
+/* 큰 탭을 바꿔 짧은 화면이 되어도 제목이 숨은 위치가 유지되게 한다 (60px = main 위아래 여백) */
+main > section.on{min-height:calc(100vh - var(--nav-h) - 60px)}
+/* 짧은 화면을 골라도 스크롤이 줄어 버튼 줄이 내려오지 않게 한다 (48px = main 아래 여백).
+   화면을 바꿀 때 브라우저의 스크롤 앵커링이 아래로 밀지 않게 끈다 */
+.pane.on{min-height:calc(100vh - var(--nav-h) - 48px);overflow-anchor:none}
+/* 키보드 초점이 고정된 큰 탭(캐릭터 화면은 버튼 줄까지) 뒤에 숨지 않게 본문의 초점 대상에 위 여백을 둔다.
+   .setup-table 은 가로로 넘치면 브라우저가 키보드 초점을 주므로 함께 넣는다. 붙어 있는 버튼은 0: 초점을 줄 때 화면이 튀지 않게 */
+main a,main button,main input,main select,main textarea,main summary,main [tabindex],main .setup-table{scroll-margin-top:calc(var(--nav-h) + 8px)}
+.pane a,.pane button,.pane input,.pane select,.pane textarea,.pane summary,.pane [tabindex],.pane .setup-table{scroll-margin-top:calc(var(--nav-h) + 66px)}
+/* 날짜 입력은 Shift+Tab 으로 들어가면 안쪽 달력 버튼·연월일 칸이 초점을 받아 input 의 여백이 쓰이지 않는다 */
+main input::-webkit-calendar-picker-indicator,main input::-webkit-datetime-edit-year-field,main input::-webkit-datetime-edit-month-field,main input::-webkit-datetime-edit-day-field{scroll-margin-top:calc(var(--nav-h) + 30px)}
+.view-seg button{scroll-margin-top:0}
 .view-seg button{min-height:44px;border:2px solid transparent;border-radius:9px;background:none;color:var(--mut);font:inherit;font-weight:600;cursor:pointer}
 .view-seg button.on{background:var(--card);border-color:var(--acc);color:var(--fg)}
 .view-seg button:focus-visible{outline:2px solid var(--acc2);outline-offset:-4px}
-/* 휴대폰: 요약 카드를 낮춰 할 일/스펙 버튼이 첫 화면에 보이게 한다 */
+/* 휴대폰: 요약 카드를 낮춰 한 화면에 더 담는다 */
 @media (max-width:480px){
-  /* 버튼이 화면 아래에 있으면 바닥에 붙는다. 래퍼를 풀어야 요약 카드 구간에서도 붙는다 */
-  #t-char .col-main{display:contents}
-  .view-seg{position:sticky;bottom:8px;z-index:4}
-  /* 키보드 초점이 바닥에 붙은 버튼 뒤에 숨지 않게 한다 */
-  html{scroll-padding-bottom:78px}
   [data-power-card] .hero img{width:64px;height:64px}
   [data-power-card] > .kv{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
   [data-power-card] > .kv div{padding:6px 8px}
@@ -211,7 +222,18 @@ nav button{padding:8px 6px;font-size:14px}
 @media (min-width:1100px){
   .top,nav,main{max-width:1280px}
   .pane.on,#t-event.on,.gpane.on,#tool-hist.on,#t-more.on{display:grid;column-gap:12px;row-gap:0;align-items:start}
-  .pane.on{grid-template-columns:minmax(380px,440px) minmax(0,1fr)}
+  /* 캐릭터 탭: 왼쪽 요약, 오른쪽 위 버튼·아래 내용. 둘째 행이 1fr 이라 요약이 길어도 버튼과 내용 사이가 벌어지지 않는다 */
+  .pane.on{grid-template-columns:minmax(380px,440px) minmax(0,1fr);grid-template-rows:auto 1fr;min-height:0;overflow-anchor:auto}
+  .col-side{grid-column:1;grid-row:1/span 2}
+  .view-seg{grid-column:2;grid-row:1;position:static;box-shadow:none;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .view-seg button[data-char-view="summary"]{display:none}
+  .col-main{grid-column:2;grid-row:2}
+  header{top:0}
+  /* 헤더 전체가 고정되고 버튼 줄은 붙지 않는다 */
+  main > section.on{min-height:0}
+  main a,main button,main input,main select,main textarea,main summary,main [tabindex],main .setup-table,
+  .pane a,.pane button,.pane input,.pane select,.pane textarea,.pane summary,.pane [tabindex],.pane .setup-table,.view-seg button{scroll-margin-top:calc(var(--title-h) + var(--nav-h) + 8px)}
+  main input::-webkit-calendar-picker-indicator,main input::-webkit-datetime-edit-year-field,main input::-webkit-datetime-edit-month-field,main input::-webkit-datetime-edit-day-field{scroll-margin-top:calc(var(--title-h) + var(--nav-h) + 30px)}
   #t-event.on{grid-template-columns:repeat(auto-fill,minmax(440px,1fr))}
   .gpane.on,#tool-hist.on,#t-more.on{grid-template-columns:repeat(2,minmax(0,1fr))}
   .span-all,#t-event.on > p,.gpane.on > :first-child,.gpane.on > :last-child,#tool-hist.on > :first-child,#t-more.on > p{grid-column:1/-1}

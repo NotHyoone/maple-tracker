@@ -20,7 +20,7 @@ GitHub Actions (매일 07:41 / 12:41 / 17:41 / 22:41 KST)
   - `js/app.js` 진입점, `js/tabs.js` 탭 선택·저장·키보드 이동(WAI-ARIA Tabs, 아래 "탭 구조"), `js/render.js` 캐릭터·이벤트·계정·설정 탭, `js/goals.js` 목표 탭(목표 저장·카드·추가 폼), `js/goalresults.js` 목표별 계산 + 표시, `js/pricecard.js` 목표 탭의 시세·설정 프리셋 카드, `js/historytab.js` 강화 탭의 내 기록
   - `js/union.js` 계정·설정 탭 "유니온 육성 순서" 카드(HTML·기준 캐릭터 선택), `js/calc/union.js` 그 계산(순수 함수, 아래 "유니온 육성 순서")
   - `js/eventfilter.js` 이벤트 탭의 분류 필터(버튼 HTML·클릭 연결, 아래 "이벤트 탭 구성")
-  - `js/charview.js` 캐릭터 탭의 `할 일`/`스펙` 전환(버튼·화면 HTML·저장·이벤트, 아래 "캐릭터 탭 구성")
+  - `js/charview.js` 캐릭터 탭의 `요약`/`할 일`/`스펙` 전환(버튼·화면 HTML·저장·이벤트, 아래 "캐릭터 탭 구성")
   - `js/guidevideos.js` 캐릭터 탭 카드의 가이드 영상(주소 해석·HTML, 순수 함수, 아래 "가이드 영상")
   - `js/format.js` 숫자·날짜 포맷, `js/store.js` 브라우저 저장소
   - `js/tiles.js` "작은 제목 + 큰 숫자" 타일(`.kv`) 공통 헬퍼 (아래 "수치 표시 원칙")
@@ -123,7 +123,7 @@ node tools/starforce_audit.mjs [data/characters 경로]
 
 - 큰 탭은 `캐릭터`(`t-char`) · `이벤트 N`(`t-event`) · `목표`(`t-goal`) · `강화`(`t-sim`) · `계정·설정`(`t-more`) 순서입니다. 고른 탭은 `tab:main`에 id로 저장합니다. 큰 탭이던 "기록"(`t-hist`)의 저장값은 `enhancetab.js`의 `migrateTabs`가 강화 탭의 내 기록으로 한 번 연결합니다.
 - 안쪽 탭은 캐릭터 선택(`tab:character`), 목표를 볼 캐릭터(`tab:goalchar`), 강화 도구(`tab:sim`)입니다. 캐릭터 탭의 `할 일`/`스펙`은 탭이 아니라 누름 버튼입니다(아래 "캐릭터 탭 구성").
-- `setupTabs`의 선택 인자 `onChange`는 사용자가 클릭·키보드로 다른 탭을 고를 때만 부릅니다. 큰 탭만 이것으로 화면을 맨 위로 옮깁니다(첫 표시·저장값 복원·안쪽 탭은 옮기지 않음).
+- `setupTabs`의 선택 인자 `onChange`는 사용자가 클릭·키보드로 다른 탭을 고를 때만 부릅니다. 큰 탭만 이것으로 화면을 위로 옮깁니다(첫 표시·저장값 복원·안쪽 탭은 옮기지 않음). 옮길 위치는 `tabScrollTop`이 정합니다. 넓은 화면(1100px 이상)은 맨 위, 좁은 화면은 min(보던 위치, 제목 줄 높이)라서 제목이 이미 숨었으면 숨은 채로 두고 큰 탭 줄이 아래로 내려오지 않습니다. 보던 위치는 화면이 바뀌기 전에 읽고(`setupTabs`의 선택 인자 `measure`), 좁은 화면에서는 `main > section.on`의 `min-height`가 짧은 화면에서도 스크롤이 제목 줄 높이보다 줄지 않게 합니다.
 - `계정·설정` 탭은 `render.js`의 `moreTabHtml`이 `계정`·`소식·설정` 소제목으로 묶고, 카드가 없는 묶음은 소제목을 만들지 않습니다.
 
 ## 이벤트 탭 구성 (`web/js/eventfilter.js`, `web/js/render.js`의 `eventCard`)
@@ -134,12 +134,14 @@ node tools/starforce_audit.mjs [data/characters 경로]
 
 ## 캐릭터 탭 구성 (`web/js/render.js`의 `characterPane`, `web/js/charview.js`)
 
-- **순서**: 요약 카드(`heroCard`) → 일부 정보 조회 실패 안내(`errors`, 있을 때만) → `할 일`/`스펙` 버튼 → 고른 화면. 요약 카드와 오류 안내는 어느 화면을 골라도 보입니다.
-- **휴대폰**(480px 이하): 요약 카드의 수치를 3칸으로 줄이고, `할 일`/`스펙` 버튼은 제자리가 화면 아래에 있으면 바닥에 붙습니다(`position:sticky`, 이때 `col-main` 래퍼는 `display:contents`). 고른 화면이 아래쪽에 있으면 버튼을 누를 때 그 화면으로 옮깁니다(`revealDistance`).
+- **순서**: `요약`/`할 일`/`스펙` 버튼 → 요약 카드(`heroCard`, `.col-side`) → 내용 영역(`.col-main`: 일부 정보 조회 실패 안내 `errors`, `할 일`, `스펙`). 조회 실패 안내는 두 화면 밖의 내용 영역 맨 위에 있어 어느 화면을 골라도 보입니다.
 - **화면별 카드**: `할 일`은 챌린저스 시즌 스펙업 → 이벤트로 성장하기 → 강화 효율, `스펙`은 주요 스탯 → 장비 → HEXA 코어 → 심볼 → 어빌리티 → 하이퍼스탯 → 내실입니다. 정보가 없는 카드는 빠집니다.
-- **PC 2단**: `.col-side`(요약·오류 안내)와 `.col-main`(버튼·화면) 래퍼를 두고, 1100px 이상에서만 2단으로 놓습니다. 그보다 좁으면 문서 순서대로입니다.
-- **전환**: `charViewHtml`은 두 화면(`[data-char-panel]`)을 모두 그리고 고르지 않은 쪽에 `hidden`을 둡니다. 입력·펼침·체크 상태와 `bindHyperStat`·`bindUpgrade`·`bindEventValue`·`bindChallengers`가 쓰는 요소가 그대로 남습니다. 강화 효율 카드가 열린 채 저장돼 있으면 `스펙` 화면을 보고 있어도 예전처럼 화면을 그린 뒤 채웁니다.
-- **저장 키**: `char:view`(`"todo"`·`"spec"`, 그 밖은 todo, 백업 대상). 모든 캐릭터에 함께 적용하며, `bindCharView`(root에 click 위임, 다시 부르면 이전 리스너를 뗌)가 모든 버튼의 `aria-pressed`와 화면의 `hidden`을 같이 바꿉니다. 저장소를 쓸 수 없어도 전환은 됩니다. 버튼은 `bindPower`가 다시 그리는 요약 카드 밖에 둡니다.
+- **좁은 화면**(1100px 미만): 고른 화면 하나만 보이고 처음에는 `요약`입니다. 버튼 줄은 큰 탭 바로 아래에 붙습니다(`position:sticky`, `top:var(--nav-h)`). 버튼 줄이 붙어 있을 만큼 내려가 있을 때 누르면 새 내용의 시작점까지 올리고, 아래로는 옮기지 않습니다(`scrollUpDistance`). `.pane`의 `min-height`는 짧은 화면을 골라도 스크롤이 줄어 버튼이 내려오지 않게 하고, `overflow-anchor:none`은 전환할 때 브라우저의 스크롤 앵커링이 아래로 미는 것을 막습니다. 480px 이하에서는 요약 카드의 수치를 3칸으로 줄입니다.
+- **큰 탭 고정**(좁은 화면, 모든 탭): `header`를 제목 줄 높이만큼 음수 `top`으로 붙여 제목·수집 시각(`.top`)은 올라가고 큰 탭만 남습니다. 높이는 `app.js`의 `trackHeaderHeight`가 재서 `--title-h`·`--nav-h`로 넘깁니다(`ResizeObserver`, 없으면 `resize`). 키보드 초점이 가리지 않게 본문(`main`)의 초점 대상(링크·버튼·입력·`summary`·`[tabindex]`, 브라우저가 키보드 초점을 주는 가로 스크롤 표 `.setup-table`)에 `scroll-margin-top`을 둡니다. 캐릭터 화면 안은 큰 탭+버튼 줄 높이, 그 밖은 큰 탭 높이, 1100px 이상은 헤더 전체 높이가 기준입니다. 좁은 화면의 붙어 있는 버튼 줄은 0이고 큰 탭은 `main` 밖이라, 여기에 초점이 갈 때 화면이 튀지 않습니다. 날짜 입력은 뒤로 들어갈 때 안쪽 달력 버튼이 초점을 받으므로 그 안쪽 요소에도 따로 둡니다. 새 가로·세로 스크롤 영역을 만들면 이 선택자에 넣어야 합니다.
+- **넓은 화면**(1100px 이상): 격자로 왼쪽에 요약, 오른쪽 위에 `할 일`/`스펙` 버튼, 오른쪽 아래에 내용을 놓습니다. 요약은 항상 보이고 요약 버튼은 숨깁니다. 저장값이 `summary`이거나 없으면 `할 일`을 보이며 저장값은 바꾸지 않습니다. 헤더는 전체가 고정됩니다.
+- **전환**: `charViewHtml`은 세 화면(`[data-char-panel]`)을 모두 그리고 보이지 않는 쪽에 `hidden`을 둡니다. 입력·펼침·체크 상태와 `bindHyperStat`·`bindUpgrade`·`bindEventValue`·`bindChallengers`가 쓰는 요소가 그대로 남습니다. 저장값과 폭에 따른 눌린 버튼·보이는 화면은 `shownViews`가 정하고, 폭 판단·변화 감지·해제는 `wideScreen`이 맡습니다. `matchMedia("(min-width:1100px)")`(`WIDE_QUERY`, style.css와 같은 기준)를 쓰고(`addEventListener`가 없으면 `addListener`), `matchMedia`가 없으면 `innerWidth >= 1100`과 `resize`, `innerWidth`도 없으면 좁은 화면입니다. 큰 탭 이동 위치도 같은 함수로 판단합니다. 강화 효율 카드가 열린 채 저장돼 있으면 다른 화면을 보고 있어도 화면을 그린 뒤 채웁니다.
+- **저장 키**: `char:view2`(`"summary"`·`"todo"`·`"spec"`, 백업 대상). 새 키에 올바른 값이 없으면 예전 키 `char:view`의 `todo`·`spec`만 이어받고, 그것도 아니면 summary입니다. 예전 키는 읽기만 합니다(열어 둔 예전 페이지가 덮어써도 새 선택이 유지되게 쓰거나 지우지 않음). 모든 캐릭터에 함께 적용하며, `bindCharView`(root에 click·focusin·focusout 위임과 폭 변화 감지, 다시 부르면 이전 리스너를 뗌)가 모든 버튼의 `aria-pressed`와 화면의 `hidden`을 같이 바꿉니다. 폭이 바뀔 때는 저장하지 않고, 저장소를 쓸 수 없어도 전환되며 고른 값은 메모리에 남습니다. 버튼은 `bindPower`가 다시 그리는 요약 카드 밖에 둡니다.
+- **넓어질 때의 초점**: 요약 버튼에 초점이 있는 채 1100px 이상이 되면 버튼이 숨으므로 같은 캐릭터의 눌린 버튼으로 옮깁니다(`preventScroll`). 브라우저가 폭 변화를 알리기 전에 초점을 `body`로 뺄 수 있어 마지막 요약 버튼 초점을 기억하며, 다른 요소로 옮겼거나 버튼이 보이는 채로 초점이 빠졌으면 잊습니다.
 
 ## 전투력 보스/사냥 보기 (캐릭터 탭 요약 카드)
 
@@ -147,7 +149,7 @@ node tools/starforce_audit.mjs [data/characters 경로]
 
 - **history `presets` 필드**: 수집기가 그 실행에서 실제로 받은 응답의 번호만 `{"item": n, "ability": n, "hyper_stat": n}`로 `history.json`의 날짜 줄(`snapshot(c, today, raw)`)에 넣습니다. 조회에 실패했거나 이전 값을 재사용했거나 번호가 없는 항목은 빼고, 셋 다 없으면 키를 만들지 않습니다. 그 실행의 전투력과 짝이므로 매 실행 새로 쓰며(같은 날 앞선 실행 값을 이어받는 건 `boss_combat_power`뿐), 날짜 지정으로 채운 날에는 없습니다. 번호(장비·어빌리티·하이퍼스탯 프리셋)와 전투력 숫자뿐이라 공개 저장소에 둬도 되는 정보입니다.
 - **app.json `boss_presets`**: 각 캐릭터 데이터에 config의 보스 기본값 `{"item": 1, "ability": 2, "hyper_stat": 2}`(각 항목은 목록의 첫 번호, 없는 항목은 뺌, 숫자만)를 넣습니다. config가 없거나 잘못된 캐릭터는 키가 없습니다(`characters.boss_default_presets`, `site.build`의 `boss_defaults`).
-- **저장 키**(브라우저 localStorage, 백업 내보내기 대상): 공통 `power:view`(`"boss"`·`"hunt"`, 그 밖은 boss), 캐릭터별 `power:presets:<캐릭터 이름>`(`{boss: {item, ability, hyper_stat}, hunt: {...}}`, 값은 1~3 정수 또는 null=확인 안 함). 기본값은 boss가 config 값(없으면 모두 null), hunt는 모두 null입니다. JSON이 깨졌거나 1~3 정수·null이 아닌 값은 그 항목만 기본값으로 돌리고(없는 항목도 기본값, null은 그대로), 저장소를 쓸 수 없으면 메모리 상태로 동작합니다. 이름이 없는 캐릭터는 저장하지 않습니다. `기본값으로`는 저장값을 지웁니다. 전환 버튼은 모든 카드를, select·기본값 버튼은 그 캐릭터 카드만 다시 그리며 `프리셋 설정` 접기 영역이 열려 있었다면 열린 채 둡니다.
+- **저장 키**(브라우저 localStorage, 백업 내보내기 대상): 공통 `power:view`(`"boss"`·`"hunt"`, 그 밖은 boss), 캐릭터별 `power:presets:<캐릭터 이름>`(`{boss: {item, ability, hyper_stat}, hunt: {...}}`, 값은 1~3 정수 또는 null=확인 안 함). 기본값은 boss가 config 값(없으면 모두 null), hunt는 모두 null입니다. JSON이 깨졌거나 1~3 정수·null이 아닌 값은 그 항목만 기본값으로 돌리고(없는 항목도 기본값, null은 그대로), 저장소를 쓸 수 없으면 메모리 상태로 동작합니다. 이름이 없는 캐릭터는 저장하지 않습니다. `기본값으로`는 저장값을 지웁니다. 전환 버튼은 모든 카드를, select·기본값 버튼은 그 캐릭터 카드만 다시 그리며 `프리셋 설정` 접기 영역이 열려 있었다면 열린 채 둡니다. 다시 그린 뒤에는 쓰던 버튼·select에 `preventScroll`로 초점을 돌려줍니다(소속 카드는 그리기 전에 찾아 둠).
 - **분류 규칙**(`powerDays(history, selection, configDefault, mode)` → `{days: [{date, value, estimated}]}`):
   - **보스 측정 우선**: 보스 선택이 config 기본값과 같으면 `presets` 유무와 관계없이 `boss_combat_power`가 숫자인 날이 보스 날(측정)이고 값은 `boss_combat_power`입니다. 수집기가 config 기준으로 잰 값이라 `presets` 비교보다 앞서며, 같은 날 보스에서 사냥으로 바꾼 날이나 config 목록의 다른 번호(예: `item = [1, 3]`의 3)를 쓴 날도 보스 날이 됩니다.
   - `presets`가 있는 날(빈 객체는 없는 것으로 보고 예전 날 규칙): boss는 boss 항목 중 null이 아닌 것이 모두 같으면 보스 날(값은 `combat_power`, boss가 모두 null이면 보스 날 없음), hunt는 지정한 항목이 모두 같은 날입니다. 사냥을 지정하지 않은 기본 사냥은 "보스 선택 항목이 모두 `presets`에 있고 하나라도 다른 날"만이며, 보스 선택이 config와 같을 때 `boss_combat_power`와 같은 전투력인 날(보스 측정값)은 뺍니다(같은 날 사냥으로 바꿔 값이 다르면 사냥 값). 보스 항목이 모두 null이면 기본 사냥 날은 없습니다. 날에 없는 항목(그 항목 조회가 실패해 빠진 날)을 확인해야 하면 그 기준으로는 알 수 없음이라 보스도 사냥도 아닙니다.
@@ -299,7 +301,7 @@ node tools/starforce_audit.mjs [data/characters 경로]
 
 ### 보상 가치 (`web/js/calc/eventvalue.js`, `web/js/eventvalue.js`)
 
-캐릭터 탭 "이벤트로 성장하기"의 추천 행마다, 그 이벤트 `rewards` 중 **효과가 확인된 보상만** 이 캐릭터 기준 메소로 환산해 타일(`.rec-value.kv`)로 보여 줍니다. 빈 자리는 `:empty`일 때 `display:none`이라 자기 `offsetParent`는 항상 null이므로, "보이는 캐릭터 먼저"는 감싼 `.rec`의 `offsetParent`로 판단합니다. 수집기·API는 바뀌지 않고 `app.json`의 `events[].rewards`와 캐릭터 데이터만 씁니다(API 호출 변화 없음).
+캐릭터 탭 "이벤트로 성장하기"의 추천 행마다, 그 이벤트 `rewards` 중 **효과가 확인된 보상만** 이 캐릭터 기준 메소로 환산해 타일(`.rec-value.kv`)로 보여 줍니다. `할 일` 화면이 숨어 있어도 순서가 맞도록, 먼저 채울 캐릭터는 보이는지가 아니라 선택된 캐릭터 화면(`.pane.on`)인지로 정합니다. 수집기·API는 바뀌지 않고 `app.json`의 `events[].rewards`와 캐릭터 데이터만 씁니다(API 호출 변화 없음).
 
 - **환산 대상**: `karma_black_cube`(윗잠 메소 재설정 1회), `karma_white_additional_cube`(에디 1회), `sol_erda_fragment`·`sol_erda_fragment_voucher`(1장 = 조각 1개), `sol_erda_choice`(조각으로 고른다고 가정). 경험치·심볼·스타포스 강화권·`sol_erda`(조각이 아닌 솔 에르다) 등 그 밖의 보상은 효과·환산 근거를 확인하지 못해 환산하지 않습니다.
 - **큐브**: `analyzeUpgrades`(강화 효율 카드와 같은 옵션·진행 중 스타포스 이벤트·account)의 `potential` 순위표에서 해당 종류(main/additional)의 **1억당 증가율(efficiency)이 가장 큰 행**을 대표 장비로 씁니다(평균 손해 `loss`, 증가율 0 이하, 비용·확률이 올바르지 않은 행은 제외). 가정: **카르마 큐브 1개 = 메소 재설정 1회**(같은 1회 비용·좋아질 확률). 수량이 확정(`count`)이면 `n × 1회 비용`과 "n회 안에 좋아질 확률 = 1 − (1 − chance)^n", 단계별(`counts`)·수량 없음이면 1개당 가치만 씁니다. 대표 행이 없으면(잠재 계산 불가·해당 종류 행 없음) "(1회 비용 미확인)"으로 적습니다.
@@ -309,7 +311,7 @@ node tools/starforce_audit.mjs [data/characters 경로]
   - 단계별·수량 없음: 제목 `블랙 큐브`, 값 `1개당 1,600만`, 보조 줄 `펜던트2 윗잠, 단계별 1·3개`(수량 없음은 `펜던트2 윗잠 기준`). 조각은 `1개당 900만`
   - 환산 불가: 큐브 비용을 모르면 값 `미확인`, 보조 줄 `1회 비용을 구할 수 없음`. 조각 시세가 없으면 값 `시세 입력 필요`, 보조 줄 `목표 탭에서 조각 시세를 넣으면 환산`
   - 카드에는 근사값 안내(NOTE) 한 줄이 붙습니다. 확률은 1회 확률이 1일 때만 100%이고, 0.995 이상은 "99% 이상"입니다.
-- **지연 계산**: 잠재 순회가 캐릭터당 수백 ms라 첫 화면에서는 계산하지 않습니다. `guideCard`는 환산 대상 보상이 있는 추천 행에만 빈 `<div class="rec-value kv" data-value-char data-value-notice>`를 두고, `bindEventValue`가 화면을 그린 뒤 `setTimeout`으로 캐릭터를 하나씩(보이는 캐릭터 먼저) `fillTiles`로 채웁니다. 다시 bind하면 이전 회차의 예약은 취소됩니다. 큐브가 없는 행만 있는 캐릭터는 `analyzeUpgrades`를 부르지 않고, 같은 캐릭터의 잠재 결과는 강화 효율 카드와 캐시를 공유합니다.
+- **지연 계산**: 잠재 순회가 캐릭터당 수백 ms라 첫 화면에서는 계산하지 않습니다. `guideCard`는 환산 대상 보상이 있는 추천 행에만 빈 `<div class="rec-value kv" data-value-char data-value-notice>`를 두고, `bindEventValue`가 화면을 그린 뒤 `setTimeout`으로 캐릭터를 하나씩(고른 캐릭터 먼저) `fillTiles`로 채웁니다. 다시 bind하면 이전 회차의 예약은 취소됩니다. 큐브가 없는 행만 있는 캐릭터는 `analyzeUpgrades`를 부르지 않고, 같은 캐릭터의 잠재 결과는 강화 효율 카드와 캐시를 공유합니다.
 - **한계**: 근사값입니다(대표 장비 1개 기준, 큐브 1개 = 재설정 1회, 조각 교환권·선택권 1장 = 조각 1개 — 화면 안내에도 같은 가정을 적음). 목표 탭에서 시세를 바꿔도 페이지를 다시 그리기 전에는 이 타일이 갱신되지 않습니다. 진행 중 이벤트가 바뀌어 스타포스 이벤트 반영이 달라지는 것도 같습니다. 강화 효율 카드의 옵션(방어율·유지 줄)은 채우는 순간 저장값을 읽습니다.
 
 ### 사전 갱신 방법
