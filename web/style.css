@@ -65,12 +65,16 @@ nav button:focus-visible,.charsel button:focus-visible{outline:2px solid var(--a
 .view-seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin-bottom:12px;padding:4px;background:var(--chip);border:1px solid var(--line);border-radius:12px}
 /* 좁은 화면: 큰 탭 바로 아래에 붙는다. 바탕색 테두리는 둥근 모서리로 아래 내용이 비치지 않게 한다 */
 .view-seg{position:sticky;top:var(--nav-h);z-index:4;box-shadow:0 0 0 6px var(--bg)}
+/* 큰 탭을 바꿔 짧은 화면이 되어도 제목이 숨은 위치가 유지되게 한다 (60px = main 위아래 여백) */
+main > section.on{min-height:calc(100vh - var(--nav-h) - 60px)}
 /* 짧은 화면을 골라도 스크롤이 줄어 버튼 줄이 내려오지 않게 한다 (48px = main 아래 여백).
    화면을 바꿀 때 브라우저의 스크롤 앵커링이 아래로 밀지 않게 끈다 */
 .pane.on{min-height:calc(100vh - var(--nav-h) - 48px);overflow-anchor:none}
-/* 키보드 초점이 고정된 큰 탭·버튼 줄 뒤에 숨지 않게 한다.
-   고정 영역 안에 초점이 있을 때는 뺀다: 붙어 있는 버튼을 보이려고 화면이 위로 튀지 않게 */
-html:not(:has(header :focus,.view-seg :focus)){scroll-padding-top:calc(var(--nav-h) + 66px)}
+/* 키보드 초점이 고정된 큰 탭(캐릭터 화면은 버튼 줄까지) 뒤에 숨지 않게 본문의 초점 대상에 위 여백을 둔다.
+   .setup-table 은 가로로 넘치면 브라우저가 키보드 초점을 주므로 함께 넣는다. 붙어 있는 버튼은 0: 초점을 줄 때 화면이 튀지 않게 */
+main a,main button,main input,main select,main textarea,main summary,main [tabindex],main .setup-table{scroll-margin-top:calc(var(--nav-h) + 8px)}
+.pane a,.pane button,.pane input,.pane select,.pane textarea,.pane summary,.pane [tabindex],.pane .setup-table{scroll-margin-top:calc(var(--nav-h) + 66px)}
+.view-seg button{scroll-margin-top:0}
 .view-seg button{min-height:44px;border:2px solid transparent;border-radius:9px;background:none;color:var(--mut);font:inherit;font-weight:600;cursor:pointer}
 .view-seg button.on{background:var(--card);border-color:var(--acc);color:var(--fg)}
 .view-seg button:focus-visible{outline:2px solid var(--acc2);outline-offset:-4px}
@@ -223,7 +227,10 @@ nav button{padding:8px 6px;font-size:14px}
   .view-seg button[data-char-view="summary"]{display:none}
   .col-main{grid-column:2;grid-row:2}
   header{top:0}
-  html:not(:has(header :focus,.view-seg :focus)){scroll-padding-top:0}
+  /* 헤더 전체가 고정되고 버튼 줄은 붙지 않는다 */
+  main > section.on{min-height:0}
+  main a,main button,main input,main select,main textarea,main summary,main [tabindex],main .setup-table,
+  .pane a,.pane button,.pane input,.pane select,.pane textarea,.pane summary,.pane [tabindex],.pane .setup-table,.view-seg button{scroll-margin-top:calc(var(--title-h) + var(--nav-h) + 8px)}
   #t-event.on{grid-template-columns:repeat(auto-fill,minmax(440px,1fr))}
   .gpane.on,#tool-hist.on,#t-more.on{grid-template-columns:repeat(2,minmax(0,1fr))}
   .span-all,#t-event.on > p,.gpane.on > :first-child,.gpane.on > :last-child,#tool-hist.on > :first-child,#t-more.on > p{grid-column:1/-1}

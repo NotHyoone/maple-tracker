@@ -172,7 +172,8 @@ export function bindPower(root, charsByGroup, draw, storage) {
     const open = card.querySelector?.("[data-power-presets]")?.open;
     card.innerHTML = draw(c, { view, selection: selectionOf(group), open });
   };
-  const refocus = (card, selector) => card.querySelector?.(selector)?.focus?.();
+  // 다시 그려도 같은 자리라 화면은 옮기지 않는다
+  const refocus = (card, selector) => card.querySelector?.(selector)?.focus?.({ preventScroll: true });
 
   const onClick = (event) => {
     const viewButton = event.target.closest?.("[data-power-view]");
@@ -181,9 +182,9 @@ export function bindPower(root, charsByGroup, draw, storage) {
       if (!MODES.includes(next) || next === view) return;
       view = next;
       saveView(view, storage);
+      const own = viewButton.closest?.("[data-power-card]"); // 다시 그리면 버튼이 떨어져 나가 카드를 찾을 수 없다
       const cards = [...(root.querySelectorAll?.("[data-power-card]") ?? [])];
       cards.forEach(redraw);
-      const own = viewButton.closest?.("[data-power-card]");
       if (own) refocus(own, `[data-power-view="${view}"]`);
       return;
     }

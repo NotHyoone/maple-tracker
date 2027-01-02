@@ -1,7 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { VIEW_KEY, VIEWS, WIDE_QUERY, bindCharView, charViewHtml, loadCharView, scrollUpDistance, shownViews } from "../web/js/charview.js";
+import {
+  OLD_VIEW_KEY, VIEW_KEY, VIEWS, WIDE_QUERY, bindCharView, charViewHtml, loadCharView, scrollUpDistance, shownViews, wideScreen,
+} from "../web/js/charview.js";
 import { challengersCard, phaseKey, weeklyKey } from "../web/js/challengers.js";
 import { characterPane, heroInnerHtml } from "../web/js/render.js";
 import * as store from "../web/js/store.js";
@@ -219,7 +221,8 @@ function fakeRoot() {
     contains: (n) => chars.some((c) => c.buttons.includes(n)),
     querySelectorAll: (sel) => chars.flatMap((c) => (sel === "[data-char-view]" ? c.buttons : sel === "[data-char-panel]" ? c.panels : [])),
   };
-  const click = (button) => listeners.forEach(([, fn]) => fn({ target: { closest: (sel) => (sel === "[data-char-view]" ? button : null) } }));
+  const click = (button) => listeners.filter(([type]) => type === "click")
+    .forEach(([, fn]) => fn({ target: { closest: (sel) => (sel === "[data-char-view]" ? button : null) } }));
   const state = () => chars.map((c) => ({ pressed: c.buttons.map((b) => b.attrs.get("aria-pressed")), hidden: c.panels.map((p) => p.hidden) }));
   return { root, click, state };
 }
@@ -279,13 +282,13 @@ test("저장이 막혀도 전환되고, 고른 값은 폭이 바뀌어도 유지
   assert.deepEqual(hidden(), [[false, true, true], [false, true, true]]);
 });
 
-test("다시 bind 해도 클릭·폭 리스너는 하나씩", (t) => {
+test("다시 bind 해도 클릭·초점·폭 리스너는 하나씩", (t) => {
   const media = useMedia(t, false);
   const { root } = fakeRoot();
   bindCharView(root, memStorage());
   bindCharView(root, memStorage());
   bindCharView(root, memStorage());
-  assert.equal(root.listeners.length, 1);
+  assert.deepEqual(root.listeners.map(([type]) => type), ["click", "focusin", "focusout"]);
   assert.equal(media.listeners.size, 1);
   assert.doesNotThrow(() => bindCharView(null));
 });
@@ -399,4 +402,223 @@ test("체크 저장 키와 카드 접기 id 는 그대로", (t) => {
   assert.ok(html.includes(`data-chal-key="${weekly}"`));
   assert.match(html, /data-chal-phase="hilde-normal" checked>/);
   assert.match(html, /data-chal-weekly="hilde" checked>/);
+});
+
+// --- 저장 키: 새 키 char:view2, 예전 char:view 는 읽기만 --------------------------------------
+
+test("새 키가 예전 키보다 먼저이고, 새 키가 없거나 이상하면 예전 todo·spec 만 이어받는다", () => {
+  assert.equal(VIEW_KEY, "char:view2");
+  assert.equal(OLD_VIEW_KEY, "char:view");
+  const cases = [
+    // 새 키, 예전 키, 결과 (undefined 는 없음)
+    ["todo", "spec", "todo"],
+    ["summary", "spec", "summary"],
+    [undefined, "todo", "todo"],
+    [undefined, "spec", "spec"],
+    ["이상", "spec", "spec"],
+    [undefined, "summary", "summary"],
+    [undefined, "SPEC", "summary"],
+    [undefined, { view: "spec" }, "summary"],
+    ["이상", undefined, "summary"],
+    [undefined, undefined, "summary"],
+  ];
+  for (const [next, old, expected] of cases) {
+    const s = memStorage();
+    if (next !== undefined) store.save(VIEW_KEY, next, s);
+    if (old !== undefined) store.save(OLD_VIEW_KEY, old, s);
+    assert.equal(loadCharView(s), expected, JSON.stringify([next, old]));
+  }
+  const broken = memStorage();
+  broken.setItem("maple-tracker:" + VIEW_KEY, "{깨짐");
+  store.save(OLD_VIEW_KEY, "spec", broken);
+  assert.equal(loadCharView(broken), "spec");
+});
+
+test("선택한 뒤에는 예전 페이지가 예전 키를 덮어써도 새 선택이 유지되고, 예전 키는 쓰거나 지우지 않는다", (t) => {
+  useMedia(t, false);
+  const s = memStorage(), writes = [];
+  store.save(OLD_VIEW_KEY, "todo", s);
+  const spy = {
+    getItem: s.getItem,
+    setItem: (k, v) => { writes.push(k); s.setItem(k, v); },
+    removeItem: (k) => { writes.push(k); s.removeItem(k); },
+  };
+  const { root, click, state } = fakeRoot();
+  bindCharView(root, spy);
+  click(root.chars[0].buttons[0]);
+  store.save(OLD_VIEW_KEY, "spec", s);
+  assert.equal(loadCharView(s), "summary");
+  bindCharView(root, spy);
+  click(root.chars[0].buttons[2]);
+  assert.deepEqual(state().map((c) => c.hidden), [[true, true, false], [true, true, false]]);
+  assert.deepEqual(writes, ["maple-tracker:" + VIEW_KEY, "maple-tracker:" + VIEW_KEY]);
+  assert.equal(store.load(OLD_VIEW_KEY, null, s), "spec");
+});
+
+// --- 폭 판단: matchMedia 가 없거나 addListener 만 있는 환경 ------------------------------------
+
+// globalThis 의 속성을 바꿔 두고 끝나면 되돌린다
+function useGlobal(t, name, value) {
+  const original = Object.getOwnPropertyDescriptor(globalThis, name);
+  Object.defineProperty(globalThis, name, { configurable: true, writable: true, value });
+  t.after(() => {
+    if (original) Object.defineProperty(globalThis, name, original);
+    else delete globalThis[name];
+  });
+}
+// matchMedia 없이 innerWidth 와 resize 만 있는 환경
+function useWidth(t, width) {
+  useMedia(t, null);
+  const listeners = new Set();
+  useGlobal(t, "innerWidth", width);
+  useGlobal(t, "addEventListener", (type, fn) => { if (type === "resize") listeners.add(fn); });
+  useGlobal(t, "removeEventListener", (type, fn) => { if (type === "resize") listeners.delete(fn); });
+  const resize = (next) => { globalThis.innerWidth = next; listeners.forEach((fn) => fn()); };
+  return { listeners, resize };
+}
+
+test("matchMedia 가 없으면 innerWidth 1100 이상이 넓은 화면, innerWidth 도 없으면 좁은 화면", (t) => {
+  useStorage(t, memStorage());
+  useMedia(t, null);
+  assert.equal(wideScreen().matches(), false); // Node: innerWidth 없음
+  for (const [width, wide] of [[375, false], [1099, false], [1100, true], [1280, true]]) {
+    useWidth(t, width);
+    assert.equal(wideScreen().matches(), wide, String(width));
+    assert.deepEqual(visible(pane()), wide ? ["summary", "todo"] : ["summary"], String(width));
+  }
+});
+
+test("matchMedia 가 없으면 resize 로 폭 변화를 감지하고, 다시 bind 해도 리스너는 하나", (t) => {
+  const { listeners, resize } = useWidth(t, 375);
+  const { root, state } = fakeRoot();
+  bindCharView(root, memStorage());
+  bindCharView(root, memStorage());
+  assert.equal(listeners.size, 1);
+  const hidden = () => state()[0].hidden;
+  resize(1280);
+  assert.deepEqual(hidden(), [false, false, true]);
+  resize(800);
+  assert.deepEqual(hidden(), [false, true, true]);
+  let changes = 0;
+  const unwatch = wideScreen().watch(() => { changes += 1; });
+  for (const width of [500, 1099, 1100, 1500, 1101, 1099]) resize(width);
+  assert.equal(changes, 2, "기준을 넘을 때만 알린다");
+  unwatch();
+  assert.equal(listeners.size, 1);
+});
+
+test("MediaQueryList 에 addListener 만 있으면 그것으로 걸고 떼며, 다시 bind 해도 리스너는 하나", (t) => {
+  const listeners = new Set();
+  const media = { matches: false, addListener: (fn) => listeners.add(fn), removeListener: (fn) => listeners.delete(fn) };
+  useGlobal(t, "matchMedia", () => media);
+  const { root, state } = fakeRoot();
+  bindCharView(root, memStorage());
+  bindCharView(root, memStorage());
+  assert.equal(listeners.size, 1);
+  media.matches = true;
+  listeners.forEach((fn) => fn(media));
+  assert.deepEqual(state()[0].hidden, [false, false, true]);
+  const unwatch = wideScreen().watch(() => {});
+  assert.equal(listeners.size, 2);
+  unwatch();
+  assert.equal(listeners.size, 1);
+});
+
+// --- 넓어져 요약 버튼이 숨을 때의 초점 ---------------------------------------------------------
+
+// 초점 이동까지 흉내 낸 fakeRoot. 캐릭터마다 버튼 줄(.view-seg)이 하나씩 있다
+function focusRoot(t, saved) {
+  const media = useMedia(t, false);
+  const s = memStorage();
+  if (saved) store.save(VIEW_KEY, saved, s);
+  const fake = fakeRoot();
+  const { root } = fake;
+  const body = {};
+  const doc = { body, activeElement: body };
+  root.ownerDocument = doc;
+  const fire = (type, event) => root.listeners.filter(([y]) => y === type).forEach(([, fn]) => fn(event));
+  const calls = [];
+  for (const [i, c] of root.chars.entries()) {
+    const seg = { querySelector: (sel) => (sel === '[aria-pressed="true"]' ? c.buttons.find((b) => b.attrs.get("aria-pressed") === "true") : null) };
+    c.buttons.forEach((b) => {
+      b.rendered = true;
+      b.getClientRects = () => (b.rendered ? [{}] : []);
+      b.closest = (sel) => (sel === ".view-seg" ? seg : null);
+      b.focus = (options) => {
+        calls.push([i, b.dataset.charView, options]);
+        move(b);
+      };
+    });
+  }
+  // 초점을 target 으로(null 이면 빈 곳)
+  const move = (target) => {
+    const from = doc.activeElement;
+    if (from !== body) fire("focusout", { target: from, relatedTarget: target });
+    doc.activeElement = target ?? body;
+    if (target) fire("focusin", { target });
+  };
+  // CSS 가 버튼을 숨겨 브라우저가 초점을 뺀다. 이벤트를 내는 브라우저와 내지 않는 브라우저가 있다
+  const drop = (button, event) => {
+    button.rendered = false;
+    if (event) fire("focusout", { target: button, relatedTarget: null });
+    doc.activeElement = body;
+  };
+  bindCharView(root, s);
+  return { ...fake, media, doc, calls, move, drop };
+}
+const opts = { preventScroll: true };
+
+test("요약 버튼에 초점이 있을 때 넓어지면 같은 캐릭터의 눌린 버튼으로 옮긴다", (t) => {
+  for (const [saved, pressedView] of [[null, "todo"], ["spec", "spec"]]) {
+    for (const index of [0, 1]) {
+      const f = focusRoot(t, saved);
+      f.move(f.root.chars[index].buttons[0]);
+      f.media.resize(true);
+      assert.deepEqual(f.calls, [[index, pressedView, opts]], `${saved} ${index}`);
+    }
+  }
+});
+
+test("CSS 가 먼저 적용돼 초점이 이미 body 로 빠졌어도 옮긴다", (t) => {
+  for (const event of [true, false]) {
+    const f = focusRoot(t);
+    const summary = f.root.chars[1].buttons[0];
+    f.move(summary);
+    f.drop(summary, event);
+    f.media.resize(true);
+    assert.deepEqual(f.calls, [[1, "todo", opts]], String(event));
+  }
+});
+
+test("사용자가 이미 다른 곳으로 옮겼거나 초점을 뺐으면 건드리지 않는다", (t) => {
+  const elsewhere = { dataset: {} };
+  const scenarios = {
+    "root 밖 요소": (f, summary) => { f.move(summary); f.move(elsewhere); },
+    "빈 곳 누름": (f, summary) => { f.move(summary); f.move(null); },
+    "다른 화면 버튼": (f, summary) => { f.move(summary); f.move(f.root.chars[0].buttons[2]); },
+    "초점을 준 적 없음": () => {},
+    "다른 화면 버튼에서 초점이 빠짐": (f) => { f.move(f.root.chars[0].buttons[1]); f.move(null); },
+  };
+  for (const [name, run] of Object.entries(scenarios)) {
+    const f = focusRoot(t);
+    run(f, f.root.chars[0].buttons[0]);
+    const before = f.doc.activeElement;
+    f.media.resize(true);
+    assert.deepEqual(f.calls, [], name);
+    assert.equal(f.doc.activeElement, before, name);
+  }
+});
+
+test("넓힐 때만 옮긴다: 좁히기·처음 연결·한 번 옮긴 뒤의 다음 폭 변화에는 옮기지 않는다", (t) => {
+  const f = focusRoot(t);
+  assert.deepEqual(f.calls, []);
+  const summary = f.root.chars[0].buttons[0];
+  f.move(summary);
+  f.media.resize(false);
+  assert.deepEqual(f.calls, []);
+  f.media.resize(true);
+  f.move(null); // 옮겨 간 버튼에서 빈 곳으로
+  f.media.resize(false);
+  f.media.resize(true);
+  assert.deepEqual(f.calls, [[0, "todo", opts]]);
 });

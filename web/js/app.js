@@ -6,7 +6,7 @@ import {
   characterPane, heroInnerHtml, eventCard, endingSoonCard, rosterCard, accountCard, updatesCard, backupCard, moreTabHtml,
 } from "./render.js";
 import { bindPower } from "./power.js";
-import { bindCharView } from "./charview.js";
+import { bindCharView, wideScreen } from "./charview.js";
 import { eventFilterHtml, bindEventFilter } from "./eventfilter.js";
 import { bindHyperStat } from "./hyperstat.js";
 import { bindChallengers } from "./challengers.js";
@@ -15,7 +15,7 @@ import { bindEventValue } from "./eventvalue.js";
 import { unionCardHtml, bindUnion } from "./union.js";
 import { renderGoalsTab } from "./goals.js";
 import { migrateTabs, renderEnhanceTab } from "./enhancetab.js";
-import { setupTabs } from "./tabs.js";
+import { setupTabs, tabScrollTop } from "./tabs.js";
 
 const $ = (sel, root = document) => root.querySelector(sel);
 
@@ -135,8 +135,12 @@ function render(d) {
   migrateTabs();
   renderEnhanceTab($("#t-sim"), d);
   renderGoalsTab($("#t-goal"), { chars, rules: d.rules, observed: d.observed_exp, events: d.events, setupTabs });
-  // 큰 탭을 바꾸면 맨 위부터 보여 준다(안쪽 탭은 보던 자리를 유지)
-  setupTabs($("#tabs"), [...document.querySelectorAll("main > section")], "tab:main", "화면", () => window.scrollTo(0, 0));
+  // 큰 탭을 바꾸면 처음부터 보여 준다(안쪽 탭은 보던 자리를 유지). 좁은 화면은 큰 탭 줄이 움직이지 않게 제목이 숨는 위치까지만 올린다.
+  // 스크롤 위치는 화면이 바뀌기 전에 읽는다(짧은 화면으로 바뀌면 브라우저가 먼저 줄일 수 있다)
+  const title = $("header .top");
+  setupTabs($("#tabs"), [...document.querySelectorAll("main > section")], "tab:main", "화면",
+    (id, scrollY) => window.scrollTo(0, tabScrollTop({ scrollY, titleHeight: title.getBoundingClientRect().height, wide: wideScreen().matches() })),
+    () => window.scrollY);
   setupTabs($("#t-char .charsel"), [...document.querySelectorAll(".pane")], "tab:character", "캐릭터 선택");
   setupBackup();
   const app = $("#app");
