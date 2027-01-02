@@ -74,6 +74,8 @@ main > section.on{min-height:calc(100vh - var(--nav-h) - 60px)}
    .setup-table 은 가로로 넘치면 브라우저가 키보드 초점을 주므로 함께 넣는다. 붙어 있는 버튼은 0: 초점을 줄 때 화면이 튀지 않게 */
 main a,main button,main input,main select,main textarea,main summary,main [tabindex],main .setup-table{scroll-margin-top:calc(var(--nav-h) + 8px)}
 .pane a,.pane button,.pane input,.pane select,.pane textarea,.pane summary,.pane [tabindex],.pane .setup-table{scroll-margin-top:calc(var(--nav-h) + 66px)}
+/* 날짜 입력은 Shift+Tab 으로 들어가면 안쪽 달력 버튼·연월일 칸이 초점을 받아 input 의 여백이 쓰이지 않는다 */
+main input::-webkit-calendar-picker-indicator,main input::-webkit-datetime-edit-year-field,main input::-webkit-datetime-edit-month-field,main input::-webkit-datetime-edit-day-field{scroll-margin-top:calc(var(--nav-h) + 30px)}
 .view-seg button{scroll-margin-top:0}
 .view-seg button{min-height:44px;border:2px solid transparent;border-radius:9px;background:none;color:var(--mut);font:inherit;font-weight:600;cursor:pointer}
 .view-seg button.on{background:var(--card);border-color:var(--acc);color:var(--fg)}
@@ -231,6 +233,7 @@ nav button{padding:8px 6px;font-size:14px}
   main > section.on{min-height:0}
   main a,main button,main input,main select,main textarea,main summary,main [tabindex],main .setup-table,
   .pane a,.pane button,.pane input,.pane select,.pane textarea,.pane summary,.pane [tabindex],.pane .setup-table,.view-seg button{scroll-margin-top:calc(var(--title-h) + var(--nav-h) + 8px)}
+  main input::-webkit-calendar-picker-indicator,main input::-webkit-datetime-edit-year-field,main input::-webkit-datetime-edit-month-field,main input::-webkit-datetime-edit-day-field{scroll-margin-top:calc(var(--title-h) + var(--nav-h) + 30px)}
   #t-event.on{grid-template-columns:repeat(auto-fill,minmax(440px,1fr))}
   .gpane.on,#tool-hist.on,#t-more.on{grid-template-columns:repeat(2,minmax(0,1fr))}
   .span-all,#t-event.on > p,.gpane.on > :first-child,.gpane.on > :last-child,#tool-hist.on > :first-child,#t-more.on > p{grid-column:1/-1}
