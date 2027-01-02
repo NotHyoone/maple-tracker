@@ -86,6 +86,23 @@ function onPresetClick(event) {
   });
 }
 
+// 좁은 화면에서 제목(.top)은 밀려 올라가고 큰 탭만 고정되도록, 실제 높이를 style.css 의 변수로 넘긴다
+function trackHeaderHeight() {
+  const header = $("header"), top = $(".top", header);
+  const apply = () => {
+    const title = top.getBoundingClientRect().height;
+    const { style } = document.documentElement;
+    style.setProperty("--title-h", `${title}px`);
+    style.setProperty("--nav-h", `${header.getBoundingClientRect().height - title}px`);
+  };
+  apply();
+  if (typeof ResizeObserver === "function") {
+    const observer = new ResizeObserver(apply);
+    observer.observe(top);
+    observer.observe($("nav", header));
+  } else window.addEventListener("resize", apply);
+}
+
 function render(d) {
   const now = Date.now();
   document.title = d.title;
@@ -105,6 +122,8 @@ function render(d) {
   const sel = chars.map((c, i) => `<button data-t="c${i}">${esc(c.basic.character_name)}</button>`).join("");
   const panes = chars.map((c, i) =>
     `<div class="pane" id="c${i}">${characterPane(c, d.guides[c.basic.character_name], eventsById, now, `c${i}`, d.rules.addOption, d.rules.hyperStat, d.rules, d.events, d.observed_exp)}</div>`).join("");
+
+  trackHeaderHeight();
 
   $("#app").innerHTML = `
 <section id="t-char"><div class="charsel">${sel}</div>${panes || '<p class="muted">수집된 캐릭터가 없습니다.</p>'}</section>

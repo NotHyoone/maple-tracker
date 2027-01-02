@@ -20,7 +20,7 @@ GitHub Actions (매일 07:41 / 12:41 / 17:41 / 22:41 KST)
   - `js/app.js` 진입점, `js/tabs.js` 탭 선택·저장·키보드 이동(WAI-ARIA Tabs, 아래 "탭 구조"), `js/render.js` 캐릭터·이벤트·계정·설정 탭, `js/goals.js` 목표 탭(목표 저장·카드·추가 폼), `js/goalresults.js` 목표별 계산 + 표시, `js/pricecard.js` 목표 탭의 시세·설정 프리셋 카드, `js/historytab.js` 강화 탭의 내 기록
   - `js/union.js` 계정·설정 탭 "유니온 육성 순서" 카드(HTML·기준 캐릭터 선택), `js/calc/union.js` 그 계산(순수 함수, 아래 "유니온 육성 순서")
   - `js/eventfilter.js` 이벤트 탭의 분류 필터(버튼 HTML·클릭 연결, 아래 "이벤트 탭 구성")
-  - `js/charview.js` 캐릭터 탭의 `할 일`/`스펙` 전환(버튼·화면 HTML·저장·이벤트, 아래 "캐릭터 탭 구성")
+  - `js/charview.js` 캐릭터 탭의 `요약`/`할 일`/`스펙` 전환(버튼·화면 HTML·저장·이벤트, 아래 "캐릭터 탭 구성")
   - `js/guidevideos.js` 캐릭터 탭 카드의 가이드 영상(주소 해석·HTML, 순수 함수, 아래 "가이드 영상")
   - `js/format.js` 숫자·날짜 포맷, `js/store.js` 브라우저 저장소
   - `js/tiles.js` "작은 제목 + 큰 숫자" 타일(`.kv`) 공통 헬퍼 (아래 "수치 표시 원칙")
@@ -134,12 +134,13 @@ node tools/starforce_audit.mjs [data/characters 경로]
 
 ## 캐릭터 탭 구성 (`web/js/render.js`의 `characterPane`, `web/js/charview.js`)
 
-- **순서**: 요약 카드(`heroCard`) → 일부 정보 조회 실패 안내(`errors`, 있을 때만) → `할 일`/`스펙` 버튼 → 고른 화면. 요약 카드와 오류 안내는 어느 화면을 골라도 보입니다.
-- **휴대폰**(480px 이하): 요약 카드의 수치를 3칸으로 줄이고, `할 일`/`스펙` 버튼은 제자리가 화면 아래에 있으면 바닥에 붙습니다(`position:sticky`, 이때 `col-main` 래퍼는 `display:contents`). 고른 화면이 아래쪽에 있으면 버튼을 누를 때 그 화면으로 옮깁니다(`revealDistance`).
+- **순서**: `요약`/`할 일`/`스펙` 버튼 → 요약 카드(`heroCard`, `.col-side`) → 내용 영역(`.col-main`: 일부 정보 조회 실패 안내 `errors`, `할 일`, `스펙`). 조회 실패 안내는 두 화면 밖의 내용 영역 맨 위에 있어 어느 화면을 골라도 보입니다.
 - **화면별 카드**: `할 일`은 챌린저스 시즌 스펙업 → 이벤트로 성장하기 → 강화 효율, `스펙`은 주요 스탯 → 장비 → HEXA 코어 → 심볼 → 어빌리티 → 하이퍼스탯 → 내실입니다. 정보가 없는 카드는 빠집니다.
-- **PC 2단**: `.col-side`(요약·오류 안내)와 `.col-main`(버튼·화면) 래퍼를 두고, 1100px 이상에서만 2단으로 놓습니다. 그보다 좁으면 문서 순서대로입니다.
-- **전환**: `charViewHtml`은 두 화면(`[data-char-panel]`)을 모두 그리고 고르지 않은 쪽에 `hidden`을 둡니다. 입력·펼침·체크 상태와 `bindHyperStat`·`bindUpgrade`·`bindEventValue`·`bindChallengers`가 쓰는 요소가 그대로 남습니다. 강화 효율 카드가 열린 채 저장돼 있으면 `스펙` 화면을 보고 있어도 예전처럼 화면을 그린 뒤 채웁니다.
-- **저장 키**: `char:view`(`"todo"`·`"spec"`, 그 밖은 todo, 백업 대상). 모든 캐릭터에 함께 적용하며, `bindCharView`(root에 click 위임, 다시 부르면 이전 리스너를 뗌)가 모든 버튼의 `aria-pressed`와 화면의 `hidden`을 같이 바꿉니다. 저장소를 쓸 수 없어도 전환은 됩니다. 버튼은 `bindPower`가 다시 그리는 요약 카드 밖에 둡니다.
+- **좁은 화면**(1100px 미만): 고른 화면 하나만 보이고 처음에는 `요약`입니다. 버튼 줄은 큰 탭 바로 아래에 붙습니다(`position:sticky`, `top:var(--nav-h)`). 버튼 줄이 붙어 있을 만큼 내려가 있을 때 누르면 새 내용의 시작점까지 올리고, 아래로는 옮기지 않습니다(`scrollUpDistance`). `.pane`의 `min-height`는 짧은 화면을 골라도 스크롤이 줄어 버튼이 내려오지 않게 하고, `overflow-anchor:none`은 전환할 때 브라우저의 스크롤 앵커링이 아래로 미는 것을 막습니다. 480px 이하에서는 요약 카드의 수치를 3칸으로 줄입니다.
+- **큰 탭 고정**(좁은 화면, 모든 탭): `header`를 제목 줄 높이만큼 음수 `top`으로 붙여 제목·수집 시각(`.top`)은 올라가고 큰 탭만 남습니다. 높이는 `app.js`의 `trackHeaderHeight`가 재서 `--title-h`·`--nav-h`로 넘깁니다(`ResizeObserver`, 없으면 `resize`). 키보드 초점이 가리지 않게 `scroll-padding-top`을 두되, 초점이 큰 탭·버튼 줄 안에 있을 때는 뺍니다(붙어 있는 버튼에 초점이 갈 때 화면이 위로 튀지 않게).
+- **넓은 화면**(1100px 이상): 격자로 왼쪽에 요약, 오른쪽 위에 `할 일`/`스펙` 버튼, 오른쪽 아래에 내용을 놓습니다. 요약은 항상 보이고 요약 버튼은 숨깁니다. 저장값이 `summary`이거나 없으면 `할 일`을 보이며 저장값은 바꾸지 않습니다. 헤더는 전체가 고정됩니다.
+- **전환**: `charViewHtml`은 세 화면(`[data-char-panel]`)을 모두 그리고 보이지 않는 쪽에 `hidden`을 둡니다. 입력·펼침·체크 상태와 `bindHyperStat`·`bindUpgrade`·`bindEventValue`·`bindChallengers`가 쓰는 요소가 그대로 남습니다. 저장값과 폭에 따른 눌린 버튼·보이는 화면은 `shownViews`가 정하고, 폭은 `matchMedia("(min-width:1100px)")`(`WIDE_QUERY`, style.css와 같은 기준)로 판단합니다(없으면 좁은 화면). 강화 효율 카드가 열린 채 저장돼 있으면 다른 화면을 보고 있어도 화면을 그린 뒤 채웁니다.
+- **저장 키**: `char:view`(`"summary"`·`"todo"`·`"spec"`, 그 밖은 summary, 백업 대상). 모든 캐릭터에 함께 적용하며, `bindCharView`(root에 click 위임과 matchMedia change, 다시 부르면 이전 리스너를 뗌)가 모든 버튼의 `aria-pressed`와 화면의 `hidden`을 같이 바꿉니다. 폭이 바뀔 때는 저장하지 않고, 저장소를 쓸 수 없어도 전환되며 고른 값은 메모리에 남습니다. 버튼은 `bindPower`가 다시 그리는 요약 카드 밖에 둡니다.
 
 ## 전투력 보스/사냥 보기 (캐릭터 탭 요약 카드)
 

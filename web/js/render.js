@@ -322,9 +322,7 @@ export function characterPane(c, guide, eventsById, now, group = JSON.stringify(
     abilityCard(c.ability, `${group}:ability`, `${prefix}:ability`, video("ability")) +
     hyperStatCard(c.hyper_stat, `${group}:hyper`, `${prefix}:hyper`, { c, rules: hyperRules, charKey: group }, video("hyper")) +
     innerGrowthCard(c, `${prefix}:inner`, video("inner"));
-  // col-side·col-main: PC 넓은 화면(style.css의 min-width:1100px)에서 2단으로 나누는 래퍼. 모바일에서는 스타일이 없어 순서대로 놓인다
-  return '<div class="col-side">' + heroCard(c, guide, group) + errors + '</div><div class="col-main">' +
-    charViewHtml({ todo, spec }) + "</div>";
+  return charViewHtml({ summary: heroCard(c, guide, group), notice: errors, todo, spec });
 }
 
 const REWARD_AREAS = [["hexa", "HEXA"], ["potential", "잠재능력"], ["starforce", "스타포스"], ["symbol", "심볼"],
