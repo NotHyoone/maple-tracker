@@ -20,7 +20,7 @@ const generations = new WeakMap(); // root → bind 회차. 다시 bind 하면 �
 
 /**
  * 화면의 .rec-value 자리를 캐릭터 하나씩 채운다. charsByGroup: Map(data-value-char 값 → 캐릭터).
- * 보이는 캐릭터부터, 캐릭터 사이마다 브라우저에 양보한다. 큐브가 없는 행만 있는 캐릭터는 analyzeUpgrades 를 부르지 않는다.
+ * 고른 캐릭터부터, 캐릭터 사이마다 브라우저에 양보한다. 큐브가 없는 행만 있는 캐릭터는 analyzeUpgrades 를 부르지 않는다.
  * deps({ analyze, getPrices })는 테스트용이다. 시세는 채우는 순간 읽으므로 목표 탭에서 바꾼 시세는 다음 화면 갱신부터 반영된다.
  */
 export function bindEventValue(root, charsByGroup, rules, events = null, account = null, deps = {}) {
@@ -36,10 +36,9 @@ export function bindEventValue(root, charsByGroup, rules, events = null, account
     if (!byChar.has(key)) byChar.set(key, []);
     byChar.get(key).push(el);
   }
-  // 빈 자리는 :empty 일 때 display:none 이라 자기 offsetParent 는 항상 null 이다. 보이는지는 감싼 추천 행(.rec)으로 판단한다
-  const shown = (el) => (el.closest?.(".rec") ?? el.parentElement ?? el).offsetParent != null;
-  const visible = (list) => list.some(shown);
-  const queue = [...byChar].sort((a, b) => Number(visible(b[1])) - Number(visible(a[1])));
+  // 할 일 화면이 숨어 있어도(요약·스펙을 보는 중) 고른 캐릭터를 먼저 채우도록, 보이는지가 아니라 선택된 캐릭터 화면(.pane.on)인지로 정한다
+  const selected = (list) => list.some((el) => el.closest?.(".pane.on") != null);
+  const queue = [...byChar].sort((a, b) => Number(selected(b[1])) - Number(selected(a[1])));
 
   const fill = ([key, els]) => {
     const c = charsByGroup?.get?.(key);

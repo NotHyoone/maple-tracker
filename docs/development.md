@@ -300,7 +300,7 @@ node tools/starforce_audit.mjs [data/characters 경로]
 
 ### 보상 가치 (`web/js/calc/eventvalue.js`, `web/js/eventvalue.js`)
 
-캐릭터 탭 "이벤트로 성장하기"의 추천 행마다, 그 이벤트 `rewards` 중 **효과가 확인된 보상만** 이 캐릭터 기준 메소로 환산해 타일(`.rec-value.kv`)로 보여 줍니다. 빈 자리는 `:empty`일 때 `display:none`이라 자기 `offsetParent`는 항상 null이므로, "보이는 캐릭터 먼저"는 감싼 `.rec`의 `offsetParent`로 판단합니다. 수집기·API는 바뀌지 않고 `app.json`의 `events[].rewards`와 캐릭터 데이터만 씁니다(API 호출 변화 없음).
+캐릭터 탭 "이벤트로 성장하기"의 추천 행마다, 그 이벤트 `rewards` 중 **효과가 확인된 보상만** 이 캐릭터 기준 메소로 환산해 타일(`.rec-value.kv`)로 보여 줍니다. `할 일` 화면이 숨어 있어도 순서가 맞도록, 먼저 채울 캐릭터는 보이는지가 아니라 선택된 캐릭터 화면(`.pane.on`)인지로 정합니다. 수집기·API는 바뀌지 않고 `app.json`의 `events[].rewards`와 캐릭터 데이터만 씁니다(API 호출 변화 없음).
 
 - **환산 대상**: `karma_black_cube`(윗잠 메소 재설정 1회), `karma_white_additional_cube`(에디 1회), `sol_erda_fragment`·`sol_erda_fragment_voucher`(1장 = 조각 1개), `sol_erda_choice`(조각으로 고른다고 가정). 경험치·심볼·스타포스 강화권·`sol_erda`(조각이 아닌 솔 에르다) 등 그 밖의 보상은 효과·환산 근거를 확인하지 못해 환산하지 않습니다.
 - **큐브**: `analyzeUpgrades`(강화 효율 카드와 같은 옵션·진행 중 스타포스 이벤트·account)의 `potential` 순위표에서 해당 종류(main/additional)의 **1억당 증가율(efficiency)이 가장 큰 행**을 대표 장비로 씁니다(평균 손해 `loss`, 증가율 0 이하, 비용·확률이 올바르지 않은 행은 제외). 가정: **카르마 큐브 1개 = 메소 재설정 1회**(같은 1회 비용·좋아질 확률). 수량이 확정(`count`)이면 `n × 1회 비용`과 "n회 안에 좋아질 확률 = 1 − (1 − chance)^n", 단계별(`counts`)·수량 없음이면 1개당 가치만 씁니다. 대표 행이 없으면(잠재 계산 불가·해당 종류 행 없음) "(1회 비용 미확인)"으로 적습니다.
@@ -310,7 +310,7 @@ node tools/starforce_audit.mjs [data/characters 경로]
   - 단계별·수량 없음: 제목 `블랙 큐브`, 값 `1개당 1,600만`, 보조 줄 `펜던트2 윗잠, 단계별 1·3개`(수량 없음은 `펜던트2 윗잠 기준`). 조각은 `1개당 900만`
   - 환산 불가: 큐브 비용을 모르면 값 `미확인`, 보조 줄 `1회 비용을 구할 수 없음`. 조각 시세가 없으면 값 `시세 입력 필요`, 보조 줄 `목표 탭에서 조각 시세를 넣으면 환산`
   - 카드에는 근사값 안내(NOTE) 한 줄이 붙습니다. 확률은 1회 확률이 1일 때만 100%이고, 0.995 이상은 "99% 이상"입니다.
-- **지연 계산**: 잠재 순회가 캐릭터당 수백 ms라 첫 화면에서는 계산하지 않습니다. `guideCard`는 환산 대상 보상이 있는 추천 행에만 빈 `<div class="rec-value kv" data-value-char data-value-notice>`를 두고, `bindEventValue`가 화면을 그린 뒤 `setTimeout`으로 캐릭터를 하나씩(보이는 캐릭터 먼저) `fillTiles`로 채웁니다. 다시 bind하면 이전 회차의 예약은 취소됩니다. 큐브가 없는 행만 있는 캐릭터는 `analyzeUpgrades`를 부르지 않고, 같은 캐릭터의 잠재 결과는 강화 효율 카드와 캐시를 공유합니다.
+- **지연 계산**: 잠재 순회가 캐릭터당 수백 ms라 첫 화면에서는 계산하지 않습니다. `guideCard`는 환산 대상 보상이 있는 추천 행에만 빈 `<div class="rec-value kv" data-value-char data-value-notice>`를 두고, `bindEventValue`가 화면을 그린 뒤 `setTimeout`으로 캐릭터를 하나씩(고른 캐릭터 먼저) `fillTiles`로 채웁니다. 다시 bind하면 이전 회차의 예약은 취소됩니다. 큐브가 없는 행만 있는 캐릭터는 `analyzeUpgrades`를 부르지 않고, 같은 캐릭터의 잠재 결과는 강화 효율 카드와 캐시를 공유합니다.
 - **한계**: 근사값입니다(대표 장비 1개 기준, 큐브 1개 = 재설정 1회, 조각 교환권·선택권 1장 = 조각 1개 — 화면 안내에도 같은 가정을 적음). 목표 탭에서 시세를 바꿔도 페이지를 다시 그리기 전에는 이 타일이 갱신되지 않습니다. 진행 중 이벤트가 바뀌어 스타포스 이벤트 반영이 달라지는 것도 같습니다. 강화 효율 카드의 옵션(방어율·유지 줄)은 채우는 순간 저장값을 읽습니다.
 
 ### 사전 갱신 방법

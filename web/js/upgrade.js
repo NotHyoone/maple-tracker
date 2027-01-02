@@ -279,9 +279,9 @@ export function bindUpgrade(root, charsByGroup, rules, events = null, account = 
     box.innerHTML = c ? upgradeInnerHtml(c, rules, loadOpts(undefined, nameOf(c)), detectStarforceEvents(events), box.dataset.upgradeFold, account)
       : '<p class="muted">이 캐릭터의 데이터를 찾지 못했습니다.</p>';
   };
-  // 열린 채 그려진 카드("계산 중…")는 화면이 먼저 그려진 뒤 이 순서(보이는 캐릭터의 카드 먼저)대로 하나씩 채우고, 카드 사이마다 브라우저에 양보한다.
+  // 열린 채 그려진 카드("계산 중…")는 화면이 먼저 그려진 뒤 이 순서(고른 캐릭터의 카드 먼저, 할 일 화면이 숨어 있어도 같음)대로 하나씩 채우고, 카드 사이마다 브라우저에 양보한다.
   const pending = [...(root.querySelectorAll?.(".upgrade-box[data-upgrade-pending]") ?? [])]
-    .sort((a, b) => Number(b.offsetParent != null) - Number(a.offsetParent != null));
+    .sort((a, b) => Number(b.closest?.(".pane.on") != null) - Number(a.closest?.(".pane.on") != null));
 
   const onChange = (event) => {
     if (handleHexaChange(event, root, charsByGroup, rules)) return; // HEXA 비중: HEXA 절만 다시 그림
